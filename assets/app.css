@@ -6,6 +6,7 @@
   --ok:#34d399;--warn:#fbbf24;--err:#f87171;
   --r:16px;--ease:cubic-bezier(.2,.7,.1,1);
   --ff:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;--fs:'Instrument Serif',Georgia,serif;
+  color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
@@ -19,7 +20,7 @@ svg{flex:none}
 ::selection{background:#6366f1;color:#fff}
 
 /* topo */
-.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(16px,3vw,32px);background:rgba(10,11,15,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(16px,3vw,32px);background:rgba(10,11,15,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.02em;text-decoration:none}
 .logo small{font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-left:2px}
 .logo-mark{width:28px;height:28px;border-radius:8px;background:var(--grad);position:relative;box-shadow:0 6px 24px -6px #8b5cf6}
@@ -410,3 +411,8 @@ a.btn-gen{text-decoration:none}
 
 .tabs button svg{display:none}
 .tabs button{padding:8px 9px}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:41;background:#0a0b0f}
+.dlg-ask{max-width:min(460px,calc(100% - 24px))}
+.ask-msg{font-size:15.5px;line-height:1.5}
+.btn-s.danger-fill{background:#f87171;color:#1a0505;border-color:transparent}

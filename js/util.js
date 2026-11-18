@@ -165,6 +165,66 @@
     }, 500);
   }
 
+  // salva um arquivo: no link do Forja usa o recurso de downloads; no navegador, um download comum
+  async function saveFile(filename, text, type = 'text/html') {
+    if (window.claude && typeof window.claude.use === 'function') {
+      let dl = null;
+      try {
+        dl = await window.claude.use('downloads');
+      } catch (e) {}
+      if (!dl) {
+        toast('Download indisponível nesta visualização. Use “Copiar código HTML”.', 'warn', 5000);
+        return 'unavailable';
+      }
+      try {
+        await dl.save({ filename, data: text });
+        return 'saved';
+      } catch (e) {
+        if (e && e.code === 'declined') return 'declined';
+        toast('Não foi possível baixar: ' + ((e && (e.message || e.code)) || 'erro'), 'err', 5000);
+        return 'error';
+      }
+    }
+    download(filename, text, type);
+    return 'saved';
+  }
+
+  // confirmação dentro da página (o confirm() do navegador nem sempre aparece)
+  function ask(msg, okLabel = 'Continuar', danger = false) {
+    return new Promise((res) => {
+      let d = document.getElementById('dlg-ask');
+      if (!d) {
+        d = document.createElement('dialog');
+        d.id = 'dlg-ask';
+        d.className = 'dlg dlg-ask';
+        d.innerHTML = '<div class="dlg-in"><p class="ask-msg"></p><footer><button type="button" class="btn-s" data-v="0">Cancelar</button><button type="button" class="btn-s primary" data-v="1"></button></footer></div>';
+        document.body.appendChild(d);
+      }
+      d.querySelector('.ask-msg').textContent = msg;
+      const ok = d.querySelector('[data-v="1"]');
+      ok.textContent = okLabel;
+      ok.classList.toggle('danger-fill', !!danger);
+      let settled = false;
+      const done = (v) => {
+        if (settled) return;
+        settled = true;
+        if (d.open) d.close();
+        res(v);
+      };
+      d.onclick = (e) => {
+        const t = e.target.closest('[data-v]');
+        if (t) done(t.dataset.v === '1');
+        else if (e.target === d) done(false);
+      };
+      d.oncancel = (e) => {
+        e.preventDefault();
+        done(false);
+      };
+      d.showModal();
+      ok.focus();
+    });
+  }
+
   const slug = (s) => norm(s).replace(/ /g, '-').slice(0, 48) || 'site';
 
   function toast(msg, kind = 'ok', ms = 2600) {
@@ -185,5 +245,5 @@
     }, ms);
   }
 
-  F.u = { esc, uid, norm, cap, titleCase, rng, hash, pick, shuffle, fill, clone, debounce, getPath, setPath, store, hexToRgb, rgbToHex, mix, luminance, isDark, rgba, onColor, download, slug, toast };
+  F.u = { esc, uid, norm, cap, titleCase, rng, hash, pick, shuffle, fill, clone, debounce, getPath, setPath, store, hexToRgb, rgbToHex, mix, luminance, isDark, rgba, onColor, download, saveFile, ask, slug, toast };
 })();

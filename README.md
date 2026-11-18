@@ -149,6 +149,8 @@ dist/forja.html       o app inteiro em um único arquivo
 
 Tudo em JavaScript puro: funciona abrindo o `index.html`. Depois de mudar o código, rode `npm run build` para atualizar o `dist/forja.html`.
 
+Para gerar a versão publicada como link (Artifact do claude.ai), rode `node tools/build.mjs --artifact forja-link.html`. Dentro do link, a IA fica desligada (a rede para a API é bloqueada) e as fotos do banco não aparecem na pré-visualização, mas aparecem no site baixado.
+
 ## Testes
 
 ```bash

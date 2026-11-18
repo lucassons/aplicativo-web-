@@ -26,7 +26,9 @@
     if (view === 'sites') renderSites();
     if (view === 'studio') requestAnimationFrame(() => E.fit());
     if (view !== 'studio') window.scrollTo(0, 0);
-    history.replaceState(null, '', view === 'create' ? '#criar' : view === 'sites' ? '#meus-sites' : '#estudio');
+    try {
+      history.replaceState(null, '', view === 'create' ? '#criar' : view === 'sites' ? '#meus-sites' : '#estudio');
+    } catch (e) {}
   }
 
   // ---------------- assistente ----------------
@@ -104,6 +106,11 @@
     cb.disabled = !has;
     if (!has) cb.checked = false;
     else if (u.store.get('useAi', true)) cb.checked = true;
+    if (window.FORJA_ARTIFACT) {
+      $('#ai-status').innerHTML = 'Não é necessária: o site é criado normalmente sem IA. Dentro deste link a IA fica desligada por segurança; para usá-la, baixe o app pelo botão “Baixar app”.';
+      summary();
+      return;
+    }
     $('#ai-status').innerHTML = has ? `IA pronta (${esc((u.store.get('settings', {}) || {}).model || 'claude-opus-5-5')}). Os textos serão escritos sob medida para o nicho, em qualquer idioma.` : 'Opcional. Com a sua chave da Claude (Anthropic), cada texto é escrito sob medida para o nicho — em qualquer idioma.';
     summary();
   }
@@ -194,7 +201,7 @@
     if (!site) return;
     $$('.menu').forEach((m) => m.classList.remove('on'));
     if (kind === 'all') {
-      if (!quiet && !confirm('Gerar uma versão completamente nova? (Você pode desfazer depois.)')) return;
+      if (!quiet && !(await u.ask('Gerar uma versão completamente nova? Você pode desfazer depois.', 'Gerar nova versão'))) return;
       const m = site.meta;
       const fresh = await F.gen.generate({ niche: m.niche, level: m.level, style: site.theme.style, name: m.name, city: m.city, whatsapp: m.whatsapp, phone: m.phone, email: m.email, instagram: m.instagram, address: m.address, lang: m.lang });
       E.change(() => {
@@ -240,8 +247,7 @@
     if (!site) return;
     const name = u.slug(site.meta.name);
     if (kind === 'html') {
-      u.download(name + '.html', exportHTML());
-      u.toast('Site baixado! Veja “Como publicar” para colocar no ar.');
+      if ((await u.saveFile(name + '.html', exportHTML())) === 'saved') u.toast('Site baixado! Veja “Como publicar” para colocar no ar.');
     } else if (kind === 'open') {
       const blob = new Blob([exportHTML()], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
@@ -255,7 +261,7 @@
       } catch (e) {
         u.toast('Não foi possível copiar — use “Baixar site”.', 'warn');
       }
-    } else if (kind === 'json') u.download(name + '.forja.json', JSON.stringify(site, null, 1), 'application/json');
+    } else if (kind === 'json') u.saveFile(name + '.forja.json', JSON.stringify(site, null, 1), 'application/json');
     else if (kind === 'publish') $('#dlg-publish').showModal();
   }
 
@@ -296,9 +302,9 @@
       await F.db.put(c);
       renderSites();
       refreshCount();
-    } else if (act === 'dl') u.download(u.slug(s.meta.name) + '.html', F.render(s, {}));
+    } else if (act === 'dl') u.saveFile(u.slug(s.meta.name) + '.html', F.render(s, {}));
     else if (act === 'del') {
-      if (!confirm(`Excluir “${s.meta.name}”? Essa ação não pode ser desfeita.`)) return;
+      if (!(await u.ask(`Excluir “${s.meta.name}”? Essa ação não pode ser desfeita.`, 'Excluir', true))) return;
       await F.db.del(id);
       renderSites();
       refreshCount();
@@ -394,6 +400,11 @@
     if (window.FORJA_SINGLE) a.href = web ? location.href.split('#')[0] : '#';
     a.dataset.local = window.FORJA_SINGLE && !web ? '1' : '';
     $('#app-install').hidden = !installEvt;
+    if (window.FORJA_ARTIFACT) {
+      $('#app-install-hint').textContent = 'Para ter o Forja como app no celular, abra este link no navegador do celular e adicione à tela inicial. Ele ganha um ícone e abre direto no Forja.';
+      $('#dlg-app').showModal();
+      return;
+    }
     $('#app-install-hint').textContent = installEvt
       ? 'Seu navegador permite instalar o Forja como aplicativo: ícone na tela inicial, abre em tela cheia e funciona offline.'
       : web
@@ -414,9 +425,20 @@
     if (!window.FORJA_SINGLE && /^https?:/.test(location.protocol) && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
+  function artifactMode() {
+    if (!window.FORJA_ARTIFACT) return;
+    const op = $('[data-exp="open"]');
+    if (op) op.remove();
+    const sec = $('#settings-form section');
+    if (sec) sec.insertAdjacentHTML('afterbegin', '<p class="hint warn">Dentro deste link a IA fica desligada por segurança. Ela é opcional: para usar, baixe o app pelo botão “Baixar app”.</p>');
+    const ic = $('#img-cur');
+    if (ic) ic.insertAdjacentHTML('afterend', '<p class="hint warn">Neste link as fotos do banco não aparecem na pré-visualização (restrição de segurança), mas aparecem normalmente no site baixado. Fotos enviadas do aparelho aparecem na hora.</p>');
+  }
+
   // ---------------- início ----------------
   function init() {
     icons();
+    artifactMode();
     renderChips();
     renderLevels();
     renderStyles();
@@ -510,7 +532,21 @@
     $('#quick-cmd').addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#quick-go').click();
     });
-    $('#app-dl').addEventListener('click', (e) => {
+    $('#app-dl').addEventListener('click', async (e) => {
+      if (window.FORJA_ARTIFACT) {
+        e.preventDefault();
+        const note = $('#app-dl-note');
+        note.textContent = 'Preparando o arquivo…';
+        try {
+          const r = await fetch('forja.html');
+          if (!r.ok) throw new Error(r.status);
+          const st = await u.saveFile('forja.html', await r.text());
+          note.textContent = st === 'saved' ? 'Pronto! Abra o forja.html no computador ou pelo Chrome no Android.' : '';
+        } catch (err) {
+          note.textContent = 'Não consegui baixar por aqui. Use o arquivo forja.html que foi enviado no chat.';
+        }
+        return;
+      }
       if (e.currentTarget.dataset.local) {
         e.preventDefault();
         $('#app-dl-note').textContent = 'Você já está usando o arquivo do app (forja.html). Para levar a outro aparelho, envie esse mesmo arquivo por WhatsApp, e-mail ou Google Drive.';

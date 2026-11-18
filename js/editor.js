@@ -72,21 +72,31 @@
   function preview() {
     if (!E.site) return;
     const ifr = frame();
-    let y = 0;
+    let y = E._lastY || 0;
     try {
-      y = ifr.contentWindow ? ifr.contentWindow.scrollY : 0;
+      if (ifr.contentWindow) y = ifr.contentWindow.scrollY;
     } catch (e) {}
     E._restoreY = y;
-    ifr.srcdoc = F.render(E.site, { edit: E.edit, noPreloader: E._preShown });
+    ifr.srcdoc = F.render(E.site, { edit: E.edit, noPreloader: E._preShown, preview: true });
     E._preShown = true;
   }
   function onFrameLoad() {
     const w = frame().contentWindow;
     if (!w) return;
     const y = E._restoreY || 0;
+    E._lastY = y;
     if (y) {
-      w.scrollTo(0, y);
-      setTimeout(() => w.scrollTo(0, y), 60);
+      try {
+        w.scrollTo(0, y);
+        setTimeout(() => {
+          try {
+            w.scrollTo(0, y);
+          } catch (e) {}
+        }, 60);
+      } catch (e) {
+        post({ type: 'scroll', y });
+        setTimeout(() => post({ type: 'scroll', y }), 80);
+      }
     }
     post({ type: 'names', map: Object.fromEntries(E.site.sections.map((s) => [s.id, secName(s)])) });
     if (E.openSid) post({ type: 'highlight', sid: E.openSid });
@@ -130,6 +140,10 @@
     const m = e.data;
     if (!m || !m.forja || !E.site) return;
     if (e.source !== frame().contentWindow) return;
+    if (m.type === 'y') {
+      E._lastY = m.y;
+      return;
+    }
     if (m.type === 'text' || m.type === 'text-done') {
       const s = sec(m.sid);
       if (!s) return;
@@ -290,6 +304,8 @@
     const chips = ['Deixe mais luxuoso e sofisticado', 'Textos mais curtos e diretos', 'Tom jovem e descontraído', 'Foco em vendas e urgência', 'Traduza o site para inglês'];
     const ai = has
       ? `<div class="ph">Inteligência artificial (opcional)</div><div class="ai-box"><label class="fld">Pedido livre para a IA<textarea id="ai-instr" placeholder="Ex.: Quero um tom mais exclusivo, foco em casais, e uma seção de planos com 3 opções."></textarea></label></div><div class="qchips">${chips.map((c) => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div><button type="button" class="btn-s btn-wide" id="ai-run">${I('wand')}Aplicar com IA</button><div class="ai-log" id="ai-log"></div>`
+      : window.FORJA_ARTIFACT
+      ? `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária: tudo acima funciona sem IA. Dentro deste link a IA fica desligada por segurança; para usá-la, baixe o app (botão “Baixar app”).</p>`
       : `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária. Se um dia quiser pedidos totalmente livres (“reescreva com tom mais jovem”, “traduza para espanhol”), configure uma chave da Claude.</p><button type="button" class="btn-s btn-wide" data-open="settings">${I('key')}Configurar IA (opcional)</button>`;
     return cmd + off + '<div class="sep"></div>' + ai;
   }
@@ -571,7 +587,7 @@
 
   async function changeLevel(level, quiet) {
     if (level === E.site.meta.level) return;
-    if (!quiet && !confirm('Mudar o nível refaz as seções do site (os textos editados serão substituídos). Continuar?')) return;
+    if (!quiet && !(await u.ask('Mudar o nível refaz as seções do site (os textos editados serão substituídos). Continuar?', 'Mudar nível'))) return;
     const m = E.site.meta;
     const fresh = await F.gen.generate({ niche: m.niche, level, style: E.site.theme.style, name: m.name, city: m.city, whatsapp: m.whatsapp, phone: m.phone, email: m.email, instagram: m.instagram, address: m.address, seed: E.site.seed });
     change(() => {

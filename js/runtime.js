@@ -15,6 +15,21 @@
     var vh = w.innerHeight, vw = w.innerWidth;
     w.addEventListener('resize', function () { vh = w.innerHeight; vw = w.innerWidth; layout3d(); });
 
+    /* ---------- prévia do editor: informa e restaura a posição de rolagem ---------- */
+    if (C.preview) {
+      var repT = 0;
+      w.addEventListener('scroll', function () {
+        clearTimeout(repT);
+        repT = setTimeout(function () {
+          try { w.parent.postMessage({ forja: 1, type: 'y', y: w.scrollY }, '*'); } catch (e) {}
+        }, 120);
+      }, { passive: true });
+      w.addEventListener('message', function (e) {
+        var m = e.data || {};
+        if (m.forja && m.type === 'scroll') w.scrollTo(0, m.y || 0);
+      });
+    }
+
     /* ---------- títulos palavra a palavra ---------- */
     if (fx.splitText && !C.edit) {
       $$('[data-split]').forEach(function (el) {
@@ -267,7 +282,7 @@
         e.preventDefault();
         if (C.edit) return;
         var fd = new FormData(f), msg = 'Olá! Meu nome é ' + (fd.get('nome') || '') + '.\n' + (fd.get('msg') || '') + '\nContato: ' + (fd.get('contato') || '');
-        if (f.dataset.wa) w.open(f.dataset.wa + '?text=' + encodeURIComponent(msg), '_blank');
+        if (f.dataset.wa) { var wurl = f.dataset.wa + '?text=' + encodeURIComponent(msg); if (!w.open(wurl, '_blank')) location.href = wurl; }
         else if (f.dataset.mail) location.href = 'mailto:' + f.dataset.mail + '?subject=' + encodeURIComponent('Contato pelo site') + '&body=' + encodeURIComponent(msg);
         var ok = $('.ok', f); if (ok) ok.style.display = 'block';
         f.reset();

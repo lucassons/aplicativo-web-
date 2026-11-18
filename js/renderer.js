@@ -697,7 +697,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     if (m.address) ld.address = m.address;
     if (heroS.image && !/^data:/.test(heroS.image)) ld.image = heroS.image;
 
-    const cfg = { edit, fx, name: m.name };
+    const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
     const extras = [
       fx.preloader ? `<div class="pre" aria-hidden="true"><span class="brand">${esc(m.name)}</span><div><div class="pre-n" data-pre-n>0</div><div class="pre-bar"><i data-pre-bar></i></div></div></div>` : '',
       fx.grain ? '<div class="grain" aria-hidden="true"></div>' : '',

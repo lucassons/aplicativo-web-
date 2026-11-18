@@ -13,6 +13,7 @@
     return u.store.get('settings', {}) || {};
   }
   function hasKey() {
+    if (window.FORJA_ARTIFACT) return false;
     return !!(settings().apiKey || '').trim();
   }
 

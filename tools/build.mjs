@@ -17,6 +17,25 @@ html = html
   .replace(/<link rel="manifest"[^>]*>\n?/, '')
   .replace(/<link rel="apple-touch-icon"[^>]*>\n?/, '')
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>window.FORJA_SINGLE=true</script>');
+// versão para publicar como Artifact do claude.ai (o artifact já coloca <html>, <head> e <body>):
+// node tools/build.mjs --artifact <arquivo-de-saida>
+const ai = process.argv.indexOf('--artifact');
+if (ai > 0) {
+  const out = process.argv[ai + 1];
+  const head = html.slice(html.indexOf('<head>') + 6, html.indexOf('</head>'));
+  const body = html.slice(html.indexOf('<body>') + 6, html.lastIndexOf('</body>'));
+  const page =
+    '<title>Forja</title>\n<script>window.FORJA_SINGLE=true;window.FORJA_ARTIFACT=true</script>\n' +
+    head
+      .replace(/<meta charset="utf-8">\n?/, '')
+      .replace(/<script>window\.FORJA_SINGLE=true<\/script>\n?/, '')
+      .replace(/<meta name="viewport"[^>]*>\n?/, '')
+      .replace(/<title>[^<]*<\/title>\n?/, '') +
+    body;
+  writeFileSync(out, page);
+  console.log(out, (Buffer.byteLength(page) / 1024).toFixed(0) + ' KB');
+}
+
 const sdk = safeJs(read('vendor/anthropic-sdk.min.js'));
 const end = html.lastIndexOf('</body>');
 html = html.slice(0, end) + `<script type="text/plain" id="forja-sdk">${sdk}</script>\n` + html.slice(end);
