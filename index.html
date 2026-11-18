@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forja — Gerador de Sites</title>
+<meta name="description" content="Crie sites de qualquer nicho, do básico ao nível agência, e edite tudo depois.">
+<meta name="theme-color" content="#0a0b0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0f'/%3E%3Cpath d='M9 23V9h14M9 16h10' stroke='url(%23g)' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Cormorant+Garamond:wght@500&family=Playfair+Display&family=Space+Grotesk:wght@700&family=Inter+Tight:wght@600&family=Sora:wght@500&family=Anton&family=Fraunces:wght@500&family=Manrope:wght@700&family=Syne:wght@600&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#criar" data-go="create"><span class="logo-mark"></span>Forja<small>gerador de sites</small></a>
+  <nav class="top-nav">
+    <button data-go="create" class="on">Criar</button>
+    <button data-go="sites">Meus sites <span class="count" id="sites-count"></span></button>
+    <button data-open="settings" class="ghost-ico" title="Configurações de IA e imagens"><span data-icon="sliders"></span><span class="hide-sm">Configurações</span></button>
+  </nav>
+</header>
+
+<!-- ============ CRIAR ============ -->
+<main id="view-create" class="view on">
+  <section class="intro">
+    <div class="intro-glow"></div>
+    <p class="eyebrow">Do básico ao nível agência · qualquer nicho do mundo</p>
+    <h1>Descreva o negócio.<br><em>Receba um site pronto</em> — e edite tudo.</h1>
+    <p class="sub">Inspirado em sites premiados: scroll cinematográfico, seletores interativos, galerias 3D, fibras de luz e muito mais. Funciona offline; com IA, os textos ficam 100% sob medida.</p>
+  </section>
+
+  <form id="wizard" class="wizard" autocomplete="off">
+    <!-- 1. nicho -->
+    <section class="step" id="st-niche">
+      <header><span class="n">1</span><div><h2>Qual é o nicho?</h2><p>Escreva qualquer segmento, em qualquer língua. Ex.: “resort de esqui”, “barbearia”, “marca de energético”, “escola de surf”.</p></div></header>
+      <div class="niche-box">
+        <span data-icon="sparkles" class="ni-ic"></span>
+        <input id="in-niche" name="niche" placeholder="Digite o nicho do site…" required maxlength="120">
+        <button type="button" class="btn-sm" id="btn-surprise" title="Sortear um nicho"><span data-icon="shuffle"></span><span class="hide-sm">Sortear</span></button>
+        <div class="suggest" id="niche-suggest"></div>
+      </div>
+      <div class="detect" id="niche-detect"></div>
+      <div class="chips" id="niche-chips"></div>
+    </section>
+
+    <!-- 2. nível -->
+    <section class="step" id="st-level">
+      <header><span class="n">2</span><div><h2>Nível do site</h2><p>Você pode mudar o nível depois, no editor.</p></div></header>
+      <div class="levels" id="levels"></div>
+    </section>
+
+    <!-- 3. estilo -->
+    <section class="step" id="st-style">
+      <header><span class="n">3</span><div><h2>Estilo visual</h2><p>“Automático” escolhe o estilo ideal para o nicho. Cada estilo é inspirado em uma das referências.</p></div></header>
+      <div class="styles" id="styles"></div>
+    </section>
+
+    <!-- 4. personalizado -->
+    <section class="step" id="st-custom" hidden>
+      <header><span class="n">★</span><div><h2>Monte do seu jeito</h2><p>Escolha as seções, efeitos, cores e fontes do seu site personalizado.</p></div></header>
+      <div class="custom">
+        <div><h3>Seções</h3><div class="checks" id="custom-sections"></div></div>
+        <div><h3>Efeitos</h3><div class="checks" id="custom-effects"></div></div>
+        <div class="custom-design">
+          <h3>Cores e fontes <small>(opcional)</small></h3>
+          <label class="tog"><input type="checkbox" id="custom-colors-on"><span></span>Usar minhas cores</label>
+          <div class="colors" id="custom-colors">
+            <label>Fundo<input type="color" name="c_bg" value="#0b0d12"></label>
+            <label>Texto<input type="color" name="c_text" value="#f4f4f5"></label>
+            <label>Principal<input type="color" name="c_primary" value="#a78bfa"></label>
+            <label>Destaque<input type="color" name="c_accent" value="#22d3ee"></label>
+          </div>
+          <div class="row2">
+            <label class="fld">Fonte dos títulos<select id="custom-fd"></select></label>
+            <label class="fld">Fonte dos textos<select id="custom-fb"></select></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. negócio -->
+    <section class="step" id="st-biz">
+      <header><span class="n">4</span><div><h2>Sobre o negócio <small>(tudo opcional)</small></h2><p>Esses dados aparecem no site: botões de WhatsApp, mapa, contato e redes.</p></div></header>
+      <div class="fields">
+        <label class="fld">Nome do negócio<input name="name" placeholder="Ex.: Altana Chalets" maxlength="60"></label>
+        <label class="fld">Slogan<input name="tagline" placeholder="Ex.: A montanha é sua." maxlength="120"></label>
+        <label class="fld">Cidade / região<input name="city" placeholder="Ex.: Gramado, RS" maxlength="60"></label>
+        <label class="fld">WhatsApp<input name="whatsapp" inputmode="tel" placeholder="Ex.: (11) 99999-8888 ou +351 912 345 678"></label>
+        <label class="fld">Telefone<input name="phone" inputmode="tel" placeholder="Opcional"></label>
+        <label class="fld">E-mail<input name="email" type="email" placeholder="contato@seudominio.com"></label>
+        <label class="fld">Instagram<input name="instagram" placeholder="@seuperfil"></label>
+        <label class="fld">Endereço<input name="address" placeholder="Rua, número, bairro, cidade"></label>
+        <label class="fld full">Descreva o negócio <small>(usado pela IA para textos sob medida)</small><textarea name="description" rows="3" placeholder="Ex.: Chalés de luxo com spa, a 5 min das pistas, público casais 30+, foco em experiências gastronômicas…"></textarea></label>
+      </div>
+    </section>
+
+    <!-- 6. IA -->
+    <section class="step ai-step" id="st-ai">
+      <header><span class="n"><span data-icon="wand"></span></span><div><h2>Textos com inteligência artificial</h2><p id="ai-status">Opcional. Com a sua chave da Claude (Anthropic), cada texto é escrito sob medida para o nicho — em qualquer idioma.</p></div></header>
+      <div class="ai-row">
+        <label class="tog"><input type="checkbox" id="use-ai" name="useAi"><span></span>Escrever com IA (Claude)</label>
+        <label class="fld inline">Idioma do site
+          <select name="lang" id="in-lang">
+            <option value="pt-BR">Português (Brasil)</option><option value="pt-PT">Português (Portugal)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="zh">中文</option><option value="ar">العربية</option>
+          </select></label>
+        <button type="button" class="btn-sm" data-open="settings"><span data-icon="key"></span>Configurar chave</button>
+      </div>
+    </section>
+
+    <div class="gen-bar">
+      <div class="gen-sum" id="gen-summary">Escolha um nicho para começar</div>
+      <button class="btn-gen" type="submit" id="btn-generate"><span data-icon="sparkles"></span>Gerar site</button>
+    </div>
+  </form>
+</main>
+
+<!-- ============ ESTÚDIO ============ -->
+<main id="view-studio" class="view">
+  <div class="bar">
+    <div class="bar-l">
+      <button class="ib" data-go="create" title="Voltar"><span data-icon="chevron-left"></span></button>
+      <div class="site-title"><b id="st-name">Site</b><small id="st-meta"></small></div>
+    </div>
+    <div class="bar-c devices" role="group" aria-label="Dispositivo">
+      <button class="ib on" data-device="desktop" title="Computador"><span data-icon="monitor"></span></button>
+      <button class="ib" data-device="tablet" title="Tablet"><span data-icon="tablet"></span></button>
+      <button class="ib" data-device="mobile" title="Celular"><span data-icon="smartphone"></span></button>
+    </div>
+    <div class="bar-r">
+      <button class="ib" id="btn-undo" title="Desfazer (Ctrl+Z)"><span data-icon="undo"></span></button>
+      <button class="ib" id="btn-redo" title="Refazer (Ctrl+Shift+Z)"><span data-icon="redo"></span></button>
+      <div class="menu-w">
+        <button class="btn-s" id="btn-vary" title="Gerar variações"><span data-icon="shuffle"></span><span class="hide-md">Variar</span></button>
+        <div class="menu" id="menu-vary">
+          <button data-vary="all"><span data-icon="sparkles"></span>Nova versão completa</button>
+          <button data-vary="texts"><span data-icon="edit"></span>Trocar só os textos</button>
+          <button data-vary="images"><span data-icon="image"></span>Trocar só as imagens</button>
+          <button data-vary="palette"><span data-icon="palette"></span>Trocar a paleta de cores</button>
+          <button data-vary="style"><span data-icon="layers"></span>Experimentar outro estilo</button>
+        </div>
+      </div>
+      <button class="btn-edit" id="btn-edit"><span data-icon="edit"></span><span>Editar site</span></button>
+      <div class="menu-w">
+        <button class="btn-s primary" id="btn-export"><span data-icon="download"></span><span class="hide-md">Exportar</span></button>
+        <div class="menu right" id="menu-export">
+          <button data-exp="html"><span data-icon="download"></span>Baixar site (.html)</button>
+          <button data-exp="open"><span data-icon="external"></span>Abrir em nova aba</button>
+          <button data-exp="copy"><span data-icon="copy"></span>Copiar código HTML</button>
+          <button data-exp="json"><span data-icon="save"></span>Exportar projeto (.json)</button>
+          <button data-exp="publish"><span data-icon="globe"></span>Como publicar na internet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="canvas" id="canvas">
+      <div class="frame" id="frame"><iframe id="preview" title="Pré-visualização do site"></iframe></div>
+      <div class="edit-tip" id="edit-tip"><span data-icon="edit"></span>Modo edição: clique em qualquer texto para escrever, em qualquer imagem para trocar, ou use o painel.</div>
+    </div>
+    <aside class="panel" id="panel">
+      <div class="panel-h">
+        <div class="tabs" role="tablist">
+          <button class="on" data-tab="sections"><span data-icon="layers"></span>Seções</button>
+          <button data-tab="design"><span data-icon="palette"></span>Design</button>
+          <button data-tab="effects"><span data-icon="zap"></span>Efeitos</button>
+          <button data-tab="biz"><span data-icon="briefcase"></span>Negócio</button>
+          <button data-tab="ai"><span data-icon="wand"></span>IA</button>
+        </div>
+        <button class="ib panel-x" id="panel-close" title="Fechar painel"><span data-icon="x"></span></button>
+      </div>
+      <div class="panel-b" id="panel-body"></div>
+    </aside>
+  </div>
+</main>
+
+<!-- ============ MEUS SITES ============ -->
+<main id="view-sites" class="view">
+  <section class="sites-h">
+    <div><h1>Meus sites</h1><p>Salvos automaticamente neste navegador.</p></div>
+    <div class="sites-actions">
+      <label class="btn-s"><span data-icon="upload"></span>Importar projeto<input type="file" id="import-json" accept=".json,application/json" hidden></label>
+      <button class="btn-s primary" data-go="create"><span data-icon="plus"></span>Novo site</button>
+    </div>
+  </section>
+  <div class="sites-grid" id="sites-grid"></div>
+</main>
+
+<!-- ============ DIÁLOGOS ============ -->
+<dialog id="dlg-settings" class="dlg">
+  <form method="dialog" class="dlg-in" id="settings-form">
+    <header><h2>Configurações</h2><button class="ib" value="cancel" title="Fechar"><span data-icon="x"></span></button></header>
+    <section>
+      <h3><span data-icon="wand"></span>Inteligência artificial (Claude)</h3>
+      <p class="hint">Opcional. Com a chave, a IA escreve textos sob medida para qualquer nicho e você pode pedir alterações em linguagem natural (“deixe mais luxuoso”, “adicione uma seção de planos”). Crie uma chave em <b>console.anthropic.com</b>.</p>
+      <label class="fld">Chave da API (Anthropic)<input type="password" name="apiKey" placeholder="sk-ant-..." autocomplete="off" spellcheck="false"></label>
+      <div class="row2">
+        <label class="fld">Modelo<select name="model"><option value="claude-opus-5-5">Claude Opus 5.5 (recomendado)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (mais barato)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (mais rápido)</option></select></label>
+        <label class="fld">Esforço<select name="effort"><option value="low">Baixo (rápido)</option><option value="medium" selected>Médio</option><option value="high">Alto (mais caprichado)</option></select></label>
+      </div>
+      <div class="row-btns"><button type="button" class="btn-s" id="btn-test-ai"><span data-icon="zap"></span>Testar conexão</button><span class="test-out" id="test-out"></span></div>
+      <p class="hint warn"><span data-icon="lock"></span>A chave fica salva apenas neste navegador e é enviada diretamente para a Anthropic. Não use em computadores compartilhados.</p>
+    </section>
+    <section>
+      <h3><span data-icon="image"></span>Imagens</h3>
+      <div class="radios" id="img-providers">
+        <label><input type="radio" name="imageProvider" value="curated" checked><span><b>Banco curado</b><small>Fotos profissionais gratuitas (Unsplash) por categoria. Sem chave.</small></span></label>
+        <label><input type="radio" name="imageProvider" value="unsplash"><span><b>Unsplash por palavra-chave</b><small>Busca a foto exata do nicho. Requer chave gratuita (unsplash.com/developers).</small></span></label>
+        <label><input type="radio" name="imageProvider" value="pexels"><span><b>Pexels por palavra-chave</b><small>Alternativa gratuita (pexels.com/api).</small></span></label>
+        <label><input type="radio" name="imageProvider" value="ai"><span><b>Imagens geradas por IA</b><small>Cria imagens sob medida via Pollinations (grátis, experimental, pode demorar).</small></span></label>
+        <label><input type="radio" name="imageProvider" value="none"><span><b>Sem fotos</b><small>Usa arte em degradê com as cores do site.</small></span></label>
+      </div>
+      <div class="row2">
+        <label class="fld">Chave Unsplash (Access Key)<input type="password" name="unsplashKey" autocomplete="off"></label>
+        <label class="fld">Chave Pexels<input type="password" name="pexelsKey" autocomplete="off"></label>
+      </div>
+    </section>
+    <footer><button class="btn-s" value="cancel">Cancelar</button><button class="btn-s primary" value="save" id="settings-save">Salvar</button></footer>
+  </form>
+</dialog>
+
+<dialog id="dlg-image" class="dlg">
+  <div class="dlg-in">
+    <header><h2>Trocar imagem</h2><button class="ib" data-close title="Fechar"><span data-icon="x"></span></button></header>
+    <div class="img-cur" id="img-cur"></div>
+    <div class="img-tabs">
+      <label class="btn-s"><span data-icon="upload"></span>Enviar do aparelho<input type="file" accept="image/*" id="img-file" hidden></label>
+      <button class="btn-s" id="img-remove"><span data-icon="trash"></span>Remover (usar degradê)</button>
+    </div>
+    <label class="fld">Colar link de uma imagem<div class="inline-in"><input id="img-url" placeholder="https://..."><button class="btn-s" id="img-url-ok">Usar</button></div></label>
+    <label class="fld">Buscar imagens <small id="img-src-note"></small><div class="inline-in"><input id="img-q" placeholder="Ex.: chalé na neve à noite"><button class="btn-s" id="img-q-ok"><span data-icon="sparkles"></span>Buscar</button></div></label>
+    <div class="img-cats" id="img-cats"></div>
+    <div class="img-grid" id="img-grid"></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-publish" class="dlg">
+  <div class="dlg-in">
+    <header><h2>Como publicar seu site</h2><button class="ib" data-close title="Fechar"><span data-icon="x"></span></button></header>
+    <ol class="pub">
+      <li><b>Baixe o arquivo</b> pelo botão “Baixar site (.html)”. Ele é completo: textos, estilos, efeitos e imagens enviadas.</li>
+      <li><b>Netlify Drop (mais fácil, grátis):</b> abra <b>app.netlify.com/drop</b>, renomeie o arquivo para <code>index.html</code>, coloque em uma pasta e arraste a pasta. Em segundos o site está no ar.</li>
+      <li><b>GitHub Pages:</b> crie um repositório, envie o arquivo como <code>index.html</code> e ative Pages em Settings → Pages.</li>
+      <li><b>Vercel / Cloudflare Pages:</b> importe a pasta com o <code>index.html</code> e publique.</li>
+      <li><b>Domínio próprio:</b> todos esses serviços permitem conectar um domínio (ex.: seunegocio.com.br).</li>
+    </ol>
+    <div class="row-btns"><button class="btn-s primary" id="pub-dl"><span data-icon="download"></span>Baixar agora</button></div>
+  </div>
+</dialog>
+
+<div class="overlay" id="gen-overlay" hidden>
+  <div class="ov-card">
+    <div class="ov-orb"><i></i><i></i><i></i></div>
+    <h3 id="ov-title">Forjando seu site…</h3>
+    <ul class="ov-steps" id="ov-steps"></ul>
+    <p class="ov-note" id="ov-note"></p>
+  </div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/styles.js"></script>
+<script src="js/images.js"></script>
+<script src="js/niches.js"></script>
+<script src="js/generator.js"></script>
+<script src="js/runtime.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,668 @@
+/* Forja — estúdio/editor: pré-visualização ao vivo + painel de edição + edição direta no site */
+(function () {
+  'use strict';
+  const F = (window.F = window.F || {});
+  const u = F.u;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const I = (n) => F.icon(n);
+  const esc = u.esc;
+
+  const E = { site: null, edit: false, device: 'desktop', hist: [], fut: [], openSid: null, tab: 'sections', lastKey: '', lastT: 0 };
+  F.editor = E;
+
+  const LBL = { eyebrow: 'Sobretítulo', title: 'Título', subtitle: 'Subtítulo', text: 'Texto', cta1: 'Botão principal', cta2: 'Botão secundário', hint: 'Dica de rolagem', label: 'Rótulo da seção', nav: 'Nome no menu', highlights: 'Destaques', items: 'Itens', icon: 'Ícone', value: 'Valor', suffix: 'Sufixo', scenes: 'Cenas', options: 'Opções', unit: 'O que se escolhe', numeric: 'Valores numéricos', features: 'Recursos', words: 'Palavras', caption: 'Legenda', name: 'Nome', desc: 'Descrição', price: 'Preço', plans: 'Planos', period: 'Período', highlight: 'Destacar este plano', steps: 'Etapas', role: 'Cargo / descrição', q: 'Pergunta', a: 'Resposta', button: 'Botão', hours: 'Horário', brand: 'Marca', cta: 'Botão do menu', image: 'Imagem' };
+  const ITEM = { items: 'Item', scenes: 'Cena', options: 'Opção', features: 'Recurso', plans: 'Plano', steps: 'Etapa' };
+  const LONG = ['text', 'subtitle', 'a', 'desc'];
+  const CAT = { hospitality: 'Hotelaria', ski: 'Neve & esqui', nature: 'Natureza', food: 'Comida', coffee: 'Café', drinks: 'Bebidas', health: 'Saúde', beauty: 'Beleza', barber: 'Barbearia', fitness: 'Fitness', yoga: 'Yoga', realestate: 'Imóveis', tower: 'Cidade & torres', construction: 'Construção', office: 'Escritório', law: 'Direito', finance: 'Finanças', tech: 'Tecnologia', product: 'Produtos', cosmetics: 'Cosméticos', fashion: 'Moda', creative: 'Arte & design', music: 'Música', education: 'Educação', events: 'Eventos', travel: 'Viagem', auto: 'Carros', pets: 'Pets', community: 'Comunidade', retail: 'Lojas', flowers: 'Flores', services: 'Serviços', agro: 'Campo', solar: 'Energia', gaming: 'Games', abstract: 'Abstrato', portraits: 'Pessoas' };
+  const VARIANTS = { hero: [['cinematic', 'Cinemático'], ['split', 'Dividido'], ['centered', 'Central'], ['product', 'Produto']], gallery: [['grid', 'Grade'], ['horizontal', 'Rolagem lateral']] };
+  const secName = (s) => (F.gen.SECTIONS[s.type] || { name: s.type === 'nav' ? 'Menu' : s.type === 'footer' ? 'Rodapé' : s.type }).name;
+  const secIcon = (s) => (F.gen.SECTIONS[s.type] || { icon: s.type === 'nav' ? 'menu' : 'layers' }).icon;
+  const sec = (sid) => E.site.sections.find((s) => s.id === sid);
+
+  // ---------------- histórico / salvar ----------------
+  function snap(key) {
+    const now = Date.now();
+    if (key && key === E.lastKey && now - E.lastT < 1200) {
+      E.lastT = now;
+      return;
+    }
+    E.lastKey = key || '';
+    E.lastT = now;
+    E.hist.push(JSON.stringify(E.site));
+    if (E.hist.length > 80) E.hist.shift();
+    E.fut = [];
+    updUndo();
+  }
+  function updUndo() {
+    $('#btn-undo').disabled = !E.hist.length;
+    $('#btn-redo').disabled = !E.fut.length;
+  }
+  function undo() {
+    if (!E.hist.length) return;
+    E.fut.push(JSON.stringify(E.site));
+    E.site = JSON.parse(E.hist.pop());
+    E.lastKey = '';
+    after(true);
+  }
+  function redo() {
+    if (!E.fut.length) return;
+    E.hist.push(JSON.stringify(E.site));
+    E.site = JSON.parse(E.fut.pop());
+    E.lastKey = '';
+    after(true);
+  }
+  const save = u.debounce(() => E.site && F.db.put(E.site).then(() => F.app && F.app.refreshCount()), 700);
+  const previewSoon = u.debounce(() => preview(), 260);
+  function after(panelToo) {
+    updUndo();
+    updTitle();
+    previewSoon();
+    if (panelToo) renderPanel();
+    save();
+  }
+  function change(fn, key, panelToo) {
+    snap(key);
+    fn();
+    after(panelToo);
+  }
+
+  // ---------------- pré-visualização ----------------
+  const frame = () => $('#preview');
+  function preview() {
+    if (!E.site) return;
+    const ifr = frame();
+    let y = 0;
+    try {
+      y = ifr.contentWindow ? ifr.contentWindow.scrollY : 0;
+    } catch (e) {}
+    E._restoreY = y;
+    ifr.srcdoc = F.render(E.site, { edit: E.edit, noPreloader: E._preShown });
+    E._preShown = true;
+  }
+  function onFrameLoad() {
+    const w = frame().contentWindow;
+    if (!w) return;
+    const y = E._restoreY || 0;
+    if (y) {
+      w.scrollTo(0, y);
+      setTimeout(() => w.scrollTo(0, y), 60);
+    }
+    post({ type: 'names', map: Object.fromEntries(E.site.sections.map((s) => [s.id, secName(s)])) });
+    if (E.openSid) post({ type: 'highlight', sid: E.openSid });
+  }
+  function post(m) {
+    try {
+      m.forja = 1;
+      frame().contentWindow.postMessage(m, '*');
+    } catch (e) {}
+  }
+  const DEV = { tablet: [820, 1180], mobile: [390, 844] };
+  function fit() {
+    const cv = $('#canvas'),
+      fr = $('#frame');
+    if (!cv || !E.site) return;
+    const cw = cv.clientWidth,
+      ch = cv.clientHeight;
+    fr.classList.toggle('dev', E.device !== 'desktop');
+    if (E.device === 'desktop') {
+      const W = cw < 1100 ? 1280 : cw;
+      const sc = Math.min(1, cw / W);
+      fr.style.width = W + 'px';
+      fr.style.height = ch / sc + 'px';
+      fr.style.transform = sc < 1 ? `scale(${sc})` : '';
+      fr.style.marginTop = '0';
+      fr.style.borderRadius = '0';
+    } else {
+      const [W, H] = DEV[E.device];
+      const avH = ch - 40,
+        avW = cw - 40;
+      const sc = Math.min(1, avW / W, avH / H);
+      fr.style.width = W + 'px';
+      fr.style.height = H + 'px';
+      fr.style.transform = sc < 1 ? `scale(${sc})` : '';
+      fr.style.borderRadius = '';
+    }
+  }
+
+  // ---------------- mensagens da pré-visualização ----------------
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || !m.forja || !E.site) return;
+    if (e.source !== frame().contentWindow) return;
+    if (m.type === 'text' || m.type === 'text-done') {
+      const s = sec(m.sid);
+      if (!s) return;
+      snap('t:' + m.sid + m.path);
+      let v = m.value;
+      if (/^items\.\d+\.text$/.test(m.path) && s.type === 'testimonials') v = v.replace(/^[“"]|[”"]$/g, '');
+      if (m.path === 'brand' && s.type === 'nav') E.site.meta.name = v;
+      u.setPath(s.data, m.path, v);
+      updUndo();
+      save();
+      if (m.type === 'text-done') {
+        updTitle();
+        const inp = $(`#panel-body [data-sid="${m.sid}"] [data-path="${m.path}"]`);
+        if (inp && inp !== document.activeElement) inp.value = v;
+      }
+    } else if (m.type === 'image') openImage(m.sid, m.path);
+    else if (m.type === 'select') {
+      if (!E.edit) return;
+      E.openSid = m.sid;
+      if (E.tab !== 'sections') setTab('sections');
+      else renderPanel();
+      post({ type: 'highlight', sid: m.sid });
+      const el = $(`#panel-body .sec-i[data-sid="${m.sid}"]`);
+      if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } else if (m.type === 'sec') secAction(m.sid, m.action);
+  });
+
+  function secAction(sid, a) {
+    const list = E.site.sections;
+    const i = list.findIndex((s) => s.id === sid);
+    if (i < 0) return;
+    const s = list[i];
+    if (a === 'edit') {
+      E.openSid = sid;
+      setTab('sections');
+      if (!E.edit) toggleEdit(true);
+      return;
+    }
+    if (['nav', 'footer'].includes(s.type) && a !== 'hide') return u.toast('O menu e o rodapé ficam sempre no lugar.', 'warn');
+    change(() => {
+      if (a === 'up' && i > 1) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+      if (a === 'down' && i < list.length - 2) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+      if (a === 'hide') s.hidden = !s.hidden;
+      if (a === 'dup') {
+        const c = u.clone(s);
+        c.id = u.uid('s');
+        list.splice(i + 1, 0, c);
+      }
+      if (a === 'del') {
+        list.splice(i, 1);
+        u.toast('Seção excluída — use Desfazer se precisar.');
+      }
+    }, '', true);
+  }
+
+  // ---------------- painel ----------------
+  function setTab(t) {
+    E.tab = t;
+    $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+    renderPanel();
+  }
+  function renderPanel() {
+    const b = $('#panel-body');
+    if (!b || !E.site) return;
+    const st = b.scrollTop;
+    b.innerHTML = { sections: panelSections, design: panelDesign, effects: panelEffects, biz: panelBiz, ai: panelAI }[E.tab]();
+    b.scrollTop = st;
+    if (E.tab === 'ai') bindAI();
+  }
+
+  function fieldHTML(key, val, path, parent) {
+    const lbl = LBL[key] || u.cap(key);
+    if (key === 'q' && parent && !('a' in parent)) return '';
+    if (key === 'image')
+      return `<div class="fld">${lbl}<div class="img-f"><span class="th" style="background-image:url('${esc(val || '')}')"></span><button type="button" class="btn-s" data-act="pick-image" data-path="${path}">${I('image')}Trocar</button></div></div>`;
+    if (key === 'icon')
+      return `<label class="fld">${lbl}<div class="ico-sel"><span class="pv">${I(val)}</span><select data-path="${path}">${F.iconNames.map((n) => `<option${n === val ? ' selected' : ''}>${n}</option>`).join('')}</select></div></label>`;
+    if (typeof val === 'boolean') return `<label class="tog" style="font-size:13px"><input type="checkbox" data-path="${path}" data-kind="bool"${val ? ' checked' : ''}><span></span>${lbl}</label>`;
+    if (typeof val === 'number') return `<label class="fld">${lbl}<input type="number" step="any" data-path="${path}" data-kind="num" value="${esc(val)}"></label>`;
+    if (Array.isArray(val)) {
+      const isObj = val.length && typeof val[0] === 'object';
+      const items = val
+        .map((it, i) => {
+          const p = path + '.' + i;
+          const acts = `<span class="acts"><button type="button" class="ib" data-act="up-item" data-path="${p}" title="Subir">${I('chevron-up')}</button><button type="button" class="ib" data-act="down-item" data-path="${p}" title="Descer">${I('chevron-down')}</button><button type="button" class="ib" data-act="del-item" data-path="${p}" title="Remover">${I('trash')}</button></span>`;
+          if (isObj) return `<div class="grp"><div class="grp-h"><span>${ITEM[key] || 'Item'} ${i + 1}</span>${acts}</div>${Object.keys(it).map((k) => fieldHTML(k, it[k], p + '.' + k, it)).join('')}</div>`;
+          return `<div class="grp" style="padding:6px 8px"><div class="grp-h"><input data-path="${p}" value="${esc(it)}" style="flex:1;background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:7px 9px;font-size:13px;color:var(--text)">${acts}</div></div>`;
+        })
+        .join('');
+      return `<div class="arr-h"><span>${lbl}</span></div>${items}<button type="button" class="add-i" data-act="add-item" data-path="${path}">${I('plus')}Adicionar</button>`;
+    }
+    if (val && typeof val === 'object') return Object.keys(val).map((k) => fieldHTML(k, val[k], path + '.' + k, val)).join('');
+    const long = LONG.includes(key) || String(val || '').length > 70;
+    return `<label class="fld">${lbl}${long ? `<textarea data-path="${path}" rows="3">${esc(val)}</textarea>` : `<input data-path="${path}" value="${esc(val)}">`}</label>`;
+  }
+
+  function panelSections() {
+    const items = E.site.sections
+      .map((s, i) => {
+        const open = E.openSid === s.id;
+        const fixed = ['nav', 'footer'].includes(s.type);
+        const vs = VARIANTS[s.type === 'gallery3d' ? 'x' : s.type];
+        const variant = vs ? `<div class="fld">Layout<div class="seg">${vs.map(([v, n]) => `<button type="button" data-act="variant" data-v="${v}" class="${(s.variant || vs[0][0]) === v ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '';
+        const fields = open ? `<div class="sec-f" data-sid="${s.id}">${variant}${Object.keys(s.data).map((k) => fieldHTML(k, s.data[k], k, s.data)).join('')}${fixed ? '' : `<div class="row2"><button type="button" class="btn-s" data-act="dup">${I('copy')}Duplicar</button><button type="button" class="btn-s danger" data-act="del">${I('trash')}Excluir</button></div>`}</div>` : '';
+        return `<div class="sec-i${open ? ' open' : ''}${s.hidden ? ' off' : ''}" data-sid="${s.id}"${fixed ? '' : ' draggable="true"'}><div class="sec-row"><span class="grip">${fixed ? '' : I('grip')}</span><button type="button" class="nm" data-act="open">${I(secIcon(s))}<span>${esc(secName(s))}</span></button>${fixed ? '' : `<button type="button" class="ib" data-act="up" title="Subir">${I('chevron-up')}</button><button type="button" class="ib" data-act="down" title="Descer">${I('chevron-down')}</button>`}<button type="button" class="ib" data-act="hide" title="${s.hidden ? 'Mostrar' : 'Ocultar'}">${I(s.hidden ? 'eye-off' : 'eye')}</button></div>${fields}</div>`;
+      })
+      .join('');
+    const lib = Object.entries(F.gen.SECTIONS)
+      .map(([k, v]) => `<button type="button" data-add="${k}">${I(v.icon)}${esc(v.name)}${v.adv ? '<em>PRO</em>' : ''}</button>`)
+      .join('');
+    return `<p class="hint">Clique numa seção para editar os campos, arraste para reordenar, ou clique direto no site para escrever.</p><div class="secs">${items}</div><div class="ph">Adicionar seção</div><div class="lib">${lib}</div>`;
+  }
+
+  function panelDesign() {
+    const t = E.site.theme,
+      S = F.styles.STYLES;
+    const styles = Object.entries(S)
+      .map(([k, v]) => `<button type="button" data-style="${k}" class="${t.style === k ? 'on' : ''}"><div class="mp" style="background:${v.palettes[0].bg};color:${v.palettes[0].text};font-family:'${v.fonts.display}'">Aa<span style="margin-left:auto;width:12px;height:12px;border-radius:50%;background:${v.palettes[0].accent}"></span></div><small>${esc(v.name)}</small></button>`)
+      .join('');
+    const pals = (S[t.style] || S.cinematico).palettes.map((p, i) => `<button type="button" data-pal="${i}" class="${t.palette === i ? 'on' : ''}" title="Paleta ${i + 1}">${[p.bg, p.surface, p.primary, p.accent, p.text].map((c) => `<i style="background:${c}"></i>`).join('')}</button>`).join('');
+    const C = t.colors;
+    const cl = [['bg', 'Fundo'], ['surface', 'Superfície'], ['text', 'Texto'], ['muted', 'Texto suave'], ['primary', 'Principal'], ['accent', 'Destaque'], ['border', 'Bordas']].map(([k, n]) => `<label>${n}<input type="color" data-color="${k}" value="${esc(C[k])}"></label>`).join('');
+    const fo = (list, cur) => (list.includes(cur) ? list : [cur].concat(list)).map((f) => `<option${f === cur ? ' selected' : ''}>${f}</option>`).join('');
+    const lv = Object.entries(F.gen.LEVELS).map(([k, v]) => `<button type="button" data-level="${k}" class="${E.site.meta.level === k ? 'on' : ''}">${v.name}</button>`).join('');
+    const filters = [['none', 'Natural'], ['saturate(.92) contrast(1.05)', 'Cinema'], ['saturate(1.05) sepia(.08)', 'Quente'], ['saturate(1.2)', 'Vibrante'], ['grayscale(1) contrast(1.05)', 'Preto e branco'], ['grayscale(.15) contrast(1.05)', 'Editorial']];
+    return `<div class="ph">Estilo</div><div class="mini-styles">${styles}</div>
+<div class="ph">Paleta do estilo</div><div class="pals">${pals}</div>
+<div class="ph">Cores</div><div class="cgrid">${cl}</div>
+<div class="ph">Tipografia</div><div class="row2"><label class="fld">Títulos<select data-font="display">${fo(F.styles.FONT_CHOICES.display, t.fonts.display)}</select></label><label class="fld">Textos<select data-font="body">${fo(F.styles.FONT_CHOICES.body, t.fonts.body)}</select></label></div>
+<label class="fld">Títulos em maiúsculas<div class="seg"><button type="button" data-case="none" class="${t.displayCase !== 'uppercase' ? 'on' : ''}">Normal</button><button type="button" data-case="uppercase" class="${t.displayCase === 'uppercase' ? 'on' : ''}">MAIÚSCULAS</button></div></label>
+<div class="ph">Formas</div><label class="fld">Botões<div class="seg">${[['pill', 'Pílula'], ['soft', 'Suave'], ['square', 'Reto']].map(([k, n]) => `<button type="button" data-btn="${k}" class="${t.button === k ? 'on' : ''}">${n}</button>`).join('')}</div></label>
+<label class="range">Arredondamento dos cartões: <b>${t.radius}px</b><input type="range" min="0" max="28" step="1" data-num="radius" value="${Math.min(28, t.radius)}"></label>
+<div class="ph">Fotos</div><label class="range">Escurecer fotos: <b>${Math.round(t.overlay * 100)}%</b><input type="range" min="0" max="0.85" step="0.05" data-num="overlay" value="${t.overlay}"></label>
+<label class="fld">Filtro<select data-filter>${filters.map(([v, n]) => `<option value="${v}"${t.imgFilter === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+<div class="ph">Nível do site</div><div class="seg">${lv}</div><p class="hint">Mudar o nível refaz a estrutura (seções e efeitos) mantendo estilo e dados do negócio.</p>
+<div class="ph">CSS personalizado (avançado)</div><label class="fld"><textarea data-css rows="4" placeholder=".hero .h1{letter-spacing:-.06em}">${esc(E.site.customCss || '')}</textarea></label>`;
+  }
+
+  function panelEffects() {
+    const fx = E.site.effects;
+    return `<p class="hint">Liga e desliga os efeitos inspirados nas referências. Alguns aparecem só no computador (cursor, botões magnéticos, cartões 3D).</p><div class="fxl">${Object.entries(F.gen.EFFECTS)
+      .map(([k, v]) => `<label><div>${esc(v.name)}<small>${esc(v.desc)}</small></div><span class="tog"><input type="checkbox" data-fx="${k}"${fx[k] ? ' checked' : ''}><span></span></span></label>`)
+      .join('')}</div>`;
+  }
+
+  function panelBiz() {
+    const m = E.site.meta;
+    const f = (k, n, ph, type) => `<label class="fld">${n}<input data-meta="${k}" value="${esc(m[k] || '')}" placeholder="${esc(ph || '')}"${type ? ` type="${type}"` : ''}></label>`;
+    return `<p class="hint">Esses dados alimentam os botões de WhatsApp, o formulário, o mapa e o rodapé.</p>${f('name', 'Nome do negócio')}${f('nicheLabel', 'Nicho (como aparece no site)')}${f('city', 'Cidade / região')}${f('whatsapp', 'WhatsApp', '(11) 99999-8888 ou +351 …')}${f('phone', 'Telefone')}${f('email', 'E-mail', '', 'email')}${f('instagram', 'Instagram', 'seuperfil')}${f('address', 'Endereço (mostra o mapa)')}`;
+  }
+
+  function panelAI() {
+    const has = F.ai.hasKey();
+    const chips = ['Deixe mais luxuoso e sofisticado', 'Textos mais curtos e diretos', 'Tom jovem e descontraído', 'Foco em vendas e urgência', 'Traduza o site para inglês', 'Adicione uma seção de planos', 'Mude a paleta para tons de verde', 'Fotos mais escuras e cinematográficas'];
+    const off = `<div class="ph">Ações rápidas (sem IA)</div><div class="row2"><button type="button" class="btn-s" data-vary="texts">${I('edit')}Outros textos</button><button type="button" class="btn-s" data-vary="images">${I('image')}Outras imagens</button><button type="button" class="btn-s" data-vary="palette">${I('palette')}Outra paleta</button><button type="button" class="btn-s" data-vary="style">${I('layers')}Outro estilo</button></div>`;
+    if (!has) return `<p class="hint">Com a IA você descreve a mudança e ela reescreve o site: “deixe mais luxuoso”, “troque para tons de azul”, “adicione planos”, “traduza para espanhol”…</p><button type="button" class="btn-s primary btn-wide" data-open="settings">${I('key')}Configurar chave da Claude</button>${off}`;
+    return `<div class="ai-box"><label class="fld">O que você quer mudar?<textarea id="ai-instr" placeholder="Ex.: Quero um tom mais exclusivo, foco em casais, e uma seção de planos com 3 opções."></textarea></label></div><div class="qchips">${chips.map((c) => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div><button type="button" class="btn-gen btn-wide" id="ai-run" style="justify-content:center">${I('wand')}Aplicar com IA</button><div class="ai-log" id="ai-log"></div>${off}`;
+  }
+
+  function bindAI() {
+    const run = $('#ai-run');
+    if (!run) return;
+    $$('[data-chip]').forEach((b) => b.addEventListener('click', () => ($('#ai-instr').value = b.dataset.chip)));
+    run.addEventListener('click', async () => {
+      const instr = $('#ai-instr').value.trim();
+      if (!instr) return u.toast('Descreva o que você quer mudar.', 'warn');
+      const log = $('#ai-log');
+      log.classList.add('on');
+      log.textContent = 'Pensando na melhor forma de aplicar…';
+      run.disabled = true;
+      const before = JSON.stringify(E.site);
+      try {
+        const work = JSON.parse(before);
+        await F.ai.editSite(work, instr, (n) => (log.textContent = `Reescrevendo o site… ${n.toLocaleString('pt-BR')} caracteres`));
+        log.textContent = 'Buscando imagens…';
+        await F.gen.fillImages(work, { seed: Date.now() });
+        E.hist.push(before);
+        E.fut = [];
+        E.site = work;
+        log.textContent = 'Pronto! Use Desfazer se não gostar.';
+        after(false);
+        u.toast('Alterações aplicadas pela IA ✨');
+      } catch (e) {
+        log.textContent = 'Erro: ' + e.message;
+        u.toast(e.message, 'err', 5000);
+      } finally {
+        run.disabled = false;
+      }
+    });
+  }
+
+  // ---------------- eventos do painel ----------------
+  function bindPanel() {
+    const b = $('#panel-body');
+    b.addEventListener('input', (e) => {
+      const el = e.target;
+      const f = el.closest('.sec-f');
+      if (f && el.dataset.path) {
+        const s = sec(f.dataset.sid);
+        let v = el.value;
+        if (el.dataset.kind === 'num') v = parseFloat(v) || 0;
+        if (el.dataset.kind === 'bool') v = el.checked;
+        snap('f:' + s.id + el.dataset.path);
+        u.setPath(s.data, el.dataset.path, v);
+        if (s.type === 'nav' && el.dataset.path === 'brand') E.site.meta.name = v;
+        if (el.tagName === 'SELECT' && el.closest('.ico-sel')) el.previousElementSibling.innerHTML = I(v);
+        return after(false);
+      }
+      if (el.dataset.color) {
+        snap('c:' + el.dataset.color);
+        E.site.theme.colors[el.dataset.color] = el.value;
+        return after(false);
+      }
+      if (el.dataset.num) {
+        snap('n:' + el.dataset.num);
+        E.site.theme[el.dataset.num] = parseFloat(el.value);
+        const lb = el.parentElement.querySelector('b');
+        if (lb) lb.textContent = el.dataset.num === 'overlay' ? Math.round(el.value * 100) + '%' : el.value + 'px';
+        return after(false);
+      }
+      if (el.dataset.meta) {
+        snap('m:' + el.dataset.meta);
+        const k = el.dataset.meta,
+          old = E.site.meta[k];
+        E.site.meta[k] = k === 'instagram' ? el.value.replace(/^@/, '') : el.value;
+        if (k === 'name') {
+          const nav = E.site.sections.find((s) => s.type === 'nav');
+          if (nav && (nav.data.brand === old || !nav.data.brand)) nav.data.brand = el.value;
+        }
+        return after(false);
+      }
+      if (el.hasAttribute('data-css')) {
+        snap('css');
+        E.site.customCss = el.value;
+        return after(false);
+      }
+    });
+    b.addEventListener('change', (e) => {
+      const el = e.target;
+      if (el.dataset.fx) change(() => (E.site.effects[el.dataset.fx] = el.checked));
+      if (el.dataset.font) change(() => (E.site.theme.fonts[el.dataset.font] = el.value));
+      if (el.hasAttribute('data-filter')) change(() => (E.site.theme.imgFilter = el.value));
+      if (el.closest('.sec-f') && el.tagName === 'SELECT') save();
+    });
+    b.addEventListener('click', (e) => {
+      const t = e.target.closest('button,[data-act]');
+      if (!t) return;
+      const item = t.closest('.sec-i');
+      const sid = item && item.dataset.sid;
+      const act = t.dataset.act;
+      if (t.dataset.open === 'settings') return F.app.openSettings();
+      if (t.dataset.vary) return F.app.vary(t.dataset.vary);
+      if (t.dataset.add) return addSection(t.dataset.add);
+      if (t.dataset.style) return applyStyle(t.dataset.style);
+      if (t.dataset.pal != null) return change(() => Object.assign(E.site.theme, { palette: +t.dataset.pal, colors: Object.assign({}, F.styles.STYLES[E.site.theme.style].palettes[+t.dataset.pal]) }), '', true);
+      if (t.dataset.btn) return change(() => (E.site.theme.button = t.dataset.btn), '', true);
+      if (t.dataset.case) return change(() => (E.site.theme.displayCase = t.dataset.case), '', true);
+      if (t.dataset.level) return changeLevel(t.dataset.level);
+      if (!sid) return;
+      const s = sec(sid);
+      if (act === 'open') {
+        E.openSid = E.openSid === sid ? null : sid;
+        renderPanel();
+        if (E.openSid) {
+          post({ type: 'scrollTo', sid });
+          post({ type: 'highlight', sid });
+        }
+        return;
+      }
+      if (['up', 'down', 'hide', 'dup', 'del'].includes(act)) return secAction(sid, act);
+      if (act === 'variant') return change(() => (s.variant = t.dataset.v), '', true);
+      const p = t.dataset.path;
+      if (act === 'pick-image') return openImage(sid, p);
+      if (['add-item', 'del-item', 'up-item', 'down-item'].includes(act)) {
+        change(() => {
+          if (act === 'add-item') {
+            const arr = u.getPath(s.data, p);
+            const last = arr[arr.length - 1];
+            const blank = (v) => (Array.isArray(v) ? [] : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'icon' ? x : typeof x === 'number' ? 0 : typeof x === 'boolean' ? false : Array.isArray(x) ? [] : k === 'q' ? x : typeof x === 'string' ? (k === 'image' ? '' : 'Novo') : blank(x)])) : 'Novo');
+            arr.push(last != null ? blank(last) : 'Novo');
+          } else {
+            const parts = p.split('.');
+            const idx = +parts.pop();
+            const arr = u.getPath(s.data, parts.join('.'));
+            if (act === 'del-item') arr.splice(idx, 1);
+            if (act === 'up-item' && idx > 0) [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+            if (act === 'down-item' && idx < arr.length - 1) [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
+          }
+        }, '', true);
+      }
+    });
+    // arrastar para reordenar
+    let dragId = null;
+    b.addEventListener('dragstart', (e) => {
+      const it = e.target.closest('.sec-i[draggable]');
+      if (!it) return;
+      dragId = it.dataset.sid;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', dragId);
+    });
+    b.addEventListener('dragover', (e) => {
+      const it = e.target.closest('.sec-i[draggable]');
+      if (!it || !dragId) return;
+      e.preventDefault();
+      $$('.sec-i.drag-over', b).forEach((x) => x.classList.remove('drag-over'));
+      it.classList.add('drag-over');
+    });
+    b.addEventListener('drop', (e) => {
+      const it = e.target.closest('.sec-i[draggable]');
+      if (!it || !dragId) return;
+      e.preventDefault();
+      const to = it.dataset.sid;
+      const from = dragId;
+      dragId = null;
+      if (from === to) return renderPanel();
+      change(() => {
+        const L = E.site.sections;
+        const a = L.findIndex((s) => s.id === from);
+        const [m] = L.splice(a, 1);
+        const bI = L.findIndex((s) => s.id === to);
+        L.splice(bI, 0, m);
+      }, '', true);
+    });
+    b.addEventListener('dragend', () => {
+      dragId = null;
+      $$('.sec-i.drag-over', b).forEach((x) => x.classList.remove('drag-over'));
+    });
+  }
+
+  function addSection(type) {
+    const s = F.gen.newSection(E.site, type);
+    if (type === 'hero') s.variant = F.styles.STYLES[E.site.theme.style].heroVariant;
+    change(() => {
+      const L = E.site.sections;
+      let at = L.findIndex((x) => x.id === E.openSid);
+      if (at < 0 || type === 'hero') at = type === 'hero' ? 0 : L.findIndex((x) => x.type === 'contact') - 1;
+      if (at < 0) at = L.length - 2;
+      L.splice(at + 1, 0, s);
+      E.openSid = s.id;
+    }, '', true);
+    F.gen.fillImages(E.site, { seed: Date.now() }).then(() => {
+      previewSoon();
+      renderPanel();
+      save();
+      setTimeout(() => post({ type: 'scrollTo', sid: s.id }), 700);
+    });
+    u.toast(`Seção “${secName(s)}” adicionada.`);
+  }
+
+  function applyStyle(id) {
+    const S = F.styles.STYLES;
+    change(() => {
+      const prev = E.site.theme.style;
+      E.site.theme = F.styles.themeFromStyle(id, 0);
+      const hero = E.site.sections.find((s) => s.type === 'hero');
+      if (hero && (!hero.variant || hero.variant === S[prev].heroVariant)) hero.variant = S[id].heroVariant;
+      if (E.site.meta.level === 'avancado') Object.keys(F.gen.EFFECTS).forEach((k) => ['grain', 'particles', 'colorShift'].includes(k) && (E.site.effects[k] = F.gen.styleFx(id).includes(k)));
+    }, '', true);
+  }
+
+  async function changeLevel(level) {
+    if (level === E.site.meta.level) return;
+    if (!confirm('Mudar o nível refaz as seções do site (os textos editados serão substituídos). Continuar?')) return;
+    const m = E.site.meta;
+    const fresh = await F.gen.generate({ niche: m.niche, level, style: E.site.theme.style, name: m.name, city: m.city, whatsapp: m.whatsapp, phone: m.phone, email: m.email, instagram: m.instagram, address: m.address, seed: E.site.seed });
+    change(() => {
+      const theme = E.site.theme;
+      fresh.id = E.site.id;
+      fresh.createdAt = E.site.createdAt;
+      fresh.theme = theme;
+      fresh.customCss = E.site.customCss;
+      E.site = fresh;
+      E.openSid = null;
+    }, '', true);
+    u.toast('Nível alterado para ' + F.gen.LEVELS[level].name + '.');
+  }
+
+  // ---------------- diálogo de imagem ----------------
+  let imgTarget = null;
+  function openImage(sid, path) {
+    const s = sec(sid);
+    if (!s) return;
+    imgTarget = { sid, path };
+    const cur = u.getPath(s.data, path) || '';
+    const qPath = path.replace(/image$/, 'q');
+    const q = u.getPath(s.data, qPath) || E.site.meta.q || '';
+    const d = $('#dlg-image');
+    $('#img-cur').style.backgroundImage = cur ? `url('${cur}')` : 'linear-gradient(135deg,#a78bfa,#22d3ee)';
+    $('#img-url').value = /^data:/.test(cur) ? '' : cur;
+    $('#img-q').value = q;
+    const st = u.store.get('settings', {}) || {};
+    const prov = st.imageProvider || 'curated';
+    $('#img-src-note').textContent = prov === 'unsplash' && st.unsplashKey ? '(Unsplash)' : prov === 'pexels' && st.pexelsKey ? '(Pexels)' : prov === 'ai' ? '(geradas por IA)' : '(banco curado — configure Unsplash/Pexels para busca exata)';
+    const sets = E.site.meta.imageSets || ['abstract'];
+    const cats = sets.concat(Object.keys(F.images.LIB).filter((k) => !sets.includes(k)));
+    $('#img-cats').innerHTML = cats.map((k, i) => `<button type="button" data-cat="${k}" class="${i === 0 ? 'on' : ''}">${CAT[k] || k}</button>`).join('');
+    showCat(cats[0]);
+    d.showModal();
+  }
+  function showCat(k) {
+    $$('#img-cats button').forEach((b) => b.classList.toggle('on', b.dataset.cat === k));
+    showGrid((F.images.LIB[k] || []).map((id) => F.images.unsplash(id, 1600)));
+  }
+  function showGrid(urls) {
+    $('#img-grid').innerHTML = urls.length ? urls.map((url) => `<button type="button" data-url="${esc(url)}" style="background-image:url('${esc(url.replace(/w=\d+/, 'w=400'))}')"></button>`).join('') : '<p class="hint">Nada encontrado. Tente outras palavras.</p>';
+  }
+  function setImage(url) {
+    if (!imgTarget) return;
+    const s = sec(imgTarget.sid);
+    change(() => u.setPath(s.data, imgTarget.path, url), '', true);
+    $('#dlg-image').close();
+  }
+  function bindImageDlg() {
+    const d = $('#dlg-image');
+    d.addEventListener('click', (e) => {
+      if (e.target === d || e.target.closest('[data-close]')) return d.close();
+      const cat = e.target.closest('[data-cat]');
+      if (cat) return showCat(cat.dataset.cat);
+      const g = e.target.closest('[data-url]');
+      if (g) return setImage(g.dataset.url);
+    });
+    $('#img-remove').addEventListener('click', () => setImage(''));
+    $('#img-url-ok').addEventListener('click', () => {
+      const v = $('#img-url').value.trim();
+      if (!/^(https?:|data:image)/.test(v)) return u.toast('Cole um link começando com https://', 'warn');
+      setImage(v);
+    });
+    $('#img-q-ok').addEventListener('click', async () => {
+      const q = $('#img-q').value.trim();
+      if (!q) return;
+      const st = u.store.get('settings', {}) || {};
+      if (st.imageProvider === 'ai') return showGrid([1, 2, 3, 4, 5, 6].map((i) => F.images.pollinations(q + ', ' + (E.site.meta.tone || 'cinematic professional photography'), q + i)));
+      const found = await F.images.searchOnline(q, 18);
+      if (found.length) return showGrid(found);
+      // sem chave: procura categoria pelo nome
+      const nq = u.norm(q);
+      const det = F.niches.detect(q);
+      const cats = Object.keys(CAT).filter((k) => nq.includes(u.norm(CAT[k]).split(' ')[0]) || nq.includes(k));
+      const sets = cats.length ? cats : det.known ? F.niches.packFor(det).images : [];
+      if (sets.length) {
+        showGrid(F.images.pool(sets).map((id) => F.images.unsplash(id, 1600)));
+        u.toast('Mostrando o banco curado. Para busca exata, configure Unsplash ou Pexels.', 'ok', 3500);
+      } else showGrid([]);
+    });
+    $('#img-file').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 1800,
+            sc = Math.min(1, max / Math.max(img.width, img.height));
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * sc);
+          cv.height = Math.round(img.height * sc);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          setImage(cv.toDataURL('image/jpeg', 0.84));
+          e.target.value = '';
+        };
+        img.onerror = () => u.toast('Não consegui ler essa imagem.', 'err');
+        img.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    });
+  }
+
+  // ---------------- controles do estúdio ----------------
+  function toggleEdit(on) {
+    E.edit = on == null ? !E.edit : on;
+    $('#view-studio').classList.toggle('editing', E.edit);
+    const b = $('#btn-edit');
+    b.classList.toggle('on', E.edit);
+    b.querySelector('span:last-child').textContent = E.edit ? 'Concluir edição' : 'Editar site';
+    b.firstElementChild.outerHTML = `<span>${I(E.edit ? 'check' : 'edit')}</span>`;
+    if (E.edit) renderPanel();
+    setTimeout(fit, 420);
+    preview();
+  }
+  function updTitle() {
+    if (!E.site) return;
+    $('#st-name').textContent = E.site.meta.name;
+    $('#st-meta').textContent = `${E.site.meta.nicheLabel} · ${F.gen.LEVELS[E.site.meta.level].name} · ${(F.styles.STYLES[E.site.theme.style] || {}).name || ''}`;
+  }
+
+  function open(site, opts = {}) {
+    E.site = site;
+    E.hist = [];
+    E.fut = [];
+    E.openSid = null;
+    E.tab = 'sections';
+    E._preShown = false;
+    E.device = window.innerWidth < 700 ? 'mobile' : E.device;
+    $$('[data-device]').forEach((x) => x.classList.toggle('on', x.dataset.device === E.device));
+    $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === 'sections'));
+    updUndo();
+    updTitle();
+    toggleEdit(!!opts.edit);
+    requestAnimationFrame(fit);
+  }
+
+  function init() {
+    frame().addEventListener('load', onFrameLoad);
+    $('#btn-edit').addEventListener('click', () => toggleEdit());
+    $('#panel-close').addEventListener('click', () => toggleEdit(false));
+    $('#btn-undo').addEventListener('click', undo);
+    $('#btn-redo').addEventListener('click', redo);
+    $$('[data-device]').forEach((b) =>
+      b.addEventListener('click', () => {
+        E.device = b.dataset.device;
+        $$('[data-device]').forEach((x) => x.classList.toggle('on', x === b));
+        fit();
+      })
+    );
+    $$('.tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    window.addEventListener('resize', u.debounce(fit, 120));
+    document.addEventListener('keydown', (e) => {
+      if (!$('#view-studio').classList.contains('on')) return;
+      const inField = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
+      if (inField) return;
+      const k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === 'z') {
+        e.preventDefault();
+        e.shiftKey ? redo() : undo();
+      }
+      if ((e.ctrlKey || e.metaKey) && k === 'y') {
+        e.preventDefault();
+        redo();
+      }
+    });
+    bindPanel();
+    bindImageDlg();
+  }
+
+  Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage });
+})();

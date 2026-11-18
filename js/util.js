@@ -1,0 +1,189 @@
+/* Forja — utilitários compartilhados (sem dependências, funciona via file://) */
+(function () {
+  'use strict';
+  const F = (window.F = window.F || {});
+
+  const esc = (s) =>
+    String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const uid = (p = 's') => p + Math.random().toString(36).slice(2, 9);
+
+  // remove acentos e normaliza para comparação
+  const norm = (s) =>
+    String(s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9 ]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+  const titleCase = (s) =>
+    String(s || '')
+      .split(' ')
+      .map((w) => (w.length > 2 ? cap(w) : w))
+      .join(' ');
+
+  // gerador pseudo-aleatório com semente (variações reproduzíveis)
+  function rng(seed) {
+    let a = typeof seed === 'number' ? seed : hash(String(seed));
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  const pick = (r, arr) => arr[Math.floor(r() * arr.length) % arr.length];
+  function shuffle(r, arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // substitui {chaves} em textos e objetos recursivamente
+  function fill(v, ctx) {
+    if (typeof v === 'string') return v.replace(/\{(\w+)\}/g, (m, k) => (ctx[k] != null ? ctx[k] : m));
+    if (Array.isArray(v)) return v.map((x) => fill(x, ctx));
+    if (v && typeof v === 'object') {
+      const o = {};
+      for (const k in v) o[k] = fill(v[k], ctx);
+      return o;
+    }
+    return v;
+  }
+
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+
+  function debounce(fn, ms) {
+    let t;
+    return function (...a) {
+      clearTimeout(t);
+      t = setTimeout(() => fn.apply(this, a), ms);
+    };
+  }
+
+  // get/set por caminho "items.2.title"
+  function getPath(obj, path) {
+    return String(path)
+      .split('.')
+      .reduce((o, k) => (o == null ? undefined : o[k]), obj);
+  }
+  function setPath(obj, path, val) {
+    const ks = String(path).split('.');
+    let o = obj;
+    for (let i = 0; i < ks.length - 1; i++) {
+      if (o[ks[i]] == null) o[ks[i]] = /^\d+$/.test(ks[i + 1]) ? [] : {};
+      o = o[ks[i]];
+    }
+    o[ks[ks.length - 1]] = val;
+  }
+
+  // armazenamento local seguro (pode falhar em modo privado)
+  const store = {
+    get(k, d) {
+      try {
+        const v = localStorage.getItem('forja:' + k);
+        return v == null ? d : JSON.parse(v);
+      } catch (e) {
+        return d;
+      }
+    },
+    set(k, v) {
+      try {
+        localStorage.setItem('forja:' + k, JSON.stringify(v));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+    del(k) {
+      try {
+        localStorage.removeItem('forja:' + k);
+      } catch (e) {}
+    },
+  };
+
+  // cores
+  function hexToRgb(h) {
+    h = String(h || '#000').replace('#', '');
+    if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+    const n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    return '#' + [r, g, b].map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
+  }
+  function mix(a, b, t) {
+    const A = hexToRgb(a),
+      B = hexToRgb(b);
+    return rgbToHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+  }
+  function luminance(h) {
+    const c = hexToRgb(h).map((v) => {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  const isDark = (h) => luminance(h) < 0.25;
+  const rgba = (h, a) => {
+    const c = hexToRgb(h);
+    return `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  };
+  // cor legível sobre um fundo
+  const onColor = (h) => (luminance(h) > 0.45 ? '#0b0b0f' : '#ffffff');
+
+  function download(filename, text, type = 'text/html') {
+    const blob = new Blob([text], { type: type + ';charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 500);
+  }
+
+  const slug = (s) => norm(s).replace(/ /g, '-').slice(0, 48) || 'site';
+
+  function toast(msg, kind = 'ok', ms = 2600) {
+    let wrap = document.getElementById('toasts');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'toasts';
+      document.body.appendChild(wrap);
+    }
+    const el = document.createElement('div');
+    el.className = 'toast toast-' + kind;
+    el.textContent = msg;
+    wrap.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('in'));
+    setTimeout(() => {
+      el.classList.remove('in');
+      setTimeout(() => el.remove(), 400);
+    }, ms);
+  }
+
+  F.u = { esc, uid, norm, cap, titleCase, rng, hash, pick, shuffle, fill, clone, debounce, getPath, setPath, store, hexToRgb, rgbToHex, mix, luminance, isDark, rgba, onColor, download, slug, toast };
+})();

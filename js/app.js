@@ -1,0 +1,465 @@
+/* Forja — aplicação: assistente de criação, geração, meus sites, configurações e exportação */
+(function () {
+  'use strict';
+  const F = (window.F = window.F || {});
+  const u = F.u;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const I = (n) => F.icon(n);
+  const esc = u.esc;
+  const E = F.editor;
+
+  const state = { level: 'avancado', style: 'auto' };
+
+  function icons(root = document) {
+    $$('[data-icon]', root).forEach((el) => {
+      el.innerHTML = I(el.dataset.icon);
+      el.removeAttribute('data-icon');
+    });
+  }
+
+  // ---------------- navegação ----------------
+  function go(view) {
+    $$('.view').forEach((v) => v.classList.toggle('on', v.id === 'view-' + view));
+    $$('.top-nav [data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === view || (view === 'studio' && b.dataset.go === 'create' && false)));
+    document.body.dataset.view = view;
+    if (view === 'sites') renderSites();
+    if (view === 'studio') requestAnimationFrame(() => E.fit());
+    if (view !== 'studio') window.scrollTo(0, 0);
+    history.replaceState(null, '', view === 'create' ? '#criar' : view === 'sites' ? '#meus-sites' : '#estudio');
+  }
+
+  // ---------------- assistente ----------------
+  function renderLevels() {
+    const meter = { basico: 1, intermediario: 2, avancado: 3, personalizado: 4 };
+    $('#levels').innerHTML = Object.entries(F.gen.LEVELS)
+      .map(([k, v]) => `<button type="button" class="lv${state.level === k ? ' on' : ''}" data-level="${k}"><span class="tag">${esc(v.tag)}</span><b>${esc(v.name)}</b><div class="meter">${[1, 2, 3, 4].map((i) => `<i class="${i <= meter[k] ? 'f' : ''}"></i>`).join('')}</div><p>${esc(v.desc)}</p><ul>${v.features.map((f) => `<li>${I('check')}${esc(f)}</li>`).join('')}</ul></button>`)
+      .join('');
+    $('#st-custom').hidden = state.level !== 'personalizado';
+  }
+  function renderStyles() {
+    const S = F.styles.STYLES;
+    const det = F.niches.detect($('#in-niche').value);
+    const sug = det.label ? F.niches.packFor(det).style : null;
+    const auto = `<button type="button" class="sty auto${state.style === 'auto' ? ' on' : ''}" data-style="auto"><div class="sty-prev"><span class="aa">Auto</span></div><div class="sty-info"><b>Automático</b><small>${sug ? 'Sugestão: ' + esc(S[sug].name) : 'O ideal para o nicho'}</small></div></button>`;
+    $('#styles').innerHTML =
+      auto +
+      Object.entries(S)
+        .map(([k, v]) => {
+          const p = v.palettes[0];
+          return `<button type="button" class="sty${state.style === k ? ' on' : ''}" data-style="${k}" title="${esc(v.desc)}"><div class="sty-prev" style="background:radial-gradient(90% 120% at 90% 0%,${p.primary}55,transparent 60%),${p.bg};color:${p.text}"><span class="bar" style="background:${p.accent}"></span><span class="sw">${[p.primary, p.accent, p.surface].map((c) => `<i style="background:${c}"></i>`).join('')}</span><span class="aa" style="font-family:'${v.fonts.display}';text-transform:${v.displayCase};font-weight:${v.displayWeight}">Aa</span></div><div class="sty-info"><b>${esc(v.name)}${sug === k ? ' ✦' : ''}</b><small>${esc(v.desc)}</small></div></button>`;
+        })
+        .join('');
+  }
+  function renderCustom() {
+    const skip = ['hero', 'contact'];
+    const defaults = F.gen.LEVELS.avancado.sections.filter((s) => !s.startsWith('$'));
+    $('#custom-sections').innerHTML = Object.entries(F.gen.SECTIONS)
+      .filter(([k]) => !skip.includes(k))
+      .map(([k, v]) => `<label class="ck"><input type="checkbox" name="cs" value="${k}"${defaults.includes(k) ? ' checked' : ''}><span>${esc(v.name)}</span></label>`)
+      .join('');
+    const fxDef = ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'whatsappFloat', 'tilt', 'magnetic'];
+    $('#custom-effects').innerHTML = Object.entries(F.gen.EFFECTS)
+      .map(([k, v]) => `<label class="ck"><input type="checkbox" name="cf" value="${k}"${fxDef.includes(k) ? ' checked' : ''}><span>${esc(v.name)}<small>${esc(v.desc)}</small></span></label>`)
+      .join('');
+    const opt = (l, sel) => `<option value="">Do estilo</option>` + l.map((f) => `<option${f === sel ? ' selected' : ''}>${f}</option>`).join('');
+    $('#custom-fd').innerHTML = opt(F.styles.FONT_CHOICES.display);
+    $('#custom-fb').innerHTML = opt(F.styles.FONT_CHOICES.body);
+  }
+
+  function renderChips() {
+    $('#niche-chips').innerHTML = F.niches.POPULAR.map((n) => `<button type="button" data-niche="${esc(n)}">${esc(n)}</button>`).join('');
+  }
+
+  function onNiche() {
+    const v = $('#in-niche').value.trim();
+    const det = F.niches.detect(v);
+    const el = $('#niche-detect');
+    if (!v) el.innerHTML = '';
+    else if (det.known) {
+      const pack = F.niches.packFor(det);
+      el.innerHTML = `<span class="pill">${I('check')}Reconhecido</span> Base: <b>${esc(det.niche ? det.niche.label : pack.archetypeLabel)}</b> · estilo sugerido <b>${esc(F.styles.STYLES[pack.style].name)}</b>`;
+    } else el.innerHTML = `<span class="pill new">${I('sparkles')}Nicho novo</span> Vamos adaptar textos e estrutura para “<b>${esc(v)}</b>”. ${F.ai.hasKey() ? 'Com IA ligada, tudo fica 100% sob medida.' : 'Dica: ative a IA para textos 100% sob medida.'}`;
+    // sugestões
+    const box = $('#niche-suggest');
+    const nv = u.norm(v);
+    const list = nv.length < 2 ? [] : F.niches.LIST.filter((n) => n._kw.some((k) => k.includes(nv) || nv.includes(k))).slice(0, 7);
+    box.innerHTML = list.map((n, i) => `<button type="button" data-niche="${esc(n.label)}" class="${i === 0 ? '' : ''}">${esc(n.label)}<small>${esc(F.niches.ARCH[n.a].label)}</small></button>`).join('');
+    box.classList.toggle('on', list.length > 0 && document.activeElement === $('#in-niche') && !(list.length === 1 && u.norm(list[0].label) === nv));
+    if (state.style === 'auto') renderStyles();
+    summary();
+  }
+
+  function summary() {
+    const v = $('#in-niche').value.trim();
+    const lv = F.gen.LEVELS[state.level].name;
+    const st = state.style === 'auto' ? 'estilo automático' : F.styles.STYLES[state.style].name;
+    const ai = $('#use-ai').checked ? ' · com IA' : '';
+    $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · nível ${esc(lv)} · ${esc(st)}${ai}` : 'Escolha um nicho para começar';
+  }
+
+  function updAIStatus() {
+    const has = F.ai.hasKey();
+    const cb = $('#use-ai');
+    cb.disabled = !has;
+    if (!has) cb.checked = false;
+    else if (u.store.get('useAi', true)) cb.checked = true;
+    $('#ai-status').innerHTML = has ? `IA pronta (${esc((u.store.get('settings', {}) || {}).model || 'claude-opus-5-5')}). Os textos serão escritos sob medida para o nicho, em qualquer idioma.` : 'Opcional. Com a sua chave da Claude (Anthropic), cada texto é escrito sob medida para o nicho — em qualquer idioma.';
+    summary();
+  }
+
+  function readForm() {
+    const f = $('#wizard');
+    const fd = new FormData(f);
+    const input = {};
+    ['niche', 'name', 'tagline', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address', 'description', 'lang'].forEach((k) => (input[k] = (fd.get(k) || '').toString().trim()));
+    input.level = state.level;
+    input.style = state.style;
+    if (state.level === 'personalizado') {
+      input.custom = {
+        sections: fd.getAll('cs'),
+        effects: Object.fromEntries(Object.keys(F.gen.EFFECTS).map((k) => [k, fd.getAll('cf').includes(k)])),
+        fontDisplay: $('#custom-fd').value || null,
+        fontBody: $('#custom-fb').value || null,
+      };
+      if ($('#custom-colors-on').checked) {
+        const bg = fd.get('c_bg'),
+          text = fd.get('c_text'),
+          primary = fd.get('c_primary'),
+          accent = fd.get('c_accent');
+        input.custom.colors = { bg, text, primary, accent, surface: u.mix(bg, text, 0.06), muted: u.mix(text, bg, 0.42), border: u.mix(bg, text, 0.14) };
+      }
+    }
+    return input;
+  }
+
+  // ---------------- overlay de progresso ----------------
+  const STEPS = ['Analisando o nicho', 'Definindo estrutura e efeitos', 'Escrevendo os textos', 'Selecionando imagens', 'Montando o site'];
+  function ov(on, i, note) {
+    const o = $('#gen-overlay');
+    o.hidden = !on;
+    if (!on) return;
+    $('#ov-steps').innerHTML = STEPS.map((s, k) => `<li class="${k < i ? 'done' : k === i ? 'on' : ''}"><i></i>${s}</li>`).join('');
+    $('#ov-note').textContent = note || '';
+  }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  async function generate(e) {
+    if (e) e.preventDefault();
+    const input = readForm();
+    if (!input.niche) {
+      $('#in-niche').focus();
+      return u.toast('Digite o nicho do site.', 'warn');
+    }
+    const useAi = $('#use-ai').checked && F.ai.hasKey();
+    u.store.set('lastInput', Object.assign({}, input, { custom: undefined }));
+    ov(true, 0);
+    try {
+      await wait(350);
+      ov(true, 1);
+      let site = await F.gen.generate(Object.assign({}, input, { skipImages: true }));
+      await wait(300);
+      ov(true, 2, useAi ? 'A IA está escrevendo… isso leva de 20 a 60 segundos.' : '');
+      if (useAi) {
+        try {
+          await F.ai.writeSite(site, input, (n) => ov(true, 2, `A IA está escrevendo… ${n.toLocaleString('pt-BR')} caracteres`));
+        } catch (err) {
+          console.warn(err);
+          u.toast('IA indisponível: ' + err.message + ' — usei os textos prontos do nicho.', 'warn', 6000);
+        }
+      } else await wait(350);
+      ov(true, 3);
+      const det = F.niches.detect(input.niche);
+      await F.gen.fillImages(site, { pack: F.niches.packFor(det), seed: site.seed });
+      ov(true, 4);
+      await wait(250);
+      await F.db.put(site);
+      refreshCount();
+      ov(false);
+      go('studio');
+      E.open(site);
+      u.toast('Site criado! Clique em “Editar site” para ajustar qualquer coisa.', 'ok', 4000);
+    } catch (err) {
+      console.error(err);
+      ov(false);
+      u.toast('Não consegui gerar: ' + err.message, 'err', 6000);
+    }
+  }
+
+  // ---------------- variações ----------------
+  async function vary(kind) {
+    const site = E.site;
+    if (!site) return;
+    $$('.menu').forEach((m) => m.classList.remove('on'));
+    if (kind === 'all') {
+      if (!confirm('Gerar uma versão completamente nova? (Você pode desfazer depois.)')) return;
+      const m = site.meta;
+      const fresh = await F.gen.generate({ niche: m.niche, level: m.level, style: site.theme.style, name: m.name, city: m.city, whatsapp: m.whatsapp, phone: m.phone, email: m.email, instagram: m.instagram, address: m.address, lang: m.lang });
+      E.change(() => {
+        fresh.id = site.id;
+        fresh.createdAt = site.createdAt;
+        fresh.theme.style = site.theme.style;
+        E.site = fresh;
+      }, '', true);
+    } else if (kind === 'texts') E.change(() => F.gen.rewriteTexts(E.site, Date.now()), '', true);
+    else if (kind === 'palette') {
+      const S = F.styles.STYLES[site.theme.style];
+      E.change(() => {
+        const i = (site.theme.palette + 1) % S.palettes.length;
+        site.theme.palette = i;
+        site.theme.colors = Object.assign({}, S.palettes[i]);
+      }, '', true);
+    } else if (kind === 'style') {
+      const keys = Object.keys(F.styles.STYLES).filter((k) => k !== site.theme.style);
+      const id = keys[Math.floor(Math.random() * keys.length)];
+      E.change(() => {
+        const prev = F.styles.STYLES[site.theme.style].heroVariant;
+        site.theme = F.styles.themeFromStyle(id, 0);
+        const hero = site.sections.find((s) => s.type === 'hero');
+        if (hero && (!hero.variant || hero.variant === prev)) hero.variant = F.styles.STYLES[id].heroVariant;
+      }, '', true);
+      u.toast('Estilo: ' + F.styles.STYLES[id].name);
+    } else if (kind === 'images') {
+      E.snap('');
+      const pack = F.niches.packFor(F.niches.detect(site.meta.niche));
+      await F.gen.fillImages(site, { pack, seed: Date.now(), force: true });
+      E.after(true);
+      u.toast('Imagens trocadas.');
+    }
+  }
+
+  // ---------------- exportar ----------------
+  function exportHTML() {
+    return F.render(E.site, { edit: false });
+  }
+  async function exp(kind) {
+    $$('.menu').forEach((m) => m.classList.remove('on'));
+    const site = E.site;
+    if (!site) return;
+    const name = u.slug(site.meta.name);
+    if (kind === 'html') {
+      u.download(name + '.html', exportHTML());
+      u.toast('Site baixado! Veja “Como publicar” para colocar no ar.');
+    } else if (kind === 'open') {
+      const blob = new Blob([exportHTML()], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const w = window.open(url, '_blank');
+      if (!w) u.toast('Permita pop-ups para abrir em nova aba.', 'warn');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } else if (kind === 'copy') {
+      try {
+        await navigator.clipboard.writeText(exportHTML());
+        u.toast('Código HTML copiado.');
+      } catch (e) {
+        u.toast('Não foi possível copiar — use “Baixar site”.', 'warn');
+      }
+    } else if (kind === 'json') u.download(name + '.forja.json', JSON.stringify(site, null, 1), 'application/json');
+    else if (kind === 'publish') $('#dlg-publish').showModal();
+  }
+
+  // ---------------- meus sites ----------------
+  async function refreshCount() {
+    const all = await F.db.all();
+    $('#sites-count').textContent = all.length || '';
+  }
+  async function renderSites() {
+    const all = await F.db.all();
+    const g = $('#sites-grid');
+    if (!all.length) {
+      g.innerHTML = `<div class="empty"><b>Nenhum site ainda</b>Crie o primeiro em segundos.<br><br><button class="btn-s primary" data-go="create">${I('plus')}Criar site</button></div>`;
+      return;
+    }
+    g.innerHTML = all
+      .map((s) => {
+        const hero = s.sections.find((x) => x.type === 'hero');
+        const img = hero && hero.data.image ? hero.data.image : '';
+        const C = s.theme.colors;
+        const bg = img ? `background-image:url('${esc(img)}'),linear-gradient(135deg,${C.primary},${C.accent})` : `background-image:linear-gradient(135deg,${C.bg},${C.primary} 60%,${C.accent})`;
+        const when = new Date(s.updatedAt || s.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        return `<article class="site-card" data-id="${s.id}"><div class="sc-prev" style="${bg}" data-act="open"><b>${esc(s.meta.name)}</b></div><div class="sc-body"><div class="sc-meta"><span>${esc(s.meta.nicheLabel)}</span><span>${esc(F.gen.LEVELS[s.meta.level].name)}</span><span>${esc((F.styles.STYLES[s.theme.style] || {}).name || '')}</span><span>${esc(when)}</span></div><div class="sc-acts"><button class="btn-s primary" data-act="open">${I('edit')}Abrir</button><button class="btn-s" data-act="dup" title="Duplicar">${I('copy')}</button><button class="btn-s" data-act="dl" title="Baixar HTML">${I('download')}</button><button class="btn-s danger" data-act="del" title="Excluir">${I('trash')}</button></div></div></article>`;
+      })
+      .join('');
+  }
+  async function siteAction(id, act) {
+    const s = await F.db.get(id);
+    if (!s) return;
+    if (act === 'open') {
+      go('studio');
+      E.open(s);
+    } else if (act === 'dup') {
+      const c = u.clone(s);
+      c.id = u.uid('site_');
+      c.meta.name += ' (cópia)';
+      c.createdAt = Date.now();
+      await F.db.put(c);
+      renderSites();
+      refreshCount();
+    } else if (act === 'dl') u.download(u.slug(s.meta.name) + '.html', F.render(s, {}));
+    else if (act === 'del') {
+      if (!confirm(`Excluir “${s.meta.name}”? Essa ação não pode ser desfeita.`)) return;
+      await F.db.del(id);
+      renderSites();
+      refreshCount();
+    }
+  }
+
+  // ---------------- configurações ----------------
+  function openSettings() {
+    const s = u.store.get('settings', {}) || {};
+    const f = $('#settings-form');
+    f.apiKey.value = s.apiKey || '';
+    f.model.value = s.model || 'claude-opus-5-5';
+    f.effort.value = s.effort || 'medium';
+    f.unsplashKey.value = s.unsplashKey || '';
+    f.pexelsKey.value = s.pexelsKey || '';
+    $$('input[name=imageProvider]', f).forEach((r) => (r.checked = r.value === (s.imageProvider || 'curated')));
+    $('#test-out').textContent = '';
+    $('#dlg-settings').showModal();
+  }
+  function readSettings() {
+    const f = $('#settings-form');
+    const prov = ($('input[name=imageProvider]:checked', f) || {}).value || 'curated';
+    return { apiKey: f.apiKey.value.trim(), model: f.model.value, effort: f.effort.value, unsplashKey: f.unsplashKey.value.trim(), pexelsKey: f.pexelsKey.value.trim(), imageProvider: prov };
+  }
+  function bindSettings() {
+    const d = $('#dlg-settings');
+    d.addEventListener('close', () => {
+      if (d.returnValue !== 'save') return;
+      const s = readSettings();
+      if (s.imageProvider === 'unsplash' && !s.unsplashKey) u.toast('Sem chave do Unsplash — usando o banco curado.', 'warn');
+      if (s.imageProvider === 'pexels' && !s.pexelsKey) u.toast('Sem chave do Pexels — usando o banco curado.', 'warn');
+      u.store.set('settings', s);
+      updAIStatus();
+      onNiche();
+      if (E.site && E.tab === 'ai') E.renderPanel();
+      u.toast('Configurações salvas.');
+    });
+    $('#btn-test-ai').addEventListener('click', async () => {
+      const out = $('#test-out');
+      const prev = u.store.get('settings', {}) || {};
+      u.store.set('settings', Object.assign({}, prev, readSettings()));
+      out.className = 'test-out';
+      out.textContent = 'Testando…';
+      try {
+        const m = await F.ai.test();
+        out.className = 'test-out ok';
+        out.textContent = '✓ Conectado (' + m + ')';
+      } catch (e) {
+        out.className = 'test-out err';
+        out.textContent = '✕ ' + e.message;
+        u.store.set('settings', prev);
+      }
+    });
+  }
+
+  // ---------------- início ----------------
+  function init() {
+    icons();
+    renderChips();
+    renderLevels();
+    renderStyles();
+    renderCustom();
+    E.init();
+
+    document.addEventListener('click', (e) => {
+      const g = e.target.closest('[data-go]');
+      if (g) {
+        e.preventDefault();
+        if (g.dataset.go === 'studio' && !E.site) return;
+        go(g.dataset.go);
+      }
+      const o = e.target.closest('[data-open="settings"]');
+      if (o && !e.target.closest('#panel-body')) openSettings();
+      // menus
+      const mv = e.target.closest('#btn-vary'),
+        me = e.target.closest('#btn-export');
+      if (mv || me) {
+        const m = mv ? $('#menu-vary') : $('#menu-export');
+        const was = m.classList.contains('on');
+        $$('.menu').forEach((x) => x.classList.remove('on'));
+        if (!was) m.classList.add('on');
+      } else if (!e.target.closest('.menu')) $$('.menu').forEach((x) => x.classList.remove('on'));
+      const vb = e.target.closest('.menu [data-vary]');
+      if (vb) vary(vb.dataset.vary);
+      const eb = e.target.closest('[data-exp]');
+      if (eb) exp(eb.dataset.exp);
+      const sc = e.target.closest('.site-card [data-act]');
+      if (sc) siteAction(sc.closest('.site-card').dataset.id, sc.dataset.act);
+      if (!e.target.closest('.niche-box')) $('#niche-suggest').classList.remove('on');
+      if (e.target.closest('[data-close]')) {
+        const dl = e.target.closest('dialog');
+        if (dl) dl.close();
+      }
+    });
+
+    $('#levels').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-level]');
+      if (!b) return;
+      state.level = b.dataset.level;
+      renderLevels();
+      summary();
+      if (state.level === 'personalizado') setTimeout(() => $('#st-custom').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    });
+    $('#styles').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-style]');
+      if (!b) return;
+      state.style = b.dataset.style;
+      renderStyles();
+      summary();
+    });
+    const inN = $('#in-niche');
+    inN.addEventListener('input', onNiche);
+    inN.addEventListener('focus', onNiche);
+    inN.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') $('#niche-suggest').classList.remove('on');
+    });
+    document.addEventListener('click', (e) => {
+      const n = e.target.closest('[data-niche]');
+      if (!n) return;
+      inN.value = n.dataset.niche;
+      $('#niche-suggest').classList.remove('on');
+      onNiche();
+    });
+    $('#btn-surprise').addEventListener('click', () => {
+      const extra = ['Escola de surf', 'Marca de velas aromáticas', 'Clínica de estética', 'Vinícola', 'Studio de pilates', 'Food truck de tacos', 'Escape room', 'Hotel boutique em Lisboa', 'Loja de bicicletas', 'Haras de cavalos', 'Estúdio de tatuagem', 'Startup de IA', 'Cervejaria artesanal', 'Torre residencial de luxo', 'Resort de esqui'];
+      inN.value = extra[Math.floor(Math.random() * extra.length)];
+      onNiche();
+    });
+    $('#use-ai').addEventListener('change', (e) => {
+      u.store.set('useAi', e.target.checked);
+      summary();
+    });
+    $('#wizard').addEventListener('submit', generate);
+    $('#pub-dl').addEventListener('click', () => exp('html'));
+    $('#import-json').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        const s = JSON.parse(await f.text());
+        if (!s || !s.sections || !s.theme || !s.meta) throw new Error('arquivo inválido');
+        s.id = s.id || u.uid('site_');
+        await F.db.put(s);
+        renderSites();
+        refreshCount();
+        u.toast('Projeto importado.');
+      } catch (err) {
+        u.toast('Não consegui importar: ' + err.message, 'err');
+      }
+      e.target.value = '';
+    });
+    bindSettings();
+    // restaura o último preenchimento
+    const last = u.store.get('lastInput', null);
+    if (last) {
+      const f = $('#wizard');
+      ['name', 'tagline', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address', 'description', 'lang'].forEach((k) => last[k] && f[k] && (f[k].value = last[k]));
+    }
+    updAIStatus();
+    refreshCount();
+    if (location.hash === '#meus-sites') go('sites');
+  }
+
+  F.app = { go, vary, openSettings, refreshCount, generate };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
