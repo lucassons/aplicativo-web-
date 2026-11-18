@@ -48,7 +48,9 @@
     ['estatisticas', 'stats'], ['numeros', 'stats'],
     ['escolha seu andar', 'selector'], ['seletor', 'selector'], ['interativo', 'selector'],
     ['produto', 'product'], ['aneis', 'product'], ['hud', 'product'],
-    ['historia', 'story'], ['scroll cinematografico', 'story'], ['cenas', 'story'], ['experiencia', 'story'],
+    ['video controlado pelo scroll', 'scrub'], ['video controlado', 'scrub'], ['video no scroll', 'scrub'], ['scrub', 'scrub'],
+    ['manifesto', 'manifesto'], ['texto que acende', 'manifesto'],
+    ['scroll telling', 'story'], ['scrollytelling', 'story'], ['storytelling', 'story'], ['historia', 'story'], ['scroll cinematografico', 'story'], ['cenas', 'story'], ['experiencia', 'story'],
     ['texto gigante', 'marquee'], ['letreiro', 'marquee'], ['faixa', 'marquee'], ['marquee', 'marquee'],
     ['chamada final', 'cta'], ['chamada', 'cta'], ['cta', 'cta'],
     ['servicos', 'services'], ['servico', 'services'], ['recursos', 'services'], ['beneficios', 'services'],
@@ -84,6 +86,7 @@
     ['intermediario', 'intermediario'], ['completo', 'intermediario'], ['medio', 'intermediario'],
     ['avancado', 'avancado'], ['agencia', 'avancado'], ['profissional de agencia', 'avancado'], ['top', 'avancado'], ['incrivel', 'avancado'],
     ['basico', 'basico'], ['simples', 'basico'], ['basica', 'basico'], ['simples e rapido', 'basico'],
+    ['awwwards', 'personalizado'], ['awwards', 'personalizado'], ['awwads', 'personalizado'], ['awwwads', 'personalizado'], ['scroll telling', 'personalizado'], ['scrollytelling', 'personalizado'], ['storytelling', 'personalizado'], ['videos de fundo', 'personalizado'], ['video de fundo', 'personalizado'], ['cinematografico', 'personalizado'], ['cinematografica', 'personalizado'],
   ];
   const HERO_WORDS = [['dividida', 'split'], ['dividido', 'split'], ['centralizada', 'centered'], ['central', 'centered'], ['cinematografica', 'cinematic'], ['tela cheia', 'cinematic'], ['cheia', 'cinematic'], ['de produto', 'product'], ['produto', 'product']];
 

@@ -55,12 +55,12 @@
   }
   function renderCustom() {
     const skip = ['hero', 'contact'];
-    const defaults = F.gen.LEVELS.avancado.sections.filter((s) => !s.startsWith('$'));
+    const defaults = F.gen.LEVELS.personalizado.sections.filter((s) => !s.startsWith('$')).concat(['selector', 'pricing']);
     $('#custom-sections').innerHTML = Object.entries(F.gen.SECTIONS)
       .filter(([k]) => !skip.includes(k))
       .map(([k, v]) => `<label class="ck"><input type="checkbox" name="cs" value="${k}"${defaults.includes(k) ? ' checked' : ''}><span>${esc(v.name)}</span></label>`)
       .join('');
-    const fxDef = ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'whatsappFloat', 'tilt', 'magnetic'];
+    const fxDef = ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'preloader', 'cursor', 'magnetic', 'tilt', 'grain', 'whatsappFloat'];
     $('#custom-effects').innerHTML = Object.entries(F.gen.EFFECTS)
       .map(([k, v]) => `<label class="ck"><input type="checkbox" name="cf" value="${k}"${fxDef.includes(k) ? ' checked' : ''}><span>${esc(v.name)}<small>${esc(v.desc)}</small></span></label>`)
       .join('');
@@ -105,9 +105,12 @@
     const cb = $('#use-ai');
     cb.disabled = !has;
     if (!has) cb.checked = false;
-    else if (u.store.get('useAi', true)) cb.checked = true;
+    else if (u.store.get('useAi', !window.FORJA_ARTIFACT)) cb.checked = true;
     if (window.FORJA_ARTIFACT) {
-      $('#ai-status').innerHTML = 'Não é necessária: o site é criado normalmente sem IA. Dentro deste link a IA fica desligada por segurança; para usá-la, baixe o app pelo botão “Baixar app”.';
+      $('#ai-status').innerHTML = has
+        ? 'Não é necessária, mas está disponível: neste link a IA usa a <b>sua própria conta da Claude</b>, sem chave. Na primeira vez ela pede sua permissão.'
+        : 'Não é necessária: o site é criado normalmente sem IA. A IA da Claude não está disponível nesta visualização.';
+      $('#ai-step-key') && ($('#ai-step-key').hidden = true);
       summary();
       return;
     }
@@ -187,7 +190,8 @@
       ov(false);
       go('studio');
       E.open(site);
-      u.toast('Site criado! Clique em “Editar site” para ajustar qualquer coisa.', 'ok', 4000);
+      if (site.meta.level === 'personalizado') u.toast('Site cinematográfico criado! Para colocar seus vídeos: Editar site → Mídias (lá estão os prompts para a sua IA).', 'ok', 7000);
+      else u.toast('Site criado! Clique em “Editar site” para ajustar qualquer coisa.', 'ok', 4000);
     } catch (err) {
       console.error(err);
       ov(false);
@@ -241,15 +245,21 @@
   function exportHTML() {
     return F.render(E.site, { edit: false });
   }
+  // versão final com os vídeos enviados embutidos no arquivo
+  async function exportFull(site) {
+    const media = await F.media.pack(site);
+    return F.render(site, { edit: false, exportMedia: media });
+  }
   async function exp(kind) {
     $$('.menu').forEach((m) => m.classList.remove('on'));
     const site = E.site;
     if (!site) return;
     const name = u.slug(site.meta.name);
     if (kind === 'html') {
-      if ((await u.saveFile(name + '.html', exportHTML())) === 'saved') u.toast('Site baixado! Veja “Como publicar” para colocar no ar.');
+      if (F.media.refs(site).length) u.toast('Juntando os vídeos no arquivo…', 'ok', 2000);
+      if ((await u.saveFile(name + '.html', await exportFull(site))) === 'saved') u.toast('Site baixado! Veja “Como publicar” para colocar no ar.');
     } else if (kind === 'open') {
-      const blob = new Blob([exportHTML()], { type: 'text/html' });
+      const blob = new Blob([await exportFull(site)], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       const w = window.open(url, '_blank');
       if (!w) u.toast('Permita pop-ups para abrir em nova aba.', 'warn');
@@ -257,11 +267,14 @@
     } else if (kind === 'copy') {
       try {
         await navigator.clipboard.writeText(exportHTML());
-        u.toast('Código HTML copiado.');
+        u.toast(F.media.refs(site).length ? 'Código copiado (sem os vídeos enviados — para levá-los, use “Baixar site”).' : 'Código HTML copiado.', 'ok', 4000);
       } catch (e) {
         u.toast('Não foi possível copiar — use “Baixar site”.', 'warn');
       }
-    } else if (kind === 'json') u.saveFile(name + '.forja.json', JSON.stringify(site, null, 1), 'application/json');
+    } else if (kind === 'json') {
+      const copy = Object.assign({}, site, { _media: await F.media.pack(site) });
+      u.saveFile(name + '.forja.json', JSON.stringify(copy), 'application/json');
+    }
     else if (kind === 'publish') $('#dlg-publish').showModal();
   }
 
@@ -302,7 +315,7 @@
       await F.db.put(c);
       renderSites();
       refreshCount();
-    } else if (act === 'dl') u.saveFile(u.slug(s.meta.name) + '.html', F.render(s, {}));
+    } else if (act === 'dl') u.saveFile(u.slug(s.meta.name) + '.html', await exportFull(s));
     else if (act === 'del') {
       if (!(await u.ask(`Excluir “${s.meta.name}”? Essa ação não pode ser desfeita.`, 'Excluir', true))) return;
       await F.db.del(id);
@@ -430,7 +443,7 @@
     const op = $('[data-exp="open"]');
     if (op) op.remove();
     const sec = $('#settings-form section');
-    if (sec) sec.insertAdjacentHTML('afterbegin', '<p class="hint warn">Dentro deste link a IA fica desligada por segurança. Ela é opcional: para usar, baixe o app pelo botão “Baixar app”.</p>');
+    if (sec) sec.insertAdjacentHTML('afterbegin', '<p class="hint warn">Neste link a IA usa a sua própria conta da Claude, sem precisar de chave (ela pede permissão na primeira vez). A chave abaixo só é usada no arquivo baixado (forja.html).</p>');
     const ic = $('#img-cur');
     if (ic) ic.insertAdjacentHTML('afterend', '<p class="hint warn">Neste link as fotos do banco não aparecem na pré-visualização (restrição de segurança), mas aparecem normalmente no site baixado. Fotos enviadas do aparelho aparecem na hora.</p>');
   }
@@ -562,6 +575,10 @@
       $('#app-install').hidden = true;
     });
     initPWA();
+    F.ai.initLink().then(() => {
+      updAIStatus();
+      if (E.site && E.tab === 'ai') E.renderPanel();
+    });
     $('#pub-dl').addEventListener('click', () => exp('html'));
     $('#import-json').addEventListener('change', async (e) => {
       const f = e.target.files && e.target.files[0];
@@ -570,6 +587,8 @@
         const s = JSON.parse(await f.text());
         if (!s || !s.sections || !s.theme || !s.meta) throw new Error('arquivo inválido');
         s.id = s.id || u.uid('site_');
+        if (s._media) await F.media.unpack(s._media);
+        delete s._media;
         await F.db.put(s);
         renderSites();
         refreshCount();

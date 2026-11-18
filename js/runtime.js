@@ -30,6 +30,46 @@
       });
     }
 
+    /* ---------- vídeos embutidos no arquivo do site ---------- */
+    var mediaCache = {};
+    $$('video[data-media]').forEach(function (v) {
+      var id = v.dataset.media, s = d.getElementById('media-' + id);
+      if (!s) return;
+      try {
+        if (!mediaCache[id]) {
+          var bin = atob(s.textContent.trim()), n = bin.length, u8 = new Uint8Array(n);
+          for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+          mediaCache[id] = URL.createObjectURL(new Blob([u8], { type: s.dataset.type || 'video/mp4' }));
+        }
+        v.src = mediaCache[id];
+      } catch (e) {}
+    });
+    // vídeos de fundo tocam só na tela (economiza bateria); os do scroll ficam parados
+    var bgVids = $$('video.vid[autoplay]');
+    if ('IntersectionObserver' in w && bgVids.length) {
+      var vio = new IntersectionObserver(function (en) {
+        en.forEach(function (e) {
+          var v = e.target;
+          if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
+        });
+      }, { threshold: 0.01 });
+      bgVids.forEach(function (v) { vio.observe(v); });
+    }
+
+    /* ---------- manifesto: palavras que acendem ---------- */
+    var mans = $$('[data-manifesto]').map(function (sec) {
+      var el = $('[data-mtext]', sec), words = [];
+      if (el && !C.edit) {
+        var txt = el.textContent; el.textContent = '';
+        txt.split(/(\s+)/).forEach(function (p) {
+          if (!p) return;
+          if (/^\s+$/.test(p)) { el.appendChild(d.createTextNode(' ')); return; }
+          var sp = d.createElement('span'); sp.className = 'mw'; sp.textContent = p; el.appendChild(sp); words.push(sp);
+        });
+      }
+      return { el: sec, words: words, p: 0 };
+    });
+
     /* ---------- títulos palavra a palavra ---------- */
     if (fx.splitText && !C.edit) {
       $$('[data-split]').forEach(function (el) {
@@ -188,7 +228,18 @@
 
     /* ---------- laço de animação ligado ao scroll ---------- */
     var hz = $$('[data-hzoom]'), hx = $$('[data-hx]'), px = $$('[data-px]'), pxin = $$('[data-pxin]');
-    var stories = $$('[data-story]').map(function (s) { return { el: s, imgs: $$('[data-scene]', s), txt: $$('[data-scene-t]', s), bars: $$('.story-prog b', s), n: $('[data-story-n]', s), p: 0 }; });
+    var stories = $$('[data-story]').map(function (s) { return { el: s, zoom: s.hasAttribute('data-zoom'), imgs: $$('[data-scene]', s), txt: $$('[data-scene-t]', s), bars: $$('.story-prog b', s), n: $('[data-story-n]', s), p: 0 }; });
+    var scrubs = $$('[data-scrub]').map(function (s) {
+      var v = $('video', s), o = { el: s, v: v, img: $('.media img', s), caps: $$('[data-cap]', s), bar: $('[data-scrub-bar]', s), num: $('[data-scrub-n]', s), p: 0, dur: 0 };
+      if (v) {
+        var md = function () { o.dur = v.duration || 0; };
+        v.addEventListener('loadedmetadata', md); if (v.readyState >= 1) md();
+        // iPhone só deixa avançar o vídeo depois de um toque
+        var unlock = function () { var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); else v.pause(); w.removeEventListener('touchstart', unlock); };
+        w.addEventListener('touchstart', unlock, { passive: true });
+      }
+      return o;
+    });
     var hg = $$('[data-hgal]').map(function (s) { return { el: s, tr: $('[data-hgal-track]', s), x: 0 }; });
     var mq = $$('[data-mq]').map(function (m) { return { el: m, x: 0 }; });
     var spins = $$('[data-spin] .hud');
@@ -230,7 +281,9 @@
         var p = s.p;
         s.imgs.forEach(function (im, i) {
           var op = i === 0 ? 1 : clamp((p - i + 0.35) / 0.35, 0, 1);
-          var sc = 1 + 0.16 * clamp(p - i + 0.35, 0, 1.35) / 1.35;
+          var sc = s.zoom
+            ? (1.18 - 0.18 * op) * (1 + 0.5 * Math.pow(clamp(p - i, 0, 1.2), 1.6))
+            : 1 + 0.16 * clamp(p - i + 0.35, 0, 1.35) / 1.35;
           im.style.opacity = op; im.style.transform = reduce ? '' : 'scale(' + sc + ')';
         });
         s.txt.forEach(function (tx, i) {
@@ -242,6 +295,33 @@
         });
         s.bars.forEach(function (b, i) { b.style.transform = 'scaleY(' + clamp(p - i, 0, 1) + ')'; });
         if (s.n) s.n.textContent = ('0' + Math.min(n, Math.floor(p) + 1)).slice(-2);
+      });
+      scrubs.forEach(function (o) {
+        var r = o.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+        var total = o.el.offsetHeight - vh, raw = clamp(-r.top / Math.max(1, total), 0, 1);
+        o.p = reduce ? raw : lerp(o.p, raw, 0.12);
+        var p = o.p, n = o.caps.length || 1;
+        if (o.v && o.dur) {
+          var tt = p * Math.max(0, o.dur - 0.05);
+          if (Math.abs(o.v.currentTime - tt) > 0.025 && !o.v.seeking) { try { o.v.currentTime = tt; } catch (e) {} }
+        } else if (o.img && !reduce) o.img.style.transform = 'scale(' + (1.05 + p * 0.4) + ') rotate(' + (p * 3) + 'deg)';
+        o.caps.forEach(function (cp, i) {
+          var c0 = i / n, c1 = (i + 1) / n, op;
+          if (p < c0) op = i === 0 ? 1 : clamp(1 - (c0 - p) * n * 3, 0, 1);
+          else if (p > c1) op = i === n - 1 ? 1 : clamp(1 - (p - c1) * n * 3, 0, 1);
+          else op = 1;
+          cp.style.opacity = op; cp.style.transform = 'translateY(' + (1 - op) * (p < c0 ? 30 : -30) + 'px)';
+        });
+        if (o.bar) o.bar.style.transform = 'scaleX(' + p + ')';
+        if (o.num) o.num.textContent = ('0' + Math.round(p * 100)).slice(-2) + '%';
+      });
+      mans.forEach(function (m) {
+        if (!m.words.length) return;
+        var r = m.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+        var total = m.el.offsetHeight - vh, raw = clamp((-r.top + vh * 0.15) / Math.max(1, total), 0, 1);
+        m.p = reduce ? raw : lerp(m.p, raw, 0.15);
+        var lit = m.p * m.words.length * 1.15;
+        m.words.forEach(function (wd, i) { wd.style.opacity = clamp(lit - i, 0.14, 1); });
       });
       if (vw > 600) hg.forEach(function (h) {
         var r = h.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;

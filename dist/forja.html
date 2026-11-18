@@ -432,6 +432,31 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ask-msg{font-size:15.5px;line-height:1.5}
 .btn-s.danger-fill{background:#f87171;color:#1a0505;border-color:transparent}
 
+/* aba Mídias */
+.mslots{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.mslot{border:1px solid var(--line);border-radius:13px;background:var(--card);padding:10px;display:grid;gap:9px}
+.mslot-h{display:flex;gap:10px;align-items:center}
+.mslot-h b{display:block;font-size:13px;line-height:1.3}
+.mslot-h small{color:var(--dim);font-size:11.5px}
+.mth{width:64px;height:44px;border-radius:9px;flex:none;background:var(--line) center/cover;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line2)}
+.mth svg{width:16px;height:16px}
+.mth.vid{background:linear-gradient(135deg,#6d4aff,#22d3ee);color:#0a0b0f;display:flex;flex-direction:column;gap:0;font-weight:700}
+.mth.vid small{font-size:9.5px;color:#0a0b0f}
+.mth.empty{border-style:dashed}
+.mp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px}
+.mp span{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand2)}
+.mp p{font-size:12px;line-height:1.45;color:var(--muted);user-select:text}
+.mp .btn-s{justify-self:start;height:30px;font-size:12px}
+.vid-box{border:1px solid #3a3360;background:linear-gradient(180deg,rgba(124,92,246,.1),var(--card))}
+.img-h{margin:2px 0 -6px}
+/* tela cheia */
+.full-exit{display:none;position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 12px);z-index:300;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:rgba(10,11,15,.82);color:#fff;border:1px solid rgba(255,255,255,.2);font-weight:600;font-size:13px;backdrop-filter:blur(8px)}
+.full-exit svg{width:15px;height:15px}
+body.full-preview .top,body.full-preview .bar,body.full-preview .panel,body.full-preview .edit-tip{display:none!important}
+body.full-preview #view-studio.on{height:100vh;height:100dvh}
+body.full-preview .full-exit{display:inline-flex}
+body.full-preview .frame.dev{margin-top:12px}
+
 </style>
 </head>
 <body>
@@ -491,7 +516,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
     <!-- 4. personalizado -->
     <section class="step" id="st-custom" hidden>
-      <header><span class="n">★</span><div><h2>Monte do seu jeito</h2><p>Escolha as seções, efeitos, cores e fontes do seu site personalizado.</p></div></header>
+      <header><span class="n">★</span><div><h2>Personalizado · nível Awwwards</h2><p>Já vem com scroll-telling, vídeo de fundo, vídeo controlado pelo scroll e texto que acende. Ajuste as seções, efeitos, cores e fontes se quiser. Depois de criar, abra <b>Editar site → Mídias</b> para copiar os prompts e enviar suas imagens e vídeos.</p></div></header>
       <div class="custom">
         <div><h3>Seções</h3><div class="checks" id="custom-sections"></div></div>
         <div><h3>Efeitos</h3><div class="checks" id="custom-effects"></div></div>
@@ -537,7 +562,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           <select name="lang" id="in-lang">
             <option value="pt-BR">Português (Brasil)</option><option value="pt-PT">Português (Portugal)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="zh">中文</option><option value="ar">العربية</option>
           </select></label>
-        <button type="button" class="btn-sm" data-open="settings"><span data-icon="key"></span>Configurar chave</button>
+        <button type="button" class="btn-sm" data-open="settings" id="ai-step-key"><span data-icon="key"></span>Configurar chave</button>
       </div>
     </section>
 
@@ -559,6 +584,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <button class="ib on" data-device="desktop" title="Computador"><span data-icon="monitor"></span></button>
       <button class="ib" data-device="tablet" title="Tablet"><span data-icon="tablet"></span></button>
       <button class="ib" data-device="mobile" title="Celular"><span data-icon="smartphone"></span></button>
+      <button class="ib" id="btn-full" title="Ver em tela cheia"><span data-icon="maximize"></span></button>
     </div>
     <div class="bar-r">
       <button class="ib" id="btn-undo" title="Desfazer (Ctrl+Z)"><span data-icon="undo"></span></button>
@@ -589,15 +615,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <div class="stage">
     <div class="canvas" id="canvas">
       <div class="frame" id="frame"><iframe id="preview" title="Pré-visualização do site"></iframe></div>
+      <button class="full-exit" id="full-exit"><span data-icon="x"></span>Sair da tela cheia</button>
       <div class="edit-tip" id="edit-tip"><span data-icon="edit"></span>Modo edição: clique em qualquer texto para escrever, em qualquer imagem para trocar, ou use o painel.</div>
     </div>
     <aside class="panel" id="panel">
       <div class="panel-h">
         <div class="tabs" role="tablist">
           <button class="on" data-tab="sections"><span data-icon="layers"></span>Seções</button>
+          <button data-tab="media"><span data-icon="film"></span>Mídias</button>
           <button data-tab="design"><span data-icon="palette"></span>Design</button>
           <button data-tab="effects"><span data-icon="zap"></span>Efeitos</button>
-          <button data-tab="biz"><span data-icon="briefcase"></span>Negócio</button>
+          <button data-tab="biz"><span data-icon="briefcase"></span>Dados</button>
           <button data-tab="ai"><span data-icon="message"></span>Comandos</button>
         </div>
         <button class="ib panel-x" id="panel-close" title="Fechar painel"><span data-icon="x"></span></button>
@@ -654,7 +682,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
 <dialog id="dlg-image" class="dlg">
   <div class="dlg-in">
-    <header><h2>Trocar imagem</h2><button class="ib" data-close title="Fechar"><span data-icon="x"></span></button></header>
+    <header><h2>Trocar mídia</h2><button class="ib" data-close title="Fechar"><span data-icon="x"></span></button></header>
+    <section class="vid-box" id="vid-box" hidden>
+      <h3><span data-icon="film"></span>Vídeo de fundo</h3>
+      <p class="hint" id="vid-state"></p>
+      <div class="row-btns"><label class="btn-s primary"><span data-icon="upload"></span>Enviar vídeo do aparelho<input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" id="vid-file" hidden></label><button type="button" class="btn-s danger" id="vid-remove"><span data-icon="trash"></span>Remover vídeo</button></div>
+      <label class="fld">Ou cole o link de um vídeo (.mp4)<div class="inline-in"><input id="vid-url" placeholder="https://…/video.mp4"><button type="button" class="btn-s" id="vid-url-ok">Usar</button></div></label>
+      <div class="mp"><span>Prompt sugerido para gerar este vídeo na sua IA</span><p id="vid-prompt"></p><button type="button" class="btn-s" id="vid-copy"><span data-icon="copy"></span>Copiar prompt</button></div>
+    </section>
+    <h3 class="img-h"><span data-icon="image"></span>Imagem</h3>
     <div class="img-cur" id="img-cur"></div>
     <div class="img-tabs">
       <label class="btn-s"><span data-icon="upload"></span>Enviar do aparelho<input type="file" accept="image/*" id="img-file" hidden></label>
@@ -1078,6 +1114,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     battery: '<rect x="1" y="6" width="18" height="12" rx="2"/><path d="M23 13v-2M5 10v4M9 10v4"/>',
     infinity: '<path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4z"/>',
     crown: '<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zM5 20h14"/>',
+    maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
     gem: '<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6M2 9h20"/>',
   };
   function icon(name, attrs = '') {
@@ -2119,7 +2156,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     about: { name: 'Sobre', icon: 'user' },
     services: { name: 'Serviços / recursos', icon: 'layers' },
     stats: { name: 'Números', icon: 'chart' },
-    story: { name: 'História cinematográfica (scroll)', icon: 'film', adv: true },
+    story: { name: 'Scroll-telling (cenas com vídeo de fundo)', icon: 'film', adv: true },
+    manifesto: { name: 'Manifesto (texto que acende no scroll)', icon: 'edit', adv: true },
+    scrub: { name: 'Vídeo controlado pelo scroll', icon: 'play', adv: true },
     selector: { name: 'Seletor interativo', icon: 'sliders', adv: true },
     product: { name: 'Produto com anéis HUD', icon: 'target', adv: true },
     marquee: { name: 'Faixa de texto gigante', icon: 'arrow-right', adv: true },
@@ -2154,23 +2193,23 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     },
     avancado: {
       name: 'Avançado',
-      tag: 'Nível agência',
-      desc: 'Experiência cinematográfica: história no scroll, seletor interativo, 3D, cursor e mais.',
-      features: ['Scroll cinematográfico', 'Seletor interativo / HUD 3D', 'Galeria 3D curva', 'Tela de abertura e cursor'],
-      sections: ['hero', 'marquee', 'about', 'story', 'services', '$special', 'stats', 'gallery3d', '$extra1', 'testimonials', 'faq', 'cta', 'contact'],
-      effects: ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'preloader', 'cursor', 'magnetic', 'tilt', 'whatsappFloat', '$styleFx'],
+      tag: 'Bonito e organizado',
+      desc: 'Site completo e caprichado: seletor interativo, galeria 3D, números, planos e animações elegantes. Sem scroll-telling.',
+      features: ['12+ seções organizadas', 'Seletor interativo / HUD 3D', 'Galeria 3D curva', 'Animações elegantes'],
+      sections: ['hero', 'marquee', 'about', 'services', '$special', 'stats', 'gallery3d', '$extra1', 'testimonials', 'faq', 'cta', 'contact'],
+      effects: ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'magnetic', 'tilt', 'whatsappFloat'],
     },
     personalizado: {
       name: 'Personalizado',
-      tag: 'Do seu jeito',
-      desc: 'Você escolhe cada seção, efeito, cor e fonte. Com IA, descreva o que quiser.',
-      features: ['Escolha seções e efeitos', 'Cores e fontes próprias', 'Descrição livre p/ IA', 'Edite tudo depois'],
-      sections: null,
-      effects: null,
+      tag: 'Nível Awwwards',
+      desc: 'Cinematográfico como nos sites premiados: scroll-telling com vídeo de fundo, cenas que mudam enquanto você rola, vídeo controlado pelo scroll. Você envia suas imagens e vídeos.',
+      features: ['Scroll-telling com vídeo de fundo', 'Vídeo controlado pelo scroll', 'Texto que acende ao rolar', 'Prompts p/ gerar suas mídias'],
+      sections: ['hero', 'manifesto', 'story', 'services', 'scrub', '$special', 'stats', 'gallery', 'marquee', 'testimonials', '$extra1', 'faq', 'cta', 'contact'],
+      effects: ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'preloader', 'cursor', 'magnetic', 'tilt', 'grain', 'whatsappFloat', '$styleFx'],
     },
   };
 
-  const NAV = { about: 'Sobre', services: 'Serviços', story: 'Experiência', selector: 'Explorar', product: 'Destaque', gallery: 'Galeria', gallery3d: 'Galeria', catalog: 'Preços', pricing: 'Planos', process: 'Como funciona', testimonials: 'Depoimentos', team: 'Equipe', faq: 'Dúvidas', contact: 'Contato' };
+  const NAV = { about: 'Sobre', manifesto: 'Manifesto', scrub: 'Processo', services: 'Serviços', story: 'Experiência', selector: 'Explorar', product: 'Destaque', gallery: 'Galeria', gallery3d: 'Galeria', catalog: 'Preços', pricing: 'Planos', process: 'Como funciona', testimonials: 'Depoimentos', team: 'Equipe', faq: 'Dúvidas', contact: 'Contato' };
 
   function styleFx(style) {
     return {
@@ -2188,10 +2227,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   function resolveSections(level, pack, custom) {
     if (level === 'personalizado' && custom && custom.sections && custom.sections.length) {
-      const list = custom.sections.slice();
+      // ordem cinematográfica, não a ordem das caixinhas
+      const CANON = ['hero', 'manifesto', 'about', 'story', 'services', 'scrub', 'selector', 'product', 'stats', 'gallery', 'gallery3d', 'marquee', 'process', 'catalog', 'pricing', 'testimonials', 'team', 'faq', 'cta', 'contact'];
+      const list = custom.sections.filter((v, i, a) => a.indexOf(v) === i);
       if (!list.includes('hero')) list.unshift('hero');
       if (!list.includes('contact')) list.push('contact');
-      return list;
+      return list.sort((a, b) => (CANON.indexOf(a) + 1 || 99) - (CANON.indexOf(b) + 1 || 99));
     }
     const L = LEVELS[level] || LEVELS.intermediario;
     const ex = pack.extras || [];
@@ -2203,8 +2244,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       else if (s === '$special') out.push(special);
       else out.push(s);
     });
-    // no avançado, se o nicho tem catálogo e processo, inclui os dois
-    if (level === 'avancado') {
+    // no avançado/personalizado, se o nicho tem catálogo e processo, inclui os dois
+    if (level === 'avancado' || level === 'personalizado') {
       const second = ex.find((x) => ['catalog', 'pricing', 'process'].includes(x) && x !== extra1);
       if (second) out.splice(out.indexOf('testimonials'), 0, second);
       if (ex.includes('product') && ex.includes('selector') && special !== 'selector') out.splice(out.indexOf('stats'), 0, 'selector');
@@ -2215,7 +2256,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   function resolveEffects(level, style, custom) {
     const fx = {};
     Object.keys(EFFECTS).forEach((k) => (fx[k] = false));
-    if (level === 'personalizado' && custom && custom.effects) {
+    if (level === 'personalizado' && custom && custom.effects && Object.values(custom.effects).some(Boolean)) {
       Object.keys(custom.effects).forEach((k) => (fx[k] = !!custom.effects[k]));
       return fx;
     }
@@ -2241,9 +2282,19 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
           cta1: pack.hero.cta1,
           cta2: pack.hero.cta2,
           image: '',
+          video: '',
           q: pack.q || ctx.q,
           hint: 'Role para explorar',
         });
+        break;
+      }
+      case 'manifesto':
+        Object.assign(d, { label: 'Manifesto', text: f(pack.about.text) });
+        break;
+      case 'scrub': {
+        const sc = SCRUB[pack.archetype] || null;
+        const caps = sc ? sc.caps : pack.story.map((s) => [s[0], s[1]]);
+        Object.assign(d, { label: 'Do começo ao fim', video: '', image: '', q: sc ? sc.q : f(pack.story[1] ? pack.story[1][2] : ctx.q) + ', continuous cinematic sequence', captions: caps.map((c) => ({ title: f(c[0]), text: f(c[1]) })) });
         break;
       }
       case 'about':
@@ -2256,7 +2307,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         Object.assign(d, { items: pack.stats.map((s) => ({ value: s[0], suffix: s[1], label: f(s[2]) })) });
         break;
       case 'story':
-        Object.assign(d, { label: 'A experiência', scenes: pack.story.map((s) => ({ title: f(s[0]), text: f(s[1]), image: '', q: f(s[2]) })) });
+        Object.assign(d, { label: 'A experiência', scenes: pack.story.map((s) => ({ title: f(s[0]), text: f(s[1]), image: '', video: '', q: f(s[2]) })) });
         break;
       case 'selector': {
         const s = pack.selector;
@@ -2303,7 +2354,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         Object.assign(d, { label: 'Dúvidas', title: 'Perguntas frequentes', items: f(pack.faq).concat(f(A().generic.faq).slice(2)).slice(0, 5).map((x) => ({ q: x[0], a: x[1] })) });
         break;
       case 'cta':
-        Object.assign(d, { title: f(pack.cta.title), text: f(pack.cta.text), button: f(pack.cta.button), image: '', q: pack.q || ctx.q });
+        Object.assign(d, { title: f(pack.cta.title), text: f(pack.cta.text), button: f(pack.cta.button), image: '', video: '', q: pack.q || ctx.q });
         break;
       case 'contact':
         Object.assign(d, { label: 'Contato', title: 'Vamos conversar?', text: 'Fale com a gente pelo canal que preferir. Respondemos rápido.', hours: 'Seg a sex, 9h–18h · Sáb, 9h–13h' });
@@ -2313,6 +2364,71 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     return { id: u.uid('s'), type, hidden: false, data: d };
   }
   const A = () => F.niches.ARCH;
+
+  // vídeo controlado pelo scroll: legendas e o que pedir para a IA gerar, por tipo de negócio
+  const SCRUB = {
+    construction: { q: 'time-lapse of a modern house being built, from empty land to foundation, structure and the finished house at dusk, fixed camera', caps: [['O terreno.', 'Todo grande projeto começa no chão.'], ['A estrutura.', 'Precisão de engenharia em cada viga.'], ['A entrega.', 'Pronto para viver por gerações.']] },
+    realestate: { q: 'drone shot slowly rising along a luxury glass residential tower at sunset, ending looking into a penthouse living room', caps: [['A chegada.', 'Uma fachada que impressiona.'], ['O alto.', 'Cada andar, uma nova vista.'], ['O lar.', 'Viva acima do comum.']] },
+    hospitality: { q: 'camera slowly moving through a door that opens into a luxury hotel suite with a panoramic sunset view', caps: [['A porta se abre.', 'O mundo fica lá fora.'], ['O quarto.', 'Luz, silêncio e vista.'], ['A pausa.', 'Fique o quanto quiser.']] },
+    food: { q: 'top-down slow motion of a chef preparing and plating a gourmet dish, from raw ingredients to the final plate', caps: [['O ingrediente.', 'Fresco, escolhido a dedo.'], ['O preparo.', 'Fogo, técnica e tempo.'], ['O prato.', 'Pronto para virar memória.']] },
+    cafe: { q: 'macro slow motion of coffee beans roasting, espresso extraction and latte art being poured', caps: [['O grão.', 'Torra no ponto certo.'], ['A extração.', 'Cada gota no tempo certo.'], ['A xícara.', 'Seu momento do dia.']] },
+    bar: { q: 'slow motion cocktail being shaken, poured over ice and garnished in a dark moody bar', caps: [['O gelo.', 'O som que abre a noite.'], ['A mistura.', 'Precisão de bartender.'], ['O brinde.', 'A noite começa aqui.']] },
+    fitness: { q: 'athlete performing a heavy lift in slow motion in a dark gym, chalk dust in the air, camera slowly orbiting', caps: [['O primeiro passo.', 'Todo atleta começou aqui.'], ['O esforço.', 'Cada repetição conta.'], ['A conquista.', 'Mais forte a cada treino.']] },
+    wellness: { q: 'woman doing a slow flowing yoga sequence at sunrise in a calm studio, camera gliding', caps: [['Respire.', 'Pare um instante.'], ['Mova-se.', 'Com presença.'], ['Sinta.', 'A leveza que fica.']] },
+    beauty: { q: 'slow motion beauty close-up, hair flowing and glowing skin, soft studio light', caps: [['O cuidado.', 'Técnica e carinho.'], ['A transformação.', 'Detalhe por detalhe.'], ['O brilho.', 'Sua melhor versão.']] },
+    barber: { q: 'close-up slow motion of a barber fading a haircut and shaving with a straight razor, warm moody light', caps: [['A navalha.', 'Precisão de mestre.'], ['O acabamento.', 'Cada linha no lugar.'], ['O estilo.', 'Pronto para o mundo.']] },
+    health: { q: 'calm modern clinic, doctor listening to a patient, then a close-up of medical technology, soft daylight', caps: [['A escuta.', 'Tudo começa em você.'], ['A ciência.', 'Diagnóstico preciso.'], ['O cuidado.', 'Saúde de verdade.']] },
+    tech: { q: 'abstract glowing particles assembling into a sleek device in a dark space, camera orbiting', caps: [['O sinal.', 'Tudo se conecta.'], ['O núcleo.', 'Engenharia em ação.'], ['A escala.', 'O futuro rodando.']] },
+    product: { q: 'product slowly rotating 360 degrees on a dark background, then separating into its components and reassembling', caps: [['A forma.', 'Design em cada curva.'], ['O interior.', 'Engenharia que você sente.'], ['A experiência.', 'Feito para ser lembrado.']] },
+    fashion: { q: 'slow motion fashion editorial, fabric flowing in the wind as a model walks toward the camera', caps: [['O tecido.', 'Escolhido à mão.'], ['O corte.', 'Precisão de ateliê.'], ['O olhar.', 'Estilo não se explica.']] },
+    creative: { q: 'portrait of a person slowly turning their head while hair and skin dissolve into thousands of glowing fiber optic strands, off-white background', caps: [['A ideia.', 'Tudo começa com curiosidade.'], ['A conexão.', 'Ideias viram fios de luz.'], ['O impacto.', 'E o mundo percebe.']] },
+    personal: { q: 'portrait of a person slowly turning their head while hair and skin dissolve into thousands of glowing fiber optic strands, off-white background', caps: [['Prazer.', 'Esta é a minha história.'], ['O caminho.', 'Cada passo me trouxe aqui.'], ['Agora.', 'Vamos fazer acontecer.']] },
+    music: { q: 'concert stage lights switching on in slow motion as the crowd raises their hands', caps: [['O silêncio.', 'Antes do primeiro acorde.'], ['O som.', 'A energia sobe.'], ['O show.', 'Todo mundo canta junto.']] },
+    travel: { q: 'drone flight over a breathtaking landscape of mountains and sea at golden hour', caps: [['A partida.', 'A melhor parte começa no embarque.'], ['O destino.', 'Paisagens que ficam na alma.'], ['A memória.', 'Você volta diferente.']] },
+    events: { q: 'wedding reception venue lighting up at dusk, slow camera glide through tables and warm string lights', caps: [['O preparo.', 'Cada detalhe no lugar.'], ['O momento.', 'O sim que muda tudo.'], ['A festa.', 'Para lembrar para sempre.']] },
+    auto: { q: 'sports car in a dark studio as a beam of light sweeps across its body, camera orbiting slowly', caps: [['A forma.', 'Linhas que impressionam.'], ['O motor.', 'Potência sob controle.'], ['A estrada.', 'Feito para ir longe.']] },
+    pets: { q: 'slow motion happy dog running toward the camera in golden light', caps: [['O encontro.', 'Amor à primeira vista.'], ['O cuidado.', 'Banho, carinho e atenção.'], ['A alegria.', 'Rabinho abanando.']] },
+    agro: { q: 'drone shot over farm fields at sunrise, then a close-up of hands harvesting', caps: [['A terra.', 'Antes do sol nascer.'], ['O cultivo.', 'Paciência e cuidado.'], ['A colheita.', 'Da terra para a mesa.']] },
+    energy: { q: 'time-lapse of the sun rising over solar panels on the roof of a modern house', caps: [['O sol.', 'Energia infinita.'], ['O painel.', 'Tecnologia que captura.'], ['A casa.', 'Conta leve, futuro limpo.']] },
+    gaming: { q: 'neon gaming setup lighting up in a dark room, slow dolly in, RGB reflections', caps: [['Start.', 'A tela acende.'], ['O jogo.', 'Reflexo e estratégia.'], ['A vitória.', 'Level up.']] },
+  };
+
+  const TONE = {
+    cinematico: 'cool blue night tones, moody and high contrast',
+    luxo: 'warm golden light, luxurious and elegant',
+    minimal: 'soft lavender daylight, clean and minimal',
+    editorial: 'natural daylight, architectural, documentary feel',
+    tech: 'dark background with electric blue rim light, futuristic',
+    vibrante: 'bold saturated colors, punchy studio lighting, energetic',
+    organico: 'soft natural light, earthy tones, cozy',
+    corporativo: 'bright clean light, professional',
+    artistico: 'off-white backdrop, artistic and surreal',
+  };
+
+  // todas as vagas de mídia do site, com o prompt sugerido para gerar na IA
+  function mediaSlots(site) {
+    const tone = TONE[site.theme.style] || TONE.cinematico;
+    const niche = site.meta.q || site.meta.nicheLabel;
+    const vid = (subj, scrub) =>
+      scrub
+        ? `Cinematic 8–10 second video: ${subj}. One continuous shot with no cuts and a steady progression from start to end (the website plays it forward and backward with the scroll). ${tone}. Smooth camera, film grain, 4K, 16:9, no text, no logos.`
+        : `Cinematic 6–8 second video for a website background: ${subj}. ${tone}. Slow, smooth camera movement, shallow depth of field, film grain, 4K, 16:9, seamless loop, no text, no logos.`;
+    const img = (subj) => `Cinematic photograph: ${subj}. ${tone}. Shallow depth of field, ultra detailed, 16:9, no text, no logos.`;
+    const out = [];
+    site.sections.forEach((s) => {
+      if (s.hidden) return;
+      const d = s.data;
+      const subj = (q) => (q && !/^\s*$/.test(q) ? q : niche);
+      if (s.type === 'hero') out.push({ sid: s.id, label: 'Capa · fundo', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q) + ', wide establishing shot'), iprompt: img(subj(d.q)) });
+      if (s.type === 'story') (d.scenes || []).forEach((sc, i) => out.push({ sid: s.id, label: `Scroll-telling · cena ${i + 1}: ${sc.title}`, imgPath: `scenes.${i}.image`, vidPath: `scenes.${i}.video`, img: sc.image, vid: sc.video, vprompt: vid(subj(sc.q)), iprompt: img(subj(sc.q)) }));
+      if (s.type === 'scrub') out.push({ sid: s.id, label: 'Vídeo controlado pelo scroll', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q), true), iprompt: img(subj(d.q)) });
+      if (s.type === 'cta') out.push({ sid: s.id, label: 'Chamada final · fundo', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q)), iprompt: img(subj(d.q)) });
+      if (s.type === 'about' || s.type === 'product') out.push({ sid: s.id, label: (s.type === 'about' ? 'Sobre' : 'Produto') + ' · imagem', imgPath: 'image', img: d.image, iprompt: img(subj(d.q)) });
+      if (s.type === 'selector') (d.options || []).forEach((o, i) => out.push({ sid: s.id, label: `Seletor · ${o.label}`, imgPath: `options.${i}.image`, img: o.image, iprompt: img(subj(o.q)) }));
+      if (s.type === 'gallery' || s.type === 'gallery3d') (d.items || []).forEach((it, i) => out.push({ sid: s.id, label: `Galeria · ${it.caption || i + 1}`, imgPath: `items.${i}.image`, img: it.image, iprompt: img(subj(it.q) + (it.caption ? ', ' + it.caption : '')) }));
+    });
+    return out;
+  }
 
   // lista de "vagas" de imagem do site
   function imageSlots(site, pack) {
@@ -2361,7 +2477,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       if (c.fontDisplay) theme.fonts.display = c.fontDisplay;
       if (c.fontBody) theme.fonts.body = c.fontBody;
     }
-    const heroVariant = level === 'basico' ? (F.styles.STYLES[style].heroVariant === 'cinematic' ? 'cinematic' : 'split') : F.styles.STYLES[style].heroVariant;
+    const heroVariant = level === 'personalizado' ? 'cinematic' : level === 'basico' ? (F.styles.STYLES[style].heroVariant === 'cinematic' ? 'cinematic' : 'split') : F.styles.STYLES[style].heroVariant;
 
     const types = resolveSections(level, pack, input.custom);
     const sections = [buildSection('nav', pack, ctx, r)];
@@ -2374,7 +2490,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       if (input.tagline) hero.data.subtitle = input.tagline;
     }
     const gal = sections.find((s) => s.type === 'gallery');
-    if (gal) gal.variant = level === 'avancado' ? 'horizontal' : 'grid';
+    if (gal) gal.variant = level === 'personalizado' ? 'horizontal' : 'grid';
+    const st = sections.find((s) => s.type === 'story');
+    if (st && level === 'personalizado') st.variant = 'zoom';
 
     const site = {
       id: u.uid('site_'),
@@ -2431,8 +2549,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       const keepImg = (from, to) => {
         if (!from || !to) return;
         if ('image' in from && from.image) to.image = from.image;
+        if (from.video) to.video = from.video;
         ['scenes', 'options', 'items'].forEach((k) => {
-          if (Array.isArray(from[k]) && Array.isArray(to[k])) to[k].forEach((it, i) => from[k][i] && from[k][i].image && (it.image = from[k][i].image));
+          if (Array.isArray(from[k]) && Array.isArray(to[k]))
+            to[k].forEach((it, i) => {
+              if (from[k][i] && from[k][i].image) it.image = from[k][i].image;
+              if (from[k][i] && from[k][i].video) it.video = from[k][i].video;
+            });
         });
       };
       keepImg(s.data, fresh);
@@ -2441,7 +2564,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     return site;
   }
 
-  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx };
+  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE };
 })();
 
 </script>
@@ -2478,6 +2601,46 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         if (m.forja && m.type === 'scroll') w.scrollTo(0, m.y || 0);
       });
     }
+
+    /* ---------- vídeos embutidos no arquivo do site ---------- */
+    var mediaCache = {};
+    $$('video[data-media]').forEach(function (v) {
+      var id = v.dataset.media, s = d.getElementById('media-' + id);
+      if (!s) return;
+      try {
+        if (!mediaCache[id]) {
+          var bin = atob(s.textContent.trim()), n = bin.length, u8 = new Uint8Array(n);
+          for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+          mediaCache[id] = URL.createObjectURL(new Blob([u8], { type: s.dataset.type || 'video/mp4' }));
+        }
+        v.src = mediaCache[id];
+      } catch (e) {}
+    });
+    // vídeos de fundo tocam só na tela (economiza bateria); os do scroll ficam parados
+    var bgVids = $$('video.vid[autoplay]');
+    if ('IntersectionObserver' in w && bgVids.length) {
+      var vio = new IntersectionObserver(function (en) {
+        en.forEach(function (e) {
+          var v = e.target;
+          if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
+        });
+      }, { threshold: 0.01 });
+      bgVids.forEach(function (v) { vio.observe(v); });
+    }
+
+    /* ---------- manifesto: palavras que acendem ---------- */
+    var mans = $$('[data-manifesto]').map(function (sec) {
+      var el = $('[data-mtext]', sec), words = [];
+      if (el && !C.edit) {
+        var txt = el.textContent; el.textContent = '';
+        txt.split(/(\s+)/).forEach(function (p) {
+          if (!p) return;
+          if (/^\s+$/.test(p)) { el.appendChild(d.createTextNode(' ')); return; }
+          var sp = d.createElement('span'); sp.className = 'mw'; sp.textContent = p; el.appendChild(sp); words.push(sp);
+        });
+      }
+      return { el: sec, words: words, p: 0 };
+    });
 
     /* ---------- títulos palavra a palavra ---------- */
     if (fx.splitText && !C.edit) {
@@ -2637,7 +2800,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
     /* ---------- laço de animação ligado ao scroll ---------- */
     var hz = $$('[data-hzoom]'), hx = $$('[data-hx]'), px = $$('[data-px]'), pxin = $$('[data-pxin]');
-    var stories = $$('[data-story]').map(function (s) { return { el: s, imgs: $$('[data-scene]', s), txt: $$('[data-scene-t]', s), bars: $$('.story-prog b', s), n: $('[data-story-n]', s), p: 0 }; });
+    var stories = $$('[data-story]').map(function (s) { return { el: s, zoom: s.hasAttribute('data-zoom'), imgs: $$('[data-scene]', s), txt: $$('[data-scene-t]', s), bars: $$('.story-prog b', s), n: $('[data-story-n]', s), p: 0 }; });
+    var scrubs = $$('[data-scrub]').map(function (s) {
+      var v = $('video', s), o = { el: s, v: v, img: $('.media img', s), caps: $$('[data-cap]', s), bar: $('[data-scrub-bar]', s), num: $('[data-scrub-n]', s), p: 0, dur: 0 };
+      if (v) {
+        var md = function () { o.dur = v.duration || 0; };
+        v.addEventListener('loadedmetadata', md); if (v.readyState >= 1) md();
+        // iPhone só deixa avançar o vídeo depois de um toque
+        var unlock = function () { var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); else v.pause(); w.removeEventListener('touchstart', unlock); };
+        w.addEventListener('touchstart', unlock, { passive: true });
+      }
+      return o;
+    });
     var hg = $$('[data-hgal]').map(function (s) { return { el: s, tr: $('[data-hgal-track]', s), x: 0 }; });
     var mq = $$('[data-mq]').map(function (m) { return { el: m, x: 0 }; });
     var spins = $$('[data-spin] .hud');
@@ -2679,7 +2853,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         var p = s.p;
         s.imgs.forEach(function (im, i) {
           var op = i === 0 ? 1 : clamp((p - i + 0.35) / 0.35, 0, 1);
-          var sc = 1 + 0.16 * clamp(p - i + 0.35, 0, 1.35) / 1.35;
+          var sc = s.zoom
+            ? (1.18 - 0.18 * op) * (1 + 0.5 * Math.pow(clamp(p - i, 0, 1.2), 1.6))
+            : 1 + 0.16 * clamp(p - i + 0.35, 0, 1.35) / 1.35;
           im.style.opacity = op; im.style.transform = reduce ? '' : 'scale(' + sc + ')';
         });
         s.txt.forEach(function (tx, i) {
@@ -2691,6 +2867,33 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         });
         s.bars.forEach(function (b, i) { b.style.transform = 'scaleY(' + clamp(p - i, 0, 1) + ')'; });
         if (s.n) s.n.textContent = ('0' + Math.min(n, Math.floor(p) + 1)).slice(-2);
+      });
+      scrubs.forEach(function (o) {
+        var r = o.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+        var total = o.el.offsetHeight - vh, raw = clamp(-r.top / Math.max(1, total), 0, 1);
+        o.p = reduce ? raw : lerp(o.p, raw, 0.12);
+        var p = o.p, n = o.caps.length || 1;
+        if (o.v && o.dur) {
+          var tt = p * Math.max(0, o.dur - 0.05);
+          if (Math.abs(o.v.currentTime - tt) > 0.025 && !o.v.seeking) { try { o.v.currentTime = tt; } catch (e) {} }
+        } else if (o.img && !reduce) o.img.style.transform = 'scale(' + (1.05 + p * 0.4) + ') rotate(' + (p * 3) + 'deg)';
+        o.caps.forEach(function (cp, i) {
+          var c0 = i / n, c1 = (i + 1) / n, op;
+          if (p < c0) op = i === 0 ? 1 : clamp(1 - (c0 - p) * n * 3, 0, 1);
+          else if (p > c1) op = i === n - 1 ? 1 : clamp(1 - (p - c1) * n * 3, 0, 1);
+          else op = 1;
+          cp.style.opacity = op; cp.style.transform = 'translateY(' + (1 - op) * (p < c0 ? 30 : -30) + 'px)';
+        });
+        if (o.bar) o.bar.style.transform = 'scaleX(' + p + ')';
+        if (o.num) o.num.textContent = ('0' + Math.round(p * 100)).slice(-2) + '%';
+      });
+      mans.forEach(function (m) {
+        if (!m.words.length) return;
+        var r = m.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+        var total = m.el.offsetHeight - vh, raw = clamp((-r.top + vh * 0.15) / Math.max(1, total), 0, 1);
+        m.p = reduce ? raw : lerp(m.p, raw, 0.15);
+        var lit = m.p * m.words.length * 1.15;
+        m.words.forEach(function (wd, i) { wd.style.opacity = clamp(lit - i, 0.14, 1); });
       });
       if (vw > 600) hg.forEach(function (h) {
         var r = h.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
@@ -2829,6 +3032,21 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     const img = url ? `<img src="${esc(url)}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : '';
     return `<div class="media ${cls}"${a}${extra}>${img}${c.edit ? '<span class="ei-badge">Trocar imagem</span>' : ''}</div>`;
   }
+  // mídia com vídeo opcional: o vídeo cobre a imagem quando existe
+  function VID(c, vpath, v, mode) {
+    const r = c.mres(v);
+    if (!r.src && !r.attr) return '';
+    const auto = mode === 'scrub' ? ' preload="auto"' : ' autoplay loop preload="auto"';
+    return `<video class="vid" muted playsinline${auto}${r.src ? ` src="${esc(r.src)}"` : ''}${r.attr || ''} aria-hidden="true"></video>`;
+  }
+  function MEDIA(c, ipath, img, vpath, vid, cls = '', alt = '', eager = false, extra = '', mode = 'loop') {
+    const a = c.edit ? ` data-ei="${c.sid}|${ipath}"` : '';
+    const v = VID(c, vpath, vid, mode);
+    const im = img ? `<img src="${esc(img)}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : '';
+    const ph = !img && !v ? ' anim' : '';
+    const badge = c.edit ? `<span class="ei-badge">${v ? 'Trocar vídeo/imagem' : 'Enviar vídeo ou imagem'}</span>` : '';
+    return `<div class="media ${cls}${ph}${v ? ' has-vid' : ''}"${a}${extra}>${im}${v}${badge}</div>`;
+  }
   const I = (n, cls = '') => F.icon(n, cls ? `class="${cls}"` : 'class="ic"');
   const split = (c) => (c.fx.splitText ? ' data-split' : '');
 
@@ -2880,6 +3098,31 @@ button,input,textarea,select{font:inherit;color:inherit}
 .media{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 18% 12%,color-mix(in srgb,var(--primary) 55%,transparent),transparent 62%),radial-gradient(90% 80% at 88% 92%,color-mix(in srgb,var(--accent) 50%,transparent),transparent 60%),var(--surface)}
 .media img{width:100%;height:100%;object-fit:cover;filter:var(--imgf);transition:opacity .8s}
 .media img.fail{opacity:0}
+.media .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:var(--imgf)}
+.media.anim,.media:has(>img.fail){background-size:180% 180%,160% 160%,100% 100%;animation:aurora 14s ease-in-out infinite alternate}
+@keyframes aurora{0%{background-position:0% 0%,100% 100%,0 0}50%{background-position:60% 40%,30% 70%,0 0}100%{background-position:100% 100%,0% 0%,0 0}}
+/* MANIFESTO: palavras acendem ao rolar */
+.manifesto{position:relative}
+.mf-pin{position:sticky;top:0;min-height:100svh;display:flex;align-items:center}
+.mf-text{font-family:var(--fd);font-weight:var(--dw);font-size:clamp(30px,4.6vw,68px);line-height:1.12;letter-spacing:-.02em;max-width:22ch;text-transform:none}
+.mf-text .mw{opacity:.14;transition:opacity .25s linear}
+.no-fx .mf-text .mw,.mf-static .mw{opacity:1}
+/* VÍDEO CONTROLADO PELO SCROLL */
+.scrub{position:relative}
+.scrub-pin{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff;isolation:isolate}
+.scrub-pin .media{position:absolute;inset:0;z-index:-2}
+.scrub-pin .media img{will-change:transform;transform-origin:50% 55%}
+.scrub-pin::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,calc(var(--ov) + .15)),rgba(0,0,0,0) 50%,rgba(0,0,0,calc(var(--ov)*.5)))}
+.scrub-caps{position:absolute;inset:0;display:flex;align-items:flex-end}
+.scrub-caps .wrap{position:relative;height:100%}
+.scrub-cap{position:absolute;left:0;bottom:clamp(70px,11vw,140px);max-width:min(720px,100%);opacity:0;transform:translateY(30px);will-change:opacity,transform}
+.scrub-cap:first-child{opacity:1;transform:none}
+.scrub-cap .h2{font-size:clamp(42px,7vw,112px)}
+.scrub-cap p{margin-top:16px;color:rgba(255,255,255,.84);font-size:clamp(17px,1.5vw,21px);max-width:44ch}
+.scrub-top{position:absolute;left:0;right:0;top:100px;display:flex;justify-content:space-between;font-family:var(--fl);font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.scrub-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.18)}
+.scrub-bar i{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left}
+.story-pin .media.has-vid img{opacity:0}
 .grid{display:grid;gap:24px}
 /* revelar ao rolar */
 [data-r]{opacity:0;transform:translate3d(0,40px,0);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease);transition-delay:calc(var(--d,0) * 90ms)}
@@ -3273,7 +3516,7 @@ ${site.customCss || ''}`;
     if (v === 'split') {
       return `<section class="hero hero-split" id="top" data-sid="${s.id}">${fib}<div class="wrap hs-grid">
 <div><div class="label" data-r>${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'title', d.title, 'h1', 'h1', split(c))}${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r style="--d:2"')}${heroCtas(s, site, c, false)}</div>
-<div class="hs-wrap" data-r="scale" style="--d:2">${IMG(c, 'image', d.image, 'hs-img', site.meta.name, true, c.fx.parallax ? ' data-px=".06"' : '')}<div class="hs-badge">${I('star')}<div><b>${esc(c.badge.value)}</b><div class="muted" style="font-size:13px">${esc(c.badge.label)}</div></div></div></div>
+<div class="hs-wrap" data-r="scale" style="--d:2">${MEDIA(c, 'image', d.image, 'video', d.video, 'hs-img', site.meta.name, true, c.fx.parallax ? ' data-px=".06"' : '')}<div class="hs-badge">${I('star')}<div><b>${esc(c.badge.value)}</b><div class="muted" style="font-size:13px">${esc(c.badge.label)}</div></div></div></div>
 </div></section>`;
     }
     if (v === 'centered') {
@@ -3282,7 +3525,7 @@ ${site.customCss || ''}`;
       const l1 = words.slice(0, mid).join(' '), l2 = words.slice(mid).join(' ');
       return `<section class="hero hero-center" id="top" data-sid="${s.id}">${fib}<div class="hc-stage">
 <div class="hc-giant" aria-hidden="true"><span data-hx="-1">${esc(l1)}</span><span data-hx="1">${esc(l2 || l1)}</span></div>
-${IMG(c, 'image', d.image, 'hc-img', site.meta.name, true, ' data-hzoom')}
+${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, ' data-hzoom')}
 <div class="hc-copy wrap"><div class="label" data-r>${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'title', d.title, 'h1', 'h3', ' data-r')}${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r style="--d:2"')}${heroCtas(s, site, c, false)}</div>
 </div></section>`;
     }
@@ -3290,11 +3533,11 @@ ${IMG(c, 'image', d.image, 'hc-img', site.meta.name, true, ' data-hzoom')}
       const chips = (c.chips || []).map((x) => `<span class="chip">${esc(x)}</span>`).join('');
       return `<section class="hero hero-product" id="top" data-sid="${s.id}">${fib}<div class="wrap hp-grid">
 <div><div class="label" data-r>${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'title', d.title, 'h1', 'h1', split(c))}${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r style="--d:2;margin-top:24px"')}${heroCtas(s, site, c, false)}<div class="hp-chips" data-r style="--d:5">${chips}</div></div>
-<div class="hp-orb" data-r="scale" style="--d:1">${hud()}${IMG(c, 'image', d.image, '', site.meta.name, true)}</div>
+<div class="hp-orb" data-r="scale" style="--d:1">${hud()}${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true)}</div>
 </div></section>`;
     }
     // cinematográfico (padrão)
-    return `<section class="hero" id="top" data-sid="${s.id}"><div class="hero-bg">${IMG(c, 'image', d.image, '', site.meta.name, true, c.fx.heroZoom ? ' data-hzoom' : '')}</div>${fib}
+    return `<section class="hero" id="top" data-sid="${s.id}"><div class="hero-bg">${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true, c.fx.heroZoom ? ' data-hzoom' : '')}</div>${fib}
 <div class="wrap hero-c"><div class="label" data-r>${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'title', d.title, 'h1', 'h1', split(c))}${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r style="--d:2"')}${heroCtas(s, site, c, true)}
 <div class="hero-meta" data-r="fade" style="--d:6"><span>${esc(site.meta.city || site.meta.nicheLabel)}</span><span class="scroll-hint">${T(c, 'hint', d.hint || 'Role para explorar')}<i></i></span></div></div></section>`;
   };
@@ -3314,6 +3557,18 @@ ${IMG(c, 'image', d.image, 'hc-img', site.meta.name, true, ' data-hzoom')}
 </div></section>`;
   };
 
+  R.manifesto = (s, site, c) => {
+    const d = s.data;
+    return `<section class="manifesto" id="${c.id}" data-sid="${s.id}"${c.fx.reveal && !c.edit ? ' data-manifesto style="height:240svh"' : ''}><div class="mf-pin${c.fx.reveal && !c.edit ? '' : ' mf-static'}"><div class="wrap"><div class="label">${T(c, 'label', d.label || 'Manifesto')}</div>${T(c, 'text', d.text, 'p', 'mf-text', ' data-mtext')}</div></div></section>`;
+  };
+
+  R.scrub = (s, site, c) => {
+    const d = s.data;
+    const caps = d.captions || [];
+    const capsH = caps.map((x, i) => `<div class="scrub-cap" data-cap="${i}">${T(c, `captions.${i}.title`, x.title, 'h2', 'h2')}${T(c, `captions.${i}.text`, x.text, 'p')}</div>`).join('');
+    return `<section class="scrub" id="${c.id}" data-sid="${s.id}" data-scrub style="height:${Math.max(3, caps.length + 1) * 100}svh"><div class="scrub-pin">${MEDIA(c, 'image', d.image, 'video', d.video, '', d.label, false, '', 'scrub')}<div class="wrap scrub-top"><span>${T(c, 'label', d.label || 'Do começo ao fim')}</span><span data-scrub-n>00%</span></div><div class="scrub-caps"><div class="wrap">${capsH}</div></div><div class="scrub-bar"><i data-scrub-bar></i></div></div></section>`;
+  };
+
   R.services = (s, site, c) => {
     const d = s.data;
     const cards = (d.items || []).map((it, i) => `<article class="card" data-r style="--d:${i % 3}"${c.fx.tilt ? ' data-tilt' : ''}><span class="num">${String(i + 1).padStart(2, '0')}</span><div class="cic">${I(it.icon || 'sparkles')}</div>${T(c, `items.${i}.title`, it.title, 'h3', 'h3')}${T(c, `items.${i}.text`, it.text, 'p')}</article>`).join('');
@@ -3331,10 +3586,10 @@ ${IMG(c, 'image', d.image, 'hc-img', site.meta.name, true, ' data-hzoom')}
 
   R.story = (s, site, c) => {
     const sc = s.data.scenes || [];
-    const imgs = sc.map((x, i) => IMG(c, `scenes.${i}.image`, x.image, '', x.title, false, ` data-scene="${i}"`)).join('');
+    const imgs = sc.map((x, i) => MEDIA(c, `scenes.${i}.image`, x.image, `scenes.${i}.video`, x.video, '', x.title, false, ` data-scene="${i}"`)).join('');
     const txt = sc.map((x, i) => `<div class="scene-t" data-scene-t="${i}">${T(c, `scenes.${i}.title`, x.title, 'h2', 'h2')}${T(c, `scenes.${i}.text`, x.text, 'p')}</div>`).join('');
     const prog = sc.map(() => '<i><b></b></i>').join('');
-    return `<section class="story" id="${c.id}" data-sid="${s.id}" data-story style="height:${(sc.length + 0.6) * 100}svh"><div class="story-pin">${imgs}<div class="story-count">${T(c, 'label', s.data.label || 'A experiência')} · <span data-story-n>01</span> / ${String(sc.length).padStart(2, '0')}</div><div class="story-txt"><div class="wrap">${txt}</div></div><div class="story-prog">${prog}</div></div></section>`;
+    return `<section class="story" id="${c.id}" data-sid="${s.id}" data-story${s.variant === 'zoom' ? ' data-zoom' : ''} style="height:${(sc.length + (s.variant === 'zoom' ? 1 : 0.6)) * 100}svh"><div class="story-pin">${imgs}<div class="story-count">${T(c, 'label', s.data.label || 'A experiência')} · <span data-story-n>01</span> / ${String(sc.length).padStart(2, '0')}</div><div class="story-txt"><div class="wrap">${txt}</div></div><div class="story-prog">${prog}</div></div></section>`;
   };
 
   R.selector = (s, site, c) => {
@@ -3421,7 +3676,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
   R.cta = (s, site, c) => {
     const d = s.data;
     const wa = waLink(site.meta);
-    return `<section class="cta" data-sid="${s.id}">${IMG(c, 'image', d.image, '', d.title, false, c.fx.parallax ? ' data-pxin=".15"' : '')}<div class="wrap">${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', '', ' data-r style="--d:2"')}<a class="btn btn-light" data-mag data-r style="--d:3" href="${esc(wa || '#' + (c.anchor.contact || 'contato'))}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'button', d.button)}${I('arrow-right')}</a></div></section>`;
+    return `<section class="cta" data-sid="${s.id}">${MEDIA(c, 'image', d.image, 'video', d.video, '', d.title, false, c.fx.parallax && !d.video ? ' data-pxin=".15"' : '')}<div class="wrap">${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', '', ' data-r style="--d:2"')}<a class="btn btn-light" data-mag data-r style="--d:3" href="${esc(wa || '#' + (c.anchor.contact || 'contato'))}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'button', d.button)}${I('arrow-right')}</a></div></section>`;
   };
 
   R.contact = (s, site, c) => {
@@ -3467,7 +3722,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const used = {};
     const navLinks = [];
     visible.forEach((s) => {
-      if (['nav', 'hero', 'footer', 'marquee', 'stats', 'cta'].includes(s.type)) return;
+      if (['nav', 'hero', 'footer', 'marquee', 'stats', 'cta', 'scrub'].includes(s.type)) return;
       let id = u.slug(s.data.nav || F.gen.NAV[s.type] || s.type);
       if (used[id]) id += '-' + ++used[id];
       else used[id] = 1;
@@ -3484,7 +3739,20 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const badge = st0 ? { value: st0.value + (st0.suffix || ''), label: st0.label } : { value: '5★', label: 'avaliação dos clientes' };
     const svc = site.sections.find((s) => s.type === 'services');
     const chips = svc ? svc.data.items.slice(0, 3).map((x) => x.title) : [];
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips };
+    // mídias enviadas ("media:<id>"): link blob na prévia, embutidas no site baixado
+    const usedMedia = new Set();
+    const mres = (v) => {
+      if (!v) return { src: '' };
+      if (!/^media:/.test(v)) return { src: v };
+      const id = v.slice(6);
+      if (opts.mediaURLs && opts.mediaURLs[id]) return { src: opts.mediaURLs[id] };
+      if (opts.exportMedia && opts.exportMedia[id]) {
+        usedMedia.add(id);
+        return { src: '', attr: ` data-media="${id}"` };
+      }
+      return { src: '' };
+    };
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres };
 
     const tones = (site.theme.colors.shift || [site.theme.colors.primary, site.theme.colors.accent]).slice();
     let toneI = 0;
@@ -3540,6 +3808,7 @@ ${heroS.image && !/^data:/.test(heroS.image) ? `<meta property="og:image" conten
 <body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}">
 ${extras}
 ${body}
+${Array.from(usedMedia).map((id) => `<script type="text/plain" id="media-${id}" data-type="${esc(opts.exportMedia[id].type)}">${opts.exportMedia[id].b64}<\/script>`).join('\n')}
 <script>(${F.runtime.toString()})(${JSON.stringify(cfg)});<\/script>
 ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
 </body>
@@ -3621,7 +3890,9 @@ ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
     ['estatisticas', 'stats'], ['numeros', 'stats'],
     ['escolha seu andar', 'selector'], ['seletor', 'selector'], ['interativo', 'selector'],
     ['produto', 'product'], ['aneis', 'product'], ['hud', 'product'],
-    ['historia', 'story'], ['scroll cinematografico', 'story'], ['cenas', 'story'], ['experiencia', 'story'],
+    ['video controlado pelo scroll', 'scrub'], ['video controlado', 'scrub'], ['video no scroll', 'scrub'], ['scrub', 'scrub'],
+    ['manifesto', 'manifesto'], ['texto que acende', 'manifesto'],
+    ['scroll telling', 'story'], ['scrollytelling', 'story'], ['storytelling', 'story'], ['historia', 'story'], ['scroll cinematografico', 'story'], ['cenas', 'story'], ['experiencia', 'story'],
     ['texto gigante', 'marquee'], ['letreiro', 'marquee'], ['faixa', 'marquee'], ['marquee', 'marquee'],
     ['chamada final', 'cta'], ['chamada', 'cta'], ['cta', 'cta'],
     ['servicos', 'services'], ['servico', 'services'], ['recursos', 'services'], ['beneficios', 'services'],
@@ -3657,6 +3928,7 @@ ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
     ['intermediario', 'intermediario'], ['completo', 'intermediario'], ['medio', 'intermediario'],
     ['avancado', 'avancado'], ['agencia', 'avancado'], ['profissional de agencia', 'avancado'], ['top', 'avancado'], ['incrivel', 'avancado'],
     ['basico', 'basico'], ['simples', 'basico'], ['basica', 'basico'], ['simples e rapido', 'basico'],
+    ['awwwards', 'personalizado'], ['awwards', 'personalizado'], ['awwads', 'personalizado'], ['awwwads', 'personalizado'], ['scroll telling', 'personalizado'], ['scrollytelling', 'personalizado'], ['storytelling', 'personalizado'], ['videos de fundo', 'personalizado'], ['video de fundo', 'personalizado'], ['cinematografico', 'personalizado'], ['cinematografica', 'personalizado'],
   ];
   const HERO_WORDS = [['dividida', 'split'], ['dividido', 'split'], ['centralizada', 'centered'], ['central', 'centered'], ['cinematografica', 'cinematic'], ['tela cheia', 'cinematic'], ['cheia', 'cinematic'], ['de produto', 'product'], ['produto', 'product']];
 
@@ -4234,8 +4506,27 @@ ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
   function settings() {
     return u.store.get('settings', {}) || {};
   }
+  // dentro do link (Artifact do claude.ai) a IA usa a conta Claude de quem está vendo, sem chave
+  let linkSample = null;
+  async function initLink() {
+    if (!window.FORJA_ARTIFACT || !window.claude || typeof window.claude.use !== 'function') return false;
+    try {
+      linkSample = await window.claude.use('sample');
+    } catch (e) {
+      linkSample = null;
+    }
+    return !!linkSample;
+  }
+  const viaLink = () => !!(window.FORJA_ARTIFACT && linkSample);
+  const LINK_ERR = {
+    not_granted: 'Você não permitiu o uso da Claude neste link. Recarregue a página para permitir.',
+    rate_limited: 'Limite de uso da Claude atingido. Aguarde um pouco e tente de novo.',
+    invalid_json: 'A IA respondeu num formato inesperado. Tente de novo ou peça menos de uma vez.',
+    prompt_too_large: 'O site ficou grande demais para a IA. Tente com menos seções.',
+    cancelled: 'Pedido cancelado.',
+  };
   function hasKey() {
-    if (window.FORJA_ARTIFACT) return false;
+    if (window.FORJA_ARTIFACT) return viaLink();
     return !!(settings().apiKey || '').trim();
   }
 
@@ -4300,6 +4591,8 @@ ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
       team: obj({ label: str, title: str, items: arr(obj({ name: str, role: str })) }),
       faq: obj({ label: str, title: str, items: arr(obj({ q: str, a: str })) }),
       cta: obj({ title: str, text: str, button: str, imageQuery: str }),
+      manifesto: obj({ label: str, text: str }),
+      scrub: obj({ label: str, imageQuery: str, captions: arr(obj({ title: str, text: str })) }),
       contact: obj({ label: str, title: str, text: str, hours: str }),
     };
   }
@@ -4348,6 +4641,16 @@ Style ids: ${'${STYLES}'}`;
 
   // ---------- chamada principal (streaming + saída estruturada + fallback) ----------
   async function call({ user, schema, onProgress, signal }) {
+    if (viaLink()) {
+      const prompt = systemPrompt() + '\n\n' + user + '\n\nReply with ONLY one JSON object (no markdown fences, no comments) that matches this JSON Schema exactly, with every property present:\n' + JSON.stringify(schema);
+      try {
+        const res = await linkSample.json(prompt, { modelTier: 'default', cache: false, signal, onText: ({ text }) => onProgress && onProgress(text.length) });
+        if (!res || typeof res !== 'object' || Array.isArray(res)) throw { code: 'invalid_json' };
+        return res;
+      } catch (e) {
+        throw new Error(LINK_ERR[e && e.code] || (e && e.message) || 'A IA não respondeu. Tente de novo.');
+      }
+    }
     const { Anthropic, c } = await client();
     const s = settings();
     const model = s.model || DEFAULT_MODEL;
@@ -4466,13 +4769,14 @@ Style ids: ${'${STYLES}'}`;
     const keep = (from, to) => {
       if (!from || !to || typeof to !== 'object') return;
       if ('image' in to && from.image && (!to.q || to.q === from.q)) to.image = from.image;
+      if (from.video && to.video == null) to.video = from.video;
       ['scenes', 'options', 'items'].forEach((k) => {
         if (Array.isArray(to[k]) && Array.isArray(from[k])) to[k].forEach((it, i) => keep(from[k][i], it));
       });
     };
     keep(old, nd);
     // mantém campos que a IA não controla
-    ['nav', 'hint', 'numeric'].forEach((k) => old[k] != null && nd[k] == null && (nd[k] = old[k]));
+    ['nav', 'hint', 'numeric', 'video'].forEach((k) => old[k] != null && nd[k] == null && (nd[k] = old[k]));
     if (sec.type === 'testimonials' || sec.type === 'team') (nd.items || []).forEach((it, i) => (it.image = (old.items && old.items[i] && old.items[i].image) || ''));
     sec.data = nd;
   }
@@ -4486,7 +4790,7 @@ Style ids: ${'${STYLES}'}`;
         if (v && typeof v === 'object') {
           const o = {};
           for (const k in v) {
-            if (k === 'image' || k === 'nav' || k === 'hint' || k === 'numeric') continue;
+            if (k === 'image' || k === 'video' || k === 'nav' || k === 'hint' || k === 'numeric') continue;
             if (k === 'q') o.imageQuery = v[k];
             else o[k] = strip(v[k]);
           }
@@ -4514,7 +4818,7 @@ Style ids: ${'${STYLES}'}`;
       `Preferred visual style: ${input.style && input.style !== 'auto' ? input.style : 'choose the best one'}`,
       `Site language: ${lang}`,
       `Sections to write (keep this exact set): ${types.join(', ')}`,
-      `Counts: services 6 items, stats 4, story 3 scenes, selector 3–4 options, product 4 features, marquee 4 words, gallery 6 items, gallery3d 8 items, catalog 4–6 items, pricing 3 plans (one highlight), process 4 steps, testimonials 3, team 4, faq 4–5.`,
+      `Counts: manifesto 1 paragraph of 35–55 words, scrub 3 captions, services 6 items, stats 4, story 3 scenes, selector 3–4 options, product 4 features, marquee 4 words, gallery 6 items, gallery3d 8 items, catalog 4–6 items, pricing 3 plans (one highlight), process 4 steps, testimonials 3, team 4, faq 4–5.`,
     ]
       .filter(Boolean)
       .join('\n');
@@ -4582,6 +4886,14 @@ Style ids: ${'${STYLES}'}`;
   }
 
   async function test() {
+    if (viaLink()) {
+      try {
+        await linkSample('Responda apenas: OK', { modelTier: 'quick' });
+        return 'Claude da sua conta';
+      } catch (e) {
+        throw new Error(LINK_ERR[e && e.code] || (e && e.message) || 'Falha');
+      }
+    }
     const { Anthropic, c } = await client();
     const s = settings();
     try {
@@ -4592,13 +4904,14 @@ Style ids: ${'${STYLES}'}`;
     }
   }
 
-  F.ai = { hasKey, writeSite, editSite, test, loadSDK, buildSchema };
+  F.ai = { hasKey, writeSite, editSite, test, loadSDK, buildSchema, initLink, viaLink };
 })();
 
 </script>
 <script>
 /* js/storage.js */
-/* Forja — armazenamento dos projetos (IndexedDB, com reserva em localStorage) */
+/* Forja — armazenamento dos projetos (IndexedDB, com reserva em localStorage)
+   e das mídias enviadas (vídeos), guardadas à parte para o projeto continuar leve. */
 (function () {
   'use strict';
   const F = (window.F = window.F || {});
@@ -4609,8 +4922,12 @@ Style ids: ${'${STYLES}'}`;
     if (dbp) return dbp;
     dbp = new Promise((res) => {
       try {
-        const req = indexedDB.open('forja', 1);
-        req.onupgradeneeded = () => req.result.createObjectStore('sites', { keyPath: 'id' });
+        const req = indexedDB.open('forja', 2);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('sites')) db.createObjectStore('sites', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('media')) db.createObjectStore('media');
+        };
         req.onsuccess = () => res(req.result);
         req.onerror = () => res(null);
         req.onblocked = () => res(null);
@@ -4620,10 +4937,10 @@ Style ids: ${'${STYLES}'}`;
     });
     return dbp;
   }
-  function tx(db, mode, fn) {
+  function tx(db, store, mode, fn) {
     return new Promise((res, rej) => {
-      const t = db.transaction('sites', mode);
-      const st = t.objectStore('sites');
+      const t = db.transaction(store, mode);
+      const st = t.objectStore(store);
       const r = fn(st);
       t.oncomplete = () => res(r && r.result);
       t.onerror = () => rej(t.error);
@@ -4654,24 +4971,109 @@ Style ids: ${'${STYLES}'}`;
     },
     async get(id) {
       const db = await open();
-      if (db) return tx(db, 'readonly', (st) => st.get(id));
+      if (db) return tx(db, 'sites', 'readonly', (st) => st.get(id));
       return lsAll()[id];
     },
     async put(site) {
       site.updatedAt = Date.now();
       const copy = JSON.parse(JSON.stringify(site));
       const db = await open();
-      if (db) return tx(db, 'readwrite', (st) => st.put(copy));
+      if (db) return tx(db, 'sites', 'readwrite', (st) => st.put(copy));
       const all = lsAll();
       all[site.id] = copy;
       if (!u.store.set('sites', all)) u.toast('Espaço do navegador cheio — exporte o projeto (.json) para não perder.', 'warn', 5000);
     },
     async del(id) {
       const db = await open();
-      if (db) return tx(db, 'readwrite', (st) => st.delete(id));
+      if (db) return tx(db, 'sites', 'readwrite', (st) => st.delete(id));
       const all = lsAll();
       delete all[id];
       u.store.set('sites', all);
+    },
+  };
+
+  /* ---------- mídias (vídeos enviados) ----------
+     No site, um vídeo enviado aparece como "media:<id>". Na pré-visualização vira um
+     link blob: rápido; no site baixado, o vídeo vai embutido no próprio arquivo. */
+  const mem = {}; // reserva em memória quando o navegador não tem IndexedDB
+  const urls = {};
+  const types = {};
+  F.media = {
+    isRef: (v) => typeof v === 'string' && v.startsWith('media:'),
+    idOf: (v) => String(v).slice(6),
+    async put(blob) {
+      const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const db = await open();
+      if (db) await tx(db, 'media', 'readwrite', (st) => st.put(blob, id));
+      else {
+        mem[id] = blob;
+        u.toast('Este navegador não guarda vídeos depois de fechar. Baixe o site antes de sair.', 'warn', 6000);
+      }
+      urls[id] = URL.createObjectURL(blob);
+      types[id] = blob.type || 'video/mp4';
+      return id;
+    },
+    async get(id) {
+      if (mem[id]) return mem[id];
+      const db = await open();
+      if (!db) return null;
+      return tx(db, 'media', 'readonly', (st) => st.get(id));
+    },
+    url: (id) => urls[id] || '',
+    urls: () => urls,
+    // todas as referências "media:" usadas num site
+    refs(site) {
+      const out = new Set();
+      const walk = (v) => {
+        if (typeof v === 'string') {
+          if (v.startsWith('media:')) out.add(v.slice(6));
+        } else if (Array.isArray(v)) v.forEach(walk);
+        else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+      };
+      walk(site.sections);
+      return Array.from(out);
+    },
+    // garante links blob: para a pré-visualização
+    async preload(site) {
+      for (const id of this.refs(site)) {
+        if (urls[id]) continue;
+        const b = await this.get(id);
+        if (b) {
+          urls[id] = URL.createObjectURL(b);
+          types[id] = b.type || 'video/mp4';
+        }
+      }
+      return urls;
+    },
+    // base64 de cada mídia, para embutir no site baixado ou no projeto .json
+    async pack(site) {
+      const out = {};
+      for (const id of this.refs(site)) {
+        const b = await this.get(id);
+        if (!b) continue;
+        const b64 = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(String(r.result).split(',')[1] || '');
+          r.onerror = () => rej(r.error);
+          r.readAsDataURL(b);
+        });
+        out[id] = { type: b.type || 'video/mp4', b64 };
+      }
+      return out;
+    },
+    async unpack(packed) {
+      for (const id of Object.keys(packed || {})) {
+        const { type, b64 } = packed[id];
+        const bin = atob(b64);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const blob = new Blob([u8], { type });
+        const db = await open();
+        if (db) await tx(db, 'media', 'readwrite', (st) => st.put(blob, id));
+        else mem[id] = blob;
+        urls[id] = URL.createObjectURL(blob);
+        types[id] = type;
+      }
     },
   };
 })();
@@ -4758,7 +5160,7 @@ Style ids: ${'${STYLES}'}`;
       if (ifr.contentWindow) y = ifr.contentWindow.scrollY;
     } catch (e) {}
     E._restoreY = y;
-    ifr.srcdoc = F.render(E.site, { edit: E.edit, noPreloader: E._preShown, preview: true });
+    ifr.srcdoc = F.render(E.site, { edit: E.edit, noPreloader: E._preShown, preview: true, mediaURLs: F.media.urls() });
     E._preShown = true;
   }
   function onFrameLoad() {
@@ -4797,7 +5199,7 @@ Style ids: ${'${STYLES}'}`;
       ch = cv.clientHeight;
     fr.classList.toggle('dev', E.device !== 'desktop');
     if (E.device === 'desktop') {
-      const W = cw < 1100 ? 1280 : cw;
+      const W = cw < 900 ? 1280 : cw;
       const sc = Math.min(1, cw / W);
       fr.style.width = W + 'px';
       fr.style.height = ch / sc + 'px';
@@ -4890,7 +5292,7 @@ Style ids: ${'${STYLES}'}`;
     const b = $('#panel-body');
     if (!b || !E.site) return;
     const st = b.scrollTop;
-    b.innerHTML = { sections: panelSections, design: panelDesign, effects: panelEffects, biz: panelBiz, ai: panelAI }[E.tab]();
+    b.innerHTML = { sections: panelSections, media: panelMedia, design: panelDesign, effects: panelEffects, biz: panelBiz, ai: panelAI }[E.tab]();
     b.scrollTop = st;
     if (E.tab === 'ai') bindAI();
   }
@@ -4898,6 +5300,8 @@ Style ids: ${'${STYLES}'}`;
   function fieldHTML(key, val, path, parent) {
     const lbl = LBL[key] || u.cap(key);
     if (key === 'q' && parent && !('a' in parent)) return '';
+    if (key === 'video')
+      return `<div class="fld">Vídeo de fundo<div class="img-f"><span class="th">${val ? I('play') : ''}</span><button type="button" class="btn-s" data-act="pick-image" data-path="${path.replace(/video$/, 'image')}">${I('film')}${val ? 'Trocar vídeo' : 'Enviar vídeo'}</button></div></div>`;
     if (key === 'image')
       return `<div class="fld">${lbl}<div class="img-f"><span class="th" style="background-image:url('${esc(val || '')}')"></span><button type="button" class="btn-s" data-act="pick-image" data-path="${path}">${I('image')}Trocar</button></div></div>`;
     if (key === 'icon')
@@ -4936,6 +5340,21 @@ Style ids: ${'${STYLES}'}`;
       .map(([k, v]) => `<button type="button" data-add="${k}">${I(v.icon)}${esc(v.name)}${v.adv ? '<em>PRO</em>' : ''}</button>`)
       .join('');
     return `<p class="hint">Clique numa seção para editar os campos, arraste para reordenar, ou clique direto no site para escrever.</p><div class="secs">${items}</div><div class="ph">Adicionar seção</div><div class="lib">${lib}</div>`;
+  }
+
+  function panelMedia() {
+    const slots = F.gen.mediaSlots(E.site);
+    if (!slots.length) return '<p class="hint">Este site não tem lugares para imagens ou vídeos.</p>';
+    const thumb = (sl) => {
+      if (sl.vid) return `<span class="mth vid">${I('play')}<small>vídeo</small></span>`;
+      if (sl.img) return `<span class="mth" style="background-image:url('${esc(sl.img)}')"></span>`;
+      return `<span class="mth empty">${I(sl.vidPath ? 'film' : 'image')}</span>`;
+    };
+    const card = (sl, i) => `<div class="mslot" data-mi="${i}"><div class="mslot-h">${thumb(sl)}<div><b>${esc(sl.label)}</b><small>${sl.vid ? 'Vídeo enviado ✓' : sl.img ? (/^data:/.test(sl.img) ? 'Imagem enviada ✓' : 'Imagem do banco') : 'Vazio'}</small></div></div>
+${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt)}</p><button type="button" class="btn-s" data-copy="v">${I('copy')}Copiar</button></div>` : ''}
+<div class="mp"><span>Prompt de imagem</span><p>${esc(sl.iprompt)}</p><button type="button" class="btn-s" data-copy="i">${I('copy')}Copiar</button></div>
+<button type="button" class="btn-s primary btn-wide" data-mopen>${I('upload')}${sl.vidPath ? 'Enviar vídeo ou imagem' : 'Enviar imagem'}</button></div>`;
+    return `<p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button><div class="mslots">${slots.map(card).join('')}</div>`;
   }
 
   function panelDesign() {
@@ -4986,7 +5405,7 @@ Style ids: ${'${STYLES}'}`;
     const ai = has
       ? `<div class="ph">Inteligência artificial (opcional)</div><div class="ai-box"><label class="fld">Pedido livre para a IA<textarea id="ai-instr" placeholder="Ex.: Quero um tom mais exclusivo, foco em casais, e uma seção de planos com 3 opções."></textarea></label></div><div class="qchips">${chips.map((c) => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div><button type="button" class="btn-s btn-wide" id="ai-run">${I('wand')}Aplicar com IA</button><div class="ai-log" id="ai-log"></div>`
       : window.FORJA_ARTIFACT
-      ? `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária: tudo acima funciona sem IA. Dentro deste link a IA fica desligada por segurança; para usá-la, baixe o app (botão “Baixar app”).</p>`
+      ? `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária: tudo acima funciona sem IA. A IA da Claude não está disponível nesta visualização.</p>`
       : `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária. Se um dia quiser pedidos totalmente livres (“reescreva com tom mais jovem”, “traduza para espanhol”), configure uma chave da Claude.</p><button type="button" class="btn-s btn-wide" data-open="settings">${I('key')}Configurar IA (opcional)</button>`;
     return cmd + off + '<div class="sep"></div>' + ai;
   }
@@ -5157,6 +5576,17 @@ Style ids: ${'${STYLES}'}`;
       const sid = item && item.dataset.sid;
       const act = t.dataset.act;
       if (t.dataset.open === 'settings') return F.app.openSettings();
+      if (t.hasAttribute('data-copyall')) {
+        const all = F.gen.mediaSlots(E.site).map((sl) => `# ${sl.label}\n${sl.vprompt ? 'VÍDEO: ' + sl.vprompt + '\n' : ''}IMAGEM: ${sl.iprompt}`).join('\n\n');
+        return copyText(all);
+      }
+      const ms = t.closest('.mslot');
+      if (ms) {
+        const sl = F.gen.mediaSlots(E.site)[+ms.dataset.mi];
+        if (!sl) return;
+        if (t.dataset.copy) return copyText(t.dataset.copy === 'v' ? sl.vprompt : sl.iprompt);
+        if (t.hasAttribute('data-mopen')) return openImage(sl.sid, sl.imgPath);
+      }
       if (t.dataset.vary) return F.app.vary(t.dataset.vary);
       if (t.dataset.add) return addSection(t.dataset.add);
       if (t.dataset.style) return applyStyle(t.dataset.style);
@@ -5293,6 +5723,19 @@ Style ids: ${'${STYLES}'}`;
     const qPath = path.replace(/image$/, 'q');
     const q = u.getPath(s.data, qPath) || E.site.meta.q || '';
     const d = $('#dlg-image');
+    const vPath = path.replace(/image$/, 'video');
+    const hasVid = vPath !== path && u.getPath(s.data, vPath) !== undefined;
+    imgTarget.vPath = hasVid ? vPath : null;
+    const vbox = $('#vid-box');
+    vbox.hidden = !hasVid;
+    if (hasVid) {
+      const curV = u.getPath(s.data, vPath) || '';
+      const slot = F.gen.mediaSlots(E.site).find((x) => x.sid === sid && x.imgPath === path);
+      $('#vid-state').textContent = curV ? 'Este lugar já tem um vídeo. Enviar outro substitui.' : 'Nenhum vídeo ainda. Sem vídeo, aparece a imagem.';
+      $('#vid-remove').hidden = !curV;
+      $('#vid-prompt').textContent = slot ? slot.vprompt : '';
+      $('#vid-url').value = curV && !F.media.isRef(curV) ? curV : '';
+    }
     $('#img-cur').style.backgroundImage = cur ? `url('${cur}')` : 'linear-gradient(135deg,#a78bfa,#22d3ee)';
     $('#img-url').value = /^data:/.test(cur) ? '' : cur;
     $('#img-q').value = q;
@@ -5318,8 +5761,37 @@ Style ids: ${'${STYLES}'}`;
     change(() => u.setPath(s.data, imgTarget.path, url), '', true);
     $('#dlg-image').close();
   }
+  function setVideo(val) {
+    if (!imgTarget || !imgTarget.vPath) return;
+    const s = sec(imgTarget.sid);
+    change(() => u.setPath(s.data, imgTarget.vPath, val), '', true);
+    $('#dlg-image').close();
+  }
   function bindImageDlg() {
     const d = $('#dlg-image');
+    $('#vid-file').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      if (!/^video\//.test(f.type) && !/\.(mp4|webm|mov|m4v)$/i.test(f.name)) return u.toast('Escolha um arquivo de vídeo (MP4 ou WebM).', 'warn');
+      if (f.size > 80 * 1024 * 1024) return u.toast('Vídeo muito grande (máx. 80 MB). Comprima ou use um trecho menor.', 'warn', 5000);
+      if (f.size > 30 * 1024 * 1024) u.toast('Vídeo grande: o site baixado ficará pesado. Ideal: até 15 MB.', 'warn', 5000);
+      $('#vid-state').textContent = 'Guardando o vídeo…';
+      try {
+        const id = await F.media.put(f);
+        setVideo('media:' + id);
+        u.toast('Vídeo adicionado ✓');
+      } catch (err) {
+        u.toast('Não consegui guardar o vídeo: ' + err.message, 'err');
+      }
+    });
+    $('#vid-remove').addEventListener('click', () => setVideo(''));
+    $('#vid-url-ok').addEventListener('click', () => {
+      const v = $('#vid-url').value.trim();
+      if (!/^https?:\/\//.test(v)) return u.toast('Cole um link de vídeo começando com https://', 'warn');
+      setVideo(v);
+    });
+    $('#vid-copy').addEventListener('click', () => copyText($('#vid-prompt').textContent));
     d.addEventListener('click', (e) => {
       if (e.target === d || e.target.closest('[data-close]')) return d.close();
       const cat = e.target.closest('[data-cat]');
@@ -5373,6 +5845,28 @@ Style ids: ${'${STYLES}'}`;
     });
   }
 
+  function copyText(t) {
+    const ok = () => u.toast('Prompt copiado ✓');
+    try {
+      navigator.clipboard.writeText(t).then(ok, () => fallbackCopy(t));
+    } catch (e) {
+      fallbackCopy(t);
+    }
+  }
+  function fallbackCopy(t) {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta);
+    ta.select();
+    let done = false;
+    try {
+      done = document.execCommand('copy');
+    } catch (e) {}
+    ta.remove();
+    u.toast(done ? 'Prompt copiado ✓' : 'Não consegui copiar — selecione o texto e copie manualmente.', done ? 'ok' : 'warn');
+  }
+
   // ---------------- controles do estúdio ----------------
   function toggleEdit(on) {
     E.edit = on == null ? !E.edit : on;
@@ -5391,7 +5885,10 @@ Style ids: ${'${STYLES}'}`;
     $('#st-meta').textContent = `${E.site.meta.nicheLabel} · ${F.gen.LEVELS[E.site.meta.level].name} · ${(F.styles.STYLES[E.site.theme.style] || {}).name || ''}`;
   }
 
-  function open(site, opts = {}) {
+  async function open(site, opts = {}) {
+    try {
+      await F.media.preload(site);
+    } catch (e) {}
     E.site = site;
     E.hist = [];
     E.fut = [];
@@ -5400,7 +5897,8 @@ Style ids: ${'${STYLES}'}`;
     E._preShown = false;
     E.device = window.innerWidth < 700 ? 'mobile' : E.device;
     $$('[data-device]').forEach((x) => x.classList.toggle('on', x.dataset.device === E.device));
-    $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === 'sections'));
+    if (opts.tab) E.tab = opts.tab;
+    $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === E.tab));
     updUndo();
     updTitle();
     toggleEdit(!!opts.edit);
@@ -5410,6 +5908,25 @@ Style ids: ${'${STYLES}'}`;
   function init() {
     frame().addEventListener('load', onFrameLoad);
     $('#btn-edit').addEventListener('click', () => toggleEdit());
+    const full = (on) => {
+      document.body.classList.toggle('full-preview', on);
+      setTimeout(fit, 30);
+      try {
+        if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+        if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      } catch (e) {}
+    };
+    $('#btn-full').addEventListener('click', () => full(true));
+    $('#full-exit').addEventListener('click', () => full(false));
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && document.body.classList.contains('full-preview')) {
+        document.body.classList.remove('full-preview');
+        setTimeout(fit, 30);
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('full-preview')) full(false);
+    });
     $('#panel-close').addEventListener('click', () => toggleEdit(false));
     $('#btn-undo').addEventListener('click', undo);
     $('#btn-redo').addEventListener('click', redo);
@@ -5503,12 +6020,12 @@ Style ids: ${'${STYLES}'}`;
   }
   function renderCustom() {
     const skip = ['hero', 'contact'];
-    const defaults = F.gen.LEVELS.avancado.sections.filter((s) => !s.startsWith('$'));
+    const defaults = F.gen.LEVELS.personalizado.sections.filter((s) => !s.startsWith('$')).concat(['selector', 'pricing']);
     $('#custom-sections').innerHTML = Object.entries(F.gen.SECTIONS)
       .filter(([k]) => !skip.includes(k))
       .map(([k, v]) => `<label class="ck"><input type="checkbox" name="cs" value="${k}"${defaults.includes(k) ? ' checked' : ''}><span>${esc(v.name)}</span></label>`)
       .join('');
-    const fxDef = ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'whatsappFloat', 'tilt', 'magnetic'];
+    const fxDef = ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'preloader', 'cursor', 'magnetic', 'tilt', 'grain', 'whatsappFloat'];
     $('#custom-effects').innerHTML = Object.entries(F.gen.EFFECTS)
       .map(([k, v]) => `<label class="ck"><input type="checkbox" name="cf" value="${k}"${fxDef.includes(k) ? ' checked' : ''}><span>${esc(v.name)}<small>${esc(v.desc)}</small></span></label>`)
       .join('');
@@ -5553,9 +6070,12 @@ Style ids: ${'${STYLES}'}`;
     const cb = $('#use-ai');
     cb.disabled = !has;
     if (!has) cb.checked = false;
-    else if (u.store.get('useAi', true)) cb.checked = true;
+    else if (u.store.get('useAi', !window.FORJA_ARTIFACT)) cb.checked = true;
     if (window.FORJA_ARTIFACT) {
-      $('#ai-status').innerHTML = 'Não é necessária: o site é criado normalmente sem IA. Dentro deste link a IA fica desligada por segurança; para usá-la, baixe o app pelo botão “Baixar app”.';
+      $('#ai-status').innerHTML = has
+        ? 'Não é necessária, mas está disponível: neste link a IA usa a <b>sua própria conta da Claude</b>, sem chave. Na primeira vez ela pede sua permissão.'
+        : 'Não é necessária: o site é criado normalmente sem IA. A IA da Claude não está disponível nesta visualização.';
+      $('#ai-step-key') && ($('#ai-step-key').hidden = true);
       summary();
       return;
     }
@@ -5635,7 +6155,8 @@ Style ids: ${'${STYLES}'}`;
       ov(false);
       go('studio');
       E.open(site);
-      u.toast('Site criado! Clique em “Editar site” para ajustar qualquer coisa.', 'ok', 4000);
+      if (site.meta.level === 'personalizado') u.toast('Site cinematográfico criado! Para colocar seus vídeos: Editar site → Mídias (lá estão os prompts para a sua IA).', 'ok', 7000);
+      else u.toast('Site criado! Clique em “Editar site” para ajustar qualquer coisa.', 'ok', 4000);
     } catch (err) {
       console.error(err);
       ov(false);
@@ -5689,15 +6210,21 @@ Style ids: ${'${STYLES}'}`;
   function exportHTML() {
     return F.render(E.site, { edit: false });
   }
+  // versão final com os vídeos enviados embutidos no arquivo
+  async function exportFull(site) {
+    const media = await F.media.pack(site);
+    return F.render(site, { edit: false, exportMedia: media });
+  }
   async function exp(kind) {
     $$('.menu').forEach((m) => m.classList.remove('on'));
     const site = E.site;
     if (!site) return;
     const name = u.slug(site.meta.name);
     if (kind === 'html') {
-      if ((await u.saveFile(name + '.html', exportHTML())) === 'saved') u.toast('Site baixado! Veja “Como publicar” para colocar no ar.');
+      if (F.media.refs(site).length) u.toast('Juntando os vídeos no arquivo…', 'ok', 2000);
+      if ((await u.saveFile(name + '.html', await exportFull(site))) === 'saved') u.toast('Site baixado! Veja “Como publicar” para colocar no ar.');
     } else if (kind === 'open') {
-      const blob = new Blob([exportHTML()], { type: 'text/html' });
+      const blob = new Blob([await exportFull(site)], { type: 'text/html' });
       const url = URL.createObjectURL(blob);
       const w = window.open(url, '_blank');
       if (!w) u.toast('Permita pop-ups para abrir em nova aba.', 'warn');
@@ -5705,11 +6232,14 @@ Style ids: ${'${STYLES}'}`;
     } else if (kind === 'copy') {
       try {
         await navigator.clipboard.writeText(exportHTML());
-        u.toast('Código HTML copiado.');
+        u.toast(F.media.refs(site).length ? 'Código copiado (sem os vídeos enviados — para levá-los, use “Baixar site”).' : 'Código HTML copiado.', 'ok', 4000);
       } catch (e) {
         u.toast('Não foi possível copiar — use “Baixar site”.', 'warn');
       }
-    } else if (kind === 'json') u.saveFile(name + '.forja.json', JSON.stringify(site, null, 1), 'application/json');
+    } else if (kind === 'json') {
+      const copy = Object.assign({}, site, { _media: await F.media.pack(site) });
+      u.saveFile(name + '.forja.json', JSON.stringify(copy), 'application/json');
+    }
     else if (kind === 'publish') $('#dlg-publish').showModal();
   }
 
@@ -5750,7 +6280,7 @@ Style ids: ${'${STYLES}'}`;
       await F.db.put(c);
       renderSites();
       refreshCount();
-    } else if (act === 'dl') u.saveFile(u.slug(s.meta.name) + '.html', F.render(s, {}));
+    } else if (act === 'dl') u.saveFile(u.slug(s.meta.name) + '.html', await exportFull(s));
     else if (act === 'del') {
       if (!(await u.ask(`Excluir “${s.meta.name}”? Essa ação não pode ser desfeita.`, 'Excluir', true))) return;
       await F.db.del(id);
@@ -5878,7 +6408,7 @@ Style ids: ${'${STYLES}'}`;
     const op = $('[data-exp="open"]');
     if (op) op.remove();
     const sec = $('#settings-form section');
-    if (sec) sec.insertAdjacentHTML('afterbegin', '<p class="hint warn">Dentro deste link a IA fica desligada por segurança. Ela é opcional: para usar, baixe o app pelo botão “Baixar app”.</p>');
+    if (sec) sec.insertAdjacentHTML('afterbegin', '<p class="hint warn">Neste link a IA usa a sua própria conta da Claude, sem precisar de chave (ela pede permissão na primeira vez). A chave abaixo só é usada no arquivo baixado (forja.html).</p>');
     const ic = $('#img-cur');
     if (ic) ic.insertAdjacentHTML('afterend', '<p class="hint warn">Neste link as fotos do banco não aparecem na pré-visualização (restrição de segurança), mas aparecem normalmente no site baixado. Fotos enviadas do aparelho aparecem na hora.</p>');
   }
@@ -6010,6 +6540,10 @@ Style ids: ${'${STYLES}'}`;
       $('#app-install').hidden = true;
     });
     initPWA();
+    F.ai.initLink().then(() => {
+      updAIStatus();
+      if (E.site && E.tab === 'ai') E.renderPanel();
+    });
     $('#pub-dl').addEventListener('click', () => exp('html'));
     $('#import-json').addEventListener('change', async (e) => {
       const f = e.target.files && e.target.files[0];
@@ -6018,6 +6552,8 @@ Style ids: ${'${STYLES}'}`;
         const s = JSON.parse(await f.text());
         if (!s || !s.sections || !s.theme || !s.meta) throw new Error('arquivo inválido');
         s.id = s.id || u.uid('site_');
+        if (s._media) await F.media.unpack(s._media);
+        delete s._media;
         await F.db.put(s);
         renderSites();
         refreshCount();

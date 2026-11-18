@@ -416,3 +416,28 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .dlg-ask{max-width:min(460px,calc(100% - 24px))}
 .ask-msg{font-size:15.5px;line-height:1.5}
 .btn-s.danger-fill{background:#f87171;color:#1a0505;border-color:transparent}
+
+/* aba Mídias */
+.mslots{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.mslot{border:1px solid var(--line);border-radius:13px;background:var(--card);padding:10px;display:grid;gap:9px}
+.mslot-h{display:flex;gap:10px;align-items:center}
+.mslot-h b{display:block;font-size:13px;line-height:1.3}
+.mslot-h small{color:var(--dim);font-size:11.5px}
+.mth{width:64px;height:44px;border-radius:9px;flex:none;background:var(--line) center/cover;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line2)}
+.mth svg{width:16px;height:16px}
+.mth.vid{background:linear-gradient(135deg,#6d4aff,#22d3ee);color:#0a0b0f;display:flex;flex-direction:column;gap:0;font-weight:700}
+.mth.vid small{font-size:9.5px;color:#0a0b0f}
+.mth.empty{border-style:dashed}
+.mp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px}
+.mp span{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand2)}
+.mp p{font-size:12px;line-height:1.45;color:var(--muted);user-select:text}
+.mp .btn-s{justify-self:start;height:30px;font-size:12px}
+.vid-box{border:1px solid #3a3360;background:linear-gradient(180deg,rgba(124,92,246,.1),var(--card))}
+.img-h{margin:2px 0 -6px}
+/* tela cheia */
+.full-exit{display:none;position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 12px);z-index:300;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:rgba(10,11,15,.82);color:#fff;border:1px solid rgba(255,255,255,.2);font-weight:600;font-size:13px;backdrop-filter:blur(8px)}
+.full-exit svg{width:15px;height:15px}
+body.full-preview .top,body.full-preview .bar,body.full-preview .panel,body.full-preview .edit-tip{display:none!important}
+body.full-preview #view-studio.on{height:100vh;height:100dvh}
+body.full-preview .full-exit{display:inline-flex}
+body.full-preview .frame.dev{margin-top:12px}

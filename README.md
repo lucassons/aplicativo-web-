@@ -53,8 +53,12 @@ Na aba **Comandos** do editor, escreva o que quer mudar. Dá para juntar vários
 |---|---|
 | **Básico** | Página única e rápida: capa, sobre, serviços e contato, com animações suaves e botão de WhatsApp. |
 | **Intermediário** | Site completo: números animados, galeria, depoimentos, perguntas frequentes, chamada final e cardápio, planos ou etapas, conforme o nicho. Parallax e zoom na capa. |
-| **Avançado** | Nível agência: história cinematográfica no scroll, seletor interativo ou produto com anéis HUD, galeria 3D curva, faixa de texto gigante, tela de abertura, cursor personalizado, botões magnéticos, cartões 3D, fibras de luz e cores por seção. |
-| **Personalizado** | Você escolhe cada seção e efeito, suas cores e fontes. Com IA, descreve o que quiser. |
+| **Avançado** | Site completo, bonito e organizado: seletor interativo ou produto com anéis HUD, galeria 3D curva, faixa de texto gigante, números, planos e animações elegantes. Sem scroll-telling. |
+| **Personalizado** | Nível Awwwards, como nos vídeos de referência: **scroll-telling com vídeo de fundo** (as cenas mudam e dão zoom enquanto você rola), **vídeo controlado pelo scroll** (ele avança e volta conforme a rolagem, como a casa sendo construída ou a cabeça que vira fibras), **manifesto** (o texto acende palavra por palavra), galeria com rolagem lateral, tela de abertura, cursor e textura de filme. Você envia suas imagens e vídeos e ainda pode escolher cada seção, efeito, cor e fonte. |
+
+### Mídias (imagens e vídeos da sua IA)
+
+No editor, a aba **Mídias** lista cada lugar de imagem e vídeo do site com um **prompt pronto** para você gerar na sua IA (Veo, Sora, Kling, Runway, Midjourney…). O prompt combina o nicho com o estilo: numa academia, por exemplo, sai um atleta levantando peso em câmera lenta. Copie os prompts (um por um ou todos de uma vez), gere as mídias e envie cada uma no seu lugar. Os vídeos (MP4, de 5 a 10 segundos) ficam guardados no navegador e vão embutidos no site baixado.
 
 ## Estilos visuais (inspirados nas referências)
 

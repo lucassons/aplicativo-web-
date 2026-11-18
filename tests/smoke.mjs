@@ -21,7 +21,7 @@ let fails = 0, total = 0;
 for (const [i, niche] of NICHES.entries()) {
   const level = LEVELS[i % LEVELS.length];
   const html = await app.evaluate(async ({ niche, level }) => {
-    const custom = level === 'personalizado' ? { sections: ['about', 'services', 'story', 'selector', 'product', 'gallery3d', 'pricing', 'faq'], effects: { reveal: true, splitText: true, cursor: true, particles: true, colorShift: true, heroZoom: true } } : undefined;
+    const custom = level === 'personalizado' ? { sections: ['about', 'manifesto', 'services', 'story', 'scrub', 'selector', 'product', 'gallery3d', 'pricing', 'faq'], effects: { reveal: true, splitText: true, cursor: true, particles: true, colorShift: true, heroZoom: true } } : undefined;
     const site = await window.F.gen.generate({ niche, level, name: 'Teste ' + niche, city: 'Recife', whatsapp: '81999990000', email: 'a@b.com', address: 'Av. Boa Viagem, Recife', custom });
     return window.F.render(site, {});
   }, { niche, level });

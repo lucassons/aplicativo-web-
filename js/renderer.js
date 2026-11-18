@@ -16,6 +16,21 @@
     const img = url ? `<img src="${esc(url)}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : '';
     return `<div class="media ${cls}"${a}${extra}>${img}${c.edit ? '<span class="ei-badge">Trocar imagem</span>' : ''}</div>`;
   }
+  // mídia com vídeo opcional: o vídeo cobre a imagem quando existe
+  function VID(c, vpath, v, mode) {
+    const r = c.mres(v);
+    if (!r.src && !r.attr) return '';
+    const auto = mode === 'scrub' ? ' preload="auto"' : ' autoplay loop preload="auto"';
+    return `<video class="vid" muted playsinline${auto}${r.src ? ` src="${esc(r.src)}"` : ''}${r.attr || ''} aria-hidden="true"></video>`;
+  }
+  function MEDIA(c, ipath, img, vpath, vid, cls = '', alt = '', eager = false, extra = '', mode = 'loop') {
+    const a = c.edit ? ` data-ei="${c.sid}|${ipath}"` : '';
+    const v = VID(c, vpath, vid, mode);
+    const im = img ? `<img src="${esc(img)}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : '';
+    const ph = !img && !v ? ' anim' : '';
+    const badge = c.edit ? `<span class="ei-badge">${v ? 'Trocar vídeo/imagem' : 'Enviar vídeo ou imagem'}</span>` : '';
+    return `<div class="media ${cls}${ph}${v ? ' has-vid' : ''}"${a}${extra}>${im}${v}${badge}</div>`;
+  }
   const I = (n, cls = '') => F.icon(n, cls ? `class="${cls}"` : 'class="ic"');
   const split = (c) => (c.fx.splitText ? ' data-split' : '');
 
@@ -67,6 +82,31 @@ button,input,textarea,select{font:inherit;color:inherit}
 .media{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 18% 12%,color-mix(in srgb,var(--primary) 55%,transparent),transparent 62%),radial-gradient(90% 80% at 88% 92%,color-mix(in srgb,var(--accent) 50%,transparent),transparent 60%),var(--surface)}
 .media img{width:100%;height:100%;object-fit:cover;filter:var(--imgf);transition:opacity .8s}
 .media img.fail{opacity:0}
+.media .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:var(--imgf)}
+.media.anim,.media:has(>img.fail){background-size:180% 180%,160% 160%,100% 100%;animation:aurora 14s ease-in-out infinite alternate}
+@keyframes aurora{0%{background-position:0% 0%,100% 100%,0 0}50%{background-position:60% 40%,30% 70%,0 0}100%{background-position:100% 100%,0% 0%,0 0}}
+/* MANIFESTO: palavras acendem ao rolar */
+.manifesto{position:relative}
+.mf-pin{position:sticky;top:0;min-height:100svh;display:flex;align-items:center}
+.mf-text{font-family:var(--fd);font-weight:var(--dw);font-size:clamp(30px,4.6vw,68px);line-height:1.12;letter-spacing:-.02em;max-width:22ch;text-transform:none}
+.mf-text .mw{opacity:.14;transition:opacity .25s linear}
+.no-fx .mf-text .mw,.mf-static .mw{opacity:1}
+/* VÍDEO CONTROLADO PELO SCROLL */
+.scrub{position:relative}
+.scrub-pin{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff;isolation:isolate}
+.scrub-pin .media{position:absolute;inset:0;z-index:-2}
+.scrub-pin .media img{will-change:transform;transform-origin:50% 55%}
+.scrub-pin::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,calc(var(--ov) + .15)),rgba(0,0,0,0) 50%,rgba(0,0,0,calc(var(--ov)*.5)))}
+.scrub-caps{position:absolute;inset:0;display:flex;align-items:flex-end}
+.scrub-caps .wrap{position:relative;height:100%}
+.scrub-cap{position:absolute;left:0;bottom:clamp(70px,11vw,140px);max-width:min(720px,100%);opacity:0;transform:translateY(30px);will-change:opacity,transform}
+.scrub-cap:first-child{opacity:1;transform:none}
+.scrub-cap .h2{font-size:clamp(42px,7vw,112px)}
+.scrub-cap p{margin-top:16px;color:rgba(255,255,255,.84);font-size:clamp(17px,1.5vw,21px);max-width:44ch}
+.scrub-top{position:absolute;left:0;right:0;top:100px;display:flex;justify-content:space-between;font-family:var(--fl);font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.scrub-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.18)}
+.scrub-bar i{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left}
+.story-pin .media.has-vid img{opacity:0}
 .grid{display:grid;gap:24px}
 /* revelar ao rolar */
 [data-r]{opacity:0;transform:translate3d(0,40px,0);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease);transition-delay:calc(var(--d,0) * 90ms)}
@@ -460,7 +500,7 @@ ${site.customCss || ''}`;
     if (v === 'split') {
       return `<section class="hero hero-split" id="top" data-sid="${s.id}">${fib}<div class="wrap hs-grid">
 <div><div class="label" data-r>${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'title', d.title, 'h1', 'h1', split(c))}${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r style="--d:2"')}${heroCtas(s, site, c, false)}</div>
-<div class="hs-wrap" data-r="scale" style="--d:2">${IMG(c, 'image', d.image, 'hs-img', site.meta.name, true, c.fx.parallax ? ' data-px=".06"' : '')}<div class="hs-badge">${I('star')}<div><b>${esc(c.badge.value)}</b><div class="muted" style="font-size:13px">${esc(c.badge.label)}</div></div></div></div>
+<div class="hs-wrap" data-r="scale" style="--d:2">${MEDIA(c, 'image', d.image, 'video', d.video, 'hs-img', site.meta.name, true, c.fx.parallax ? ' data-px=".06"' : '')}<div class="hs-badge">${I('star')}<div><b>${esc(c.badge.value)}</b><div class="muted" style="font-size:13px">${esc(c.badge.label)}</div></div></div></div>
 </div></section>`;
     }
     if (v === 'centered') {
@@ -469,7 +509,7 @@ ${site.customCss || ''}`;
       const l1 = words.slice(0, mid).join(' '), l2 = words.slice(mid).join(' ');
       return `<section class="hero hero-center" id="top" data-sid="${s.id}">${fib}<div class="hc-stage">
 <div class="hc-giant" aria-hidden="true"><span data-hx="-1">${esc(l1)}</span><span data-hx="1">${esc(l2 || l1)}</span></div>
-${IMG(c, 'image', d.image, 'hc-img', site.meta.name, true, ' data-hzoom')}
+${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, ' data-hzoom')}
 <div class="hc-copy wrap"><div class="label" data-r>${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'title', d.title, 'h1', 'h3', ' data-r')}${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r style="--d:2"')}${heroCtas(s, site, c, false)}</div>
 </div></section>`;
     }
@@ -477,11 +517,11 @@ ${IMG(c, 'image', d.image, 'hc-img', site.meta.name, true, ' data-hzoom')}
       const chips = (c.chips || []).map((x) => `<span class="chip">${esc(x)}</span>`).join('');
       return `<section class="hero hero-product" id="top" data-sid="${s.id}">${fib}<div class="wrap hp-grid">
 <div><div class="label" data-r>${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'title', d.title, 'h1', 'h1', split(c))}${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r style="--d:2;margin-top:24px"')}${heroCtas(s, site, c, false)}<div class="hp-chips" data-r style="--d:5">${chips}</div></div>
-<div class="hp-orb" data-r="scale" style="--d:1">${hud()}${IMG(c, 'image', d.image, '', site.meta.name, true)}</div>
+<div class="hp-orb" data-r="scale" style="--d:1">${hud()}${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true)}</div>
 </div></section>`;
     }
     // cinematográfico (padrão)
-    return `<section class="hero" id="top" data-sid="${s.id}"><div class="hero-bg">${IMG(c, 'image', d.image, '', site.meta.name, true, c.fx.heroZoom ? ' data-hzoom' : '')}</div>${fib}
+    return `<section class="hero" id="top" data-sid="${s.id}"><div class="hero-bg">${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true, c.fx.heroZoom ? ' data-hzoom' : '')}</div>${fib}
 <div class="wrap hero-c"><div class="label" data-r>${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'title', d.title, 'h1', 'h1', split(c))}${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r style="--d:2"')}${heroCtas(s, site, c, true)}
 <div class="hero-meta" data-r="fade" style="--d:6"><span>${esc(site.meta.city || site.meta.nicheLabel)}</span><span class="scroll-hint">${T(c, 'hint', d.hint || 'Role para explorar')}<i></i></span></div></div></section>`;
   };
@@ -501,6 +541,18 @@ ${IMG(c, 'image', d.image, 'hc-img', site.meta.name, true, ' data-hzoom')}
 </div></section>`;
   };
 
+  R.manifesto = (s, site, c) => {
+    const d = s.data;
+    return `<section class="manifesto" id="${c.id}" data-sid="${s.id}"${c.fx.reveal && !c.edit ? ' data-manifesto style="height:240svh"' : ''}><div class="mf-pin${c.fx.reveal && !c.edit ? '' : ' mf-static'}"><div class="wrap"><div class="label">${T(c, 'label', d.label || 'Manifesto')}</div>${T(c, 'text', d.text, 'p', 'mf-text', ' data-mtext')}</div></div></section>`;
+  };
+
+  R.scrub = (s, site, c) => {
+    const d = s.data;
+    const caps = d.captions || [];
+    const capsH = caps.map((x, i) => `<div class="scrub-cap" data-cap="${i}">${T(c, `captions.${i}.title`, x.title, 'h2', 'h2')}${T(c, `captions.${i}.text`, x.text, 'p')}</div>`).join('');
+    return `<section class="scrub" id="${c.id}" data-sid="${s.id}" data-scrub style="height:${Math.max(3, caps.length + 1) * 100}svh"><div class="scrub-pin">${MEDIA(c, 'image', d.image, 'video', d.video, '', d.label, false, '', 'scrub')}<div class="wrap scrub-top"><span>${T(c, 'label', d.label || 'Do começo ao fim')}</span><span data-scrub-n>00%</span></div><div class="scrub-caps"><div class="wrap">${capsH}</div></div><div class="scrub-bar"><i data-scrub-bar></i></div></div></section>`;
+  };
+
   R.services = (s, site, c) => {
     const d = s.data;
     const cards = (d.items || []).map((it, i) => `<article class="card" data-r style="--d:${i % 3}"${c.fx.tilt ? ' data-tilt' : ''}><span class="num">${String(i + 1).padStart(2, '0')}</span><div class="cic">${I(it.icon || 'sparkles')}</div>${T(c, `items.${i}.title`, it.title, 'h3', 'h3')}${T(c, `items.${i}.text`, it.text, 'p')}</article>`).join('');
@@ -518,10 +570,10 @@ ${IMG(c, 'image', d.image, 'hc-img', site.meta.name, true, ' data-hzoom')}
 
   R.story = (s, site, c) => {
     const sc = s.data.scenes || [];
-    const imgs = sc.map((x, i) => IMG(c, `scenes.${i}.image`, x.image, '', x.title, false, ` data-scene="${i}"`)).join('');
+    const imgs = sc.map((x, i) => MEDIA(c, `scenes.${i}.image`, x.image, `scenes.${i}.video`, x.video, '', x.title, false, ` data-scene="${i}"`)).join('');
     const txt = sc.map((x, i) => `<div class="scene-t" data-scene-t="${i}">${T(c, `scenes.${i}.title`, x.title, 'h2', 'h2')}${T(c, `scenes.${i}.text`, x.text, 'p')}</div>`).join('');
     const prog = sc.map(() => '<i><b></b></i>').join('');
-    return `<section class="story" id="${c.id}" data-sid="${s.id}" data-story style="height:${(sc.length + 0.6) * 100}svh"><div class="story-pin">${imgs}<div class="story-count">${T(c, 'label', s.data.label || 'A experiência')} · <span data-story-n>01</span> / ${String(sc.length).padStart(2, '0')}</div><div class="story-txt"><div class="wrap">${txt}</div></div><div class="story-prog">${prog}</div></div></section>`;
+    return `<section class="story" id="${c.id}" data-sid="${s.id}" data-story${s.variant === 'zoom' ? ' data-zoom' : ''} style="height:${(sc.length + (s.variant === 'zoom' ? 1 : 0.6)) * 100}svh"><div class="story-pin">${imgs}<div class="story-count">${T(c, 'label', s.data.label || 'A experiência')} · <span data-story-n>01</span> / ${String(sc.length).padStart(2, '0')}</div><div class="story-txt"><div class="wrap">${txt}</div></div><div class="story-prog">${prog}</div></div></section>`;
   };
 
   R.selector = (s, site, c) => {
@@ -608,7 +660,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
   R.cta = (s, site, c) => {
     const d = s.data;
     const wa = waLink(site.meta);
-    return `<section class="cta" data-sid="${s.id}">${IMG(c, 'image', d.image, '', d.title, false, c.fx.parallax ? ' data-pxin=".15"' : '')}<div class="wrap">${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', '', ' data-r style="--d:2"')}<a class="btn btn-light" data-mag data-r style="--d:3" href="${esc(wa || '#' + (c.anchor.contact || 'contato'))}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'button', d.button)}${I('arrow-right')}</a></div></section>`;
+    return `<section class="cta" data-sid="${s.id}">${MEDIA(c, 'image', d.image, 'video', d.video, '', d.title, false, c.fx.parallax && !d.video ? ' data-pxin=".15"' : '')}<div class="wrap">${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', '', ' data-r style="--d:2"')}<a class="btn btn-light" data-mag data-r style="--d:3" href="${esc(wa || '#' + (c.anchor.contact || 'contato'))}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'button', d.button)}${I('arrow-right')}</a></div></section>`;
   };
 
   R.contact = (s, site, c) => {
@@ -654,7 +706,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const used = {};
     const navLinks = [];
     visible.forEach((s) => {
-      if (['nav', 'hero', 'footer', 'marquee', 'stats', 'cta'].includes(s.type)) return;
+      if (['nav', 'hero', 'footer', 'marquee', 'stats', 'cta', 'scrub'].includes(s.type)) return;
       let id = u.slug(s.data.nav || F.gen.NAV[s.type] || s.type);
       if (used[id]) id += '-' + ++used[id];
       else used[id] = 1;
@@ -671,7 +723,20 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const badge = st0 ? { value: st0.value + (st0.suffix || ''), label: st0.label } : { value: '5★', label: 'avaliação dos clientes' };
     const svc = site.sections.find((s) => s.type === 'services');
     const chips = svc ? svc.data.items.slice(0, 3).map((x) => x.title) : [];
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips };
+    // mídias enviadas ("media:<id>"): link blob na prévia, embutidas no site baixado
+    const usedMedia = new Set();
+    const mres = (v) => {
+      if (!v) return { src: '' };
+      if (!/^media:/.test(v)) return { src: v };
+      const id = v.slice(6);
+      if (opts.mediaURLs && opts.mediaURLs[id]) return { src: opts.mediaURLs[id] };
+      if (opts.exportMedia && opts.exportMedia[id]) {
+        usedMedia.add(id);
+        return { src: '', attr: ` data-media="${id}"` };
+      }
+      return { src: '' };
+    };
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres };
 
     const tones = (site.theme.colors.shift || [site.theme.colors.primary, site.theme.colors.accent]).slice();
     let toneI = 0;
@@ -727,6 +792,7 @@ ${heroS.image && !/^data:/.test(heroS.image) ? `<meta property="og:image" conten
 <body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}">
 ${extras}
 ${body}
+${Array.from(usedMedia).map((id) => `<script type="text/plain" id="media-${id}" data-type="${esc(opts.exportMedia[id].type)}">${opts.exportMedia[id].b64}</script>`).join('\n')}
 <script>(${F.runtime.toString()})(${JSON.stringify(cfg)});</script>
 ${edit ? `<script>(${F.editBridge.toString()})();</script>` : ''}
 </body>

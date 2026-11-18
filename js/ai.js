@@ -12,8 +12,27 @@
   function settings() {
     return u.store.get('settings', {}) || {};
   }
+  // dentro do link (Artifact do claude.ai) a IA usa a conta Claude de quem está vendo, sem chave
+  let linkSample = null;
+  async function initLink() {
+    if (!window.FORJA_ARTIFACT || !window.claude || typeof window.claude.use !== 'function') return false;
+    try {
+      linkSample = await window.claude.use('sample');
+    } catch (e) {
+      linkSample = null;
+    }
+    return !!linkSample;
+  }
+  const viaLink = () => !!(window.FORJA_ARTIFACT && linkSample);
+  const LINK_ERR = {
+    not_granted: 'Você não permitiu o uso da Claude neste link. Recarregue a página para permitir.',
+    rate_limited: 'Limite de uso da Claude atingido. Aguarde um pouco e tente de novo.',
+    invalid_json: 'A IA respondeu num formato inesperado. Tente de novo ou peça menos de uma vez.',
+    prompt_too_large: 'O site ficou grande demais para a IA. Tente com menos seções.',
+    cancelled: 'Pedido cancelado.',
+  };
   function hasKey() {
-    if (window.FORJA_ARTIFACT) return false;
+    if (window.FORJA_ARTIFACT) return viaLink();
     return !!(settings().apiKey || '').trim();
   }
 
@@ -78,6 +97,8 @@
       team: obj({ label: str, title: str, items: arr(obj({ name: str, role: str })) }),
       faq: obj({ label: str, title: str, items: arr(obj({ q: str, a: str })) }),
       cta: obj({ title: str, text: str, button: str, imageQuery: str }),
+      manifesto: obj({ label: str, text: str }),
+      scrub: obj({ label: str, imageQuery: str, captions: arr(obj({ title: str, text: str })) }),
       contact: obj({ label: str, title: str, text: str, hours: str }),
     };
   }
@@ -126,6 +147,16 @@ Style ids: ${'${STYLES}'}`;
 
   // ---------- chamada principal (streaming + saída estruturada + fallback) ----------
   async function call({ user, schema, onProgress, signal }) {
+    if (viaLink()) {
+      const prompt = systemPrompt() + '\n\n' + user + '\n\nReply with ONLY one JSON object (no markdown fences, no comments) that matches this JSON Schema exactly, with every property present:\n' + JSON.stringify(schema);
+      try {
+        const res = await linkSample.json(prompt, { modelTier: 'default', cache: false, signal, onText: ({ text }) => onProgress && onProgress(text.length) });
+        if (!res || typeof res !== 'object' || Array.isArray(res)) throw { code: 'invalid_json' };
+        return res;
+      } catch (e) {
+        throw new Error(LINK_ERR[e && e.code] || (e && e.message) || 'A IA não respondeu. Tente de novo.');
+      }
+    }
     const { Anthropic, c } = await client();
     const s = settings();
     const model = s.model || DEFAULT_MODEL;
@@ -244,13 +275,14 @@ Style ids: ${'${STYLES}'}`;
     const keep = (from, to) => {
       if (!from || !to || typeof to !== 'object') return;
       if ('image' in to && from.image && (!to.q || to.q === from.q)) to.image = from.image;
+      if (from.video && to.video == null) to.video = from.video;
       ['scenes', 'options', 'items'].forEach((k) => {
         if (Array.isArray(to[k]) && Array.isArray(from[k])) to[k].forEach((it, i) => keep(from[k][i], it));
       });
     };
     keep(old, nd);
     // mantém campos que a IA não controla
-    ['nav', 'hint', 'numeric'].forEach((k) => old[k] != null && nd[k] == null && (nd[k] = old[k]));
+    ['nav', 'hint', 'numeric', 'video'].forEach((k) => old[k] != null && nd[k] == null && (nd[k] = old[k]));
     if (sec.type === 'testimonials' || sec.type === 'team') (nd.items || []).forEach((it, i) => (it.image = (old.items && old.items[i] && old.items[i].image) || ''));
     sec.data = nd;
   }
@@ -264,7 +296,7 @@ Style ids: ${'${STYLES}'}`;
         if (v && typeof v === 'object') {
           const o = {};
           for (const k in v) {
-            if (k === 'image' || k === 'nav' || k === 'hint' || k === 'numeric') continue;
+            if (k === 'image' || k === 'video' || k === 'nav' || k === 'hint' || k === 'numeric') continue;
             if (k === 'q') o.imageQuery = v[k];
             else o[k] = strip(v[k]);
           }
@@ -292,7 +324,7 @@ Style ids: ${'${STYLES}'}`;
       `Preferred visual style: ${input.style && input.style !== 'auto' ? input.style : 'choose the best one'}`,
       `Site language: ${lang}`,
       `Sections to write (keep this exact set): ${types.join(', ')}`,
-      `Counts: services 6 items, stats 4, story 3 scenes, selector 3–4 options, product 4 features, marquee 4 words, gallery 6 items, gallery3d 8 items, catalog 4–6 items, pricing 3 plans (one highlight), process 4 steps, testimonials 3, team 4, faq 4–5.`,
+      `Counts: manifesto 1 paragraph of 35–55 words, scrub 3 captions, services 6 items, stats 4, story 3 scenes, selector 3–4 options, product 4 features, marquee 4 words, gallery 6 items, gallery3d 8 items, catalog 4–6 items, pricing 3 plans (one highlight), process 4 steps, testimonials 3, team 4, faq 4–5.`,
     ]
       .filter(Boolean)
       .join('\n');
@@ -360,6 +392,14 @@ Style ids: ${'${STYLES}'}`;
   }
 
   async function test() {
+    if (viaLink()) {
+      try {
+        await linkSample('Responda apenas: OK', { modelTier: 'quick' });
+        return 'Claude da sua conta';
+      } catch (e) {
+        throw new Error(LINK_ERR[e && e.code] || (e && e.message) || 'Falha');
+      }
+    }
     const { Anthropic, c } = await client();
     const s = settings();
     try {
@@ -370,5 +410,5 @@ Style ids: ${'${STYLES}'}`;
     }
   }
 
-  F.ai = { hasKey, writeSite, editSite, test, loadSDK, buildSchema };
+  F.ai = { hasKey, writeSite, editSite, test, loadSDK, buildSchema, initLink, viaLink };
 })();

@@ -25,7 +25,9 @@
     about: { name: 'Sobre', icon: 'user' },
     services: { name: 'Serviços / recursos', icon: 'layers' },
     stats: { name: 'Números', icon: 'chart' },
-    story: { name: 'História cinematográfica (scroll)', icon: 'film', adv: true },
+    story: { name: 'Scroll-telling (cenas com vídeo de fundo)', icon: 'film', adv: true },
+    manifesto: { name: 'Manifesto (texto que acende no scroll)', icon: 'edit', adv: true },
+    scrub: { name: 'Vídeo controlado pelo scroll', icon: 'play', adv: true },
     selector: { name: 'Seletor interativo', icon: 'sliders', adv: true },
     product: { name: 'Produto com anéis HUD', icon: 'target', adv: true },
     marquee: { name: 'Faixa de texto gigante', icon: 'arrow-right', adv: true },
@@ -60,23 +62,23 @@
     },
     avancado: {
       name: 'Avançado',
-      tag: 'Nível agência',
-      desc: 'Experiência cinematográfica: história no scroll, seletor interativo, 3D, cursor e mais.',
-      features: ['Scroll cinematográfico', 'Seletor interativo / HUD 3D', 'Galeria 3D curva', 'Tela de abertura e cursor'],
-      sections: ['hero', 'marquee', 'about', 'story', 'services', '$special', 'stats', 'gallery3d', '$extra1', 'testimonials', 'faq', 'cta', 'contact'],
-      effects: ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'preloader', 'cursor', 'magnetic', 'tilt', 'whatsappFloat', '$styleFx'],
+      tag: 'Bonito e organizado',
+      desc: 'Site completo e caprichado: seletor interativo, galeria 3D, números, planos e animações elegantes. Sem scroll-telling.',
+      features: ['12+ seções organizadas', 'Seletor interativo / HUD 3D', 'Galeria 3D curva', 'Animações elegantes'],
+      sections: ['hero', 'marquee', 'about', 'services', '$special', 'stats', 'gallery3d', '$extra1', 'testimonials', 'faq', 'cta', 'contact'],
+      effects: ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'magnetic', 'tilt', 'whatsappFloat'],
     },
     personalizado: {
       name: 'Personalizado',
-      tag: 'Do seu jeito',
-      desc: 'Você escolhe cada seção, efeito, cor e fonte. Com IA, descreva o que quiser.',
-      features: ['Escolha seções e efeitos', 'Cores e fontes próprias', 'Descrição livre p/ IA', 'Edite tudo depois'],
-      sections: null,
-      effects: null,
+      tag: 'Nível Awwwards',
+      desc: 'Cinematográfico como nos sites premiados: scroll-telling com vídeo de fundo, cenas que mudam enquanto você rola, vídeo controlado pelo scroll. Você envia suas imagens e vídeos.',
+      features: ['Scroll-telling com vídeo de fundo', 'Vídeo controlado pelo scroll', 'Texto que acende ao rolar', 'Prompts p/ gerar suas mídias'],
+      sections: ['hero', 'manifesto', 'story', 'services', 'scrub', '$special', 'stats', 'gallery', 'marquee', 'testimonials', '$extra1', 'faq', 'cta', 'contact'],
+      effects: ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'preloader', 'cursor', 'magnetic', 'tilt', 'grain', 'whatsappFloat', '$styleFx'],
     },
   };
 
-  const NAV = { about: 'Sobre', services: 'Serviços', story: 'Experiência', selector: 'Explorar', product: 'Destaque', gallery: 'Galeria', gallery3d: 'Galeria', catalog: 'Preços', pricing: 'Planos', process: 'Como funciona', testimonials: 'Depoimentos', team: 'Equipe', faq: 'Dúvidas', contact: 'Contato' };
+  const NAV = { about: 'Sobre', manifesto: 'Manifesto', scrub: 'Processo', services: 'Serviços', story: 'Experiência', selector: 'Explorar', product: 'Destaque', gallery: 'Galeria', gallery3d: 'Galeria', catalog: 'Preços', pricing: 'Planos', process: 'Como funciona', testimonials: 'Depoimentos', team: 'Equipe', faq: 'Dúvidas', contact: 'Contato' };
 
   function styleFx(style) {
     return {
@@ -94,10 +96,12 @@
 
   function resolveSections(level, pack, custom) {
     if (level === 'personalizado' && custom && custom.sections && custom.sections.length) {
-      const list = custom.sections.slice();
+      // ordem cinematográfica, não a ordem das caixinhas
+      const CANON = ['hero', 'manifesto', 'about', 'story', 'services', 'scrub', 'selector', 'product', 'stats', 'gallery', 'gallery3d', 'marquee', 'process', 'catalog', 'pricing', 'testimonials', 'team', 'faq', 'cta', 'contact'];
+      const list = custom.sections.filter((v, i, a) => a.indexOf(v) === i);
       if (!list.includes('hero')) list.unshift('hero');
       if (!list.includes('contact')) list.push('contact');
-      return list;
+      return list.sort((a, b) => (CANON.indexOf(a) + 1 || 99) - (CANON.indexOf(b) + 1 || 99));
     }
     const L = LEVELS[level] || LEVELS.intermediario;
     const ex = pack.extras || [];
@@ -109,8 +113,8 @@
       else if (s === '$special') out.push(special);
       else out.push(s);
     });
-    // no avançado, se o nicho tem catálogo e processo, inclui os dois
-    if (level === 'avancado') {
+    // no avançado/personalizado, se o nicho tem catálogo e processo, inclui os dois
+    if (level === 'avancado' || level === 'personalizado') {
       const second = ex.find((x) => ['catalog', 'pricing', 'process'].includes(x) && x !== extra1);
       if (second) out.splice(out.indexOf('testimonials'), 0, second);
       if (ex.includes('product') && ex.includes('selector') && special !== 'selector') out.splice(out.indexOf('stats'), 0, 'selector');
@@ -121,7 +125,7 @@
   function resolveEffects(level, style, custom) {
     const fx = {};
     Object.keys(EFFECTS).forEach((k) => (fx[k] = false));
-    if (level === 'personalizado' && custom && custom.effects) {
+    if (level === 'personalizado' && custom && custom.effects && Object.values(custom.effects).some(Boolean)) {
       Object.keys(custom.effects).forEach((k) => (fx[k] = !!custom.effects[k]));
       return fx;
     }
@@ -147,9 +151,19 @@
           cta1: pack.hero.cta1,
           cta2: pack.hero.cta2,
           image: '',
+          video: '',
           q: pack.q || ctx.q,
           hint: 'Role para explorar',
         });
+        break;
+      }
+      case 'manifesto':
+        Object.assign(d, { label: 'Manifesto', text: f(pack.about.text) });
+        break;
+      case 'scrub': {
+        const sc = SCRUB[pack.archetype] || null;
+        const caps = sc ? sc.caps : pack.story.map((s) => [s[0], s[1]]);
+        Object.assign(d, { label: 'Do começo ao fim', video: '', image: '', q: sc ? sc.q : f(pack.story[1] ? pack.story[1][2] : ctx.q) + ', continuous cinematic sequence', captions: caps.map((c) => ({ title: f(c[0]), text: f(c[1]) })) });
         break;
       }
       case 'about':
@@ -162,7 +176,7 @@
         Object.assign(d, { items: pack.stats.map((s) => ({ value: s[0], suffix: s[1], label: f(s[2]) })) });
         break;
       case 'story':
-        Object.assign(d, { label: 'A experiência', scenes: pack.story.map((s) => ({ title: f(s[0]), text: f(s[1]), image: '', q: f(s[2]) })) });
+        Object.assign(d, { label: 'A experiência', scenes: pack.story.map((s) => ({ title: f(s[0]), text: f(s[1]), image: '', video: '', q: f(s[2]) })) });
         break;
       case 'selector': {
         const s = pack.selector;
@@ -209,7 +223,7 @@
         Object.assign(d, { label: 'Dúvidas', title: 'Perguntas frequentes', items: f(pack.faq).concat(f(A().generic.faq).slice(2)).slice(0, 5).map((x) => ({ q: x[0], a: x[1] })) });
         break;
       case 'cta':
-        Object.assign(d, { title: f(pack.cta.title), text: f(pack.cta.text), button: f(pack.cta.button), image: '', q: pack.q || ctx.q });
+        Object.assign(d, { title: f(pack.cta.title), text: f(pack.cta.text), button: f(pack.cta.button), image: '', video: '', q: pack.q || ctx.q });
         break;
       case 'contact':
         Object.assign(d, { label: 'Contato', title: 'Vamos conversar?', text: 'Fale com a gente pelo canal que preferir. Respondemos rápido.', hours: 'Seg a sex, 9h–18h · Sáb, 9h–13h' });
@@ -219,6 +233,71 @@
     return { id: u.uid('s'), type, hidden: false, data: d };
   }
   const A = () => F.niches.ARCH;
+
+  // vídeo controlado pelo scroll: legendas e o que pedir para a IA gerar, por tipo de negócio
+  const SCRUB = {
+    construction: { q: 'time-lapse of a modern house being built, from empty land to foundation, structure and the finished house at dusk, fixed camera', caps: [['O terreno.', 'Todo grande projeto começa no chão.'], ['A estrutura.', 'Precisão de engenharia em cada viga.'], ['A entrega.', 'Pronto para viver por gerações.']] },
+    realestate: { q: 'drone shot slowly rising along a luxury glass residential tower at sunset, ending looking into a penthouse living room', caps: [['A chegada.', 'Uma fachada que impressiona.'], ['O alto.', 'Cada andar, uma nova vista.'], ['O lar.', 'Viva acima do comum.']] },
+    hospitality: { q: 'camera slowly moving through a door that opens into a luxury hotel suite with a panoramic sunset view', caps: [['A porta se abre.', 'O mundo fica lá fora.'], ['O quarto.', 'Luz, silêncio e vista.'], ['A pausa.', 'Fique o quanto quiser.']] },
+    food: { q: 'top-down slow motion of a chef preparing and plating a gourmet dish, from raw ingredients to the final plate', caps: [['O ingrediente.', 'Fresco, escolhido a dedo.'], ['O preparo.', 'Fogo, técnica e tempo.'], ['O prato.', 'Pronto para virar memória.']] },
+    cafe: { q: 'macro slow motion of coffee beans roasting, espresso extraction and latte art being poured', caps: [['O grão.', 'Torra no ponto certo.'], ['A extração.', 'Cada gota no tempo certo.'], ['A xícara.', 'Seu momento do dia.']] },
+    bar: { q: 'slow motion cocktail being shaken, poured over ice and garnished in a dark moody bar', caps: [['O gelo.', 'O som que abre a noite.'], ['A mistura.', 'Precisão de bartender.'], ['O brinde.', 'A noite começa aqui.']] },
+    fitness: { q: 'athlete performing a heavy lift in slow motion in a dark gym, chalk dust in the air, camera slowly orbiting', caps: [['O primeiro passo.', 'Todo atleta começou aqui.'], ['O esforço.', 'Cada repetição conta.'], ['A conquista.', 'Mais forte a cada treino.']] },
+    wellness: { q: 'woman doing a slow flowing yoga sequence at sunrise in a calm studio, camera gliding', caps: [['Respire.', 'Pare um instante.'], ['Mova-se.', 'Com presença.'], ['Sinta.', 'A leveza que fica.']] },
+    beauty: { q: 'slow motion beauty close-up, hair flowing and glowing skin, soft studio light', caps: [['O cuidado.', 'Técnica e carinho.'], ['A transformação.', 'Detalhe por detalhe.'], ['O brilho.', 'Sua melhor versão.']] },
+    barber: { q: 'close-up slow motion of a barber fading a haircut and shaving with a straight razor, warm moody light', caps: [['A navalha.', 'Precisão de mestre.'], ['O acabamento.', 'Cada linha no lugar.'], ['O estilo.', 'Pronto para o mundo.']] },
+    health: { q: 'calm modern clinic, doctor listening to a patient, then a close-up of medical technology, soft daylight', caps: [['A escuta.', 'Tudo começa em você.'], ['A ciência.', 'Diagnóstico preciso.'], ['O cuidado.', 'Saúde de verdade.']] },
+    tech: { q: 'abstract glowing particles assembling into a sleek device in a dark space, camera orbiting', caps: [['O sinal.', 'Tudo se conecta.'], ['O núcleo.', 'Engenharia em ação.'], ['A escala.', 'O futuro rodando.']] },
+    product: { q: 'product slowly rotating 360 degrees on a dark background, then separating into its components and reassembling', caps: [['A forma.', 'Design em cada curva.'], ['O interior.', 'Engenharia que você sente.'], ['A experiência.', 'Feito para ser lembrado.']] },
+    fashion: { q: 'slow motion fashion editorial, fabric flowing in the wind as a model walks toward the camera', caps: [['O tecido.', 'Escolhido à mão.'], ['O corte.', 'Precisão de ateliê.'], ['O olhar.', 'Estilo não se explica.']] },
+    creative: { q: 'portrait of a person slowly turning their head while hair and skin dissolve into thousands of glowing fiber optic strands, off-white background', caps: [['A ideia.', 'Tudo começa com curiosidade.'], ['A conexão.', 'Ideias viram fios de luz.'], ['O impacto.', 'E o mundo percebe.']] },
+    personal: { q: 'portrait of a person slowly turning their head while hair and skin dissolve into thousands of glowing fiber optic strands, off-white background', caps: [['Prazer.', 'Esta é a minha história.'], ['O caminho.', 'Cada passo me trouxe aqui.'], ['Agora.', 'Vamos fazer acontecer.']] },
+    music: { q: 'concert stage lights switching on in slow motion as the crowd raises their hands', caps: [['O silêncio.', 'Antes do primeiro acorde.'], ['O som.', 'A energia sobe.'], ['O show.', 'Todo mundo canta junto.']] },
+    travel: { q: 'drone flight over a breathtaking landscape of mountains and sea at golden hour', caps: [['A partida.', 'A melhor parte começa no embarque.'], ['O destino.', 'Paisagens que ficam na alma.'], ['A memória.', 'Você volta diferente.']] },
+    events: { q: 'wedding reception venue lighting up at dusk, slow camera glide through tables and warm string lights', caps: [['O preparo.', 'Cada detalhe no lugar.'], ['O momento.', 'O sim que muda tudo.'], ['A festa.', 'Para lembrar para sempre.']] },
+    auto: { q: 'sports car in a dark studio as a beam of light sweeps across its body, camera orbiting slowly', caps: [['A forma.', 'Linhas que impressionam.'], ['O motor.', 'Potência sob controle.'], ['A estrada.', 'Feito para ir longe.']] },
+    pets: { q: 'slow motion happy dog running toward the camera in golden light', caps: [['O encontro.', 'Amor à primeira vista.'], ['O cuidado.', 'Banho, carinho e atenção.'], ['A alegria.', 'Rabinho abanando.']] },
+    agro: { q: 'drone shot over farm fields at sunrise, then a close-up of hands harvesting', caps: [['A terra.', 'Antes do sol nascer.'], ['O cultivo.', 'Paciência e cuidado.'], ['A colheita.', 'Da terra para a mesa.']] },
+    energy: { q: 'time-lapse of the sun rising over solar panels on the roof of a modern house', caps: [['O sol.', 'Energia infinita.'], ['O painel.', 'Tecnologia que captura.'], ['A casa.', 'Conta leve, futuro limpo.']] },
+    gaming: { q: 'neon gaming setup lighting up in a dark room, slow dolly in, RGB reflections', caps: [['Start.', 'A tela acende.'], ['O jogo.', 'Reflexo e estratégia.'], ['A vitória.', 'Level up.']] },
+  };
+
+  const TONE = {
+    cinematico: 'cool blue night tones, moody and high contrast',
+    luxo: 'warm golden light, luxurious and elegant',
+    minimal: 'soft lavender daylight, clean and minimal',
+    editorial: 'natural daylight, architectural, documentary feel',
+    tech: 'dark background with electric blue rim light, futuristic',
+    vibrante: 'bold saturated colors, punchy studio lighting, energetic',
+    organico: 'soft natural light, earthy tones, cozy',
+    corporativo: 'bright clean light, professional',
+    artistico: 'off-white backdrop, artistic and surreal',
+  };
+
+  // todas as vagas de mídia do site, com o prompt sugerido para gerar na IA
+  function mediaSlots(site) {
+    const tone = TONE[site.theme.style] || TONE.cinematico;
+    const niche = site.meta.q || site.meta.nicheLabel;
+    const vid = (subj, scrub) =>
+      scrub
+        ? `Cinematic 8–10 second video: ${subj}. One continuous shot with no cuts and a steady progression from start to end (the website plays it forward and backward with the scroll). ${tone}. Smooth camera, film grain, 4K, 16:9, no text, no logos.`
+        : `Cinematic 6–8 second video for a website background: ${subj}. ${tone}. Slow, smooth camera movement, shallow depth of field, film grain, 4K, 16:9, seamless loop, no text, no logos.`;
+    const img = (subj) => `Cinematic photograph: ${subj}. ${tone}. Shallow depth of field, ultra detailed, 16:9, no text, no logos.`;
+    const out = [];
+    site.sections.forEach((s) => {
+      if (s.hidden) return;
+      const d = s.data;
+      const subj = (q) => (q && !/^\s*$/.test(q) ? q : niche);
+      if (s.type === 'hero') out.push({ sid: s.id, label: 'Capa · fundo', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q) + ', wide establishing shot'), iprompt: img(subj(d.q)) });
+      if (s.type === 'story') (d.scenes || []).forEach((sc, i) => out.push({ sid: s.id, label: `Scroll-telling · cena ${i + 1}: ${sc.title}`, imgPath: `scenes.${i}.image`, vidPath: `scenes.${i}.video`, img: sc.image, vid: sc.video, vprompt: vid(subj(sc.q)), iprompt: img(subj(sc.q)) }));
+      if (s.type === 'scrub') out.push({ sid: s.id, label: 'Vídeo controlado pelo scroll', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q), true), iprompt: img(subj(d.q)) });
+      if (s.type === 'cta') out.push({ sid: s.id, label: 'Chamada final · fundo', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q)), iprompt: img(subj(d.q)) });
+      if (s.type === 'about' || s.type === 'product') out.push({ sid: s.id, label: (s.type === 'about' ? 'Sobre' : 'Produto') + ' · imagem', imgPath: 'image', img: d.image, iprompt: img(subj(d.q)) });
+      if (s.type === 'selector') (d.options || []).forEach((o, i) => out.push({ sid: s.id, label: `Seletor · ${o.label}`, imgPath: `options.${i}.image`, img: o.image, iprompt: img(subj(o.q)) }));
+      if (s.type === 'gallery' || s.type === 'gallery3d') (d.items || []).forEach((it, i) => out.push({ sid: s.id, label: `Galeria · ${it.caption || i + 1}`, imgPath: `items.${i}.image`, img: it.image, iprompt: img(subj(it.q) + (it.caption ? ', ' + it.caption : '')) }));
+    });
+    return out;
+  }
 
   // lista de "vagas" de imagem do site
   function imageSlots(site, pack) {
@@ -267,7 +346,7 @@
       if (c.fontDisplay) theme.fonts.display = c.fontDisplay;
       if (c.fontBody) theme.fonts.body = c.fontBody;
     }
-    const heroVariant = level === 'basico' ? (F.styles.STYLES[style].heroVariant === 'cinematic' ? 'cinematic' : 'split') : F.styles.STYLES[style].heroVariant;
+    const heroVariant = level === 'personalizado' ? 'cinematic' : level === 'basico' ? (F.styles.STYLES[style].heroVariant === 'cinematic' ? 'cinematic' : 'split') : F.styles.STYLES[style].heroVariant;
 
     const types = resolveSections(level, pack, input.custom);
     const sections = [buildSection('nav', pack, ctx, r)];
@@ -280,7 +359,9 @@
       if (input.tagline) hero.data.subtitle = input.tagline;
     }
     const gal = sections.find((s) => s.type === 'gallery');
-    if (gal) gal.variant = level === 'avancado' ? 'horizontal' : 'grid';
+    if (gal) gal.variant = level === 'personalizado' ? 'horizontal' : 'grid';
+    const st = sections.find((s) => s.type === 'story');
+    if (st && level === 'personalizado') st.variant = 'zoom';
 
     const site = {
       id: u.uid('site_'),
@@ -337,8 +418,13 @@
       const keepImg = (from, to) => {
         if (!from || !to) return;
         if ('image' in from && from.image) to.image = from.image;
+        if (from.video) to.video = from.video;
         ['scenes', 'options', 'items'].forEach((k) => {
-          if (Array.isArray(from[k]) && Array.isArray(to[k])) to[k].forEach((it, i) => from[k][i] && from[k][i].image && (it.image = from[k][i].image));
+          if (Array.isArray(from[k]) && Array.isArray(to[k]))
+            to[k].forEach((it, i) => {
+              if (from[k][i] && from[k][i].image) it.image = from[k][i].image;
+              if (from[k][i] && from[k][i].video) it.video = from[k][i].video;
+            });
         });
       };
       keepImg(s.data, fresh);
@@ -347,5 +433,5 @@
     return site;
   }
 
-  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx };
+  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE };
 })();

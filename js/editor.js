@@ -77,7 +77,7 @@
       if (ifr.contentWindow) y = ifr.contentWindow.scrollY;
     } catch (e) {}
     E._restoreY = y;
-    ifr.srcdoc = F.render(E.site, { edit: E.edit, noPreloader: E._preShown, preview: true });
+    ifr.srcdoc = F.render(E.site, { edit: E.edit, noPreloader: E._preShown, preview: true, mediaURLs: F.media.urls() });
     E._preShown = true;
   }
   function onFrameLoad() {
@@ -116,7 +116,7 @@
       ch = cv.clientHeight;
     fr.classList.toggle('dev', E.device !== 'desktop');
     if (E.device === 'desktop') {
-      const W = cw < 1100 ? 1280 : cw;
+      const W = cw < 900 ? 1280 : cw;
       const sc = Math.min(1, cw / W);
       fr.style.width = W + 'px';
       fr.style.height = ch / sc + 'px';
@@ -209,7 +209,7 @@
     const b = $('#panel-body');
     if (!b || !E.site) return;
     const st = b.scrollTop;
-    b.innerHTML = { sections: panelSections, design: panelDesign, effects: panelEffects, biz: panelBiz, ai: panelAI }[E.tab]();
+    b.innerHTML = { sections: panelSections, media: panelMedia, design: panelDesign, effects: panelEffects, biz: panelBiz, ai: panelAI }[E.tab]();
     b.scrollTop = st;
     if (E.tab === 'ai') bindAI();
   }
@@ -217,6 +217,8 @@
   function fieldHTML(key, val, path, parent) {
     const lbl = LBL[key] || u.cap(key);
     if (key === 'q' && parent && !('a' in parent)) return '';
+    if (key === 'video')
+      return `<div class="fld">Vídeo de fundo<div class="img-f"><span class="th">${val ? I('play') : ''}</span><button type="button" class="btn-s" data-act="pick-image" data-path="${path.replace(/video$/, 'image')}">${I('film')}${val ? 'Trocar vídeo' : 'Enviar vídeo'}</button></div></div>`;
     if (key === 'image')
       return `<div class="fld">${lbl}<div class="img-f"><span class="th" style="background-image:url('${esc(val || '')}')"></span><button type="button" class="btn-s" data-act="pick-image" data-path="${path}">${I('image')}Trocar</button></div></div>`;
     if (key === 'icon')
@@ -255,6 +257,21 @@
       .map(([k, v]) => `<button type="button" data-add="${k}">${I(v.icon)}${esc(v.name)}${v.adv ? '<em>PRO</em>' : ''}</button>`)
       .join('');
     return `<p class="hint">Clique numa seção para editar os campos, arraste para reordenar, ou clique direto no site para escrever.</p><div class="secs">${items}</div><div class="ph">Adicionar seção</div><div class="lib">${lib}</div>`;
+  }
+
+  function panelMedia() {
+    const slots = F.gen.mediaSlots(E.site);
+    if (!slots.length) return '<p class="hint">Este site não tem lugares para imagens ou vídeos.</p>';
+    const thumb = (sl) => {
+      if (sl.vid) return `<span class="mth vid">${I('play')}<small>vídeo</small></span>`;
+      if (sl.img) return `<span class="mth" style="background-image:url('${esc(sl.img)}')"></span>`;
+      return `<span class="mth empty">${I(sl.vidPath ? 'film' : 'image')}</span>`;
+    };
+    const card = (sl, i) => `<div class="mslot" data-mi="${i}"><div class="mslot-h">${thumb(sl)}<div><b>${esc(sl.label)}</b><small>${sl.vid ? 'Vídeo enviado ✓' : sl.img ? (/^data:/.test(sl.img) ? 'Imagem enviada ✓' : 'Imagem do banco') : 'Vazio'}</small></div></div>
+${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt)}</p><button type="button" class="btn-s" data-copy="v">${I('copy')}Copiar</button></div>` : ''}
+<div class="mp"><span>Prompt de imagem</span><p>${esc(sl.iprompt)}</p><button type="button" class="btn-s" data-copy="i">${I('copy')}Copiar</button></div>
+<button type="button" class="btn-s primary btn-wide" data-mopen>${I('upload')}${sl.vidPath ? 'Enviar vídeo ou imagem' : 'Enviar imagem'}</button></div>`;
+    return `<p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button><div class="mslots">${slots.map(card).join('')}</div>`;
   }
 
   function panelDesign() {
@@ -305,7 +322,7 @@
     const ai = has
       ? `<div class="ph">Inteligência artificial (opcional)</div><div class="ai-box"><label class="fld">Pedido livre para a IA<textarea id="ai-instr" placeholder="Ex.: Quero um tom mais exclusivo, foco em casais, e uma seção de planos com 3 opções."></textarea></label></div><div class="qchips">${chips.map((c) => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div><button type="button" class="btn-s btn-wide" id="ai-run">${I('wand')}Aplicar com IA</button><div class="ai-log" id="ai-log"></div>`
       : window.FORJA_ARTIFACT
-      ? `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária: tudo acima funciona sem IA. Dentro deste link a IA fica desligada por segurança; para usá-la, baixe o app (botão “Baixar app”).</p>`
+      ? `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária: tudo acima funciona sem IA. A IA da Claude não está disponível nesta visualização.</p>`
       : `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária. Se um dia quiser pedidos totalmente livres (“reescreva com tom mais jovem”, “traduza para espanhol”), configure uma chave da Claude.</p><button type="button" class="btn-s btn-wide" data-open="settings">${I('key')}Configurar IA (opcional)</button>`;
     return cmd + off + '<div class="sep"></div>' + ai;
   }
@@ -476,6 +493,17 @@
       const sid = item && item.dataset.sid;
       const act = t.dataset.act;
       if (t.dataset.open === 'settings') return F.app.openSettings();
+      if (t.hasAttribute('data-copyall')) {
+        const all = F.gen.mediaSlots(E.site).map((sl) => `# ${sl.label}\n${sl.vprompt ? 'VÍDEO: ' + sl.vprompt + '\n' : ''}IMAGEM: ${sl.iprompt}`).join('\n\n');
+        return copyText(all);
+      }
+      const ms = t.closest('.mslot');
+      if (ms) {
+        const sl = F.gen.mediaSlots(E.site)[+ms.dataset.mi];
+        if (!sl) return;
+        if (t.dataset.copy) return copyText(t.dataset.copy === 'v' ? sl.vprompt : sl.iprompt);
+        if (t.hasAttribute('data-mopen')) return openImage(sl.sid, sl.imgPath);
+      }
       if (t.dataset.vary) return F.app.vary(t.dataset.vary);
       if (t.dataset.add) return addSection(t.dataset.add);
       if (t.dataset.style) return applyStyle(t.dataset.style);
@@ -612,6 +640,19 @@
     const qPath = path.replace(/image$/, 'q');
     const q = u.getPath(s.data, qPath) || E.site.meta.q || '';
     const d = $('#dlg-image');
+    const vPath = path.replace(/image$/, 'video');
+    const hasVid = vPath !== path && u.getPath(s.data, vPath) !== undefined;
+    imgTarget.vPath = hasVid ? vPath : null;
+    const vbox = $('#vid-box');
+    vbox.hidden = !hasVid;
+    if (hasVid) {
+      const curV = u.getPath(s.data, vPath) || '';
+      const slot = F.gen.mediaSlots(E.site).find((x) => x.sid === sid && x.imgPath === path);
+      $('#vid-state').textContent = curV ? 'Este lugar já tem um vídeo. Enviar outro substitui.' : 'Nenhum vídeo ainda. Sem vídeo, aparece a imagem.';
+      $('#vid-remove').hidden = !curV;
+      $('#vid-prompt').textContent = slot ? slot.vprompt : '';
+      $('#vid-url').value = curV && !F.media.isRef(curV) ? curV : '';
+    }
     $('#img-cur').style.backgroundImage = cur ? `url('${cur}')` : 'linear-gradient(135deg,#a78bfa,#22d3ee)';
     $('#img-url').value = /^data:/.test(cur) ? '' : cur;
     $('#img-q').value = q;
@@ -637,8 +678,37 @@
     change(() => u.setPath(s.data, imgTarget.path, url), '', true);
     $('#dlg-image').close();
   }
+  function setVideo(val) {
+    if (!imgTarget || !imgTarget.vPath) return;
+    const s = sec(imgTarget.sid);
+    change(() => u.setPath(s.data, imgTarget.vPath, val), '', true);
+    $('#dlg-image').close();
+  }
   function bindImageDlg() {
     const d = $('#dlg-image');
+    $('#vid-file').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      if (!/^video\//.test(f.type) && !/\.(mp4|webm|mov|m4v)$/i.test(f.name)) return u.toast('Escolha um arquivo de vídeo (MP4 ou WebM).', 'warn');
+      if (f.size > 80 * 1024 * 1024) return u.toast('Vídeo muito grande (máx. 80 MB). Comprima ou use um trecho menor.', 'warn', 5000);
+      if (f.size > 30 * 1024 * 1024) u.toast('Vídeo grande: o site baixado ficará pesado. Ideal: até 15 MB.', 'warn', 5000);
+      $('#vid-state').textContent = 'Guardando o vídeo…';
+      try {
+        const id = await F.media.put(f);
+        setVideo('media:' + id);
+        u.toast('Vídeo adicionado ✓');
+      } catch (err) {
+        u.toast('Não consegui guardar o vídeo: ' + err.message, 'err');
+      }
+    });
+    $('#vid-remove').addEventListener('click', () => setVideo(''));
+    $('#vid-url-ok').addEventListener('click', () => {
+      const v = $('#vid-url').value.trim();
+      if (!/^https?:\/\//.test(v)) return u.toast('Cole um link de vídeo começando com https://', 'warn');
+      setVideo(v);
+    });
+    $('#vid-copy').addEventListener('click', () => copyText($('#vid-prompt').textContent));
     d.addEventListener('click', (e) => {
       if (e.target === d || e.target.closest('[data-close]')) return d.close();
       const cat = e.target.closest('[data-cat]');
@@ -692,6 +762,28 @@
     });
   }
 
+  function copyText(t) {
+    const ok = () => u.toast('Prompt copiado ✓');
+    try {
+      navigator.clipboard.writeText(t).then(ok, () => fallbackCopy(t));
+    } catch (e) {
+      fallbackCopy(t);
+    }
+  }
+  function fallbackCopy(t) {
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(ta);
+    ta.select();
+    let done = false;
+    try {
+      done = document.execCommand('copy');
+    } catch (e) {}
+    ta.remove();
+    u.toast(done ? 'Prompt copiado ✓' : 'Não consegui copiar — selecione o texto e copie manualmente.', done ? 'ok' : 'warn');
+  }
+
   // ---------------- controles do estúdio ----------------
   function toggleEdit(on) {
     E.edit = on == null ? !E.edit : on;
@@ -710,7 +802,10 @@
     $('#st-meta').textContent = `${E.site.meta.nicheLabel} · ${F.gen.LEVELS[E.site.meta.level].name} · ${(F.styles.STYLES[E.site.theme.style] || {}).name || ''}`;
   }
 
-  function open(site, opts = {}) {
+  async function open(site, opts = {}) {
+    try {
+      await F.media.preload(site);
+    } catch (e) {}
     E.site = site;
     E.hist = [];
     E.fut = [];
@@ -719,7 +814,8 @@
     E._preShown = false;
     E.device = window.innerWidth < 700 ? 'mobile' : E.device;
     $$('[data-device]').forEach((x) => x.classList.toggle('on', x.dataset.device === E.device));
-    $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === 'sections'));
+    if (opts.tab) E.tab = opts.tab;
+    $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === E.tab));
     updUndo();
     updTitle();
     toggleEdit(!!opts.edit);
@@ -729,6 +825,25 @@
   function init() {
     frame().addEventListener('load', onFrameLoad);
     $('#btn-edit').addEventListener('click', () => toggleEdit());
+    const full = (on) => {
+      document.body.classList.toggle('full-preview', on);
+      setTimeout(fit, 30);
+      try {
+        if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+        if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      } catch (e) {}
+    };
+    $('#btn-full').addEventListener('click', () => full(true));
+    $('#full-exit').addEventListener('click', () => full(false));
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && document.body.classList.contains('full-preview')) {
+        document.body.classList.remove('full-preview');
+        setTimeout(fit, 30);
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('full-preview')) full(false);
+    });
     $('#panel-close').addEventListener('click', () => toggleEdit(false));
     $('#btn-undo').addEventListener('click', undo);
     $('#btn-redo').addEventListener('click', redo);
