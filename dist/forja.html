@@ -483,6 +483,27 @@ body.full-preview .frame.dev{margin-top:12px}
 
 .tabs button{padding:8px 7px;font-size:12px}
 
+/* barra de atalhos do estúdio */
+.quickbar{display:flex;gap:8px;padding:8px clamp(10px,2vw,18px);border-bottom:1px solid var(--line);background:var(--bg2);overflow-x:auto;scrollbar-width:none}
+.quickbar::-webkit-scrollbar{display:none}
+.qb{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--line2);background:var(--card);font-weight:600;font-size:13.5px;white-space:nowrap;transition:background .2s,border-color .2s}
+.qb:hover{background:var(--card2);border-color:#5b6180}
+.qb svg{width:16px;height:16px}
+.qb.main{background:var(--grad);color:#0a0b0f;border-color:transparent}
+body.full-preview .quickbar{display:none!important}
+.libbox{border:1px solid #3a3360;border-radius:13px;background:linear-gradient(180deg,rgba(124,92,246,.12),var(--card));padding:4px 10px}
+.libbox summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:10px 2px;font-weight:600;font-size:14px}
+.libbox summary::-webkit-details-marker{display:none}
+.libbox summary svg{width:18px;height:18px;color:var(--brand2)}
+.libbox summary small{font-weight:400;color:var(--dim);font-size:11.5px;margin-left:auto;text-align:right}
+.libbox[open]{padding-bottom:10px}
+.libbox .lib{margin-top:4px}
+@media (max-width:680px){.qb{height:34px;padding:0 12px;font-size:12.5px}.libbox summary small{display:none}}
+.top-nav button{white-space:nowrap}
+#view-studio.on{height:calc(100vh - var(--toph,57px));height:calc(100dvh - var(--toph,57px))}
+body[data-view="studio"]{overflow:hidden}
+@media (max-width:680px){.top{padding:8px 12px;gap:8px}.top-nav{gap:2px}.top-nav button{padding:8px 9px;font-size:14px}.logo{font-size:17px}}
+
 </style>
 </head>
 <body>
@@ -638,6 +659,12 @@ body.full-preview .frame.dev{margin-top:12px}
         </div>
       </div>
     </div>
+  </div>
+  <div class="quickbar" role="toolbar" aria-label="Atalhos">
+    <button type="button" class="qb main" data-quick-act="images"><span data-icon="upload"></span>Enviar imagens</button>
+    <button type="button" class="qb" data-quick-act="page"><span data-icon="plus"></span>Adicionar página</button>
+    <button type="button" class="qb" data-quick-act="section"><span data-icon="layers"></span>Adicionar seção</button>
+    <button type="button" class="qb" data-quick-act="cmd"><span data-icon="message"></span>Pedir por texto</button>
   </div>
   <div class="stage">
     <div class="canvas" id="canvas">
@@ -5651,7 +5678,7 @@ Style ids: ${'${STYLES}'}`;
     const lib = Object.entries(F.gen.SECTIONS)
       .map(([k, v]) => `<button type="button" data-add="${k}">${I(v.icon)}${esc(v.name)}${v.adv ? '<em>PRO</em>' : ''}</button>`)
       .join('');
-    return `<p class="hint">Clique numa seção para editar os campos, arraste para reordenar, ou clique direto no site para escrever.</p><div class="secs">${items}</div><div class="ph">Adicionar seção</div><div class="lib">${lib}</div>`;
+    return `<details class="libbox"${E._libOpen ? ' open' : ''}><summary>${I('plus')}Adicionar seção <small>planos, galeria, cardápio, equipe, perguntas…</small></summary><p class="hint">Toque numa opção para colocar no site.</p><div class="lib">${lib}</div></details><p class="hint">Seções do site: toque numa para editar, arraste ou use as setas para mudar a ordem, ou clique direto no site para escrever.</p><div class="secs">${items}</div>`;
   }
 
   // ---------------- aba Páginas: plano de fundo fixo + páginas do scroll-telling ----------------
@@ -6510,6 +6537,34 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       }
     });
     bindPanel();
+    // barra de atalhos do estúdio
+    document.querySelector('.quickbar').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-quick-act]');
+      if (!b || !E.site) return;
+      const act = b.dataset.quickAct;
+      if (!E.edit) toggleEdit(true);
+      const body = $('#panel-body');
+      if (act === 'images') {
+        setTab('pages');
+        if (!pagesSec()) u.toast('Toque em “Criar 5 páginas” e depois em “Enviar imagens”.', 'ok', 4000);
+        body.scrollTop = 0;
+      } else if (act === 'page') {
+        const had = !!pagesSec();
+        setTab('pages');
+        addPages(1);
+        setTimeout(() => (body.scrollTop = body.scrollHeight), 450);
+        u.toast(had ? 'Página adicionada no fim da lista ✓' : '5 páginas criadas ✓');
+      } else if (act === 'section') {
+        E._libOpen = true;
+        setTab('sections');
+        E._libOpen = false;
+        body.scrollTop = 0;
+      } else if (act === 'cmd') {
+        setTab('ai');
+        body.scrollTop = 0;
+        setTimeout(() => $('#cmd-in') && $('#cmd-in').focus(), 300);
+      }
+    });
     bindImageDlg();
   }
 
@@ -6540,7 +6595,14 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
   }
 
   // ---------------- navegação ----------------
+  // altura real do topo (o estúdio ocupa o resto da tela)
+  function topH() {
+    const t = document.querySelector('.top');
+    if (t) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', () => topH());
   function go(view) {
+    topH();
     $$('.view').forEach((v) => v.classList.toggle('on', v.id === 'view-' + view));
     $$('.top-nav [data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === view || (view === 'studio' && b.dataset.go === 'create' && false)));
     document.body.dataset.view = view;

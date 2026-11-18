@@ -258,7 +258,7 @@
     const lib = Object.entries(F.gen.SECTIONS)
       .map(([k, v]) => `<button type="button" data-add="${k}">${I(v.icon)}${esc(v.name)}${v.adv ? '<em>PRO</em>' : ''}</button>`)
       .join('');
-    return `<p class="hint">Clique numa seção para editar os campos, arraste para reordenar, ou clique direto no site para escrever.</p><div class="secs">${items}</div><div class="ph">Adicionar seção</div><div class="lib">${lib}</div>`;
+    return `<details class="libbox"${E._libOpen ? ' open' : ''}><summary>${I('plus')}Adicionar seção <small>planos, galeria, cardápio, equipe, perguntas…</small></summary><p class="hint">Toque numa opção para colocar no site.</p><div class="lib">${lib}</div></details><p class="hint">Seções do site: toque numa para editar, arraste ou use as setas para mudar a ordem, ou clique direto no site para escrever.</p><div class="secs">${items}</div>`;
   }
 
   // ---------------- aba Páginas: plano de fundo fixo + páginas do scroll-telling ----------------
@@ -1117,6 +1117,34 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       }
     });
     bindPanel();
+    // barra de atalhos do estúdio
+    document.querySelector('.quickbar').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-quick-act]');
+      if (!b || !E.site) return;
+      const act = b.dataset.quickAct;
+      if (!E.edit) toggleEdit(true);
+      const body = $('#panel-body');
+      if (act === 'images') {
+        setTab('pages');
+        if (!pagesSec()) u.toast('Toque em “Criar 5 páginas” e depois em “Enviar imagens”.', 'ok', 4000);
+        body.scrollTop = 0;
+      } else if (act === 'page') {
+        const had = !!pagesSec();
+        setTab('pages');
+        addPages(1);
+        setTimeout(() => (body.scrollTop = body.scrollHeight), 450);
+        u.toast(had ? 'Página adicionada no fim da lista ✓' : '5 páginas criadas ✓');
+      } else if (act === 'section') {
+        E._libOpen = true;
+        setTab('sections');
+        E._libOpen = false;
+        body.scrollTop = 0;
+      } else if (act === 'cmd') {
+        setTab('ai');
+        body.scrollTop = 0;
+        setTimeout(() => $('#cmd-in') && $('#cmd-in').focus(), 300);
+      }
+    });
     bindImageDlg();
   }
 

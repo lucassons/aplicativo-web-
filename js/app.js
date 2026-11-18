@@ -19,7 +19,14 @@
   }
 
   // ---------------- navegação ----------------
+  // altura real do topo (o estúdio ocupa o resto da tela)
+  function topH() {
+    const t = document.querySelector('.top');
+    if (t) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', () => topH());
   function go(view) {
+    topH();
     $$('.view').forEach((v) => v.classList.toggle('on', v.id === 'view-' + view));
     $$('.top-nav [data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === view || (view === 'studio' && b.dataset.go === 'create' && false)));
     document.body.dataset.view = view;
