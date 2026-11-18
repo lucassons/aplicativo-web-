@@ -5,6 +5,7 @@
   "description": "Gerador de sites para qualquer nicho, do básico ao nível agência, com editor visual e IA opcional.",
   "type": "module",
   "scripts": {
+    "build": "node tools/build.mjs",
     "test": "node tests/smoke.mjs",
     "start": "npx --yes http-server -p 8080 -c-1 ."
   },

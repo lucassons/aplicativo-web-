@@ -1,19 +1,49 @@
 # Forja: gerador de sites para qualquer nicho
 
-Forja é um aplicativo web que cria sites completos para **qualquer nicho do mundo**, em quatro níveis: **Básico, Intermediário, Avançado e Personalizado**. Todo site gerado tem o botão **"Editar site"**: dá para mudar textos, imagens, cores, fontes, seções e efeitos, ou pedir mudanças à IA em linguagem natural.
+Forja é um aplicativo web que cria sites completos para **qualquer nicho do mundo**, em quatro níveis: **Básico, Intermediário, Avançado e Personalizado**. Todo site gerado tem o botão **"Editar site"**: dá para mudar textos, imagens, cores, fontes, seções e efeitos.
+
+**Funciona 100% sem IA.** Você cria e edita de três jeitos: por **comando de texto**, **preenchendo os campos** ou **clicando direto no site**. A IA (Claude) é só um extra opcional.
 
 As técnicas visuais foram tiradas dos 9 vídeos de referência (sites premiados mostrados no TikTok) e viraram estilos, seções e efeitos que o gerador combina sozinho.
 
 ---
 
+## Baixar o app
+
+- **Arquivo único:** [`dist/forja.html`](dist/forja.html) é o app inteiro em um só arquivo. Baixe e abra com dois cliques no computador, ou pelo Chrome no Android. Para criar e editar não precisa de internet; as fotos e as fontes carregam quando houver conexão.
+- **Instalar como aplicativo:** quando o Forja estiver publicado num link (GitHub Pages ou Netlify), o botão **Baixar app** do topo permite instalar no celular ou no computador, com ícone na tela inicial e funcionando offline. No iPhone: Safari → Compartilhar → "Adicionar à Tela de Início".
+- **Projeto completo:** baixe ou clone este repositório e abra o `index.html`.
+
 ## Como usar
 
-1. Baixe ou clone este repositório.
-2. Abra o arquivo **`index.html`** no navegador (Chrome, Edge, Firefox ou Safari). Não precisa instalar nada nem rodar servidor.
-3. Digite o nicho (ex.: *resort de esqui*, *barbearia*, *marca de energético*, *escola de surf*), escolha o nível e o estilo, preencha os dados do negócio (opcional) e clique em **Gerar site**.
-4. No estúdio, clique em **Editar site** para ajustar tudo. Depois use **Exportar → Baixar site (.html)**.
+**Por comando de texto (sem IA):** escreva tudo numa frase na caixa "Criar por comando de texto" e clique em **Criar site com este comando**. Exemplo:
 
-> Para usar o próprio app pela internet, ative o GitHub Pages neste repositório (Settings → Pages → branch) e abra o endereço gerado.
+> Site avançado para barbearia Navalha de Ouro em São Paulo, estilo escuro, cor dourada, WhatsApp (11) 99999-8888, com planos e galeria
+
+O app entende o nicho, o nome, a cidade, o nível, o estilo, as cores, o WhatsApp, o telefone, o e-mail, o Instagram, o endereço e as seções ou efeitos que você pediu ("com …" ou "sem …"). Ele também preenche os campos abaixo da caixa, para você corrigir o que quiser.
+
+**Manualmente:** digite o nicho, escolha o nível e o estilo, preencha os dados do negócio e clique em **Gerar site**.
+
+No estúdio, clique em **Editar site** para ajustar tudo. Depois use **Exportar → Baixar site (.html)**.
+
+### Comandos de texto no editor (sem IA)
+
+Na aba **Comandos** do editor, escreva o que quer mudar. Dá para juntar vários pedidos numa frase só ("mude a cor para verde e adicione uma seção de planos"):
+
+| Você escreve | O que acontece |
+|---|---|
+| `mude a cor para verde` · `cor de destaque #ff5500` · `fundo preto` | Cores (aceita nomes e códigos #) |
+| `deixe o site claro` · `modo escuro` | Tema claro ou escuro |
+| `estilo luxo` · `deixe mais minimalista` | Troca o estilo |
+| `adicione uma seção de planos` · `remova os depoimentos` · `esconda a faixa` | Seções |
+| `mova a galeria para o topo` · `coloque a galeria depois dos serviços` | Ordem das seções |
+| `título: Bem-vindo` · `subtítulo: …` · `botão: Agendar agora` · `título dos serviços: O que fazemos` | Textos |
+| `nome: Navalha de Ouro` · `whatsapp (11) 99999-8888` · `endereço: …` | Dados do negócio |
+| `fonte dos títulos Playfair Display` · `títulos em maiúsculas` | Tipografia |
+| `botões arredondados` · `cantos retos` | Formas |
+| `fotos mais escuras` · `fotos preto e branco` · `troque as imagens` | Fotos |
+| `ative o cursor` · `desligue a tela de abertura` · `sem efeitos` | Efeitos |
+| `capa dividida` · `nível básico` · `outros textos` · `outra paleta` · `desfazer` | Layout, nível e variações |
 
 ---
 
@@ -56,7 +86,7 @@ O modo **Automático** escolhe o estilo ideal para o nicho.
 - **Design**: estilo, paleta, cores uma a uma, fontes, maiúsculas, formato dos botões, arredondamento, escurecimento e filtro das fotos, nível do site e CSS personalizado.
 - **Efeitos**: liga e desliga os 13 efeitos.
 - **Negócio**: nome, WhatsApp, telefone, e-mail, Instagram e endereço (gera o mapa).
-- **IA**: "deixe mais luxuoso", "mude para tons de verde", "adicione uma seção de planos", "traduza para inglês"…
+- **Comandos**: pedidos em texto, sem IA (tabela acima). Com uma chave da Claude, dá também para fazer pedidos livres ("reescreva com tom mais jovem", "traduza para inglês").
 - **Variar**: nova versão completa, só textos, só imagens, outra paleta ou outro estilo.
 - **Desfazer/Refazer** (Ctrl+Z / Ctrl+Shift+Z) e **salvamento automático** em "Meus sites".
 - Pré-visualização em **computador, tablet e celular**.
@@ -105,15 +135,19 @@ js/niches.js          30 arquétipos + 94 nichos, detecção de nicho
 js/generator.js       níveis, seções, efeitos e montagem do modelo do site
 js/renderer.js        modelo → HTML/CSS completo de cada seção
 js/runtime.js         efeitos que rodam dentro do site gerado + ponte de edição
+js/commands.js        comandos de texto sem IA (criar e editar)
 js/ai.js              integração com a Claude (SDK oficial)
 js/storage.js         projetos salvos (IndexedDB)
 js/editor.js          estúdio: pré-visualização, painel, edição direta, histórico
 js/app.js             fluxo do app
 vendor/anthropic-sdk.min.js   SDK oficial da Anthropic empacotado para o navegador
 tests/smoke.mjs       teste automático com Playwright
+tools/build.mjs       gera dist/forja.html (app em um arquivo só)
+manifest.webmanifest, sw.js   instalação como aplicativo (PWA) e uso offline
+dist/forja.html       o app inteiro em um único arquivo
 ```
 
-Tudo em JavaScript puro, sem etapa de build: funciona abrindo o `index.html`.
+Tudo em JavaScript puro: funciona abrindo o `index.html`. Depois de mudar o código, rode `npm run build` para atualizar o `dist/forja.html`.
 
 ## Testes
 

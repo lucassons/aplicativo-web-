@@ -283,13 +283,92 @@
 
   function panelAI() {
     const has = F.ai.hasKey();
-    const chips = ['Deixe mais luxuoso e sofisticado', 'Textos mais curtos e diretos', 'Tom jovem e descontraído', 'Foco em vendas e urgência', 'Traduza o site para inglês', 'Adicione uma seção de planos', 'Mude a paleta para tons de verde', 'Fotos mais escuras e cinematográficas'];
-    const off = `<div class="ph">Ações rápidas (sem IA)</div><div class="row2"><button type="button" class="btn-s" data-vary="texts">${I('edit')}Outros textos</button><button type="button" class="btn-s" data-vary="images">${I('image')}Outras imagens</button><button type="button" class="btn-s" data-vary="palette">${I('palette')}Outra paleta</button><button type="button" class="btn-s" data-vary="style">${I('layers')}Outro estilo</button></div>`;
-    if (!has) return `<p class="hint">Com a IA você descreve a mudança e ela reescreve o site: “deixe mais luxuoso”, “troque para tons de azul”, “adicione planos”, “traduza para espanhol”…</p><button type="button" class="btn-s primary btn-wide" data-open="settings">${I('key')}Configurar chave da Claude</button>${off}`;
-    return `<div class="ai-box"><label class="fld">O que você quer mudar?<textarea id="ai-instr" placeholder="Ex.: Quero um tom mais exclusivo, foco em casais, e uma seção de planos com 3 opções."></textarea></label></div><div class="qchips">${chips.map((c) => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div><button type="button" class="btn-gen btn-wide" id="ai-run" style="justify-content:center">${I('wand')}Aplicar com IA</button><div class="ai-log" id="ai-log"></div>${off}`;
+    const EX = F.cmd.EXAMPLES_EDIT;
+    const quick = ['mude a cor para verde', 'fundo preto', 'adicione uma seção de planos', 'remova os depoimentos', 'estilo luxo', 'título: Bem-vindo', 'fotos mais escuras', 'troque as imagens'];
+    const off = `<div class="ph">Ações rápidas</div><div class="row2"><button type="button" class="btn-s" data-vary="texts">${I('edit')}Outros textos</button><button type="button" class="btn-s" data-vary="images">${I('image')}Outras imagens</button><button type="button" class="btn-s" data-vary="palette">${I('palette')}Outra paleta</button><button type="button" class="btn-s" data-vary="style">${I('layers')}Outro estilo</button></div>`;
+    const cmd = `<div class="ph">Comando de texto — sem IA, grátis</div><p class="hint">Escreva o que quer mudar. Pode juntar vários: “mude a cor para verde e adicione uma seção de planos”.</p><label class="fld"><textarea id="cmd-in" rows="3" placeholder="Ex.: fundo preto, título: Bem-vindo à Altana e adicione uma seção de planos"></textarea></label><button type="button" class="btn-gen btn-wide" id="cmd-run" style="justify-content:center">${I('zap')}Executar comando</button><div class="cmd-log" id="cmd-log"></div><div class="qchips">${quick.map((c) => `<button type="button" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div><details class="cmd-help"><summary>Ver tudo o que dá para pedir</summary><ul>${EX.map((c) => `<li><button type="button" data-cmd="${esc(c)}">${esc(c)}</button></li>`).join('')}</ul></details>`;
+    const chips = ['Deixe mais luxuoso e sofisticado', 'Textos mais curtos e diretos', 'Tom jovem e descontraído', 'Foco em vendas e urgência', 'Traduza o site para inglês'];
+    const ai = has
+      ? `<div class="ph">Inteligência artificial (opcional)</div><div class="ai-box"><label class="fld">Pedido livre para a IA<textarea id="ai-instr" placeholder="Ex.: Quero um tom mais exclusivo, foco em casais, e uma seção de planos com 3 opções."></textarea></label></div><div class="qchips">${chips.map((c) => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div><button type="button" class="btn-s btn-wide" id="ai-run">${I('wand')}Aplicar com IA</button><div class="ai-log" id="ai-log"></div>`
+      : `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária. Se um dia quiser pedidos totalmente livres (“reescreva com tom mais jovem”, “traduza para espanhol”), configure uma chave da Claude.</p><button type="button" class="btn-s btn-wide" data-open="settings">${I('key')}Configurar IA (opcional)</button>`;
+    return cmd + off + '<div class="sep"></div>' + ai;
+  }
+
+  async function runCommands(text) {
+    const acts = F.cmd.parseEdit(text);
+    const sync = acts.filter((a) => !['level', 'vary', 'undo', 'fail'].includes(a.a));
+    let need = false;
+    if (sync.length) {
+      change(() => F.cmd.apply(E.site, sync), '', true);
+      need = !!E.site._needImages;
+      delete E.site._needImages;
+    }
+    for (const a of acts) {
+      if (a.a === 'undo') {
+        undo();
+        a.ok = true;
+      } else if (a.a === 'level') {
+        await changeLevel(a.level, true);
+        a.ok = true;
+      } else if (a.a === 'vary') {
+        await F.app.vary(a.kind, true);
+        a.ok = true;
+      }
+    }
+    if (need) {
+      await F.gen.fillImages(E.site, { seed: Date.now() });
+      previewSoon();
+      renderPanel();
+      save();
+    }
+    const added = acts.filter((a) => a.a === 'addSec' && a.sid).pop();
+    if (added) setTimeout(() => post({ type: 'scrollTo', sid: added.sid }), 700);
+    return acts;
+  }
+  function logHTML(acts) {
+    if (!acts.length) return '<div class="no">Escreva um comando.</div>';
+    return acts
+      .map((a) => {
+        if (a.a === 'fail') return `<div class="no">Não entendi: “${esc(a.text)}”<small>${esc(a.hint || 'Veja os exemplos abaixo e tente de outro jeito.')}</small></div>`;
+        if (a.ok === false) return `<div class="no">${esc(a.desc || '')}<small>${esc(a.hint || 'Não foi possível aplicar.')}</small></div>`;
+        return `<div class="ok">${esc(a.desc || '')}</div>`;
+      })
+      .join('');
   }
 
   function bindAI() {
+    const cin = $('#cmd-in');
+    const crun = $('#cmd-run');
+    if (crun) {
+      const go = async () => {
+        const txt = cin.value.trim();
+        if (!txt) return u.toast('Escreva um comando. Ex.: “mude a cor para verde”.', 'warn');
+        crun.disabled = true;
+        try {
+          const acts = await runCommands(txt);
+          const log = $('#cmd-log');
+          if (log) log.innerHTML = logHTML(acts);
+          const okN = acts.filter((a) => a.ok).length;
+          if (okN) u.toast(okN === 1 ? 'Comando aplicado ✓' : okN + ' comandos aplicados ✓');
+          if ($('#cmd-in') && okN === acts.length) $('#cmd-in').value = '';
+        } finally {
+          if ($('#cmd-run')) $('#cmd-run').disabled = false;
+        }
+      };
+      crun.addEventListener('click', go);
+      cin.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          go();
+        }
+      });
+      $$('[data-cmd]').forEach((b) =>
+        b.addEventListener('click', () => {
+          cin.value = b.dataset.cmd;
+          cin.focus();
+        })
+      );
+    }
     const run = $('#ai-run');
     if (!run) return;
     $$('[data-chip]').forEach((b) => b.addEventListener('click', () => ($('#ai-instr').value = b.dataset.chip)));
@@ -490,9 +569,9 @@
     }, '', true);
   }
 
-  async function changeLevel(level) {
+  async function changeLevel(level, quiet) {
     if (level === E.site.meta.level) return;
-    if (!confirm('Mudar o nível refaz as seções do site (os textos editados serão substituídos). Continuar?')) return;
+    if (!quiet && !confirm('Mudar o nível refaz as seções do site (os textos editados serão substituídos). Continuar?')) return;
     const m = E.site.meta;
     const fresh = await F.gen.generate({ niche: m.niche, level, style: E.site.theme.style, name: m.name, city: m.city, whatsapp: m.whatsapp, phone: m.phone, email: m.email, instagram: m.instagram, address: m.address, seed: E.site.seed });
     change(() => {
@@ -664,5 +743,5 @@
     bindImageDlg();
   }
 
-  Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage });
+  Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage, runCommands, undo });
 })();

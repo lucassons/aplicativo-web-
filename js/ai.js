@@ -19,6 +19,14 @@
   // carrega o SDK só quando a IA é usada
   function loadSDK() {
     if (window.AnthropicSDK) return Promise.resolve(window.AnthropicSDK);
+    // versão de arquivo único (dist/forja.html): o SDK vem embutido na própria página
+    const emb = document.getElementById('forja-sdk');
+    if (emb) {
+      const s = document.createElement('script');
+      s.textContent = emb.textContent;
+      document.head.appendChild(s);
+      if (window.AnthropicSDK) return Promise.resolve(window.AnthropicSDK);
+    }
     if (sdkPromise) return sdkPromise;
     sdkPromise = new Promise((res, rej) => {
       const s = document.createElement('script');

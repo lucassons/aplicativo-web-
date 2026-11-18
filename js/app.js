@@ -144,9 +144,10 @@
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  async function generate(e) {
-    if (e) e.preventDefault();
+  async function generate(e, preset) {
+    if (e && e.preventDefault) e.preventDefault();
     const input = readForm();
+    const actions = (preset && preset.actions) || [];
     if (!input.niche) {
       $('#in-niche').focus();
       return u.toast('Digite o nicho do site.', 'warn');
@@ -168,6 +169,7 @@
           u.toast('IA indisponível: ' + err.message + ' — usei os textos prontos do nicho.', 'warn', 6000);
         }
       } else await wait(350);
+      if (actions.length) F.cmd.apply(site, actions);
       ov(true, 3);
       const det = F.niches.detect(input.niche);
       await F.gen.fillImages(site, { pack: F.niches.packFor(det), seed: site.seed });
@@ -187,12 +189,12 @@
   }
 
   // ---------------- variações ----------------
-  async function vary(kind) {
+  async function vary(kind, quiet) {
     const site = E.site;
     if (!site) return;
     $$('.menu').forEach((m) => m.classList.remove('on'));
     if (kind === 'all') {
-      if (!confirm('Gerar uma versão completamente nova? (Você pode desfazer depois.)')) return;
+      if (!quiet && !confirm('Gerar uma versão completamente nova? (Você pode desfazer depois.)')) return;
       const m = site.meta;
       const fresh = await F.gen.generate({ niche: m.niche, level: m.level, style: site.theme.style, name: m.name, city: m.city, whatsapp: m.whatsapp, phone: m.phone, email: m.email, instagram: m.instagram, address: m.address, lang: m.lang });
       E.change(() => {
@@ -352,6 +354,66 @@
     });
   }
 
+  // ---------------- criar por comando de texto ----------------
+  const LV_NAME = (k) => (F.gen.LEVELS[k] || {}).name;
+  function quickParse() {
+    const txt = $('#quick-cmd').value.trim();
+    if (!txt) {
+      $('#quick-cmd').focus();
+      u.toast('Escreva o comando. Ex.: “Site avançado para barbearia em São Paulo, cor dourada”.', 'warn', 4000);
+      return null;
+    }
+    const r = F.cmd.parseCreate(txt);
+    const f = $('#wizard');
+    const I0 = r.input;
+    ['niche', 'name', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address'].forEach((k) => {
+      if (I0[k] && f[k]) f[k].value = I0[k];
+    });
+    if (I0.level) state.level = I0.level;
+    if (I0.style) state.style = I0.style;
+    renderLevels();
+    renderStyles();
+    onNiche();
+    $('#niche-suggest').classList.remove('on');
+    const lab = { niche: 'Nicho', name: 'Nome', city: 'Cidade', whatsapp: 'WhatsApp', phone: 'Telefone', email: 'E-mail', instagram: 'Instagram', address: 'Endereço' };
+    const chips = Object.keys(lab).filter((k) => I0[k]).map((k) => `<span class="k"><b>${lab[k]}:</b>${esc(k === 'instagram' ? '@' + I0[k] : I0[k])}</span>`);
+    chips.push(`<span class="k"><b>Nível:</b>${esc(LV_NAME(state.level))}</span>`);
+    chips.push(`<span class="k"><b>Estilo:</b>${esc(state.style === 'auto' ? 'automático' : F.styles.STYLES[state.style].name)}</span>`);
+    r.actions.forEach((a) => chips.push(`<span class="k">${esc(a.desc)}</span>`));
+    $('#quick-out').innerHTML = `<span class="lb">Entendi assim (corrija nos campos abaixo se precisar):</span>${chips.join('')}`;
+    return r;
+  }
+
+  // ---------------- baixar / instalar o app ----------------
+  let installEvt = null;
+  function openAppDlg() {
+    const a = $('#app-dl');
+    const note = $('#app-dl-note');
+    note.textContent = '';
+    const web = /^https?:/.test(location.protocol);
+    if (window.FORJA_SINGLE) a.href = web ? location.href.split('#')[0] : '#';
+    a.dataset.local = window.FORJA_SINGLE && !web ? '1' : '';
+    $('#app-install').hidden = !installEvt;
+    $('#app-install-hint').textContent = installEvt
+      ? 'Seu navegador permite instalar o Forja como aplicativo: ícone na tela inicial, abre em tela cheia e funciona offline.'
+      : web
+      ? 'Para instalar: no Chrome/Edge use o ícone de instalar na barra de endereço (ou menu ⋮ → “Instalar app”). No iPhone, use Compartilhar → “Adicionar à Tela de Início”.'
+      : 'Quando o Forja estiver publicado num link (GitHub Pages, Netlify…), ele pode ser instalado no celular e no computador, com ícone na tela inicial e funcionando offline.';
+    $('#dlg-app').showModal();
+  }
+  function initPWA() {
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      installEvt = e;
+      $('#app-install').hidden = false;
+    });
+    window.addEventListener('appinstalled', () => {
+      installEvt = null;
+      u.toast('App instalado! Procure o ícone “Forja” no seu aparelho.');
+    });
+    if (!window.FORJA_SINGLE && /^https?:/.test(location.protocol) && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
   // ---------------- início ----------------
   function init() {
     icons();
@@ -370,6 +432,7 @@
       }
       const o = e.target.closest('[data-open="settings"]');
       if (o && !e.target.closest('#panel-body')) openSettings();
+      if (e.target.closest('[data-open="app"]')) openAppDlg();
       // menus
       const mv = e.target.closest('#btn-vary'),
         me = e.target.closest('#btn-export');
@@ -430,6 +493,39 @@
       summary();
     });
     $('#wizard').addEventListener('submit', generate);
+    $('#quick-ex').innerHTML = F.cmd.EXAMPLES_CREATE.map((x) => `<button type="button" data-quick="${esc(x)}">${esc(x)}</button>`).join('');
+    $('#quick-ex').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-quick]');
+      if (!b) return;
+      $('#quick-cmd').value = b.dataset.quick;
+      quickParse();
+    });
+    $('#quick-fill').addEventListener('click', () => {
+      if (quickParse()) $('#st-niche').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('#quick-go').addEventListener('click', () => {
+      const r = quickParse();
+      if (r) generate(null, r);
+    });
+    $('#quick-cmd').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#quick-go').click();
+    });
+    $('#app-dl').addEventListener('click', (e) => {
+      if (e.currentTarget.dataset.local) {
+        e.preventDefault();
+        $('#app-dl-note').textContent = 'Você já está usando o arquivo do app (forja.html). Para levar a outro aparelho, envie esse mesmo arquivo por WhatsApp, e-mail ou Google Drive.';
+      }
+    });
+    $('#app-install').addEventListener('click', async () => {
+      if (!installEvt) return;
+      installEvt.prompt();
+      try {
+        await installEvt.userChoice;
+      } catch (err) {}
+      installEvt = null;
+      $('#app-install').hidden = true;
+    });
+    initPWA();
     $('#pub-dl').addEventListener('click', () => exp('html'));
     $('#import-json').addEventListener('change', async (e) => {
       const f = e.target.files && e.target.files[0];

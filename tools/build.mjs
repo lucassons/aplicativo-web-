@@ -1,0 +1,26 @@
+// Monta dist/forja.html: o app inteiro em UM arquivo (CSS, JS e SDK embutidos).
+// Uso: node tools/build.mjs
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (p) => readFileSync(path.join(root, p), 'utf8');
+// evita que "</script" ou "<!--" dentro do JS fechem a tag <script> antes da hora
+const safeJs = (s) => s.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
+
+let html = read('index.html');
+html = html.replace('<link rel="stylesheet" href="assets/app.css">', () => `<style>\n${read('assets/app.css')}\n</style>`);
+html = html.replace(/<script src="(js\/[\w-]+\.js)"><\/script>/g, (m, src) => `<script>\n/* ${src} */\n${safeJs(read(src))}\n</script>`);
+// versão de arquivo único: sem manifesto/ícones externos, SDK embutido (carregado só quando a IA é usada)
+html = html
+  .replace(/<link rel="manifest"[^>]*>\n?/, '')
+  .replace(/<link rel="apple-touch-icon"[^>]*>\n?/, '')
+  .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>window.FORJA_SINGLE=true</script>');
+const sdk = safeJs(read('vendor/anthropic-sdk.min.js'));
+const end = html.lastIndexOf('</body>');
+html = html.slice(0, end) + `<script type="text/plain" id="forja-sdk">${sdk}</script>\n` + html.slice(end);
+
+mkdirSync(path.join(root, 'dist'), { recursive: true });
+writeFileSync(path.join(root, 'dist', 'forja.html'), html);
+console.log('dist/forja.html', (Buffer.byteLength(html) / 1024).toFixed(0) + ' KB');

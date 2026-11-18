@@ -9,6 +9,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0f'/%3E%3Cpath d='M9 23V9h14M9 16h10' stroke='url(%23g)' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Cormorant+Garamond:wght@500&family=Playfair+Display&family=Space+Grotesk:wght@700&family=Inter+Tight:wght@600&family=Sora:wght@500&family=Anton&family=Fraunces:wght@500&family=Manrope:wght@700&family=Syne:wght@600&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Forja">
 <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
@@ -17,6 +21,7 @@
   <nav class="top-nav">
     <button data-go="create" class="on">Criar</button>
     <button data-go="sites">Meus sites <span class="count" id="sites-count"></span></button>
+    <button data-open="app" class="get-app" title="Baixar ou instalar o app"><span data-icon="download"></span><span>Baixar app</span></button>
     <button data-open="settings" class="ghost-ico" title="Configurações de IA e imagens"><span data-icon="sliders"></span><span class="hide-sm">Configurações</span></button>
   </nav>
 </header>
@@ -27,10 +32,19 @@
     <div class="intro-glow"></div>
     <p class="eyebrow">Do básico ao nível agência · qualquer nicho do mundo</p>
     <h1>Descreva o negócio.<br><em>Receba um site pronto</em> — e edite tudo.</h1>
-    <p class="sub">Inspirado em sites premiados: scroll cinematográfico, seletores interativos, galerias 3D, fibras de luz e muito mais. Funciona offline; com IA, os textos ficam 100% sob medida.</p>
+    <p class="sub">Inspirado em sites premiados: scroll cinematográfico, seletores interativos, galerias 3D, fibras de luz e muito mais. <b>Funciona 100% sem IA</b>: escreva um comando de texto ou preencha os campos. A IA é só um extra opcional.</p>
   </section>
 
   <form id="wizard" class="wizard" autocomplete="off">
+    <!-- 0. comando de texto -->
+    <section class="step quick" id="st-quick">
+      <header><span class="n"><span data-icon="message"></span></span><div><h2>Criar por comando de texto <small>(sem IA, grátis)</small></h2><p>Escreva tudo numa frase: nicho, nome, cidade, nível, estilo, cor, WhatsApp, seções… O app entende e monta o site. Ou preencha os campos abaixo manualmente.</p></div></header>
+      <textarea id="quick-cmd" class="quick-in" rows="3" maxlength="600" placeholder="Ex.: Site avançado para barbearia Navalha de Ouro em São Paulo, estilo escuro, cor dourada, WhatsApp (11) 99999-8888, com planos e galeria"></textarea>
+      <div class="chips quick-ex" id="quick-ex"></div>
+      <div class="quick-out" id="quick-out"></div>
+      <div class="row-btns quick-btns"><button type="button" class="btn-s" id="quick-fill"><span data-icon="edit"></span>Só preencher os campos</button><button type="button" class="btn-gen" id="quick-go"><span data-icon="sparkles"></span>Criar site com este comando</button></div>
+    </section>
+
     <!-- 1. nicho -->
     <section class="step" id="st-niche">
       <header><span class="n">1</span><div><h2>Qual é o nicho?</h2><p>Escreva qualquer segmento, em qualquer língua. Ex.: “resort de esqui”, “barbearia”, “marca de energético”, “escola de surf”.</p></div></header>
@@ -97,7 +111,7 @@
 
     <!-- 6. IA -->
     <section class="step ai-step" id="st-ai">
-      <header><span class="n"><span data-icon="wand"></span></span><div><h2>Textos com inteligência artificial</h2><p id="ai-status">Opcional. Com a sua chave da Claude (Anthropic), cada texto é escrito sob medida para o nicho — em qualquer idioma.</p></div></header>
+      <header><span class="n"><span data-icon="wand"></span></span><div><h2>Inteligência artificial <small>(opcional — não é necessária)</small></h2><p id="ai-status">O site é criado mesmo sem IA, com os textos prontos do nicho. Se quiser, com a sua chave da Claude (Anthropic) cada texto é escrito sob medida — em qualquer idioma.</p></div></header>
       <div class="ai-row">
         <label class="tog"><input type="checkbox" id="use-ai" name="useAi"><span></span>Escrever com IA (Claude)</label>
         <label class="fld inline">Idioma do site
@@ -165,7 +179,7 @@
           <button data-tab="design"><span data-icon="palette"></span>Design</button>
           <button data-tab="effects"><span data-icon="zap"></span>Efeitos</button>
           <button data-tab="biz"><span data-icon="briefcase"></span>Negócio</button>
-          <button data-tab="ai"><span data-icon="wand"></span>IA</button>
+          <button data-tab="ai"><span data-icon="message"></span>Comandos</button>
         </div>
         <button class="ib panel-x" id="panel-close" title="Fechar painel"><span data-icon="x"></span></button>
       </div>
@@ -248,6 +262,23 @@
   </div>
 </dialog>
 
+<dialog id="dlg-app" class="dlg">
+  <div class="dlg-in">
+    <header><h2>Baixar o app Forja</h2><button class="ib" data-close title="Fechar"><span data-icon="x"></span></button></header>
+    <section>
+      <h3><span data-icon="download"></span>Baixar o arquivo do app</h3>
+      <p class="hint">Um único arquivo (<b>forja.html</b>) com o app inteiro. Funciona sem internet para criar e editar; para as fotos e as fontes, precisa de internet. No computador, dê dois cliques para abrir. No Android, abra pelo Chrome.</p>
+      <div class="row-btns"><a class="btn-gen" id="app-dl" href="dist/forja.html" download="forja.html"><span data-icon="download"></span>Baixar forja.html</a><span class="test-out" id="app-dl-note"></span></div>
+    </section>
+    <section id="app-install-box">
+      <h3><span data-icon="smartphone"></span>Instalar como aplicativo</h3>
+      <p class="hint" id="app-install-hint">Quando o Forja estiver publicado num link (GitHub Pages, Netlify…), ele pode ser instalado no celular e no computador, com ícone na tela inicial e funcionando offline.</p>
+      <div class="row-btns"><button type="button" class="btn-s primary" id="app-install" hidden><span data-icon="plus"></span>Instalar agora</button></div>
+      <p class="hint"><b>iPhone/iPad:</b> abra o link no Safari → toque em Compartilhar → “Adicionar à Tela de Início”.<br><b>Android:</b> no Chrome, menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”.</p>
+    </section>
+  </div>
+</dialog>
+
 <div class="overlay" id="gen-overlay" hidden>
   <div class="ov-card">
     <div class="ov-orb"><i></i><i></i><i></i></div>
@@ -265,6 +296,7 @@
 <script src="js/generator.js"></script>
 <script src="js/runtime.js"></script>
 <script src="js/renderer.js"></script>
+<script src="js/commands.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/editor.js"></script>
