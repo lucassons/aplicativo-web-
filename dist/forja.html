@@ -521,6 +521,15 @@ body[data-view="studio"]{overflow:hidden}
 .wt select{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:8px;font-size:12.5px;color:var(--text)}
 label.qb{cursor:pointer}
 
+/* campos de arquivo: invisíveis, mas presentes (a galeria abre em mais aparelhos) */
+.vh-file{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
+label:has(>.vh-file){position:relative}
+.lbl-short{display:none}
+@media (max-width:680px){.lbl-long{display:none}.lbl-short{display:inline}}
+.px-box{border-color:#3a3360!important;background:linear-gradient(180deg,rgba(34,211,238,.1),var(--card))!important}
+.paste-zone{min-height:96px;border:2px dashed #4b4f6b;border-radius:14px;padding:16px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:14px;background:var(--bg);outline:none}
+.paste-zone:focus{border-color:#a78bfa;color:var(--text)}
+
 </style>
 </head>
 <body>
@@ -528,9 +537,9 @@ label.qb{cursor:pointer}
   <a class="logo" href="#criar" data-go="create"><span class="logo-mark"></span>Forja<small>gerador de sites</small></a>
   <nav class="top-nav">
     <button data-go="create" class="on">Criar</button>
-    <button data-go="sites">Meus sites <span class="count" id="sites-count"></span></button>
+    <button data-go="sites"><span class="lbl-long">Meus sites</span><span class="lbl-short">Sites</span> <span class="count" id="sites-count"></span></button>
     <button data-open="app" class="get-app" title="Baixar ou instalar o app"><span data-icon="download"></span><span>Baixar app</span></button>
-    <button data-open="settings" class="ghost-ico" title="Configurações de IA e imagens"><span data-icon="sliders"></span><span class="hide-sm">Configurações</span></button>
+    <button data-open="settings" class="ghost-ico" title="Configurações: chave do Pixabay, IA e imagens"><span data-icon="sliders"></span><span class="lbl-long">Configurações</span><span class="lbl-short">Ajustes</span></button>
   </nav>
 </header>
 
@@ -557,7 +566,7 @@ label.qb{cursor:pointer}
     <!-- imagens -->
     <section class="step imgs-step" id="st-imgs">
       <header><span class="n"><span data-icon="image"></span></span><div><h2>Suas imagens <small>(opcional)</small></h2><p>Adicione 1 ou mais imagens. No <b>plano de fundo</b>, o Forja transforma as imagens num <b>vídeo animado</b> que fica atrás do site inteiro, do começo ao fim. Também dá para mandar cada imagem para a capa ou para uma página.</p></div></header>
-      <label class="drop"><input type="file" accept="image/*" multiple id="wiz-imgs" hidden><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
+      <label class="drop"><input type="file" accept="image/*" multiple id="wiz-imgs" class="vh-file"><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
       <div class="wiz-thumbs" id="wiz-thumbs"></div>
     </section>
 
@@ -685,7 +694,7 @@ label.qb{cursor:pointer}
     </div>
   </div>
   <div class="quickbar" role="toolbar" aria-label="Atalhos">
-    <label class="qb main"><input type="file" accept="image/*" multiple id="qb-imgs" hidden><span data-icon="image"></span>Adicionar imagens</label>
+    <label class="qb main"><input type="file" accept="image/*" multiple id="qb-imgs" class="vh-file"><span data-icon="image"></span>Adicionar imagens</label>
     <button type="button" class="qb" data-quick-act="images"><span data-icon="film"></span>Páginas e fundo</button>
     <button type="button" class="qb" data-quick-act="page"><span data-icon="plus"></span>Adicionar página</button>
     <button type="button" class="qb" data-quick-act="section"><span data-icon="layers"></span>Adicionar seção</button>
@@ -719,7 +728,7 @@ label.qb{cursor:pointer}
   <section class="sites-h">
     <div><h1>Meus sites</h1><p>Salvos automaticamente neste navegador.</p></div>
     <div class="sites-actions">
-      <label class="btn-s"><span data-icon="upload"></span>Importar projeto<input type="file" id="import-json" accept=".json,application/json" hidden></label>
+      <label class="btn-s"><span data-icon="upload"></span>Importar projeto<input type="file" id="import-json" accept=".json,application/json" class="vh-file"></label>
       <button class="btn-s primary" data-go="create"><span data-icon="plus"></span>Novo site</button>
     </div>
   </section>
@@ -730,6 +739,13 @@ label.qb{cursor:pointer}
 <dialog id="dlg-settings" class="dlg">
   <form method="dialog" class="dlg-in" id="settings-form">
     <header><h2>Configurações</h2><button class="ib" value="cancel" title="Fechar"><span data-icon="x"></span></button></header>
+    <section class="px-box" id="px-box">
+      <h3><span data-icon="film"></span>Chave do Pixabay (fotos e vídeos reais)</h3>
+      <p class="hint">Cole aqui a API key que aparece em <b>pixabay.com/api/docs</b> (com a sua conta aberta). Depois toque em <b>Salvar</b>, lá embaixo.</p>
+      <label class="fld">Chave Pixabay<input type="text" name="pixabayKey" id="pixabay-key" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Cole a chave aqui (ex.: 12345678-abcdef…)"></label>
+      <p class="hint warn" id="px-link-note" hidden><span data-icon="lock"></span>Dentro do link do Claude a busca de fotos e vídeos é bloqueada por segurança. A chave funciona no app baixado (forja.html), no computador ou no Chrome do Android.</p>
+      <button type="button" class="btn-s primary btn-wide" id="px-save"><span data-icon="check"></span>Salvar chave</button>
+    </section>
     <section>
       <h3><span data-icon="wand"></span>Inteligência artificial (Claude)</h3>
       <p class="hint">Opcional. Com a chave, a IA escreve textos sob medida para qualquer nicho e você pode pedir alterações em linguagem natural (“deixe mais luxuoso”, “adicione uma seção de planos”). Crie uma chave em <b>console.anthropic.com</b>.</p>
@@ -752,7 +768,6 @@ label.qb{cursor:pointer}
         <label><input type="radio" name="imageProvider" value="none"><span><b>Sem fotos</b><small>Usa arte em degradê com as cores do site.</small></span></label>
       </div>
       <p class="hint"><b>Vídeos reais automáticos:</b> com uma chave grátis do <b>Pixabay</b> (crie em pixabay.com/api/docs, sai na hora), o nível Personalizado já vem com vídeos de fundo de verdade quando você não enviar os seus.</p>
-      <label class="fld">Chave Pixabay <small>(fotos e vídeos)</small><input type="password" name="pixabayKey" autocomplete="off" placeholder="Cole aqui a sua API key do Pixabay"></label>
       <div class="row2">
         <label class="fld">Chave Unsplash (Access Key)<input type="password" name="unsplashKey" autocomplete="off"></label>
         <label class="fld">Chave Pexels <small>(se já tiver)</small><input type="password" name="pexelsKey" autocomplete="off"></label>
@@ -768,7 +783,7 @@ label.qb{cursor:pointer}
     <section class="vid-box" id="vid-box" hidden>
       <h3><span data-icon="film"></span>Vídeo de fundo</h3>
       <p class="hint" id="vid-state"></p>
-      <div class="row-btns"><label class="btn-s primary"><span data-icon="upload"></span>Enviar vídeo do aparelho<input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" id="vid-file" hidden></label><button type="button" class="btn-s danger" id="vid-remove"><span data-icon="trash"></span>Remover vídeo</button></div>
+      <div class="row-btns"><label class="btn-s primary"><span data-icon="upload"></span>Enviar vídeo do aparelho<input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" id="vid-file" class="vh-file"></label><button type="button" class="btn-s danger" id="vid-remove"><span data-icon="trash"></span>Remover vídeo</button></div>
       <label class="fld">Buscar vídeos reais na internet <small>(Pixabay ou Pexels, grátis)</small><div class="inline-in"><input id="vid-q" placeholder="Ex.: gym workout slow motion"><button type="button" class="btn-s" id="vid-search"><span data-icon="film"></span>Buscar</button></div></label>
       <div class="img-grid vid-grid" id="vid-grid"></div>
       <label class="fld">Ou cole o link de um vídeo (.mp4)<div class="inline-in"><input id="vid-url" placeholder="https://…/video.mp4"><button type="button" class="btn-s" id="vid-url-ok">Usar</button></div></label>
@@ -777,7 +792,7 @@ label.qb{cursor:pointer}
     <h3 class="img-h"><span data-icon="image"></span>Imagem</h3>
     <div class="img-cur" id="img-cur"></div>
     <div class="img-tabs">
-      <label class="btn-s"><span data-icon="upload"></span>Enviar do aparelho<input type="file" accept="image/*" id="img-file" hidden></label>
+      <label class="btn-s"><span data-icon="upload"></span>Enviar do aparelho<input type="file" accept="image/*" id="img-file" class="vh-file"></label>
       <button class="btn-s" id="img-ai"><span data-icon="wand"></span>Criar imagem com IA</button>
       <button class="btn-s" id="img-remove"><span data-icon="trash"></span>Remover (usar degradê)</button>
     </div>
@@ -815,6 +830,22 @@ label.qb{cursor:pointer}
       <p class="hint" id="app-install-hint">Quando o Forja estiver publicado num link (GitHub Pages, Netlify…), ele pode ser instalado no celular e no computador, com ícone na tela inicial e funcionando offline.</p>
       <div class="row-btns"><button type="button" class="btn-s primary" id="app-install" hidden><span data-icon="plus"></span>Instalar agora</button></div>
       <p class="hint"><b>iPhone/iPad:</b> abra o link no Safari → toque em Compartilhar → “Adicionar à Tela de Início”.<br><b>Android:</b> no Chrome, menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”.</p>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="dlg-pick" class="dlg">
+  <div class="dlg-in">
+    <header><h2>A galeria não abriu?</h2><button class="ib" data-close title="Fechar"><span data-icon="x"></span></button></header>
+    <p class="hint">Alguns apps (como o app do Claude) bloqueiam a escolha de arquivos. Duas saídas:</p>
+    <section>
+      <h3><span data-icon="copy"></span>1. Copie e cole a imagem</h3>
+      <p class="hint">Na galeria, abra a foto, toque em <b>Compartilhar → Copiar</b> (ou segure a foto → Copiar). Volte aqui, segure dentro da caixa abaixo e toque em <b>Colar</b>.</p>
+      <div class="paste-zone" id="paste-zone" contenteditable="true" role="textbox" aria-label="Cole a imagem aqui">Segure aqui e toque em “Colar”</div>
+    </section>
+    <section>
+      <h3><span data-icon="external"></span>2. Abra o Forja no navegador</h3>
+      <p class="hint">No app do Claude, toque nos três pontinhos (⋯) ou em Compartilhar e escolha <b>Abrir no navegador</b> (Chrome ou Safari). No navegador a galeria abre normalmente.</p>
     </section>
   </div>
 </dialog>
@@ -5843,7 +5874,7 @@ Style ids: ${'${STYLES}'}`;
 <label class="tog"><input type="checkbox" data-bdopt="particles"${bd.particles !== false ? ' checked' : ''}><span></span>Partículas de luz por cima</label>
 <label class="fld">Como as imagens do fundo se movem<div class="seg"><button type="button" data-bdmode="video" class="${bd.mode !== 'scroll' ? 'on' : ''}">Como vídeo (sozinhas)</button><button type="button" data-bdmode="scroll" class="${bd.mode === 'scroll' ? 'on' : ''}">Conforme rola</button></div></label>
 ${strip(bd.images || [], 'bd')}
-<label class="btn-s btn-wide">${I('upload')}Enviar imagens para o plano de fundo<input type="file" accept="image/*" multiple data-up="bd" hidden></label>
+<label class="btn-s btn-wide">${I('upload')}Enviar imagens para o plano de fundo<input type="file" accept="image/*" multiple data-up="bd" class="vh-file"></label>
 <div class="sep"></div>
 <div class="ph">Páginas do scroll-telling</div>`;
     if (!ps) return html + `<p class="hint">Este site ainda não tem páginas de scroll-telling.</p><button type="button" class="btn-gen btn-wide" data-addpages style="justify-content:center">${I('plus')}Criar 5 páginas</button>`;
@@ -5855,7 +5886,7 @@ ${strip(bd.images || [], 'bd')}
 <label class="fld">Título<input data-pf="title" data-pi="${i}" value="${esc(pg.title)}"></label>
 <label class="fld">Texto<textarea data-pf="text" data-pi="${i}" rows="2">${esc(pg.text)}</textarea></label>
 ${strip(pg.images || [], i)}
-<label class="btn-s primary btn-wide">${I('upload')}Enviar imagens para a página ${i + 1}<input type="file" accept="image/*" multiple data-up="${i}" hidden></label>
+<label class="btn-s primary btn-wide">${I('upload')}Enviar imagens para a página ${i + 1}<input type="file" accept="image/*" multiple data-up="${i}" class="vh-file"></label>
 <details class="pgc-pr"><summary>Prompts para gerar as imagens na sua IA</summary><div class="mp"><span>1 imagem</span><p>${esc(pr.one)}</p><button type="button" class="btn-s" data-cpp="one" data-pi="${i}">${I('copy')}Copiar</button></div><div class="mp"><span>Sequência de 3 imagens (vira “vídeo”)</span><p>${esc(pr.seq)}</p><button type="button" class="btn-s" data-cpp="seq" data-pi="${i}">${I('copy')}Copiar</button></div></details></div>`;
       })
       .join('');
@@ -5944,7 +5975,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
 <button type="button" class="btn-s primary btn-wide" data-mopen>${I('upload')}${sl.vidPath ? 'Enviar vídeo ou imagem' : 'Enviar imagem'}</button></div>`;
     const web = F.images.canWeb();
     const auto = web
-      ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, crie uma chave grátis no Pixabay (pixabay.com/api/docs, sai na hora) e cole em Configurações → Imagens → Chave Pixabay.</p>`}`
+      ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, pegue a chave grátis em pixabay.com/api/docs.</p><button type="button" class="btn-s primary btn-wide" data-open="settings">${I('key')}Colar minha chave do Pixabay</button>`}`
       : `<p class="hint warn">${I('lock')}Dentro do link do Claude, fotos e vídeos de outros sites são bloqueados por segurança. Aqui aparecem as mídias que você enviar. Para buscar vídeos reais e criar imagens por IA automaticamente, use o app baixado (botão “Baixar app”).</p>`;
     return `<p class="hint"><b>Imagens das páginas e do plano de fundo fixo:</b> ficam na aba Páginas.</p><p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
   }
@@ -7247,6 +7278,58 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     if (ic) ic.insertAdjacentHTML('afterend', '<p class="hint warn">Neste link as fotos do banco não aparecem na pré-visualização (restrição de segurança), mas aparecem normalmente no site baixado. Fotos enviadas do aparelho aparecem na hora.</p>');
   }
 
+  // ---------------- quando a galeria não abre ----------------
+  let pickTarget = null;
+  function watchPickers() {
+    document.addEventListener(
+      'click',
+      (e) => {
+        const lab = e.target.closest('label');
+        const inp = lab && lab.querySelector('input[type=file]');
+        if (!inp || (inp.accept || '').includes('json')) return;
+        let opened = false;
+        const mark = () => (opened = true);
+        window.addEventListener('blur', mark, { once: true });
+        document.addEventListener('visibilitychange', mark, { once: true });
+        inp.addEventListener('change', mark, { once: true });
+        setTimeout(() => {
+          window.removeEventListener('blur', mark);
+          document.removeEventListener('visibilitychange', mark);
+          if (opened || document.hidden) return;
+          pickTarget = inp;
+          const z = $('#paste-zone');
+          z.textContent = 'Segure aqui e toque em “Colar”';
+          const d = $('#dlg-pick');
+          if (!d.open) d.showModal();
+        }, 1800);
+      },
+      true
+    );
+    const z = $('#paste-zone');
+    z.addEventListener('focus', () => (z.textContent = ''));
+    z.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const cd = e.clipboardData || window.clipboardData;
+      let files = Array.from((cd && cd.files) || []).filter((f) => /^image\//.test(f.type));
+      if (!files.length && cd && cd.items) files = Array.from(cd.items).filter((it) => it.kind === 'file' && /^image\//.test(it.type)).map((it) => it.getAsFile()).filter(Boolean);
+      if (!files.length) {
+        z.textContent = 'Não veio nenhuma imagem. Copie a foto (não o link) e tente de novo.';
+        return;
+      }
+      if (!pickTarget) return;
+      try {
+        const dt = new DataTransfer();
+        files.forEach((f) => dt.items.add(f));
+        pickTarget.files = dt.files;
+        pickTarget.dispatchEvent(new Event('change', { bubbles: true }));
+        $('#dlg-pick').close();
+        u.toast(files.length > 1 ? files.length + ' imagens coladas ✓' : 'Imagem colada ✓');
+      } catch (err) {
+        z.textContent = 'Este aparelho não deixou colar. Use a opção 2 (abrir no navegador).';
+      }
+    });
+  }
+
   // ---------------- início ----------------
   function init() {
     icons();
@@ -7414,6 +7497,15 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       e.target.value = '';
     });
     bindSettings();
+    watchPickers();
+    if (window.FORJA_ARTIFACT) $('#px-link-note').hidden = false;
+    $('#px-save').addEventListener('click', () => {
+      const s = Object.assign({}, u.store.get('settings', {}) || {}, readSettings());
+      u.store.set('settings', s);
+      u.toast(s.pixabayKey ? 'Chave do Pixabay salva ✓' : 'Campo vazio — cole a chave primeiro.', s.pixabayKey ? 'ok' : 'warn', 3500);
+      if (s.pixabayKey) $('#dlg-settings').close('cancel');
+      if (E.site && E.tab === 'media') E.renderPanel();
+    });
     // restaura o último preenchimento
     const last = u.store.get('lastInput', null);
     if (last) {

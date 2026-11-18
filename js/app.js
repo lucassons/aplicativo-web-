@@ -522,6 +522,58 @@
     if (ic) ic.insertAdjacentHTML('afterend', '<p class="hint warn">Neste link as fotos do banco não aparecem na pré-visualização (restrição de segurança), mas aparecem normalmente no site baixado. Fotos enviadas do aparelho aparecem na hora.</p>');
   }
 
+  // ---------------- quando a galeria não abre ----------------
+  let pickTarget = null;
+  function watchPickers() {
+    document.addEventListener(
+      'click',
+      (e) => {
+        const lab = e.target.closest('label');
+        const inp = lab && lab.querySelector('input[type=file]');
+        if (!inp || (inp.accept || '').includes('json')) return;
+        let opened = false;
+        const mark = () => (opened = true);
+        window.addEventListener('blur', mark, { once: true });
+        document.addEventListener('visibilitychange', mark, { once: true });
+        inp.addEventListener('change', mark, { once: true });
+        setTimeout(() => {
+          window.removeEventListener('blur', mark);
+          document.removeEventListener('visibilitychange', mark);
+          if (opened || document.hidden) return;
+          pickTarget = inp;
+          const z = $('#paste-zone');
+          z.textContent = 'Segure aqui e toque em “Colar”';
+          const d = $('#dlg-pick');
+          if (!d.open) d.showModal();
+        }, 1800);
+      },
+      true
+    );
+    const z = $('#paste-zone');
+    z.addEventListener('focus', () => (z.textContent = ''));
+    z.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const cd = e.clipboardData || window.clipboardData;
+      let files = Array.from((cd && cd.files) || []).filter((f) => /^image\//.test(f.type));
+      if (!files.length && cd && cd.items) files = Array.from(cd.items).filter((it) => it.kind === 'file' && /^image\//.test(it.type)).map((it) => it.getAsFile()).filter(Boolean);
+      if (!files.length) {
+        z.textContent = 'Não veio nenhuma imagem. Copie a foto (não o link) e tente de novo.';
+        return;
+      }
+      if (!pickTarget) return;
+      try {
+        const dt = new DataTransfer();
+        files.forEach((f) => dt.items.add(f));
+        pickTarget.files = dt.files;
+        pickTarget.dispatchEvent(new Event('change', { bubbles: true }));
+        $('#dlg-pick').close();
+        u.toast(files.length > 1 ? files.length + ' imagens coladas ✓' : 'Imagem colada ✓');
+      } catch (err) {
+        z.textContent = 'Este aparelho não deixou colar. Use a opção 2 (abrir no navegador).';
+      }
+    });
+  }
+
   // ---------------- início ----------------
   function init() {
     icons();
@@ -689,6 +741,15 @@
       e.target.value = '';
     });
     bindSettings();
+    watchPickers();
+    if (window.FORJA_ARTIFACT) $('#px-link-note').hidden = false;
+    $('#px-save').addEventListener('click', () => {
+      const s = Object.assign({}, u.store.get('settings', {}) || {}, readSettings());
+      u.store.set('settings', s);
+      u.toast(s.pixabayKey ? 'Chave do Pixabay salva ✓' : 'Campo vazio — cole a chave primeiro.', s.pixabayKey ? 'ok' : 'warn', 3500);
+      if (s.pixabayKey) $('#dlg-settings').close('cancel');
+      if (E.site && E.tab === 'media') E.renderPanel();
+    });
     // restaura o último preenchimento
     const last = u.store.get('lastInput', null);
     if (last) {

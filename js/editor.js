@@ -304,7 +304,7 @@
 <label class="tog"><input type="checkbox" data-bdopt="particles"${bd.particles !== false ? ' checked' : ''}><span></span>Partículas de luz por cima</label>
 <label class="fld">Como as imagens do fundo se movem<div class="seg"><button type="button" data-bdmode="video" class="${bd.mode !== 'scroll' ? 'on' : ''}">Como vídeo (sozinhas)</button><button type="button" data-bdmode="scroll" class="${bd.mode === 'scroll' ? 'on' : ''}">Conforme rola</button></div></label>
 ${strip(bd.images || [], 'bd')}
-<label class="btn-s btn-wide">${I('upload')}Enviar imagens para o plano de fundo<input type="file" accept="image/*" multiple data-up="bd" hidden></label>
+<label class="btn-s btn-wide">${I('upload')}Enviar imagens para o plano de fundo<input type="file" accept="image/*" multiple data-up="bd" class="vh-file"></label>
 <div class="sep"></div>
 <div class="ph">Páginas do scroll-telling</div>`;
     if (!ps) return html + `<p class="hint">Este site ainda não tem páginas de scroll-telling.</p><button type="button" class="btn-gen btn-wide" data-addpages style="justify-content:center">${I('plus')}Criar 5 páginas</button>`;
@@ -316,7 +316,7 @@ ${strip(bd.images || [], 'bd')}
 <label class="fld">Título<input data-pf="title" data-pi="${i}" value="${esc(pg.title)}"></label>
 <label class="fld">Texto<textarea data-pf="text" data-pi="${i}" rows="2">${esc(pg.text)}</textarea></label>
 ${strip(pg.images || [], i)}
-<label class="btn-s primary btn-wide">${I('upload')}Enviar imagens para a página ${i + 1}<input type="file" accept="image/*" multiple data-up="${i}" hidden></label>
+<label class="btn-s primary btn-wide">${I('upload')}Enviar imagens para a página ${i + 1}<input type="file" accept="image/*" multiple data-up="${i}" class="vh-file"></label>
 <details class="pgc-pr"><summary>Prompts para gerar as imagens na sua IA</summary><div class="mp"><span>1 imagem</span><p>${esc(pr.one)}</p><button type="button" class="btn-s" data-cpp="one" data-pi="${i}">${I('copy')}Copiar</button></div><div class="mp"><span>Sequência de 3 imagens (vira “vídeo”)</span><p>${esc(pr.seq)}</p><button type="button" class="btn-s" data-cpp="seq" data-pi="${i}">${I('copy')}Copiar</button></div></details></div>`;
       })
       .join('');
@@ -405,7 +405,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
 <button type="button" class="btn-s primary btn-wide" data-mopen>${I('upload')}${sl.vidPath ? 'Enviar vídeo ou imagem' : 'Enviar imagem'}</button></div>`;
     const web = F.images.canWeb();
     const auto = web
-      ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, crie uma chave grátis no Pixabay (pixabay.com/api/docs, sai na hora) e cole em Configurações → Imagens → Chave Pixabay.</p>`}`
+      ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, pegue a chave grátis em pixabay.com/api/docs.</p><button type="button" class="btn-s primary btn-wide" data-open="settings">${I('key')}Colar minha chave do Pixabay</button>`}`
       : `<p class="hint warn">${I('lock')}Dentro do link do Claude, fotos e vídeos de outros sites são bloqueados por segurança. Aqui aparecem as mídias que você enviar. Para buscar vídeos reais e criar imagens por IA automaticamente, use o app baixado (botão “Baixar app”).</p>`;
     return `<p class="hint"><b>Imagens das páginas e do plano de fundo fixo:</b> ficam na aba Páginas.</p><p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
   }
