@@ -196,7 +196,7 @@
         ov(true, 3, 'Buscando vídeos reais na internet…');
         try {
           const nv = await F.gen.autoVideos(site, (lab) => ov(true, 3, 'Buscando vídeo: ' + lab));
-          if (nv) u.toast(nv + ' vídeos reais adicionados (Pexels).', 'ok', 3500);
+          if (nv) u.toast(nv + ' vídeos reais adicionados.', 'ok', 3500);
         } catch (err) {
           console.warn(err);
         }
@@ -351,6 +351,7 @@
     f.effort.value = s.effort || 'medium';
     f.unsplashKey.value = s.unsplashKey || '';
     f.pexelsKey.value = s.pexelsKey || '';
+    f.pixabayKey.value = s.pixabayKey || '';
     $$('input[name=imageProvider]', f).forEach((r) => (r.checked = r.value === (s.imageProvider || 'curated')));
     $('#test-out').textContent = '';
     $('#dlg-settings').showModal();
@@ -358,7 +359,7 @@
   function readSettings() {
     const f = $('#settings-form');
     const prov = ($('input[name=imageProvider]:checked', f) || {}).value || 'curated';
-    return { apiKey: f.apiKey.value.trim(), model: f.model.value, effort: f.effort.value, unsplashKey: f.unsplashKey.value.trim(), pexelsKey: f.pexelsKey.value.trim(), imageProvider: prov };
+    return { apiKey: f.apiKey.value.trim(), model: f.model.value, effort: f.effort.value, unsplashKey: f.unsplashKey.value.trim(), pexelsKey: f.pexelsKey.value.trim(), pixabayKey: f.pixabayKey.value.trim(), imageProvider: prov };
   }
   function bindSettings() {
     const d = $('#dlg-settings');
@@ -367,6 +368,7 @@
       const s = readSettings();
       if (s.imageProvider === 'unsplash' && !s.unsplashKey) u.toast('Sem chave do Unsplash — usando o banco curado.', 'warn');
       if (s.imageProvider === 'pexels' && !s.pexelsKey) u.toast('Sem chave do Pexels — usando o banco curado.', 'warn');
+      if (s.imageProvider === 'pixabay' && !s.pixabayKey) u.toast('Sem chave do Pixabay — usando o banco curado.', 'warn');
       u.store.set('settings', s);
       updAIStatus();
       onNiche();

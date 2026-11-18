@@ -405,7 +405,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
 <button type="button" class="btn-s primary btn-wide" data-mopen>${I('upload')}${sl.vidPath ? 'Enviar vídeo ou imagem' : 'Enviar imagem'}</button></div>`;
     const web = F.images.canWeb();
     const auto = web
-      ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, crie uma chave grátis em pexels.com/api e cole em Configurações → Imagens → Chave Pexels.</p>`}`
+      ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, crie uma chave grátis no Pixabay (pixabay.com/api/docs, sai na hora) e cole em Configurações → Imagens → Chave Pixabay.</p>`}`
       : `<p class="hint warn">${I('lock')}Dentro do link do Claude, fotos e vídeos de outros sites são bloqueados por segurança. Aqui aparecem as mídias que você enviar. Para buscar vídeos reais e criar imagens por IA automaticamente, use o app baixado (botão “Baixar app”).</p>`;
     return `<p class="hint"><b>Imagens das páginas e do plano de fundo fixo:</b> ficam na aba Páginas.</p><p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
   }
@@ -707,7 +707,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       }
       if (t.hasAttribute('data-autovid')) {
         if (!F.images.hasVideoSource()) {
-          u.toast('Para buscar vídeos reais, cole uma chave grátis do Pexels em Configurações → Imagens.', 'warn', 5000);
+          u.toast('Para buscar vídeos reais, cole uma chave grátis do Pixabay em Configurações → Imagens.', 'warn', 5000);
           return F.app.openSettings();
         }
         t.disabled = true;
@@ -893,7 +893,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     $('#img-q').value = q;
     const st = u.store.get('settings', {}) || {};
     const prov = st.imageProvider || 'curated';
-    $('#img-src-note').textContent = prov === 'unsplash' && st.unsplashKey ? '(Unsplash)' : prov === 'pexels' && st.pexelsKey ? '(Pexels)' : prov === 'ai' ? '(geradas por IA)' : '(banco curado — configure Unsplash/Pexels para busca exata)';
+    $('#img-src-note').textContent = prov === 'unsplash' && st.unsplashKey ? '(Unsplash)' : prov === 'pexels' && st.pexelsKey ? '(Pexels)' : prov === 'pixabay' && st.pixabayKey ? '(Pixabay)' : prov === 'ai' ? '(geradas por IA)' : '(banco curado — configure Pixabay ou Unsplash para busca exata)';
     const sets = E.site.meta.imageSets || ['abstract'];
     const cats = sets.concat(Object.keys(F.images.LIB).filter((k) => !sets.includes(k)));
     $('#img-cats').innerHTML = cats.map((k, i) => `<button type="button" data-cat="${k}" class="${i === 0 ? 'on' : ''}">${CAT[k] || k}</button>`).join('');
@@ -907,16 +907,26 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
   function showGrid(urls) {
     $('#img-grid').innerHTML = urls.length ? urls.map((url) => `<button type="button" data-url="${esc(url)}" style="background-image:url('${esc(url.replace(/w=\d+/, 'w=400'))}')"></button>`).join('') : '<p class="hint">Nada encontrado. Tente outras palavras.</p>';
   }
-  function setImage(url) {
+  async function setImage(url) {
     if (!imgTarget) return;
-    const s = sec(imgTarget.sid);
-    change(() => u.setPath(s.data, imgTarget.path, url), '', true);
+    const tgt = imgTarget;
+    const s = sec(tgt.sid);
+    if (F.images.isPixabay(url)) {
+      u.toast('Baixando a foto do Pixabay…', 'ok', 1500);
+      url = await F.images.keepLocal(url);
+    }
+    change(() => u.setPath(s.data, tgt.path, url), '', true);
     $('#dlg-image').close();
   }
-  function setVideo(val) {
+  async function setVideo(val) {
     if (!imgTarget || !imgTarget.vPath) return;
-    const s = sec(imgTarget.sid);
-    change(() => u.setPath(s.data, imgTarget.vPath, val), '', true);
+    const tgt = imgTarget;
+    const s = sec(tgt.sid);
+    if (F.images.isPixabay(val)) {
+      $('#vid-state').textContent = 'Baixando o vídeo do Pixabay…';
+      val = await F.images.keepLocal(val);
+    }
+    change(() => u.setPath(s.data, tgt.vPath, val), '', true);
     $('#dlg-image').close();
   }
   function bindImageDlg() {
@@ -948,7 +958,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const q = $('#vid-q').value.trim();
       const g = $('#vid-grid');
       if (!F.images.canWeb()) return (g.innerHTML = '<p class="hint">No link do Claude a busca na internet é bloqueada. Use o app baixado.</p>');
-      if (!F.images.hasVideoSource()) return (g.innerHTML = '<p class="hint">Cole uma chave grátis do Pexels em Configurações → Imagens para buscar vídeos reais.</p>');
+      if (!F.images.hasVideoSource()) return (g.innerHTML = '<p class="hint">Cole uma chave grátis do Pixabay em Configurações → Imagens para buscar vídeos reais.</p>');
       g.innerHTML = '<p class="hint">Buscando…</p>';
       const list = await F.images.searchVideos(q || E.site.meta.q, 12);
       g.innerHTML = list.length ? list.map((v) => `<button type="button" data-vurl="${esc(v.url)}" style="background-image:url('${esc(v.thumb)}')" title="${esc((v.credit ? 'Vídeo de ' + v.credit + ' · ' : '') + Math.round(v.dur || 0) + 's')}"><span>${Math.round(v.dur || 0)}s</span></button>`).join('') : '<p class="hint">Nada encontrado. Tente palavras em inglês (ex.: gym workout).</p>';
@@ -991,7 +1001,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const sets = cats.length ? cats : det.known ? F.niches.packFor(det).images : [];
       if (sets.length) {
         showGrid(F.images.pool(sets).map((id) => F.images.unsplash(id, 1600)));
-        u.toast('Mostrando o banco curado. Para busca exata, configure Unsplash ou Pexels.', 'ok', 3500);
+        u.toast('Mostrando o banco curado. Para busca exata, configure Pixabay ou Unsplash.', 'ok', 3500);
       } else showGrid([]);
     });
     $('#img-file').addEventListener('change', (e) => {

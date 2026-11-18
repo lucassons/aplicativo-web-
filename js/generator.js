@@ -344,7 +344,8 @@
       const pick = list.find((v) => !used.has(v.url));
       if (pick) {
         used.add(pick.url);
-        u.setPath(sec.data, sl.vidPath, pick.url);
+        onStep && onStep('baixando ' + sl.label);
+        u.setPath(sec.data, sl.vidPath, await F.images.keepLocal(pick.url));
         n++;
       }
     }
@@ -379,6 +380,22 @@
     return slots;
   }
 
+  // troca links do Pixabay por cópias guardadas no projeto (regra do Pixabay)
+  async function localizeImages(site) {
+    const jobs = [];
+    const walk = (obj) => {
+      if (!obj || typeof obj !== 'object') return;
+      Object.keys(obj).forEach((k) => {
+        const v = obj[k];
+        if (typeof v === 'string' && F.images.isPixabay(v)) jobs.push([obj, k, v]);
+        else if (v && typeof v === 'object') walk(v);
+      });
+    };
+    walk(site.sections);
+    for (const [o, k, v] of jobs) o[k] = await F.images.keepLocal(v);
+    return jobs.length;
+  }
+
   async function fillImages(site, opts) {
     const pack = opts && opts.pack;
     const slots = imageSlots(site, pack).filter((sl) => (opts && opts.force) || !u.getPath(site.sections.find((s) => s.id === sl.key.split('|')[0]).data, sl.key.split('|')[1]));
@@ -388,6 +405,7 @@
       const sec = site.sections.find((s) => s.id === sid);
       if (sec) u.setPath(sec.data, path, map[k]);
     });
+    if (Object.values(map).some((v) => F.images.isPixabay(v))) await localizeImages(site);
     return site;
   }
 

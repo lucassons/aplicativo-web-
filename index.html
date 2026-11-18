@@ -238,14 +238,16 @@
       <div class="radios" id="img-providers">
         <label><input type="radio" name="imageProvider" value="curated" checked><span><b>Banco curado</b><small>Fotos profissionais gratuitas (Unsplash) por categoria. Sem chave.</small></span></label>
         <label><input type="radio" name="imageProvider" value="unsplash"><span><b>Unsplash por palavra-chave</b><small>Busca a foto exata do nicho. Requer chave gratuita (unsplash.com/developers).</small></span></label>
-        <label><input type="radio" name="imageProvider" value="pexels"><span><b>Pexels por palavra-chave</b><small>Alternativa gratuita (pexels.com/api). A mesma chave também busca <b>vídeos reais</b> de fundo.</small></span></label>
+        <label><input type="radio" name="imageProvider" value="pixabay"><span><b>Pixabay por palavra-chave</b><small>Grátis, a chave sai na hora (pixabay.com/api/docs). A mesma chave também busca <b>vídeos reais</b> de fundo. O Forja baixa e guarda cada foto e vídeo no seu site.</small></span></label>
+        <label><input type="radio" name="imageProvider" value="pexels"><span><b>Pexels por palavra-chave</b><small>Para quem já tem chave do Pexels (novos pedidos de chave podem estar pausados).</small></span></label>
         <label><input type="radio" name="imageProvider" value="ai"><span><b>Imagens geradas por IA</b><small>Cria imagens sob medida via Pollinations (grátis, experimental, pode demorar).</small></span></label>
         <label><input type="radio" name="imageProvider" value="none"><span><b>Sem fotos</b><small>Usa arte em degradê com as cores do site.</small></span></label>
       </div>
-      <p class="hint"><b>Vídeos reais automáticos:</b> com uma chave grátis do Pexels (crie em pexels.com/api, leva 1 minuto), o nível Personalizado já vem com vídeos de fundo de verdade quando você não enviar os seus.</p>
+      <p class="hint"><b>Vídeos reais automáticos:</b> com uma chave grátis do <b>Pixabay</b> (crie em pixabay.com/api/docs, sai na hora), o nível Personalizado já vem com vídeos de fundo de verdade quando você não enviar os seus.</p>
+      <label class="fld">Chave Pixabay <small>(fotos e vídeos)</small><input type="password" name="pixabayKey" autocomplete="off" placeholder="Cole aqui a sua API key do Pixabay"></label>
       <div class="row2">
         <label class="fld">Chave Unsplash (Access Key)<input type="password" name="unsplashKey" autocomplete="off"></label>
-        <label class="fld">Chave Pexels <small>(fotos e vídeos)</small><input type="password" name="pexelsKey" autocomplete="off"></label>
+        <label class="fld">Chave Pexels <small>(se já tiver)</small><input type="password" name="pexelsKey" autocomplete="off"></label>
       </div>
     </section>
     <footer><button class="btn-s" value="cancel">Cancelar</button><button class="btn-s primary" value="save" id="settings-save">Salvar</button></footer>
@@ -259,7 +261,7 @@
       <h3><span data-icon="film"></span>Vídeo de fundo</h3>
       <p class="hint" id="vid-state"></p>
       <div class="row-btns"><label class="btn-s primary"><span data-icon="upload"></span>Enviar vídeo do aparelho<input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" id="vid-file" hidden></label><button type="button" class="btn-s danger" id="vid-remove"><span data-icon="trash"></span>Remover vídeo</button></div>
-      <label class="fld">Buscar vídeos reais na internet <small>(Pexels, grátis)</small><div class="inline-in"><input id="vid-q" placeholder="Ex.: gym workout slow motion"><button type="button" class="btn-s" id="vid-search"><span data-icon="film"></span>Buscar</button></div></label>
+      <label class="fld">Buscar vídeos reais na internet <small>(Pixabay ou Pexels, grátis)</small><div class="inline-in"><input id="vid-q" placeholder="Ex.: gym workout slow motion"><button type="button" class="btn-s" id="vid-search"><span data-icon="film"></span>Buscar</button></div></label>
       <div class="img-grid vid-grid" id="vid-grid"></div>
       <label class="fld">Ou cole o link de um vídeo (.mp4)<div class="inline-in"><input id="vid-url" placeholder="https://…/video.mp4"><button type="button" class="btn-s" id="vid-url-ok">Usar</button></div></label>
       <div class="mp"><span>Prompt sugerido para gerar este vídeo na sua IA</span><p id="vid-prompt"></p><button type="button" class="btn-s" id="vid-copy"><span data-icon="copy"></span>Copiar prompt</button></div>

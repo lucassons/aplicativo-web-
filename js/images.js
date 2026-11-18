@@ -103,6 +103,12 @@
         const j = await res.json();
         return (j.results || []).map((p) => p.urls && (p.urls.regular || p.urls.full)).filter(Boolean);
       }
+      if (s.imageProvider === 'pixabay' && s.pixabayKey) {
+        const res = await fetch(`https://pixabay.com/api/?key=${encodeURIComponent(s.pixabayKey)}&q=${encodeURIComponent(String(query).slice(0, 90))}&image_type=photo&orientation=horizontal&safesearch=true&per_page=${Math.max(3, Math.min(50, n))}`);
+        if (!res.ok) throw new Error('Pixabay ' + res.status);
+        const j = await res.json();
+        return (j.hits || []).map((h) => h.largeImageURL || h.webformatURL).filter(Boolean);
+      }
       if (s.imageProvider === 'pexels' && s.pexelsKey) {
         const res = await fetch(`https://api.pexels.com/v1/search?per_page=${n}&orientation=landscape&query=${encodeURIComponent(query)}`, { headers: { Authorization: s.pexelsKey } });
         if (!res.ok) throw new Error('Pexels ' + res.status);
@@ -118,11 +124,51 @@
   // a busca na internet só funciona fora do link do Claude (lá o navegador bloqueia outros sites)
   const canWeb = () => !window.FORJA_ARTIFACT;
   const pexelsKey = () => (settings().pexelsKey || '').trim();
-  const hasVideoSource = () => canWeb() && !!pexelsKey();
+  const pixabayKey = () => (settings().pixabayKey || '').trim();
+  const hasVideoSource = () => canWeb() && !!(pexelsKey() || pixabayKey());
+  const isPixabay = (url) => /^https:\/\/([a-z0-9-]+\.)?pixabay\.com\//i.test(String(url || ''));
+
+  // o Pixabay pede que os arquivos sejam baixados (não puxados direto do site deles):
+  // o Forja baixa e guarda junto do projeto; se o navegador não deixar, usa o link mesmo
+  async function keepLocal(url) {
+    if (!isPixabay(url) || !F.media) return url;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status);
+      const blob = await res.blob();
+      if (!blob.size) throw new Error('vazio');
+      return 'media:' + (await F.media.put(blob));
+    } catch (e) {
+      console.warn('[Forja] não consegui baixar do Pixabay, usando o link:', e.message);
+      return url;
+    }
+  }
+  async function pixabayVideos(query, n) {
+    const res = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(pixabayKey())}&q=${encodeURIComponent(String(query).slice(0, 90))}&per_page=${Math.max(3, Math.min(50, n))}&safesearch=true`);
+    if (!res.ok) throw new Error('Pixabay ' + res.status);
+    const j = await res.json();
+    return (j.hits || [])
+      .map((h) => {
+        const v = h.videos || {};
+        const f = [v.medium, v.small, v.large].find((x) => x && x.url);
+        if (!f) return null;
+        const thumb = f.thumbnail || (h.picture_id ? `https://i.vimeocdn.com/video/${h.picture_id}_640x360.jpg` : '');
+        return { url: f.url, thumb, w: f.width, h: f.height, dur: h.duration, credit: h.user || '', source: 'Pixabay' };
+      })
+      .filter(Boolean);
+  }
 
   // vídeos reais da internet (Pexels, chave grátis). Escolhe o arquivo mais perto de 1280 px.
   async function searchVideos(query, n = 8) {
     if (!hasVideoSource()) return [];
+    if (!pexelsKey()) {
+      try {
+        return await pixabayVideos(query, n);
+      } catch (e) {
+        console.warn('[Forja] busca de vídeos (Pixabay) falhou:', e.message);
+        return [];
+      }
+    }
     try {
       const res = await fetch(`https://api.pexels.com/videos/search?per_page=${n}&orientation=landscape&size=medium&query=${encodeURIComponent(query)}`, { headers: { Authorization: pexelsKey() } });
       if (!res.ok) throw new Error('Pexels ' + res.status);
@@ -156,7 +202,7 @@
       slots.forEach((sl, i) => (out[sl.key] = pollinations(`${sl.query}, ${(opts && opts.tone) || 'cinematic professional photography, soft light, high detail'}`, seed + ':' + sl.key, sl.w || 1600, sl.h || (sl.w && sl.w < 900 ? sl.w : 1000))));
       return out;
     }
-    if ((prov === 'unsplash' && s.unsplashKey) || (prov === 'pexels' && s.pexelsKey)) {
+    if ((prov === 'unsplash' && s.unsplashKey) || (prov === 'pexels' && s.pexelsKey) || (prov === 'pixabay' && s.pixabayKey)) {
       // agrupa por consulta para economizar requisições
       const byQ = {};
       slots.forEach((sl) => (byQ[sl.query] = byQ[sl.query] || []).push(sl));
@@ -186,5 +232,5 @@
     return out;
   }
 
-  F.images = { LIB, unsplash, art, pollinations, curated, resolve, searchOnline, pool, searchVideos, hasVideoSource, canWeb };
+  F.images = { LIB, unsplash, art, pollinations, curated, resolve, searchOnline, pool, searchVideos, hasVideoSource, canWeb, keepLocal, isPixabay };
 })();

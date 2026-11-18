@@ -746,14 +746,16 @@ label.qb{cursor:pointer}
       <div class="radios" id="img-providers">
         <label><input type="radio" name="imageProvider" value="curated" checked><span><b>Banco curado</b><small>Fotos profissionais gratuitas (Unsplash) por categoria. Sem chave.</small></span></label>
         <label><input type="radio" name="imageProvider" value="unsplash"><span><b>Unsplash por palavra-chave</b><small>Busca a foto exata do nicho. Requer chave gratuita (unsplash.com/developers).</small></span></label>
-        <label><input type="radio" name="imageProvider" value="pexels"><span><b>Pexels por palavra-chave</b><small>Alternativa gratuita (pexels.com/api). A mesma chave também busca <b>vídeos reais</b> de fundo.</small></span></label>
+        <label><input type="radio" name="imageProvider" value="pixabay"><span><b>Pixabay por palavra-chave</b><small>Grátis, a chave sai na hora (pixabay.com/api/docs). A mesma chave também busca <b>vídeos reais</b> de fundo. O Forja baixa e guarda cada foto e vídeo no seu site.</small></span></label>
+        <label><input type="radio" name="imageProvider" value="pexels"><span><b>Pexels por palavra-chave</b><small>Para quem já tem chave do Pexels (novos pedidos de chave podem estar pausados).</small></span></label>
         <label><input type="radio" name="imageProvider" value="ai"><span><b>Imagens geradas por IA</b><small>Cria imagens sob medida via Pollinations (grátis, experimental, pode demorar).</small></span></label>
         <label><input type="radio" name="imageProvider" value="none"><span><b>Sem fotos</b><small>Usa arte em degradê com as cores do site.</small></span></label>
       </div>
-      <p class="hint"><b>Vídeos reais automáticos:</b> com uma chave grátis do Pexels (crie em pexels.com/api, leva 1 minuto), o nível Personalizado já vem com vídeos de fundo de verdade quando você não enviar os seus.</p>
+      <p class="hint"><b>Vídeos reais automáticos:</b> com uma chave grátis do <b>Pixabay</b> (crie em pixabay.com/api/docs, sai na hora), o nível Personalizado já vem com vídeos de fundo de verdade quando você não enviar os seus.</p>
+      <label class="fld">Chave Pixabay <small>(fotos e vídeos)</small><input type="password" name="pixabayKey" autocomplete="off" placeholder="Cole aqui a sua API key do Pixabay"></label>
       <div class="row2">
         <label class="fld">Chave Unsplash (Access Key)<input type="password" name="unsplashKey" autocomplete="off"></label>
-        <label class="fld">Chave Pexels <small>(fotos e vídeos)</small><input type="password" name="pexelsKey" autocomplete="off"></label>
+        <label class="fld">Chave Pexels <small>(se já tiver)</small><input type="password" name="pexelsKey" autocomplete="off"></label>
       </div>
     </section>
     <footer><button class="btn-s" value="cancel">Cancelar</button><button class="btn-s primary" value="save" id="settings-save">Salvar</button></footer>
@@ -767,7 +769,7 @@ label.qb{cursor:pointer}
       <h3><span data-icon="film"></span>Vídeo de fundo</h3>
       <p class="hint" id="vid-state"></p>
       <div class="row-btns"><label class="btn-s primary"><span data-icon="upload"></span>Enviar vídeo do aparelho<input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" id="vid-file" hidden></label><button type="button" class="btn-s danger" id="vid-remove"><span data-icon="trash"></span>Remover vídeo</button></div>
-      <label class="fld">Buscar vídeos reais na internet <small>(Pexels, grátis)</small><div class="inline-in"><input id="vid-q" placeholder="Ex.: gym workout slow motion"><button type="button" class="btn-s" id="vid-search"><span data-icon="film"></span>Buscar</button></div></label>
+      <label class="fld">Buscar vídeos reais na internet <small>(Pixabay ou Pexels, grátis)</small><div class="inline-in"><input id="vid-q" placeholder="Ex.: gym workout slow motion"><button type="button" class="btn-s" id="vid-search"><span data-icon="film"></span>Buscar</button></div></label>
       <div class="img-grid vid-grid" id="vid-grid"></div>
       <label class="fld">Ou cole o link de um vídeo (.mp4)<div class="inline-in"><input id="vid-url" placeholder="https://…/video.mp4"><button type="button" class="btn-s" id="vid-url-ok">Usar</button></div></label>
       <div class="mp"><span>Prompt sugerido para gerar este vídeo na sua IA</span><p id="vid-prompt"></p><button type="button" class="btn-s" id="vid-copy"><span data-icon="copy"></span>Copiar prompt</button></div>
@@ -1484,6 +1486,12 @@ label.qb{cursor:pointer}
         const j = await res.json();
         return (j.results || []).map((p) => p.urls && (p.urls.regular || p.urls.full)).filter(Boolean);
       }
+      if (s.imageProvider === 'pixabay' && s.pixabayKey) {
+        const res = await fetch(`https://pixabay.com/api/?key=${encodeURIComponent(s.pixabayKey)}&q=${encodeURIComponent(String(query).slice(0, 90))}&image_type=photo&orientation=horizontal&safesearch=true&per_page=${Math.max(3, Math.min(50, n))}`);
+        if (!res.ok) throw new Error('Pixabay ' + res.status);
+        const j = await res.json();
+        return (j.hits || []).map((h) => h.largeImageURL || h.webformatURL).filter(Boolean);
+      }
       if (s.imageProvider === 'pexels' && s.pexelsKey) {
         const res = await fetch(`https://api.pexels.com/v1/search?per_page=${n}&orientation=landscape&query=${encodeURIComponent(query)}`, { headers: { Authorization: s.pexelsKey } });
         if (!res.ok) throw new Error('Pexels ' + res.status);
@@ -1499,11 +1507,51 @@ label.qb{cursor:pointer}
   // a busca na internet só funciona fora do link do Claude (lá o navegador bloqueia outros sites)
   const canWeb = () => !window.FORJA_ARTIFACT;
   const pexelsKey = () => (settings().pexelsKey || '').trim();
-  const hasVideoSource = () => canWeb() && !!pexelsKey();
+  const pixabayKey = () => (settings().pixabayKey || '').trim();
+  const hasVideoSource = () => canWeb() && !!(pexelsKey() || pixabayKey());
+  const isPixabay = (url) => /^https:\/\/([a-z0-9-]+\.)?pixabay\.com\//i.test(String(url || ''));
+
+  // o Pixabay pede que os arquivos sejam baixados (não puxados direto do site deles):
+  // o Forja baixa e guarda junto do projeto; se o navegador não deixar, usa o link mesmo
+  async function keepLocal(url) {
+    if (!isPixabay(url) || !F.media) return url;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(res.status);
+      const blob = await res.blob();
+      if (!blob.size) throw new Error('vazio');
+      return 'media:' + (await F.media.put(blob));
+    } catch (e) {
+      console.warn('[Forja] não consegui baixar do Pixabay, usando o link:', e.message);
+      return url;
+    }
+  }
+  async function pixabayVideos(query, n) {
+    const res = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(pixabayKey())}&q=${encodeURIComponent(String(query).slice(0, 90))}&per_page=${Math.max(3, Math.min(50, n))}&safesearch=true`);
+    if (!res.ok) throw new Error('Pixabay ' + res.status);
+    const j = await res.json();
+    return (j.hits || [])
+      .map((h) => {
+        const v = h.videos || {};
+        const f = [v.medium, v.small, v.large].find((x) => x && x.url);
+        if (!f) return null;
+        const thumb = f.thumbnail || (h.picture_id ? `https://i.vimeocdn.com/video/${h.picture_id}_640x360.jpg` : '');
+        return { url: f.url, thumb, w: f.width, h: f.height, dur: h.duration, credit: h.user || '', source: 'Pixabay' };
+      })
+      .filter(Boolean);
+  }
 
   // vídeos reais da internet (Pexels, chave grátis). Escolhe o arquivo mais perto de 1280 px.
   async function searchVideos(query, n = 8) {
     if (!hasVideoSource()) return [];
+    if (!pexelsKey()) {
+      try {
+        return await pixabayVideos(query, n);
+      } catch (e) {
+        console.warn('[Forja] busca de vídeos (Pixabay) falhou:', e.message);
+        return [];
+      }
+    }
     try {
       const res = await fetch(`https://api.pexels.com/videos/search?per_page=${n}&orientation=landscape&size=medium&query=${encodeURIComponent(query)}`, { headers: { Authorization: pexelsKey() } });
       if (!res.ok) throw new Error('Pexels ' + res.status);
@@ -1537,7 +1585,7 @@ label.qb{cursor:pointer}
       slots.forEach((sl, i) => (out[sl.key] = pollinations(`${sl.query}, ${(opts && opts.tone) || 'cinematic professional photography, soft light, high detail'}`, seed + ':' + sl.key, sl.w || 1600, sl.h || (sl.w && sl.w < 900 ? sl.w : 1000))));
       return out;
     }
-    if ((prov === 'unsplash' && s.unsplashKey) || (prov === 'pexels' && s.pexelsKey)) {
+    if ((prov === 'unsplash' && s.unsplashKey) || (prov === 'pexels' && s.pexelsKey) || (prov === 'pixabay' && s.pixabayKey)) {
       // agrupa por consulta para economizar requisições
       const byQ = {};
       slots.forEach((sl) => (byQ[sl.query] = byQ[sl.query] || []).push(sl));
@@ -1567,7 +1615,7 @@ label.qb{cursor:pointer}
     return out;
   }
 
-  F.images = { LIB, unsplash, art, pollinations, curated, resolve, searchOnline, pool, searchVideos, hasVideoSource, canWeb };
+  F.images = { LIB, unsplash, art, pollinations, curated, resolve, searchOnline, pool, searchVideos, hasVideoSource, canWeb, keepLocal, isPixabay };
 })();
 
 </script>
@@ -2584,7 +2632,8 @@ label.qb{cursor:pointer}
       const pick = list.find((v) => !used.has(v.url));
       if (pick) {
         used.add(pick.url);
-        u.setPath(sec.data, sl.vidPath, pick.url);
+        onStep && onStep('baixando ' + sl.label);
+        u.setPath(sec.data, sl.vidPath, await F.images.keepLocal(pick.url));
         n++;
       }
     }
@@ -2619,6 +2668,22 @@ label.qb{cursor:pointer}
     return slots;
   }
 
+  // troca links do Pixabay por cópias guardadas no projeto (regra do Pixabay)
+  async function localizeImages(site) {
+    const jobs = [];
+    const walk = (obj) => {
+      if (!obj || typeof obj !== 'object') return;
+      Object.keys(obj).forEach((k) => {
+        const v = obj[k];
+        if (typeof v === 'string' && F.images.isPixabay(v)) jobs.push([obj, k, v]);
+        else if (v && typeof v === 'object') walk(v);
+      });
+    };
+    walk(site.sections);
+    for (const [o, k, v] of jobs) o[k] = await F.images.keepLocal(v);
+    return jobs.length;
+  }
+
   async function fillImages(site, opts) {
     const pack = opts && opts.pack;
     const slots = imageSlots(site, pack).filter((sl) => (opts && opts.force) || !u.getPath(site.sections.find((s) => s.id === sl.key.split('|')[0]).data, sl.key.split('|')[1]));
@@ -2628,6 +2693,7 @@ label.qb{cursor:pointer}
       const sec = site.sections.find((s) => s.id === sid);
       if (sec) u.setPath(sec.data, path, map[k]);
     });
+    if (Object.values(map).some((v) => F.images.isPixabay(v))) await localizeImages(site);
     return site;
   }
 
@@ -5878,7 +5944,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
 <button type="button" class="btn-s primary btn-wide" data-mopen>${I('upload')}${sl.vidPath ? 'Enviar vídeo ou imagem' : 'Enviar imagem'}</button></div>`;
     const web = F.images.canWeb();
     const auto = web
-      ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, crie uma chave grátis em pexels.com/api e cole em Configurações → Imagens → Chave Pexels.</p>`}`
+      ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, crie uma chave grátis no Pixabay (pixabay.com/api/docs, sai na hora) e cole em Configurações → Imagens → Chave Pixabay.</p>`}`
       : `<p class="hint warn">${I('lock')}Dentro do link do Claude, fotos e vídeos de outros sites são bloqueados por segurança. Aqui aparecem as mídias que você enviar. Para buscar vídeos reais e criar imagens por IA automaticamente, use o app baixado (botão “Baixar app”).</p>`;
     return `<p class="hint"><b>Imagens das páginas e do plano de fundo fixo:</b> ficam na aba Páginas.</p><p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
   }
@@ -6180,7 +6246,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       }
       if (t.hasAttribute('data-autovid')) {
         if (!F.images.hasVideoSource()) {
-          u.toast('Para buscar vídeos reais, cole uma chave grátis do Pexels em Configurações → Imagens.', 'warn', 5000);
+          u.toast('Para buscar vídeos reais, cole uma chave grátis do Pixabay em Configurações → Imagens.', 'warn', 5000);
           return F.app.openSettings();
         }
         t.disabled = true;
@@ -6366,7 +6432,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     $('#img-q').value = q;
     const st = u.store.get('settings', {}) || {};
     const prov = st.imageProvider || 'curated';
-    $('#img-src-note').textContent = prov === 'unsplash' && st.unsplashKey ? '(Unsplash)' : prov === 'pexels' && st.pexelsKey ? '(Pexels)' : prov === 'ai' ? '(geradas por IA)' : '(banco curado — configure Unsplash/Pexels para busca exata)';
+    $('#img-src-note').textContent = prov === 'unsplash' && st.unsplashKey ? '(Unsplash)' : prov === 'pexels' && st.pexelsKey ? '(Pexels)' : prov === 'pixabay' && st.pixabayKey ? '(Pixabay)' : prov === 'ai' ? '(geradas por IA)' : '(banco curado — configure Pixabay ou Unsplash para busca exata)';
     const sets = E.site.meta.imageSets || ['abstract'];
     const cats = sets.concat(Object.keys(F.images.LIB).filter((k) => !sets.includes(k)));
     $('#img-cats').innerHTML = cats.map((k, i) => `<button type="button" data-cat="${k}" class="${i === 0 ? 'on' : ''}">${CAT[k] || k}</button>`).join('');
@@ -6380,16 +6446,26 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
   function showGrid(urls) {
     $('#img-grid').innerHTML = urls.length ? urls.map((url) => `<button type="button" data-url="${esc(url)}" style="background-image:url('${esc(url.replace(/w=\d+/, 'w=400'))}')"></button>`).join('') : '<p class="hint">Nada encontrado. Tente outras palavras.</p>';
   }
-  function setImage(url) {
+  async function setImage(url) {
     if (!imgTarget) return;
-    const s = sec(imgTarget.sid);
-    change(() => u.setPath(s.data, imgTarget.path, url), '', true);
+    const tgt = imgTarget;
+    const s = sec(tgt.sid);
+    if (F.images.isPixabay(url)) {
+      u.toast('Baixando a foto do Pixabay…', 'ok', 1500);
+      url = await F.images.keepLocal(url);
+    }
+    change(() => u.setPath(s.data, tgt.path, url), '', true);
     $('#dlg-image').close();
   }
-  function setVideo(val) {
+  async function setVideo(val) {
     if (!imgTarget || !imgTarget.vPath) return;
-    const s = sec(imgTarget.sid);
-    change(() => u.setPath(s.data, imgTarget.vPath, val), '', true);
+    const tgt = imgTarget;
+    const s = sec(tgt.sid);
+    if (F.images.isPixabay(val)) {
+      $('#vid-state').textContent = 'Baixando o vídeo do Pixabay…';
+      val = await F.images.keepLocal(val);
+    }
+    change(() => u.setPath(s.data, tgt.vPath, val), '', true);
     $('#dlg-image').close();
   }
   function bindImageDlg() {
@@ -6421,7 +6497,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const q = $('#vid-q').value.trim();
       const g = $('#vid-grid');
       if (!F.images.canWeb()) return (g.innerHTML = '<p class="hint">No link do Claude a busca na internet é bloqueada. Use o app baixado.</p>');
-      if (!F.images.hasVideoSource()) return (g.innerHTML = '<p class="hint">Cole uma chave grátis do Pexels em Configurações → Imagens para buscar vídeos reais.</p>');
+      if (!F.images.hasVideoSource()) return (g.innerHTML = '<p class="hint">Cole uma chave grátis do Pixabay em Configurações → Imagens para buscar vídeos reais.</p>');
       g.innerHTML = '<p class="hint">Buscando…</p>';
       const list = await F.images.searchVideos(q || E.site.meta.q, 12);
       g.innerHTML = list.length ? list.map((v) => `<button type="button" data-vurl="${esc(v.url)}" style="background-image:url('${esc(v.thumb)}')" title="${esc((v.credit ? 'Vídeo de ' + v.credit + ' · ' : '') + Math.round(v.dur || 0) + 's')}"><span>${Math.round(v.dur || 0)}s</span></button>`).join('') : '<p class="hint">Nada encontrado. Tente palavras em inglês (ex.: gym workout).</p>';
@@ -6464,7 +6540,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const sets = cats.length ? cats : det.known ? F.niches.packFor(det).images : [];
       if (sets.length) {
         showGrid(F.images.pool(sets).map((id) => F.images.unsplash(id, 1600)));
-        u.toast('Mostrando o banco curado. Para busca exata, configure Unsplash ou Pexels.', 'ok', 3500);
+        u.toast('Mostrando o banco curado. Para busca exata, configure Pixabay ou Unsplash.', 'ok', 3500);
       } else showGrid([]);
     });
     $('#img-file').addEventListener('change', (e) => {
@@ -6845,7 +6921,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         ov(true, 3, 'Buscando vídeos reais na internet…');
         try {
           const nv = await F.gen.autoVideos(site, (lab) => ov(true, 3, 'Buscando vídeo: ' + lab));
-          if (nv) u.toast(nv + ' vídeos reais adicionados (Pexels).', 'ok', 3500);
+          if (nv) u.toast(nv + ' vídeos reais adicionados.', 'ok', 3500);
         } catch (err) {
           console.warn(err);
         }
@@ -7000,6 +7076,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     f.effort.value = s.effort || 'medium';
     f.unsplashKey.value = s.unsplashKey || '';
     f.pexelsKey.value = s.pexelsKey || '';
+    f.pixabayKey.value = s.pixabayKey || '';
     $$('input[name=imageProvider]', f).forEach((r) => (r.checked = r.value === (s.imageProvider || 'curated')));
     $('#test-out').textContent = '';
     $('#dlg-settings').showModal();
@@ -7007,7 +7084,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
   function readSettings() {
     const f = $('#settings-form');
     const prov = ($('input[name=imageProvider]:checked', f) || {}).value || 'curated';
-    return { apiKey: f.apiKey.value.trim(), model: f.model.value, effort: f.effort.value, unsplashKey: f.unsplashKey.value.trim(), pexelsKey: f.pexelsKey.value.trim(), imageProvider: prov };
+    return { apiKey: f.apiKey.value.trim(), model: f.model.value, effort: f.effort.value, unsplashKey: f.unsplashKey.value.trim(), pexelsKey: f.pexelsKey.value.trim(), pixabayKey: f.pixabayKey.value.trim(), imageProvider: prov };
   }
   function bindSettings() {
     const d = $('#dlg-settings');
@@ -7016,6 +7093,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const s = readSettings();
       if (s.imageProvider === 'unsplash' && !s.unsplashKey) u.toast('Sem chave do Unsplash — usando o banco curado.', 'warn');
       if (s.imageProvider === 'pexels' && !s.pexelsKey) u.toast('Sem chave do Pexels — usando o banco curado.', 'warn');
+      if (s.imageProvider === 'pixabay' && !s.pixabayKey) u.toast('Sem chave do Pixabay — usando o banco curado.', 'warn');
       u.store.set('settings', s);
       updAIStatus();
       onNiche();
