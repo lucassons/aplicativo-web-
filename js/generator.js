@@ -299,6 +299,41 @@
     return out;
   }
 
+  // preenche os lugares de vídeo vazios com vídeos reais da internet
+  async function autoVideos(site, onStep) {
+    if (!F.images.hasVideoSource()) return 0;
+    const slots = mediaSlots(site).filter((s) => s.vidPath && !s.vid);
+    const used = new Set();
+    let n = 0;
+    for (const sl of slots.slice(0, 10)) {
+      const sec = site.sections.find((x) => x.id === sl.sid);
+      if (!sec) continue;
+      const q = u.getPath(sec.data, sl.imgPath.replace(/image$/, 'q')) || site.meta.q || site.meta.nicheLabel;
+      const short = String(q).split(/[,.;]/)[0].split(/\s+/).slice(0, 5).join(' ');
+      onStep && onStep(sl.label);
+      const list = await F.images.searchVideos(short, 8);
+      const pick = list.find((v) => !used.has(v.url));
+      if (pick) {
+        used.add(pick.url);
+        u.setPath(sec.data, sl.vidPath, pick.url);
+        n++;
+      }
+    }
+    return n;
+  }
+  // troca as imagens que não foram enviadas por imagens criadas por IA (pelo prompt de cada lugar)
+  function aiImages(site, seed) {
+    let n = 0;
+    mediaSlots(site).forEach((sl) => {
+      if (sl.img && /^data:/.test(sl.img)) return; // imagem enviada pelo usuário: mantém
+      const sec = site.sections.find((x) => x.id === sl.sid);
+      if (!sec) return;
+      u.setPath(sec.data, sl.imgPath, F.images.pollinations(sl.iprompt, (seed || 1) + ':' + sl.sid + sl.imgPath, 1600, 900));
+      n++;
+    });
+    return n;
+  }
+
   // lista de "vagas" de imagem do site
   function imageSlots(site, pack) {
     const sets = pack ? pack.images : site.meta.imageSets || ['abstract'];
@@ -433,5 +468,5 @@
     return site;
   }
 
-  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE };
+  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages };
 })();

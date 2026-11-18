@@ -271,7 +271,11 @@
 ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt)}</p><button type="button" class="btn-s" data-copy="v">${I('copy')}Copiar</button></div>` : ''}
 <div class="mp"><span>Prompt de imagem</span><p>${esc(sl.iprompt)}</p><button type="button" class="btn-s" data-copy="i">${I('copy')}Copiar</button></div>
 <button type="button" class="btn-s primary btn-wide" data-mopen>${I('upload')}${sl.vidPath ? 'Enviar vídeo ou imagem' : 'Enviar imagem'}</button></div>`;
-    return `<p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button><div class="mslots">${slots.map(card).join('')}</div>`;
+    const web = F.images.canWeb();
+    const auto = web
+      ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, crie uma chave grátis em pexels.com/api e cole em Configurações → Imagens → Chave Pexels.</p>`}`
+      : `<p class="hint warn">${I('lock')}Dentro do link do Claude, fotos e vídeos de outros sites são bloqueados por segurança. Aqui aparecem as mídias que você enviar. Para buscar vídeos reais e criar imagens por IA automaticamente, use o app baixado (botão “Baixar app”).</p>`;
+    return `<p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
   }
 
   function panelDesign() {
@@ -493,6 +497,27 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const sid = item && item.dataset.sid;
       const act = t.dataset.act;
       if (t.dataset.open === 'settings') return F.app.openSettings();
+      if (t.hasAttribute('data-autovid')) {
+        if (!F.images.hasVideoSource()) {
+          u.toast('Para buscar vídeos reais, cole uma chave grátis do Pexels em Configurações → Imagens.', 'warn', 5000);
+          return F.app.openSettings();
+        }
+        t.disabled = true;
+        t.textContent = 'Buscando vídeos…';
+        snap('');
+        F.gen
+          .autoVideos(E.site, (lab) => (t.textContent = 'Buscando: ' + lab.slice(0, 28) + '…'))
+          .then((n) => {
+            u.toast(n ? n + ' vídeos reais adicionados ✓' : 'Nenhum lugar vazio ou nenhum vídeo encontrado.', n ? 'ok' : 'warn');
+            after(true);
+          });
+        return;
+      }
+      if (t.hasAttribute('data-aiimg')) {
+        change(() => F.gen.aiImages(E.site, Date.now()), '', true);
+        u.toast('Imagens sendo criadas por IA — podem levar alguns segundos para aparecer.', 'ok', 4500);
+        return;
+      }
       if (t.hasAttribute('data-copyall')) {
         const all = F.gen.mediaSlots(E.site).map((sl) => `# ${sl.label}\n${sl.vprompt ? 'VÍDEO: ' + sl.vprompt + '\n' : ''}IMAGEM: ${sl.iprompt}`).join('\n\n');
         return copyText(all);
@@ -652,6 +677,8 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       $('#vid-remove').hidden = !curV;
       $('#vid-prompt').textContent = slot ? slot.vprompt : '';
       $('#vid-url').value = curV && !F.media.isRef(curV) ? curV : '';
+      $('#vid-q').value = u.getPath(s.data, path.replace(/image$/, 'q')) || E.site.meta.q || '';
+      $('#vid-grid').innerHTML = '';
     }
     $('#img-cur').style.backgroundImage = cur ? `url('${cur}')` : 'linear-gradient(135deg,#a78bfa,#22d3ee)';
     $('#img-url').value = /^data:/.test(cur) ? '' : cur;
@@ -709,6 +736,26 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       setVideo(v);
     });
     $('#vid-copy').addEventListener('click', () => copyText($('#vid-prompt').textContent));
+    $('#vid-search').addEventListener('click', async () => {
+      const q = $('#vid-q').value.trim();
+      const g = $('#vid-grid');
+      if (!F.images.canWeb()) return (g.innerHTML = '<p class="hint">No link do Claude a busca na internet é bloqueada. Use o app baixado.</p>');
+      if (!F.images.hasVideoSource()) return (g.innerHTML = '<p class="hint">Cole uma chave grátis do Pexels em Configurações → Imagens para buscar vídeos reais.</p>');
+      g.innerHTML = '<p class="hint">Buscando…</p>';
+      const list = await F.images.searchVideos(q || E.site.meta.q, 12);
+      g.innerHTML = list.length ? list.map((v) => `<button type="button" data-vurl="${esc(v.url)}" style="background-image:url('${esc(v.thumb)}')" title="${esc((v.credit ? 'Vídeo de ' + v.credit + ' · ' : '') + Math.round(v.dur || 0) + 's')}"><span>${Math.round(v.dur || 0)}s</span></button>`).join('') : '<p class="hint">Nada encontrado. Tente palavras em inglês (ex.: gym workout).</p>';
+    });
+    $('#vid-grid').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-vurl]');
+      if (b) setVideo(b.dataset.vurl);
+    });
+    $('#img-ai').addEventListener('click', () => {
+      if (!F.images.canWeb()) return u.toast('No link do Claude imagens de outros sites são bloqueadas. Use o app baixado.', 'warn', 5000);
+      const slot = imgTarget && F.gen.mediaSlots(E.site).find((x) => x.sid === imgTarget.sid && x.imgPath === imgTarget.path);
+      const prompt = ($('#img-q').value.trim() ? $('#img-q').value.trim() + ', ' : '') + (slot ? slot.iprompt : 'cinematic photograph');
+      setImage(F.images.pollinations(prompt, Date.now(), 1600, 900));
+      u.toast('Imagem sendo criada por IA — pode levar alguns segundos.', 'ok', 4000);
+    });
     d.addEventListener('click', (e) => {
       if (e.target === d || e.target.closest('[data-close]')) return d.close();
       const cat = e.target.closest('[data-cat]');

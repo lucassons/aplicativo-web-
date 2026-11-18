@@ -457,6 +457,9 @@ body.full-preview #view-studio.on{height:100vh;height:100dvh}
 body.full-preview .full-exit{display:inline-flex}
 body.full-preview .frame.dev{margin-top:12px}
 
+.vid-grid button{position:relative}
+.vid-grid button span{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 6px;border-radius:6px}
+
 </style>
 </head>
 <body>
@@ -667,13 +670,14 @@ body.full-preview .frame.dev{margin-top:12px}
       <div class="radios" id="img-providers">
         <label><input type="radio" name="imageProvider" value="curated" checked><span><b>Banco curado</b><small>Fotos profissionais gratuitas (Unsplash) por categoria. Sem chave.</small></span></label>
         <label><input type="radio" name="imageProvider" value="unsplash"><span><b>Unsplash por palavra-chave</b><small>Busca a foto exata do nicho. Requer chave gratuita (unsplash.com/developers).</small></span></label>
-        <label><input type="radio" name="imageProvider" value="pexels"><span><b>Pexels por palavra-chave</b><small>Alternativa gratuita (pexels.com/api).</small></span></label>
+        <label><input type="radio" name="imageProvider" value="pexels"><span><b>Pexels por palavra-chave</b><small>Alternativa gratuita (pexels.com/api). A mesma chave também busca <b>vídeos reais</b> de fundo.</small></span></label>
         <label><input type="radio" name="imageProvider" value="ai"><span><b>Imagens geradas por IA</b><small>Cria imagens sob medida via Pollinations (grátis, experimental, pode demorar).</small></span></label>
         <label><input type="radio" name="imageProvider" value="none"><span><b>Sem fotos</b><small>Usa arte em degradê com as cores do site.</small></span></label>
       </div>
+      <p class="hint"><b>Vídeos reais automáticos:</b> com uma chave grátis do Pexels (crie em pexels.com/api, leva 1 minuto), o nível Personalizado já vem com vídeos de fundo de verdade quando você não enviar os seus.</p>
       <div class="row2">
         <label class="fld">Chave Unsplash (Access Key)<input type="password" name="unsplashKey" autocomplete="off"></label>
-        <label class="fld">Chave Pexels<input type="password" name="pexelsKey" autocomplete="off"></label>
+        <label class="fld">Chave Pexels <small>(fotos e vídeos)</small><input type="password" name="pexelsKey" autocomplete="off"></label>
       </div>
     </section>
     <footer><button class="btn-s" value="cancel">Cancelar</button><button class="btn-s primary" value="save" id="settings-save">Salvar</button></footer>
@@ -687,6 +691,8 @@ body.full-preview .frame.dev{margin-top:12px}
       <h3><span data-icon="film"></span>Vídeo de fundo</h3>
       <p class="hint" id="vid-state"></p>
       <div class="row-btns"><label class="btn-s primary"><span data-icon="upload"></span>Enviar vídeo do aparelho<input type="file" accept="video/mp4,video/webm,video/quicktime,video/*" id="vid-file" hidden></label><button type="button" class="btn-s danger" id="vid-remove"><span data-icon="trash"></span>Remover vídeo</button></div>
+      <label class="fld">Buscar vídeos reais na internet <small>(Pexels, grátis)</small><div class="inline-in"><input id="vid-q" placeholder="Ex.: gym workout slow motion"><button type="button" class="btn-s" id="vid-search"><span data-icon="film"></span>Buscar</button></div></label>
+      <div class="img-grid vid-grid" id="vid-grid"></div>
       <label class="fld">Ou cole o link de um vídeo (.mp4)<div class="inline-in"><input id="vid-url" placeholder="https://…/video.mp4"><button type="button" class="btn-s" id="vid-url-ok">Usar</button></div></label>
       <div class="mp"><span>Prompt sugerido para gerar este vídeo na sua IA</span><p id="vid-prompt"></p><button type="button" class="btn-s" id="vid-copy"><span data-icon="copy"></span>Copiar prompt</button></div>
     </section>
@@ -694,6 +700,7 @@ body.full-preview .frame.dev{margin-top:12px}
     <div class="img-cur" id="img-cur"></div>
     <div class="img-tabs">
       <label class="btn-s"><span data-icon="upload"></span>Enviar do aparelho<input type="file" accept="image/*" id="img-file" hidden></label>
+      <button class="btn-s" id="img-ai"><span data-icon="wand"></span>Criar imagem com IA</button>
       <button class="btn-s" id="img-remove"><span data-icon="trash"></span>Remover (usar degradê)</button>
     </div>
     <label class="fld">Colar link de uma imagem<div class="inline-in"><input id="img-url" placeholder="https://..."><button class="btn-s" id="img-url-ok">Usar</button></div></label>
@@ -1413,6 +1420,32 @@ body.full-preview .frame.dev{margin-top:12px}
     return [];
   }
 
+  // a busca na internet só funciona fora do link do Claude (lá o navegador bloqueia outros sites)
+  const canWeb = () => !window.FORJA_ARTIFACT;
+  const pexelsKey = () => (settings().pexelsKey || '').trim();
+  const hasVideoSource = () => canWeb() && !!pexelsKey();
+
+  // vídeos reais da internet (Pexels, chave grátis). Escolhe o arquivo mais perto de 1280 px.
+  async function searchVideos(query, n = 8) {
+    if (!hasVideoSource()) return [];
+    try {
+      const res = await fetch(`https://api.pexels.com/videos/search?per_page=${n}&orientation=landscape&size=medium&query=${encodeURIComponent(query)}`, { headers: { Authorization: pexelsKey() } });
+      if (!res.ok) throw new Error('Pexels ' + res.status);
+      const j = await res.json();
+      return (j.videos || [])
+        .map((v) => {
+          const files = (v.video_files || []).filter((f) => /mp4/.test(f.file_type || '') && f.link && f.width);
+          files.sort((a, b) => Math.abs(a.width - 1280) - Math.abs(b.width - 1280));
+          const f = files[0];
+          return f ? { url: f.link, thumb: v.image || '', w: f.width, h: f.height, dur: v.duration, credit: (v.user && v.user.name) || '' } : null;
+        })
+        .filter(Boolean);
+    } catch (e) {
+      console.warn('[Forja] busca de vídeos falhou:', e.message);
+      return [];
+    }
+  }
+
   /* Resolve imagens para uma lista de "slots" {key, query, sets, w}
      Retorna {key: url}. Prioridade: provedor configurado > banco curado. */
   async function resolve(slots, opts) {
@@ -1458,7 +1491,7 @@ body.full-preview .frame.dev{margin-top:12px}
     return out;
   }
 
-  F.images = { LIB, unsplash, art, pollinations, curated, resolve, searchOnline, pool };
+  F.images = { LIB, unsplash, art, pollinations, curated, resolve, searchOnline, pool, searchVideos, hasVideoSource, canWeb };
 })();
 
 </script>
@@ -2430,6 +2463,41 @@ body.full-preview .frame.dev{margin-top:12px}
     return out;
   }
 
+  // preenche os lugares de vídeo vazios com vídeos reais da internet
+  async function autoVideos(site, onStep) {
+    if (!F.images.hasVideoSource()) return 0;
+    const slots = mediaSlots(site).filter((s) => s.vidPath && !s.vid);
+    const used = new Set();
+    let n = 0;
+    for (const sl of slots.slice(0, 10)) {
+      const sec = site.sections.find((x) => x.id === sl.sid);
+      if (!sec) continue;
+      const q = u.getPath(sec.data, sl.imgPath.replace(/image$/, 'q')) || site.meta.q || site.meta.nicheLabel;
+      const short = String(q).split(/[,.;]/)[0].split(/\s+/).slice(0, 5).join(' ');
+      onStep && onStep(sl.label);
+      const list = await F.images.searchVideos(short, 8);
+      const pick = list.find((v) => !used.has(v.url));
+      if (pick) {
+        used.add(pick.url);
+        u.setPath(sec.data, sl.vidPath, pick.url);
+        n++;
+      }
+    }
+    return n;
+  }
+  // troca as imagens que não foram enviadas por imagens criadas por IA (pelo prompt de cada lugar)
+  function aiImages(site, seed) {
+    let n = 0;
+    mediaSlots(site).forEach((sl) => {
+      if (sl.img && /^data:/.test(sl.img)) return; // imagem enviada pelo usuário: mantém
+      const sec = site.sections.find((x) => x.id === sl.sid);
+      if (!sec) return;
+      u.setPath(sec.data, sl.imgPath, F.images.pollinations(sl.iprompt, (seed || 1) + ':' + sl.sid + sl.imgPath, 1600, 900));
+      n++;
+    });
+    return n;
+  }
+
   // lista de "vagas" de imagem do site
   function imageSlots(site, pack) {
     const sets = pack ? pack.images : site.meta.imageSets || ['abstract'];
@@ -2564,7 +2632,7 @@ body.full-preview .frame.dev{margin-top:12px}
     return site;
   }
 
-  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE };
+  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages };
 })();
 
 </script>
@@ -5354,7 +5422,11 @@ Style ids: ${'${STYLES}'}`;
 ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt)}</p><button type="button" class="btn-s" data-copy="v">${I('copy')}Copiar</button></div>` : ''}
 <div class="mp"><span>Prompt de imagem</span><p>${esc(sl.iprompt)}</p><button type="button" class="btn-s" data-copy="i">${I('copy')}Copiar</button></div>
 <button type="button" class="btn-s primary btn-wide" data-mopen>${I('upload')}${sl.vidPath ? 'Enviar vídeo ou imagem' : 'Enviar imagem'}</button></div>`;
-    return `<p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button><div class="mslots">${slots.map(card).join('')}</div>`;
+    const web = F.images.canWeb();
+    const auto = web
+      ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, crie uma chave grátis em pexels.com/api e cole em Configurações → Imagens → Chave Pexels.</p>`}`
+      : `<p class="hint warn">${I('lock')}Dentro do link do Claude, fotos e vídeos de outros sites são bloqueados por segurança. Aqui aparecem as mídias que você enviar. Para buscar vídeos reais e criar imagens por IA automaticamente, use o app baixado (botão “Baixar app”).</p>`;
+    return `<p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
   }
 
   function panelDesign() {
@@ -5576,6 +5648,27 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const sid = item && item.dataset.sid;
       const act = t.dataset.act;
       if (t.dataset.open === 'settings') return F.app.openSettings();
+      if (t.hasAttribute('data-autovid')) {
+        if (!F.images.hasVideoSource()) {
+          u.toast('Para buscar vídeos reais, cole uma chave grátis do Pexels em Configurações → Imagens.', 'warn', 5000);
+          return F.app.openSettings();
+        }
+        t.disabled = true;
+        t.textContent = 'Buscando vídeos…';
+        snap('');
+        F.gen
+          .autoVideos(E.site, (lab) => (t.textContent = 'Buscando: ' + lab.slice(0, 28) + '…'))
+          .then((n) => {
+            u.toast(n ? n + ' vídeos reais adicionados ✓' : 'Nenhum lugar vazio ou nenhum vídeo encontrado.', n ? 'ok' : 'warn');
+            after(true);
+          });
+        return;
+      }
+      if (t.hasAttribute('data-aiimg')) {
+        change(() => F.gen.aiImages(E.site, Date.now()), '', true);
+        u.toast('Imagens sendo criadas por IA — podem levar alguns segundos para aparecer.', 'ok', 4500);
+        return;
+      }
       if (t.hasAttribute('data-copyall')) {
         const all = F.gen.mediaSlots(E.site).map((sl) => `# ${sl.label}\n${sl.vprompt ? 'VÍDEO: ' + sl.vprompt + '\n' : ''}IMAGEM: ${sl.iprompt}`).join('\n\n');
         return copyText(all);
@@ -5735,6 +5828,8 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       $('#vid-remove').hidden = !curV;
       $('#vid-prompt').textContent = slot ? slot.vprompt : '';
       $('#vid-url').value = curV && !F.media.isRef(curV) ? curV : '';
+      $('#vid-q').value = u.getPath(s.data, path.replace(/image$/, 'q')) || E.site.meta.q || '';
+      $('#vid-grid').innerHTML = '';
     }
     $('#img-cur').style.backgroundImage = cur ? `url('${cur}')` : 'linear-gradient(135deg,#a78bfa,#22d3ee)';
     $('#img-url').value = /^data:/.test(cur) ? '' : cur;
@@ -5792,6 +5887,26 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       setVideo(v);
     });
     $('#vid-copy').addEventListener('click', () => copyText($('#vid-prompt').textContent));
+    $('#vid-search').addEventListener('click', async () => {
+      const q = $('#vid-q').value.trim();
+      const g = $('#vid-grid');
+      if (!F.images.canWeb()) return (g.innerHTML = '<p class="hint">No link do Claude a busca na internet é bloqueada. Use o app baixado.</p>');
+      if (!F.images.hasVideoSource()) return (g.innerHTML = '<p class="hint">Cole uma chave grátis do Pexels em Configurações → Imagens para buscar vídeos reais.</p>');
+      g.innerHTML = '<p class="hint">Buscando…</p>';
+      const list = await F.images.searchVideos(q || E.site.meta.q, 12);
+      g.innerHTML = list.length ? list.map((v) => `<button type="button" data-vurl="${esc(v.url)}" style="background-image:url('${esc(v.thumb)}')" title="${esc((v.credit ? 'Vídeo de ' + v.credit + ' · ' : '') + Math.round(v.dur || 0) + 's')}"><span>${Math.round(v.dur || 0)}s</span></button>`).join('') : '<p class="hint">Nada encontrado. Tente palavras em inglês (ex.: gym workout).</p>';
+    });
+    $('#vid-grid').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-vurl]');
+      if (b) setVideo(b.dataset.vurl);
+    });
+    $('#img-ai').addEventListener('click', () => {
+      if (!F.images.canWeb()) return u.toast('No link do Claude imagens de outros sites são bloqueadas. Use o app baixado.', 'warn', 5000);
+      const slot = imgTarget && F.gen.mediaSlots(E.site).find((x) => x.sid === imgTarget.sid && x.imgPath === imgTarget.path);
+      const prompt = ($('#img-q').value.trim() ? $('#img-q').value.trim() + ', ' : '') + (slot ? slot.iprompt : 'cinematic photograph');
+      setImage(F.images.pollinations(prompt, Date.now(), 1600, 900));
+      u.toast('Imagem sendo criada por IA — pode levar alguns segundos.', 'ok', 4000);
+    });
     d.addEventListener('click', (e) => {
       if (e.target === d || e.target.closest('[data-close]')) return d.close();
       const cat = e.target.closest('[data-cat]');
@@ -6148,6 +6263,15 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       ov(true, 3);
       const det = F.niches.detect(input.niche);
       await F.gen.fillImages(site, { pack: F.niches.packFor(det), seed: site.seed });
+      if (site.meta.level === 'personalizado' && F.images.hasVideoSource()) {
+        ov(true, 3, 'Buscando vídeos reais na internet…');
+        try {
+          const nv = await F.gen.autoVideos(site, (lab) => ov(true, 3, 'Buscando vídeo: ' + lab));
+          if (nv) u.toast(nv + ' vídeos reais adicionados (Pexels).', 'ok', 3500);
+        } catch (err) {
+          console.warn(err);
+        }
+      }
       ov(true, 4);
       await wait(250);
       await F.db.put(site);

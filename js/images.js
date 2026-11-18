@@ -115,6 +115,32 @@
     return [];
   }
 
+  // a busca na internet só funciona fora do link do Claude (lá o navegador bloqueia outros sites)
+  const canWeb = () => !window.FORJA_ARTIFACT;
+  const pexelsKey = () => (settings().pexelsKey || '').trim();
+  const hasVideoSource = () => canWeb() && !!pexelsKey();
+
+  // vídeos reais da internet (Pexels, chave grátis). Escolhe o arquivo mais perto de 1280 px.
+  async function searchVideos(query, n = 8) {
+    if (!hasVideoSource()) return [];
+    try {
+      const res = await fetch(`https://api.pexels.com/videos/search?per_page=${n}&orientation=landscape&size=medium&query=${encodeURIComponent(query)}`, { headers: { Authorization: pexelsKey() } });
+      if (!res.ok) throw new Error('Pexels ' + res.status);
+      const j = await res.json();
+      return (j.videos || [])
+        .map((v) => {
+          const files = (v.video_files || []).filter((f) => /mp4/.test(f.file_type || '') && f.link && f.width);
+          files.sort((a, b) => Math.abs(a.width - 1280) - Math.abs(b.width - 1280));
+          const f = files[0];
+          return f ? { url: f.link, thumb: v.image || '', w: f.width, h: f.height, dur: v.duration, credit: (v.user && v.user.name) || '' } : null;
+        })
+        .filter(Boolean);
+    } catch (e) {
+      console.warn('[Forja] busca de vídeos falhou:', e.message);
+      return [];
+    }
+  }
+
   /* Resolve imagens para uma lista de "slots" {key, query, sets, w}
      Retorna {key: url}. Prioridade: provedor configurado > banco curado. */
   async function resolve(slots, opts) {
@@ -160,5 +186,5 @@
     return out;
   }
 
-  F.images = { LIB, unsplash, art, pollinations, curated, resolve, searchOnline, pool };
+  F.images = { LIB, unsplash, art, pollinations, curated, resolve, searchOnline, pool, searchVideos, hasVideoSource, canWeb };
 })();

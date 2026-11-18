@@ -183,6 +183,15 @@
       ov(true, 3);
       const det = F.niches.detect(input.niche);
       await F.gen.fillImages(site, { pack: F.niches.packFor(det), seed: site.seed });
+      if (site.meta.level === 'personalizado' && F.images.hasVideoSource()) {
+        ov(true, 3, 'Buscando vídeos reais na internet…');
+        try {
+          const nv = await F.gen.autoVideos(site, (lab) => ov(true, 3, 'Buscando vídeo: ' + lab));
+          if (nv) u.toast(nv + ' vídeos reais adicionados (Pexels).', 'ok', 3500);
+        } catch (err) {
+          console.warn(err);
+        }
+      }
       ov(true, 4);
       await wait(250);
       await F.db.put(site);

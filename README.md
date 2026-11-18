@@ -60,6 +60,8 @@ Na aba **Comandos** do editor, escreva o que quer mudar. Dá para juntar vários
 
 No editor, a aba **Mídias** lista cada lugar de imagem e vídeo do site com um **prompt pronto** para você gerar na sua IA (Veo, Sora, Kling, Runway, Midjourney…). O prompt combina o nicho com o estilo: numa academia, por exemplo, sai um atleta levantando peso em câmera lenta. Copie os prompts (um por um ou todos de uma vez), gere as mídias e envie cada uma no seu lugar. Os vídeos (MP4, de 5 a 10 segundos) ficam guardados no navegador e vão embutidos no site baixado.
 
+**Não vai enviar?** O app busca para você: com uma chave grátis do Pexels (pexels.com/api) em Configurações → Imagens, o nível Personalizado já vem com **vídeos reais** de fundo (capa, cenas, vídeo controlado pelo scroll e chamada final), e na aba Mídias há os botões "Vídeos reais da internet" e "Imagens criadas por IA" (Pollinations, grátis). Dentro do link do claude.ai essas buscas ficam bloqueadas pela segurança do Claude; use o app baixado (`dist/forja.html`) ou o `index.html`.
+
 ## Estilos visuais (inspirados nas referências)
 
 | Estilo | Referência | Características |
