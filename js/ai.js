@@ -98,6 +98,7 @@
       faq: obj({ label: str, title: str, items: arr(obj({ q: str, a: str })) }),
       cta: obj({ title: str, text: str, button: str, imageQuery: str }),
       manifesto: obj({ label: str, text: str }),
+      pages: obj({ label: str, pages: arr(obj({ title: str, text: str, imageQuery: str })) }),
       scrub: obj({ label: str, imageQuery: str, captions: arr(obj({ title: str, text: str })) }),
       contact: obj({ label: str, title: str, text: str, hours: str }),
     };
@@ -284,6 +285,11 @@ Style ids: ${'${STYLES}'}`;
     // mantém campos que a IA não controla
     ['nav', 'hint', 'numeric', 'video'].forEach((k) => old[k] != null && nd[k] == null && (nd[k] = old[k]));
     if (sec.type === 'testimonials' || sec.type === 'team') (nd.items || []).forEach((it, i) => (it.image = (old.items && old.items[i] && old.items[i].image) || ''));
+    if (sec.type === 'pages')
+      (nd.pages || []).forEach((pg, i) => {
+        delete pg.image;
+        pg.images = (old.pages && old.pages[i] && old.pages[i].images) || [];
+      });
     sec.data = nd;
   }
 
@@ -296,7 +302,7 @@ Style ids: ${'${STYLES}'}`;
         if (v && typeof v === 'object') {
           const o = {};
           for (const k in v) {
-            if (k === 'image' || k === 'video' || k === 'nav' || k === 'hint' || k === 'numeric') continue;
+            if (k === 'image' || k === 'images' || k === 'video' || k === 'nav' || k === 'hint' || k === 'numeric') continue;
             if (k === 'q') o.imageQuery = v[k];
             else o[k] = strip(v[k]);
           }
@@ -324,7 +330,7 @@ Style ids: ${'${STYLES}'}`;
       `Preferred visual style: ${input.style && input.style !== 'auto' ? input.style : 'choose the best one'}`,
       `Site language: ${lang}`,
       `Sections to write (keep this exact set): ${types.join(', ')}`,
-      `Counts: manifesto 1 paragraph of 35–55 words, scrub 3 captions, services 6 items, stats 4, story 3 scenes, selector 3–4 options, product 4 features, marquee 4 words, gallery 6 items, gallery3d 8 items, catalog 4–6 items, pricing 3 plans (one highlight), process 4 steps, testimonials 3, team 4, faq 4–5.`,
+      `Counts: pages = keep the same number of pages (each page: a 2–5 word title and one sentence), manifesto 1 paragraph of 35–55 words, scrub 3 captions, services 6 items, stats 4, story 3 scenes, selector 3–4 options, product 4 features, marquee 4 words, gallery 6 items, gallery3d 8 items, catalog 4–6 items, pricing 3 plans (one highlight), process 4 steps, testimonials 3, team 4, faq 4–5.`,
     ]
       .filter(Boolean)
       .join('\n');

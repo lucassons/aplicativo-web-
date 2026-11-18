@@ -11,9 +11,16 @@
     const a = c.edit ? ` data-e="${c.sid}|${path}"` : '';
     return `<${tag}${cls ? ` class="${cls}"` : ''}${a}${extra}>${fmt(val)}</${tag}>`;
   }
+  // <img> que entende imagens enviadas ("media:<id>")
+  function imgTag(c, url, alt, eager) {
+    if (!url) return '';
+    const r = c.mres ? c.mres(url) : { src: url };
+    if (!r.src && !r.attr) return '';
+    return `<img${r.src ? ` src="${esc(r.src)}"` : ''}${r.attr || ''} alt="${esc(alt || '')}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+  }
   function IMG(c, path, url, cls = '', alt = '', eager = false, extra = '') {
     const a = c.edit ? ` data-ei="${c.sid}|${path}"` : '';
-    const img = url ? `<img src="${esc(url)}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : '';
+    const img = imgTag(c, url, alt, eager);
     return `<div class="media ${cls}"${a}${extra}>${img}${c.edit ? '<span class="ei-badge">Trocar imagem</span>' : ''}</div>`;
   }
   // mídia com vídeo opcional: o vídeo cobre a imagem quando existe
@@ -26,7 +33,7 @@
   function MEDIA(c, ipath, img, vpath, vid, cls = '', alt = '', eager = false, extra = '', mode = 'loop') {
     const a = c.edit ? ` data-ei="${c.sid}|${ipath}"` : '';
     const v = VID(c, vpath, vid, mode);
-    const im = img ? `<img src="${esc(img)}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : '';
+    const im = imgTag(c, img, alt, eager);
     const ph = !img && !v ? ' anim' : '';
     const badge = c.edit ? `<span class="ei-badge">${v ? 'Trocar vídeo/imagem' : 'Enviar vídeo ou imagem'}</span>` : '';
     return `<div class="media ${cls}${ph}${v ? ' has-vid' : ''}"${a}${extra}>${im}${v}${badge}</div>`;
@@ -49,7 +56,7 @@
     const dark = u.isDark(C.bg);
     const btnR = t.button === 'pill' ? '999px' : t.button === 'soft' ? Math.max(8, t.radius) + 'px' : Math.min(t.radius, 4) + 'px';
     return `
-:root{--bg:${C.bg};--surface:${C.surface};--text:${C.text};--muted:${C.muted};--primary:${C.primary};--accent:${C.accent};--border:${C.border};--on-primary:${u.onColor(C.primary)};--on-accent:${u.onColor(C.accent)};--r:${Math.min(t.radius, 28)}px;--btn-r:${btnR};--fd:'${t.fonts.display}',Georgia,serif;--fb:'${t.fonts.body}',system-ui,-apple-system,Segoe UI,sans-serif;--fl:'${t.fonts.label || t.fonts.body}',system-ui,sans-serif;--dw:${t.displayWeight};--dcase:${t.displayCase};--dtrack:${t.displayTracking};--ltrack:${t.labelTracking};--ov:${t.overlay};--imgf:${t.imgFilter || 'none'};--glass:${dark ? 'rgba(10,12,18,.42)' : 'rgba(255,255,255,.55)'};--line:${dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)'};--ease:cubic-bezier(.2,.7,.1,1)}
+:root{--bdshade:${dark ? 'rgba(0,0,0,.6)' : 'color-mix(in srgb,' + C.bg + ' 80%,transparent)'};--bg:${C.bg};--surface:${C.surface};--text:${C.text};--muted:${C.muted};--primary:${C.primary};--accent:${C.accent};--border:${C.border};--on-primary:${u.onColor(C.primary)};--on-accent:${u.onColor(C.accent)};--r:${Math.min(t.radius, 28)}px;--btn-r:${btnR};--fd:'${t.fonts.display}',Georgia,serif;--fb:'${t.fonts.body}',system-ui,-apple-system,Segoe UI,sans-serif;--fl:'${t.fonts.label || t.fonts.body}',system-ui,sans-serif;--dw:${t.displayWeight};--dcase:${t.displayCase};--dtrack:${t.displayTracking};--ltrack:${t.labelTracking};--ov:${t.overlay};--imgf:${t.imgFilter || 'none'};--glass:${dark ? 'rgba(10,12,18,.42)' : 'rgba(255,255,255,.55)'};--line:${dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)'};--ease:cubic-bezier(.2,.7,.1,1)}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:17px;line-height:1.62;overflow-x:hidden;-webkit-font-smoothing:antialiased;transition:background-color .9s var(--ease),color .6s}
@@ -85,6 +92,48 @@ button,input,textarea,select{font:inherit;color:inherit}
 .media .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:var(--imgf)}
 .media.anim,.media:has(>img.fail){background-size:180% 180%,160% 160%,100% 100%;animation:aurora 14s ease-in-out infinite alternate}
 @keyframes aurora{0%{background-position:0% 0%,100% 100%,0 0}50%{background-position:60% 40%,30% 70%,0 0}100%{background-position:100% 100%,0% 0%,0 0}}
+/* PÁGINAS CINEMATOGRÁFICAS: imagens viram "vídeo" ao rolar */
+.pages{position:relative}
+.pg-pin{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff;isolation:isolate;background:#050505}
+.pg-pin.clear{background:transparent}
+.pg-layers{position:absolute;inset:0}
+.pg-l{position:absolute;inset:0;opacity:0;will-change:opacity,transform,filter;transform-origin:50% 55%}
+.pg-l:first-child{opacity:1}
+.pg-l img{width:100%;height:100%;object-fit:cover;filter:var(--imgf)}
+.pg-l.empty{background:radial-gradient(120% 90% at 18% 12%,color-mix(in srgb,var(--primary) 55%,transparent),transparent 62%),radial-gradient(90% 80% at 88% 92%,color-mix(in srgb,var(--accent) 50%,transparent),transparent 60%),#0b0b0f;background-size:180% 180%,160% 160%,100% 100%;animation:aurora 14s ease-in-out infinite alternate}
+.pg-l.empty.clear{background:transparent;animation:none}
+.pg-l img.fail{opacity:0}
+.pg-l:has(img.fail){background:radial-gradient(120% 90% at 18% 12%,color-mix(in srgb,var(--primary) 55%,transparent),transparent 62%),radial-gradient(90% 80% at 88% 92%,color-mix(in srgb,var(--accent) 50%,transparent),transparent 60%),#0b0b0f;background-size:180% 180%,160% 160%,100% 100%;animation:aurora 14s ease-in-out infinite alternate}
+.pg-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,calc(var(--ov) + .25)),rgba(0,0,0,.04) 55%,rgba(0,0,0,calc(var(--ov)*.55)));pointer-events:none}
+.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pg-top{position:absolute;left:0;right:0;top:100px;font-family:var(--fl);font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.pg-txt{position:absolute;inset:0;display:flex;align-items:flex-end;pointer-events:none}
+.pg-txt .wrap{position:relative;height:100%}
+.pg-t{position:absolute;left:0;bottom:clamp(70px,12vw,150px);max-width:min(780px,100%);opacity:0;transform:translateY(30px);will-change:opacity,transform;pointer-events:auto}
+.pg-t:first-child{opacity:1;transform:none}
+.pg-n{font-family:var(--fl);font-size:12px;letter-spacing:.3em;color:var(--accent)}
+.pg-t .h2{font-size:clamp(42px,7vw,112px);margin-top:12px}
+.pg-t p{margin-top:16px;font-size:clamp(17px,1.5vw,21px);color:rgba(255,255,255,.84);max-width:46ch}
+.pg-dots{position:absolute;right:clamp(14px,3vw,40px);top:50%;transform:translateY(-50%);display:grid;gap:12px;z-index:2}
+.pg-dots button{display:flex;align-items:center;justify-content:flex-end;gap:10px;background:none;border:0;color:rgba(255,255,255,.55);cursor:pointer;font-family:var(--fl);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:2px 0}
+.pg-dots i{display:block;width:20px;height:2px;background:currentColor;transition:width .4s var(--ease),background .3s}
+.pg-dots span{opacity:0;transition:opacity .3s;max-width:22ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-dots button.on{color:#fff}.pg-dots button.on i{width:42px;background:var(--accent)}
+.pg-dots button:hover span,.pg-dots button.on span{opacity:1}
+.pg-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.16)}
+.pg-bar i{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left}
+/* PLANO DE FUNDO FIXO (site inteiro) */
+.backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#050505}
+.bd-l{position:absolute;inset:-3%;opacity:0;will-change:opacity,transform}
+.bd-l:first-child{opacity:1}
+.bd-l img{width:100%;height:100%;object-fit:cover;filter:var(--imgf)}
+.backdrop::after{content:"";position:absolute;inset:0;background:var(--bdshade);pointer-events:none}
+html:has(body.has-bd){background:var(--bg)}
+body.has-bd{background:transparent!important}
+.has-bd .card,.has-bd .test,.has-bd .plan:not(.hi),.has-bd .form,.has-bd .cat-item,.has-bd .faq details{background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.has-bd .faq details{padding:0 16px;border-radius:var(--r);margin-bottom:8px}
+.has-bd .hero::before{background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,0) 40%,rgba(0,0,0,.35))}
+@media (max-width:600px){.pg-dots span{display:none}.pg-dots{right:10px}}
 /* MANIFESTO: palavras acendem ao rolar */
 .manifesto{position:relative}
 .mf-pin{position:sticky;top:0;min-height:100svh;display:flex;align-items:center}
@@ -521,7 +570,7 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
 </div></section>`;
     }
     // cinematográfico (padrão)
-    return `<section class="hero" id="top" data-sid="${s.id}"><div class="hero-bg">${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true, c.fx.heroZoom ? ' data-hzoom' : '')}</div>${fib}
+    return `<section class="hero" id="top" data-sid="${s.id}">${c.bd && !d.video ? '' : `<div class="hero-bg">${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true, c.fx.heroZoom ? ' data-hzoom' : '')}</div>`}${fib}
 <div class="wrap hero-c"><div class="label" data-r>${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'title', d.title, 'h1', 'h1', split(c))}${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r style="--d:2"')}${heroCtas(s, site, c, true)}
 <div class="hero-meta" data-r="fade" style="--d:6"><span>${esc(site.meta.city || site.meta.nicheLabel)}</span><span class="scroll-hint">${T(c, 'hint', d.hint || 'Role para explorar')}<i></i></span></div></div></section>`;
   };
@@ -539,6 +588,22 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
 <div data-r="scale">${IMG(c, 'image', d.image, 'about-img', d.title, false, c.fx.parallax ? ' data-pxin=".12"' : '')}</div>
 <div><div class="label" data-r>${T(c, 'label', d.label || 'Sobre')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', 'lead', ' data-r style="--d:2"')}<ul class="hl">${hl}</ul></div>
 </div></section>`;
+  };
+
+  R.pages = (s, site, c) => {
+    const d = s.data;
+    const pages = d.pages || [];
+    const n = pages.length || 1;
+    let layers = '';
+    pages.forEach((pg, i) => {
+      const imgs = (pg.images || []).filter(Boolean);
+      if (!imgs.length) layers += `<div class="pg-l empty${c.bd ? ' clear' : ''}" data-pg="${i}" data-k="0" data-kn="1"></div>`;
+      else imgs.forEach((im, k) => (layers += `<div class="pg-l" data-pg="${i}" data-k="${k}" data-kn="${imgs.length}">${imgTag(c, im, pg.title, i === 0 && k === 0)}</div>`));
+    });
+    const txt = pages.map((pg, i) => `<div class="pg-t" data-pt="${i}"><span class="pg-n">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</span>${T(c, `pages.${i}.title`, pg.title, 'h2', 'h2')}${T(c, `pages.${i}.text`, pg.text, 'p')}</div>`).join('');
+    const dots = pages.map((pg, i) => `<button type="button" data-pdot="${i}" aria-label="Ir para a página ${i + 1}"><span>${esc(pg.title)}</span><i></i></button>`).join('');
+    const parts = site.backdrop && site.backdrop.particles !== false ? '<canvas class="dust" aria-hidden="true"></canvas>' : '';
+    return `<section class="pages" id="${c.id}" data-sid="${s.id}" data-pages style="height:${(n + 0.4) * 100}svh"><div class="pg-pin${c.bd ? ' clear' : ''}"><div class="pg-layers">${layers}</div><div class="pg-shade"></div>${parts}<div class="pg-top wrap"><span>${T(c, 'label', d.label || 'A experiência')}</span></div><div class="pg-txt"><div class="wrap">${txt}</div></div><nav class="pg-dots">${dots}</nav><div class="pg-bar"><i data-pg-bar></i></div></div></section>`;
   };
 
   R.manifesto = (s, site, c) => {
@@ -736,7 +801,10 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
       }
       return { src: '' };
     };
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres };
+    const bdImgs = site.backdrop && site.backdrop.on ? (site.backdrop.images || []).filter(Boolean) : [];
+    const bd = bdImgs.length > 0;
+    if (bd) fx.colorShift = false;
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd };
 
     const tones = (site.theme.colors.shift || [site.theme.colors.primary, site.theme.colors.accent]).slice();
     let toneI = 0;
@@ -765,6 +833,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
     const extras = [
       fx.preloader ? `<div class="pre" aria-hidden="true"><span class="brand">${esc(m.name)}</span><div><div class="pre-n" data-pre-n>0</div><div class="pre-bar"><i data-pre-bar></i></div></div></div>` : '',
+      bd ? `<div class="backdrop" aria-hidden="true">${bdImgs.map((im, i) => `<div class="bd-l" data-bd="${i}">${imgTag(base, im, '', i === 0)}</div>`).join('')}${site.backdrop.particles !== false ? '<canvas class="dust"></canvas>' : ''}</div>` : '',
       fx.grain ? '<div class="grain" aria-hidden="true"></div>' : '',
       fx.cursor ? '<div class="cur" aria-hidden="true"></div><div class="cur-r" aria-hidden="true"></div>' : '',
       fx.whatsappFloat && m.whatsapp ? `<a class="wa" href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">${I('whatsapp')}</a>` : '',
@@ -789,7 +858,7 @@ ${heroS.image && !/^data:/.test(heroS.image) ? `<meta property="og:image" conten
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <style>${css(site)}${edit ? EDIT_CSS : ''}</style>
 </head>
-<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}">
+<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}">
 ${extras}
 ${body}
 ${Array.from(usedMedia).map((id) => `<script type="text/plain" id="media-${id}" data-type="${esc(opts.exportMedia[id].type)}">${opts.exportMedia[id].b64}</script>`).join('\n')}

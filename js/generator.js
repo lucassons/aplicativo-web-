@@ -26,6 +26,7 @@
     services: { name: 'Serviços / recursos', icon: 'layers' },
     stats: { name: 'Números', icon: 'chart' },
     story: { name: 'Scroll-telling (cenas com vídeo de fundo)', icon: 'film', adv: true },
+    pages: { name: 'Páginas cinematográficas (scroll-telling)', icon: 'film', adv: true },
     manifesto: { name: 'Manifesto (texto que acende no scroll)', icon: 'edit', adv: true },
     scrub: { name: 'Vídeo controlado pelo scroll', icon: 'play', adv: true },
     selector: { name: 'Seletor interativo', icon: 'sliders', adv: true },
@@ -72,13 +73,13 @@
       name: 'Personalizado',
       tag: 'Nível Awwwards',
       desc: 'Cinematográfico como nos sites premiados: scroll-telling com vídeo de fundo, cenas que mudam enquanto você rola, vídeo controlado pelo scroll. Você envia suas imagens e vídeos.',
-      features: ['Scroll-telling com vídeo de fundo', 'Vídeo controlado pelo scroll', 'Texto que acende ao rolar', 'Prompts p/ gerar suas mídias'],
-      sections: ['hero', 'manifesto', 'story', 'services', 'scrub', '$special', 'stats', 'gallery', 'marquee', 'testimonials', '$extra1', 'faq', 'cta', 'contact'],
+      features: ['5 páginas de scroll-telling (+ quantas quiser)', 'Suas imagens viram “vídeo” ao rolar', 'Plano de fundo fixo com partículas', 'Vídeo controlado pelo scroll'],
+      sections: ['hero', 'pages', 'manifesto', 'services', 'scrub', '$special', 'stats', 'gallery', 'marquee', 'testimonials', '$extra1', 'faq', 'cta', 'contact'],
       effects: ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'preloader', 'cursor', 'magnetic', 'tilt', 'grain', 'whatsappFloat', '$styleFx'],
     },
   };
 
-  const NAV = { about: 'Sobre', manifesto: 'Manifesto', scrub: 'Processo', services: 'Serviços', story: 'Experiência', selector: 'Explorar', product: 'Destaque', gallery: 'Galeria', gallery3d: 'Galeria', catalog: 'Preços', pricing: 'Planos', process: 'Como funciona', testimonials: 'Depoimentos', team: 'Equipe', faq: 'Dúvidas', contact: 'Contato' };
+  const NAV = { about: 'Sobre', pages: 'Experiência', manifesto: 'Manifesto', scrub: 'Processo', services: 'Serviços', story: 'Experiência', selector: 'Explorar', product: 'Destaque', gallery: 'Galeria', gallery3d: 'Galeria', catalog: 'Preços', pricing: 'Planos', process: 'Como funciona', testimonials: 'Depoimentos', team: 'Equipe', faq: 'Dúvidas', contact: 'Contato' };
 
   function styleFx(style) {
     return {
@@ -97,7 +98,7 @@
   function resolveSections(level, pack, custom) {
     if (level === 'personalizado' && custom && custom.sections && custom.sections.length) {
       // ordem cinematográfica, não a ordem das caixinhas
-      const CANON = ['hero', 'manifesto', 'about', 'story', 'services', 'scrub', 'selector', 'product', 'stats', 'gallery', 'gallery3d', 'marquee', 'process', 'catalog', 'pricing', 'testimonials', 'team', 'faq', 'cta', 'contact'];
+      const CANON = ['hero', 'pages', 'manifesto', 'about', 'story', 'services', 'scrub', 'selector', 'product', 'stats', 'gallery', 'gallery3d', 'marquee', 'process', 'catalog', 'pricing', 'testimonials', 'team', 'faq', 'cta', 'contact'];
       const list = custom.sections.filter((v, i, a) => a.indexOf(v) === i);
       if (!list.includes('hero')) list.unshift('hero');
       if (!list.includes('contact')) list.push('contact');
@@ -137,6 +138,29 @@
     return fx;
   }
 
+  // conteúdo padrão de uma página do scroll-telling (usa as cenas, os serviços e a chamada do nicho)
+  function pageContent(pack, f, i) {
+    const st = pack.story || [];
+    const sv = (pack.services && pack.services.items) || [];
+    let title, text, q;
+    if (i < st.length) [title, text, q] = st[i];
+    else if (i - st.length < sv.length) {
+      const it = sv[i - st.length];
+      title = it[1];
+      text = it[2];
+      q = (pack.q || '') + ' ' + it[1];
+    } else if (i === st.length + sv.length) {
+      title = pack.cta.title;
+      text = pack.cta.text;
+      q = pack.q;
+    } else {
+      title = 'Página ' + (i + 1);
+      text = 'Escreva aqui o que esta parte do site deve contar.';
+      q = pack.q;
+    }
+    return { title: f(title), text: f(text), images: [], q: f(q || '') };
+  }
+
   // gera o conteúdo de uma seção a partir do pacote do nicho
   function buildSection(type, pack, ctx, r, opts) {
     const f = (v) => u.fill(v, ctx);
@@ -155,6 +179,11 @@
           q: pack.q || ctx.q,
           hint: 'Role para explorar',
         });
+        break;
+      }
+      case 'pages': {
+        const n = Math.max(1, Math.min(30, (opts && opts.pages) || 5));
+        Object.assign(d, { label: 'A experiência', pages: Array.from({ length: n }, (_, i) => pageContent(pack, f, i)) });
         break;
       }
       case 'manifesto':
@@ -345,6 +374,7 @@
       ['scenes', 'options', 'items'].forEach((arr) => {
         if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && 'image' in it && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
       });
+      if (Array.isArray(d.pages)) d.pages.forEach((pg, i) => pg && Array.isArray(pg.images) && !pg.images.length && add('pages.' + i + '.images.0', pg.q));
     });
     return slots;
   }
@@ -386,7 +416,7 @@
     const types = resolveSections(level, pack, input.custom);
     const sections = [buildSection('nav', pack, ctx, r)];
     sections[0].data = { brand: name, cta: pack.hero.cta1 };
-    types.forEach((t) => sections.push(buildSection(t, pack, ctx, r)));
+    types.forEach((t) => sections.push(buildSection(t, pack, ctx, r, { pages: input.pages })));
     sections.push({ id: u.uid('s'), type: 'footer', hidden: false, data: { text: input.tagline || u.fill(u.pick(r, pack.hero.titles), ctx) } });
     const hero = sections.find((s) => s.type === 'hero');
     if (hero) {
@@ -424,6 +454,7 @@
       },
       theme,
       effects: resolveEffects(level, style, input.custom),
+      backdrop: { on: false, images: [], particles: true },
       sections,
     };
     if (!input.skipImages) await fillImages(site, { pack, seed });
@@ -468,5 +499,5 @@
     return site;
   }
 
-  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages };
+  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent };
 })();

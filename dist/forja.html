@@ -460,6 +460,29 @@ body.full-preview .frame.dev{margin-top:12px}
 .vid-grid button{position:relative}
 .vid-grid button span{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 6px;border-radius:6px}
 
+/* aba Páginas */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.strip.empty{display:block;font-size:12px;color:var(--dim);padding:12px;border:1px dashed var(--line2);border-radius:10px;text-align:center}
+.thumb{position:relative;aspect-ratio:4/3;border-radius:9px;background:var(--line) center/cover;border:1px solid var(--line2);overflow:hidden}
+.thumb .tn{position:absolute;left:5px;top:5px;background:rgba(0,0,0,.65);color:#fff;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:6px}
+.th-acts{position:absolute;right:3px;top:3px;display:flex;gap:2px}
+.th-acts button{width:22px;height:22px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center}
+.th-acts button:hover{background:#000}
+.th-acts svg{width:12px;height:12px}
+.thumb select{position:absolute;left:3px;right:3px;bottom:3px;font-size:10.5px;padding:3px 4px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;border:0}
+.pgc{border:1px solid var(--line);border-radius:13px;background:var(--card);padding:10px;display:grid;gap:9px}
+.pgc-h{display:flex;justify-content:space-between;align-items:center}
+.pgc-h b{font-size:13.5px}
+.pgc-h .acts{display:flex;gap:2px}
+.pgc-h .ib{width:28px;height:28px}
+.pgc-h .ib svg{width:14px;height:14px}
+.pgc .fld input,.pgc .fld textarea{font-size:13px;padding:8px 10px;border-radius:9px}
+.pgc .fld textarea{min-height:52px}
+.pgc-pr summary{cursor:pointer;font-size:12px;color:#c4b5fd}
+.pgc-pr .mp{margin-top:6px}
+
+.tabs button{padding:8px 7px;font-size:12px}
+
 </style>
 </head>
 <body>
@@ -532,6 +555,7 @@ body.full-preview .frame.dev{margin-top:12px}
             <label>Principal<input type="color" name="c_primary" value="#a78bfa"></label>
             <label>Destaque<input type="color" name="c_accent" value="#22d3ee"></label>
           </div>
+          <label class="fld">Quantas páginas de scroll-telling? <small>(dá para adicionar mais depois no botão +)</small><input type="number" name="pages" min="1" max="30" value="5" inputmode="numeric"></label>
           <div class="row2">
             <label class="fld">Fonte dos títulos<select id="custom-fd"></select></label>
             <label class="fld">Fonte dos textos<select id="custom-fb"></select></label>
@@ -625,9 +649,9 @@ body.full-preview .frame.dev{margin-top:12px}
       <div class="panel-h">
         <div class="tabs" role="tablist">
           <button class="on" data-tab="sections"><span data-icon="layers"></span>Seções</button>
-          <button data-tab="media"><span data-icon="film"></span>Mídias</button>
+          <button data-tab="pages"><span data-icon="film"></span>Páginas</button>
+          <button data-tab="media"><span data-icon="image"></span>Mídias</button>
           <button data-tab="design"><span data-icon="palette"></span>Design</button>
-          <button data-tab="effects"><span data-icon="zap"></span>Efeitos</button>
           <button data-tab="biz"><span data-icon="briefcase"></span>Dados</button>
           <button data-tab="ai"><span data-icon="message"></span>Comandos</button>
         </div>
@@ -2190,6 +2214,7 @@ body.full-preview .frame.dev{margin-top:12px}
     services: { name: 'Serviços / recursos', icon: 'layers' },
     stats: { name: 'Números', icon: 'chart' },
     story: { name: 'Scroll-telling (cenas com vídeo de fundo)', icon: 'film', adv: true },
+    pages: { name: 'Páginas cinematográficas (scroll-telling)', icon: 'film', adv: true },
     manifesto: { name: 'Manifesto (texto que acende no scroll)', icon: 'edit', adv: true },
     scrub: { name: 'Vídeo controlado pelo scroll', icon: 'play', adv: true },
     selector: { name: 'Seletor interativo', icon: 'sliders', adv: true },
@@ -2236,13 +2261,13 @@ body.full-preview .frame.dev{margin-top:12px}
       name: 'Personalizado',
       tag: 'Nível Awwwards',
       desc: 'Cinematográfico como nos sites premiados: scroll-telling com vídeo de fundo, cenas que mudam enquanto você rola, vídeo controlado pelo scroll. Você envia suas imagens e vídeos.',
-      features: ['Scroll-telling com vídeo de fundo', 'Vídeo controlado pelo scroll', 'Texto que acende ao rolar', 'Prompts p/ gerar suas mídias'],
-      sections: ['hero', 'manifesto', 'story', 'services', 'scrub', '$special', 'stats', 'gallery', 'marquee', 'testimonials', '$extra1', 'faq', 'cta', 'contact'],
+      features: ['5 páginas de scroll-telling (+ quantas quiser)', 'Suas imagens viram “vídeo” ao rolar', 'Plano de fundo fixo com partículas', 'Vídeo controlado pelo scroll'],
+      sections: ['hero', 'pages', 'manifesto', 'services', 'scrub', '$special', 'stats', 'gallery', 'marquee', 'testimonials', '$extra1', 'faq', 'cta', 'contact'],
       effects: ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'preloader', 'cursor', 'magnetic', 'tilt', 'grain', 'whatsappFloat', '$styleFx'],
     },
   };
 
-  const NAV = { about: 'Sobre', manifesto: 'Manifesto', scrub: 'Processo', services: 'Serviços', story: 'Experiência', selector: 'Explorar', product: 'Destaque', gallery: 'Galeria', gallery3d: 'Galeria', catalog: 'Preços', pricing: 'Planos', process: 'Como funciona', testimonials: 'Depoimentos', team: 'Equipe', faq: 'Dúvidas', contact: 'Contato' };
+  const NAV = { about: 'Sobre', pages: 'Experiência', manifesto: 'Manifesto', scrub: 'Processo', services: 'Serviços', story: 'Experiência', selector: 'Explorar', product: 'Destaque', gallery: 'Galeria', gallery3d: 'Galeria', catalog: 'Preços', pricing: 'Planos', process: 'Como funciona', testimonials: 'Depoimentos', team: 'Equipe', faq: 'Dúvidas', contact: 'Contato' };
 
   function styleFx(style) {
     return {
@@ -2261,7 +2286,7 @@ body.full-preview .frame.dev{margin-top:12px}
   function resolveSections(level, pack, custom) {
     if (level === 'personalizado' && custom && custom.sections && custom.sections.length) {
       // ordem cinematográfica, não a ordem das caixinhas
-      const CANON = ['hero', 'manifesto', 'about', 'story', 'services', 'scrub', 'selector', 'product', 'stats', 'gallery', 'gallery3d', 'marquee', 'process', 'catalog', 'pricing', 'testimonials', 'team', 'faq', 'cta', 'contact'];
+      const CANON = ['hero', 'pages', 'manifesto', 'about', 'story', 'services', 'scrub', 'selector', 'product', 'stats', 'gallery', 'gallery3d', 'marquee', 'process', 'catalog', 'pricing', 'testimonials', 'team', 'faq', 'cta', 'contact'];
       const list = custom.sections.filter((v, i, a) => a.indexOf(v) === i);
       if (!list.includes('hero')) list.unshift('hero');
       if (!list.includes('contact')) list.push('contact');
@@ -2301,6 +2326,29 @@ body.full-preview .frame.dev{margin-top:12px}
     return fx;
   }
 
+  // conteúdo padrão de uma página do scroll-telling (usa as cenas, os serviços e a chamada do nicho)
+  function pageContent(pack, f, i) {
+    const st = pack.story || [];
+    const sv = (pack.services && pack.services.items) || [];
+    let title, text, q;
+    if (i < st.length) [title, text, q] = st[i];
+    else if (i - st.length < sv.length) {
+      const it = sv[i - st.length];
+      title = it[1];
+      text = it[2];
+      q = (pack.q || '') + ' ' + it[1];
+    } else if (i === st.length + sv.length) {
+      title = pack.cta.title;
+      text = pack.cta.text;
+      q = pack.q;
+    } else {
+      title = 'Página ' + (i + 1);
+      text = 'Escreva aqui o que esta parte do site deve contar.';
+      q = pack.q;
+    }
+    return { title: f(title), text: f(text), images: [], q: f(q || '') };
+  }
+
   // gera o conteúdo de uma seção a partir do pacote do nicho
   function buildSection(type, pack, ctx, r, opts) {
     const f = (v) => u.fill(v, ctx);
@@ -2319,6 +2367,11 @@ body.full-preview .frame.dev{margin-top:12px}
           q: pack.q || ctx.q,
           hint: 'Role para explorar',
         });
+        break;
+      }
+      case 'pages': {
+        const n = Math.max(1, Math.min(30, (opts && opts.pages) || 5));
+        Object.assign(d, { label: 'A experiência', pages: Array.from({ length: n }, (_, i) => pageContent(pack, f, i)) });
         break;
       }
       case 'manifesto':
@@ -2509,6 +2562,7 @@ body.full-preview .frame.dev{margin-top:12px}
       ['scenes', 'options', 'items'].forEach((arr) => {
         if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && 'image' in it && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
       });
+      if (Array.isArray(d.pages)) d.pages.forEach((pg, i) => pg && Array.isArray(pg.images) && !pg.images.length && add('pages.' + i + '.images.0', pg.q));
     });
     return slots;
   }
@@ -2550,7 +2604,7 @@ body.full-preview .frame.dev{margin-top:12px}
     const types = resolveSections(level, pack, input.custom);
     const sections = [buildSection('nav', pack, ctx, r)];
     sections[0].data = { brand: name, cta: pack.hero.cta1 };
-    types.forEach((t) => sections.push(buildSection(t, pack, ctx, r)));
+    types.forEach((t) => sections.push(buildSection(t, pack, ctx, r, { pages: input.pages })));
     sections.push({ id: u.uid('s'), type: 'footer', hidden: false, data: { text: input.tagline || u.fill(u.pick(r, pack.hero.titles), ctx) } });
     const hero = sections.find((s) => s.type === 'hero');
     if (hero) {
@@ -2588,6 +2642,7 @@ body.full-preview .frame.dev{margin-top:12px}
       },
       theme,
       effects: resolveEffects(level, style, input.custom),
+      backdrop: { on: false, images: [], particles: true },
       sections,
     };
     if (!input.skipImages) await fillImages(site, { pack, seed });
@@ -2632,7 +2687,7 @@ body.full-preview .frame.dev{margin-top:12px}
     return site;
   }
 
-  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages };
+  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent };
 })();
 
 </script>
@@ -2672,7 +2727,7 @@ body.full-preview .frame.dev{margin-top:12px}
 
     /* ---------- vídeos embutidos no arquivo do site ---------- */
     var mediaCache = {};
-    $$('video[data-media]').forEach(function (v) {
+    $$('[data-media]').forEach(function (v) {
       var id = v.dataset.media, s = d.getElementById('media-' + id);
       if (!s) return;
       try {
@@ -2869,6 +2924,61 @@ body.full-preview .frame.dev{margin-top:12px}
     /* ---------- laço de animação ligado ao scroll ---------- */
     var hz = $$('[data-hzoom]'), hx = $$('[data-hx]'), px = $$('[data-px]'), pxin = $$('[data-pxin]');
     var stories = $$('[data-story]').map(function (s) { return { el: s, zoom: s.hasAttribute('data-zoom'), imgs: $$('[data-scene]', s), txt: $$('[data-scene-t]', s), bars: $$('.story-prog b', s), n: $('[data-story-n]', s), p: 0 }; });
+    // linha do tempo: cada imagem ocupa um trecho; a próxima entra com fusão, zoom e desfoque
+    function xfade(layers, P) {
+      var ci = layers.length - 1;
+      for (var i = 0; i < layers.length; i++) if (P >= layers[i].start && P < layers[i].end) { ci = i; break; }
+      var cur = layers[ci], local = cur ? clamp((P - cur.start) / Math.max(0.0001, cur.end - cur.start), 0, 1) : 0;
+      var f = clamp((local - 0.55) / 0.45, 0, 1);
+      layers.forEach(function (L, i) {
+        var op = i === ci ? 1 : i === ci + 1 ? f : 0, sc = 1, bl = 0;
+        if (i === ci) sc = 1.04 + 0.12 * local;
+        else if (i === ci + 1) { sc = 1.1 - 0.06 * f; bl = (1 - f) * 7; }
+        if (L.op !== op) { L.el.style.opacity = op; L.op = op; }
+        if (!reduce && op > 0) L.el.style.transform = 'scale(' + sc.toFixed(4) + ')';
+        if (!reduce) L.el.style.filter = bl > 0.05 ? 'blur(' + bl.toFixed(1) + 'px)' : '';
+      });
+      return ci;
+    }
+    var pagesS = $$('[data-pages]').map(function (s) {
+      var layers = $$('.pg-l', s).map(function (l) {
+        var pg = +l.dataset.pg, k = +l.dataset.k, kn = +l.dataset.kn || 1;
+        return { el: l, start: pg + k / kn, end: pg + (k + 1) / kn };
+      });
+      var o = { el: s, layers: layers, txt: $$('[data-pt]', s), dots: $$('[data-pdot]', s), bar: $('[data-pg-bar]', s), n: $$('[data-pt]', s).length || 1, p: 0 };
+      o.dots.forEach(function (b, i) {
+        b.addEventListener('click', function () {
+          var total = s.offsetHeight - vh, top = s.getBoundingClientRect().top + w.scrollY;
+          w.scrollTo({ top: top + total * ((i + 0.3) / o.n), behavior: 'smooth' });
+        });
+      });
+      return o;
+    });
+    var bdEl = $('.backdrop');
+    var bdLayers = bdEl ? $$('.bd-l', bdEl).map(function (l, i) { return { el: l, start: i, end: i + 1 }; }) : [];
+    var bdP = 0;
+    // partículas de poeira/luz por cima dos fundos
+    var dusts = $$('canvas.dust').map(function (cv) {
+      var cs = getComputedStyle(B), acc = cs.getPropertyValue('--accent').trim() || '#ffffff';
+      var N = vw < 700 ? 40 : 80, pts = [];
+      for (var i = 0; i < N; i++) pts.push({ x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 2.2, s: 0.15 + Math.random() * 0.6, a: 0.2 + Math.random() * 0.6, ph: Math.random() * 6.28, c: Math.random() < 0.35 ? acc : '#ffffff' });
+      return { cv: cv, ctx: cv.getContext('2d'), pts: pts, host: cv.parentElement };
+    });
+    function drawDust(o, t, vel) {
+      var cv = o.cv, ctx = o.ctx, dpr = Math.min(w.devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
+      if (!W || !H) return;
+      if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      o.pts.forEach(function (p) {
+        p.y -= (p.s * 0.0006 + Math.abs(vel) * 0.00004) * (reduce ? 0 : 1) * 16;
+        if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
+        var x = (p.x + Math.sin(t * 0.0004 + p.ph) * 0.015) * W, y = p.y * H;
+        var tw = 0.6 + 0.4 * Math.sin(t * 0.002 + p.ph);
+        ctx.globalAlpha = p.a * tw; ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = 8 * p.r;
+        ctx.beginPath(); ctx.arc(x, y, p.r, 0, 6.283); ctx.fill();
+      });
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    }
     var scrubs = $$('[data-scrub]').map(function (s) {
       var v = $('video', s), o = { el: s, v: v, img: $('.media img', s), caps: $$('[data-cap]', s), bar: $('[data-scrub-bar]', s), num: $('[data-scrub-n]', s), p: 0, dur: 0 };
       if (v) {
@@ -2935,6 +3045,34 @@ body.full-preview .frame.dev{margin-top:12px}
         });
         s.bars.forEach(function (b, i) { b.style.transform = 'scaleY(' + clamp(p - i, 0, 1) + ')'; });
         if (s.n) s.n.textContent = ('0' + Math.min(n, Math.floor(p) + 1)).slice(-2);
+      });
+      pagesS.forEach(function (o) {
+        var r = o.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+        var total = o.el.offsetHeight - vh, raw = clamp(-r.top / Math.max(1, total), 0, 1) * o.n * 0.9999;
+        o.p = reduce ? raw : lerp(o.p, raw, 0.14);
+        var P = o.p;
+        xfade(o.layers, P);
+        var pi = Math.min(o.n - 1, Math.floor(P)), tp = P - pi;
+        o.txt.forEach(function (tx, i) {
+          var op = 0;
+          if (i === pi) {
+            op = 1;
+            if (tp < 0.18 && i > 0) op = clamp(tp / 0.18, 0, 1);
+            if (tp > 0.86 && i < o.n - 1) op = clamp(1 - (tp - 0.86) / 0.14, 0, 1);
+          }
+          tx.style.opacity = op; tx.style.transform = 'translateY(' + ((1 - op) * (tp < 0.5 ? 30 : -30)) + 'px)';
+        });
+        o.dots.forEach(function (b, i) { b.classList.toggle('on', i === pi); });
+        if (o.bar) o.bar.style.transform = 'scaleX(' + (P / o.n) + ')';
+      });
+      if (bdLayers.length) {
+        var dh = d.documentElement.scrollHeight - vh, rawB = clamp(y / Math.max(1, dh), 0, 1) * bdLayers.length * 0.9999;
+        bdP = reduce ? rawB : lerp(bdP, rawB, 0.1);
+        xfade(bdLayers, bdP);
+      }
+      dusts.forEach(function (o) {
+        var r = o.host.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < vh) drawDust(o, t, vel);
       });
       scrubs.forEach(function (o) {
         var r = o.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
@@ -3095,9 +3233,16 @@ body.full-preview .frame.dev{margin-top:12px}
     const a = c.edit ? ` data-e="${c.sid}|${path}"` : '';
     return `<${tag}${cls ? ` class="${cls}"` : ''}${a}${extra}>${fmt(val)}</${tag}>`;
   }
+  // <img> que entende imagens enviadas ("media:<id>")
+  function imgTag(c, url, alt, eager) {
+    if (!url) return '';
+    const r = c.mres ? c.mres(url) : { src: url };
+    if (!r.src && !r.attr) return '';
+    return `<img${r.src ? ` src="${esc(r.src)}"` : ''}${r.attr || ''} alt="${esc(alt || '')}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+  }
   function IMG(c, path, url, cls = '', alt = '', eager = false, extra = '') {
     const a = c.edit ? ` data-ei="${c.sid}|${path}"` : '';
-    const img = url ? `<img src="${esc(url)}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : '';
+    const img = imgTag(c, url, alt, eager);
     return `<div class="media ${cls}"${a}${extra}>${img}${c.edit ? '<span class="ei-badge">Trocar imagem</span>' : ''}</div>`;
   }
   // mídia com vídeo opcional: o vídeo cobre a imagem quando existe
@@ -3110,7 +3255,7 @@ body.full-preview .frame.dev{margin-top:12px}
   function MEDIA(c, ipath, img, vpath, vid, cls = '', alt = '', eager = false, extra = '', mode = 'loop') {
     const a = c.edit ? ` data-ei="${c.sid}|${ipath}"` : '';
     const v = VID(c, vpath, vid, mode);
-    const im = img ? `<img src="${esc(img)}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : '';
+    const im = imgTag(c, img, alt, eager);
     const ph = !img && !v ? ' anim' : '';
     const badge = c.edit ? `<span class="ei-badge">${v ? 'Trocar vídeo/imagem' : 'Enviar vídeo ou imagem'}</span>` : '';
     return `<div class="media ${cls}${ph}${v ? ' has-vid' : ''}"${a}${extra}>${im}${v}${badge}</div>`;
@@ -3133,7 +3278,7 @@ body.full-preview .frame.dev{margin-top:12px}
     const dark = u.isDark(C.bg);
     const btnR = t.button === 'pill' ? '999px' : t.button === 'soft' ? Math.max(8, t.radius) + 'px' : Math.min(t.radius, 4) + 'px';
     return `
-:root{--bg:${C.bg};--surface:${C.surface};--text:${C.text};--muted:${C.muted};--primary:${C.primary};--accent:${C.accent};--border:${C.border};--on-primary:${u.onColor(C.primary)};--on-accent:${u.onColor(C.accent)};--r:${Math.min(t.radius, 28)}px;--btn-r:${btnR};--fd:'${t.fonts.display}',Georgia,serif;--fb:'${t.fonts.body}',system-ui,-apple-system,Segoe UI,sans-serif;--fl:'${t.fonts.label || t.fonts.body}',system-ui,sans-serif;--dw:${t.displayWeight};--dcase:${t.displayCase};--dtrack:${t.displayTracking};--ltrack:${t.labelTracking};--ov:${t.overlay};--imgf:${t.imgFilter || 'none'};--glass:${dark ? 'rgba(10,12,18,.42)' : 'rgba(255,255,255,.55)'};--line:${dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)'};--ease:cubic-bezier(.2,.7,.1,1)}
+:root{--bdshade:${dark ? 'rgba(0,0,0,.6)' : 'color-mix(in srgb,' + C.bg + ' 80%,transparent)'};--bg:${C.bg};--surface:${C.surface};--text:${C.text};--muted:${C.muted};--primary:${C.primary};--accent:${C.accent};--border:${C.border};--on-primary:${u.onColor(C.primary)};--on-accent:${u.onColor(C.accent)};--r:${Math.min(t.radius, 28)}px;--btn-r:${btnR};--fd:'${t.fonts.display}',Georgia,serif;--fb:'${t.fonts.body}',system-ui,-apple-system,Segoe UI,sans-serif;--fl:'${t.fonts.label || t.fonts.body}',system-ui,sans-serif;--dw:${t.displayWeight};--dcase:${t.displayCase};--dtrack:${t.displayTracking};--ltrack:${t.labelTracking};--ov:${t.overlay};--imgf:${t.imgFilter || 'none'};--glass:${dark ? 'rgba(10,12,18,.42)' : 'rgba(255,255,255,.55)'};--line:${dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)'};--ease:cubic-bezier(.2,.7,.1,1)}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:17px;line-height:1.62;overflow-x:hidden;-webkit-font-smoothing:antialiased;transition:background-color .9s var(--ease),color .6s}
@@ -3169,6 +3314,48 @@ button,input,textarea,select{font:inherit;color:inherit}
 .media .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:var(--imgf)}
 .media.anim,.media:has(>img.fail){background-size:180% 180%,160% 160%,100% 100%;animation:aurora 14s ease-in-out infinite alternate}
 @keyframes aurora{0%{background-position:0% 0%,100% 100%,0 0}50%{background-position:60% 40%,30% 70%,0 0}100%{background-position:100% 100%,0% 0%,0 0}}
+/* PÁGINAS CINEMATOGRÁFICAS: imagens viram "vídeo" ao rolar */
+.pages{position:relative}
+.pg-pin{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff;isolation:isolate;background:#050505}
+.pg-pin.clear{background:transparent}
+.pg-layers{position:absolute;inset:0}
+.pg-l{position:absolute;inset:0;opacity:0;will-change:opacity,transform,filter;transform-origin:50% 55%}
+.pg-l:first-child{opacity:1}
+.pg-l img{width:100%;height:100%;object-fit:cover;filter:var(--imgf)}
+.pg-l.empty{background:radial-gradient(120% 90% at 18% 12%,color-mix(in srgb,var(--primary) 55%,transparent),transparent 62%),radial-gradient(90% 80% at 88% 92%,color-mix(in srgb,var(--accent) 50%,transparent),transparent 60%),#0b0b0f;background-size:180% 180%,160% 160%,100% 100%;animation:aurora 14s ease-in-out infinite alternate}
+.pg-l.empty.clear{background:transparent;animation:none}
+.pg-l img.fail{opacity:0}
+.pg-l:has(img.fail){background:radial-gradient(120% 90% at 18% 12%,color-mix(in srgb,var(--primary) 55%,transparent),transparent 62%),radial-gradient(90% 80% at 88% 92%,color-mix(in srgb,var(--accent) 50%,transparent),transparent 60%),#0b0b0f;background-size:180% 180%,160% 160%,100% 100%;animation:aurora 14s ease-in-out infinite alternate}
+.pg-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,calc(var(--ov) + .25)),rgba(0,0,0,.04) 55%,rgba(0,0,0,calc(var(--ov)*.55)));pointer-events:none}
+.dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pg-top{position:absolute;left:0;right:0;top:100px;font-family:var(--fl);font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+.pg-txt{position:absolute;inset:0;display:flex;align-items:flex-end;pointer-events:none}
+.pg-txt .wrap{position:relative;height:100%}
+.pg-t{position:absolute;left:0;bottom:clamp(70px,12vw,150px);max-width:min(780px,100%);opacity:0;transform:translateY(30px);will-change:opacity,transform;pointer-events:auto}
+.pg-t:first-child{opacity:1;transform:none}
+.pg-n{font-family:var(--fl);font-size:12px;letter-spacing:.3em;color:var(--accent)}
+.pg-t .h2{font-size:clamp(42px,7vw,112px);margin-top:12px}
+.pg-t p{margin-top:16px;font-size:clamp(17px,1.5vw,21px);color:rgba(255,255,255,.84);max-width:46ch}
+.pg-dots{position:absolute;right:clamp(14px,3vw,40px);top:50%;transform:translateY(-50%);display:grid;gap:12px;z-index:2}
+.pg-dots button{display:flex;align-items:center;justify-content:flex-end;gap:10px;background:none;border:0;color:rgba(255,255,255,.55);cursor:pointer;font-family:var(--fl);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:2px 0}
+.pg-dots i{display:block;width:20px;height:2px;background:currentColor;transition:width .4s var(--ease),background .3s}
+.pg-dots span{opacity:0;transition:opacity .3s;max-width:22ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-dots button.on{color:#fff}.pg-dots button.on i{width:42px;background:var(--accent)}
+.pg-dots button:hover span,.pg-dots button.on span{opacity:1}
+.pg-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.16)}
+.pg-bar i{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left}
+/* PLANO DE FUNDO FIXO (site inteiro) */
+.backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#050505}
+.bd-l{position:absolute;inset:-3%;opacity:0;will-change:opacity,transform}
+.bd-l:first-child{opacity:1}
+.bd-l img{width:100%;height:100%;object-fit:cover;filter:var(--imgf)}
+.backdrop::after{content:"";position:absolute;inset:0;background:var(--bdshade);pointer-events:none}
+html:has(body.has-bd){background:var(--bg)}
+body.has-bd{background:transparent!important}
+.has-bd .card,.has-bd .test,.has-bd .plan:not(.hi),.has-bd .form,.has-bd .cat-item,.has-bd .faq details{background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.has-bd .faq details{padding:0 16px;border-radius:var(--r);margin-bottom:8px}
+.has-bd .hero::before{background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,0) 40%,rgba(0,0,0,.35))}
+@media (max-width:600px){.pg-dots span{display:none}.pg-dots{right:10px}}
 /* MANIFESTO: palavras acendem ao rolar */
 .manifesto{position:relative}
 .mf-pin{position:sticky;top:0;min-height:100svh;display:flex;align-items:center}
@@ -3605,7 +3792,7 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
 </div></section>`;
     }
     // cinematográfico (padrão)
-    return `<section class="hero" id="top" data-sid="${s.id}"><div class="hero-bg">${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true, c.fx.heroZoom ? ' data-hzoom' : '')}</div>${fib}
+    return `<section class="hero" id="top" data-sid="${s.id}">${c.bd && !d.video ? '' : `<div class="hero-bg">${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true, c.fx.heroZoom ? ' data-hzoom' : '')}</div>`}${fib}
 <div class="wrap hero-c"><div class="label" data-r>${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'title', d.title, 'h1', 'h1', split(c))}${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r style="--d:2"')}${heroCtas(s, site, c, true)}
 <div class="hero-meta" data-r="fade" style="--d:6"><span>${esc(site.meta.city || site.meta.nicheLabel)}</span><span class="scroll-hint">${T(c, 'hint', d.hint || 'Role para explorar')}<i></i></span></div></div></section>`;
   };
@@ -3623,6 +3810,22 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
 <div data-r="scale">${IMG(c, 'image', d.image, 'about-img', d.title, false, c.fx.parallax ? ' data-pxin=".12"' : '')}</div>
 <div><div class="label" data-r>${T(c, 'label', d.label || 'Sobre')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', 'lead', ' data-r style="--d:2"')}<ul class="hl">${hl}</ul></div>
 </div></section>`;
+  };
+
+  R.pages = (s, site, c) => {
+    const d = s.data;
+    const pages = d.pages || [];
+    const n = pages.length || 1;
+    let layers = '';
+    pages.forEach((pg, i) => {
+      const imgs = (pg.images || []).filter(Boolean);
+      if (!imgs.length) layers += `<div class="pg-l empty${c.bd ? ' clear' : ''}" data-pg="${i}" data-k="0" data-kn="1"></div>`;
+      else imgs.forEach((im, k) => (layers += `<div class="pg-l" data-pg="${i}" data-k="${k}" data-kn="${imgs.length}">${imgTag(c, im, pg.title, i === 0 && k === 0)}</div>`));
+    });
+    const txt = pages.map((pg, i) => `<div class="pg-t" data-pt="${i}"><span class="pg-n">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</span>${T(c, `pages.${i}.title`, pg.title, 'h2', 'h2')}${T(c, `pages.${i}.text`, pg.text, 'p')}</div>`).join('');
+    const dots = pages.map((pg, i) => `<button type="button" data-pdot="${i}" aria-label="Ir para a página ${i + 1}"><span>${esc(pg.title)}</span><i></i></button>`).join('');
+    const parts = site.backdrop && site.backdrop.particles !== false ? '<canvas class="dust" aria-hidden="true"></canvas>' : '';
+    return `<section class="pages" id="${c.id}" data-sid="${s.id}" data-pages style="height:${(n + 0.4) * 100}svh"><div class="pg-pin${c.bd ? ' clear' : ''}"><div class="pg-layers">${layers}</div><div class="pg-shade"></div>${parts}<div class="pg-top wrap"><span>${T(c, 'label', d.label || 'A experiência')}</span></div><div class="pg-txt"><div class="wrap">${txt}</div></div><nav class="pg-dots">${dots}</nav><div class="pg-bar"><i data-pg-bar></i></div></div></section>`;
   };
 
   R.manifesto = (s, site, c) => {
@@ -3820,7 +4023,10 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
       }
       return { src: '' };
     };
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres };
+    const bdImgs = site.backdrop && site.backdrop.on ? (site.backdrop.images || []).filter(Boolean) : [];
+    const bd = bdImgs.length > 0;
+    if (bd) fx.colorShift = false;
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd };
 
     const tones = (site.theme.colors.shift || [site.theme.colors.primary, site.theme.colors.accent]).slice();
     let toneI = 0;
@@ -3849,6 +4055,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
     const extras = [
       fx.preloader ? `<div class="pre" aria-hidden="true"><span class="brand">${esc(m.name)}</span><div><div class="pre-n" data-pre-n>0</div><div class="pre-bar"><i data-pre-bar></i></div></div></div>` : '',
+      bd ? `<div class="backdrop" aria-hidden="true">${bdImgs.map((im, i) => `<div class="bd-l" data-bd="${i}">${imgTag(base, im, '', i === 0)}</div>`).join('')}${site.backdrop.particles !== false ? '<canvas class="dust"></canvas>' : ''}</div>` : '',
       fx.grain ? '<div class="grain" aria-hidden="true"></div>' : '',
       fx.cursor ? '<div class="cur" aria-hidden="true"></div><div class="cur-r" aria-hidden="true"></div>' : '',
       fx.whatsappFloat && m.whatsapp ? `<a class="wa" href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">${I('whatsapp')}</a>` : '',
@@ -3873,7 +4080,7 @@ ${heroS.image && !/^data:/.test(heroS.image) ? `<meta property="og:image" conten
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}<\/script>
 <style>${css(site)}${edit ? EDIT_CSS : ''}</style>
 </head>
-<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}">
+<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}">
 ${extras}
 ${body}
 ${Array.from(usedMedia).map((id) => `<script type="text/plain" id="media-${id}" data-type="${esc(opts.exportMedia[id].type)}">${opts.exportMedia[id].b64}<\/script>`).join('\n')}
@@ -3958,9 +4165,10 @@ ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
     ['estatisticas', 'stats'], ['numeros', 'stats'],
     ['escolha seu andar', 'selector'], ['seletor', 'selector'], ['interativo', 'selector'],
     ['produto', 'product'], ['aneis', 'product'], ['hud', 'product'],
+    ['paginas cinematograficas', 'pages'], ['paginas', 'pages'],
     ['video controlado pelo scroll', 'scrub'], ['video controlado', 'scrub'], ['video no scroll', 'scrub'], ['scrub', 'scrub'],
     ['manifesto', 'manifesto'], ['texto que acende', 'manifesto'],
-    ['scroll telling', 'story'], ['scrollytelling', 'story'], ['storytelling', 'story'], ['historia', 'story'], ['scroll cinematografico', 'story'], ['cenas', 'story'], ['experiencia', 'story'],
+    ['scroll telling', 'pages'], ['scrollytelling', 'pages'], ['storytelling', 'pages'], ['historia', 'story'], ['scroll cinematografico', 'story'], ['cenas', 'story'], ['experiencia', 'story'],
     ['texto gigante', 'marquee'], ['letreiro', 'marquee'], ['faixa', 'marquee'], ['marquee', 'marquee'],
     ['chamada final', 'cta'], ['chamada', 'cta'], ['cta', 'cta'],
     ['servicos', 'services'], ['servico', 'services'], ['recursos', 'services'], ['beneficios', 'services'],
@@ -4142,6 +4350,14 @@ ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
     if (/\b(capa|topo|hero|banner)\b/.test(t) && !/\b(foto|imagem|titulo|texto|botao)\b/.test(t)) {
       const hv = findWord(t, HERO_WORDS);
       if (hv) return { a: 'heroVariant', v: hv, desc: 'Layout da capa → ' + { split: 'dividida', centered: 'central', cinematic: 'cinematográfica', product: 'produto' }[hv] };
+    }
+
+    // mais páginas no scroll-telling
+    const pgM = t.match(/^(?:adicione|adiciona|acrescente|coloque|coloca|crie|cria|quero|mais|bota|ponha|poe|inclua)\b.*?(\d+|uma|duas|tres|quatro|cinco|mais)?\s*paginas?\b/);
+    if (pgM && !/\bsecao\b/.test(t)) {
+      const W = { uma: 1, duas: 2, tres: 3, quatro: 4, cinco: 5, mais: 1 };
+      const n = Math.max(1, Math.min(20, +pgM[1] || W[pgM[1]] || 1));
+      return { a: 'addPage', n, desc: `Adicionar ${n} página${n > 1 ? 's' : ''} ao scroll-telling` };
     }
 
     // variações
@@ -4386,6 +4602,21 @@ ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
           list.splice(Math.min(to, list.length - 1), 0, m);
           break;
         }
+        case 'addPage': {
+          let sec = firstOf('pages');
+          if (!sec) {
+            sec = F.gen.newSection(site, 'pages');
+            sec.data.pages = sec.data.pages.slice(0, 0);
+            const hi = L().findIndex((x) => x.type === 'hero');
+            L().splice(hi + 1, 0, sec);
+          }
+          const det = F.niches.detect(site.meta.niche);
+          const pack = F.niches.packFor(det);
+          const ctx = { name: site.meta.name, niche: site.meta.nicheLabel.toLowerCase(), Niche: site.meta.nicheLabel, city: site.meta.city, em_city: site.meta.city ? ' em ' + site.meta.city : '', q: site.meta.q };
+          for (let k = 0; k < ac.n; k++) sec.data.pages.push(F.gen.pageContent(pack, (v) => u.fill(v, ctx), sec.data.pages.length));
+          site._needImages = true;
+          break;
+        }
         case 'level':
         case 'vary':
         case 'undo':
@@ -4483,6 +4714,9 @@ ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
     fxOn.forEach((f) => actions.push({ a: 'fx', key: f, on: true, desc: `Efeito “${F.gen.EFFECTS[f].name}”` }));
     fxOff.forEach((f) => actions.push({ a: 'fx', key: f, on: false, desc: f === '*' ? 'Sem efeitos' : `Sem “${F.gen.EFFECTS[f].name}”` }));
 
+    const pgN = t.match(/\b(\d{1,2})\s*(?:paginas|secoes|telas)\b/);
+    if (pgN) input.pages = Math.max(1, Math.min(30, +pgN[1]));
+
     // nicho
     let niche = '';
     const restClean = rest.replace(/\s+/g, ' ');
@@ -4528,6 +4762,7 @@ ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
     'deixe o site claro',
     'estilo luxo',
     'adicione uma seção de planos',
+    'adicione 3 páginas',
     'remova os depoimentos',
     'mova a galeria para o topo',
     'título: Bem-vindo à nossa casa',
@@ -4660,6 +4895,7 @@ ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
       faq: obj({ label: str, title: str, items: arr(obj({ q: str, a: str })) }),
       cta: obj({ title: str, text: str, button: str, imageQuery: str }),
       manifesto: obj({ label: str, text: str }),
+      pages: obj({ label: str, pages: arr(obj({ title: str, text: str, imageQuery: str })) }),
       scrub: obj({ label: str, imageQuery: str, captions: arr(obj({ title: str, text: str })) }),
       contact: obj({ label: str, title: str, text: str, hours: str }),
     };
@@ -4846,6 +5082,11 @@ Style ids: ${'${STYLES}'}`;
     // mantém campos que a IA não controla
     ['nav', 'hint', 'numeric', 'video'].forEach((k) => old[k] != null && nd[k] == null && (nd[k] = old[k]));
     if (sec.type === 'testimonials' || sec.type === 'team') (nd.items || []).forEach((it, i) => (it.image = (old.items && old.items[i] && old.items[i].image) || ''));
+    if (sec.type === 'pages')
+      (nd.pages || []).forEach((pg, i) => {
+        delete pg.image;
+        pg.images = (old.pages && old.pages[i] && old.pages[i].images) || [];
+      });
     sec.data = nd;
   }
 
@@ -4858,7 +5099,7 @@ Style ids: ${'${STYLES}'}`;
         if (v && typeof v === 'object') {
           const o = {};
           for (const k in v) {
-            if (k === 'image' || k === 'video' || k === 'nav' || k === 'hint' || k === 'numeric') continue;
+            if (k === 'image' || k === 'images' || k === 'video' || k === 'nav' || k === 'hint' || k === 'numeric') continue;
             if (k === 'q') o.imageQuery = v[k];
             else o[k] = strip(v[k]);
           }
@@ -4886,7 +5127,7 @@ Style ids: ${'${STYLES}'}`;
       `Preferred visual style: ${input.style && input.style !== 'auto' ? input.style : 'choose the best one'}`,
       `Site language: ${lang}`,
       `Sections to write (keep this exact set): ${types.join(', ')}`,
-      `Counts: manifesto 1 paragraph of 35–55 words, scrub 3 captions, services 6 items, stats 4, story 3 scenes, selector 3–4 options, product 4 features, marquee 4 words, gallery 6 items, gallery3d 8 items, catalog 4–6 items, pricing 3 plans (one highlight), process 4 steps, testimonials 3, team 4, faq 4–5.`,
+      `Counts: pages = keep the same number of pages (each page: a 2–5 word title and one sentence), manifesto 1 paragraph of 35–55 words, scrub 3 captions, services 6 items, stats 4, story 3 scenes, selector 3–4 options, product 4 features, marquee 4 words, gallery 6 items, gallery3d 8 items, catalog 4–6 items, pricing 3 plans (one highlight), process 4 steps, testimonials 3, team 4, faq 4–5.`,
     ]
       .filter(Boolean)
       .join('\n');
@@ -5099,6 +5340,7 @@ Style ids: ${'${STYLES}'}`;
         else if (v && typeof v === 'object') Object.values(v).forEach(walk);
       };
       walk(site.sections);
+      walk(site.backdrop || {});
       return Array.from(out);
     },
     // garante links blob: para a pré-visualização
@@ -5314,7 +5556,9 @@ Style ids: ${'${STYLES}'}`;
     else if (m.type === 'select') {
       if (!E.edit) return;
       E.openSid = m.sid;
-      if (E.tab !== 'sections') setTab('sections');
+      const selS = sec(m.sid);
+      if (selS && selS.type === 'pages' && !m.quiet) setTab('pages');
+      else if (E.tab !== 'sections') setTab('sections');
       else renderPanel();
       post({ type: 'highlight', sid: m.sid });
       const el = $(`#panel-body .sec-i[data-sid="${m.sid}"]`);
@@ -5360,7 +5604,7 @@ Style ids: ${'${STYLES}'}`;
     const b = $('#panel-body');
     if (!b || !E.site) return;
     const st = b.scrollTop;
-    b.innerHTML = { sections: panelSections, media: panelMedia, design: panelDesign, effects: panelEffects, biz: panelBiz, ai: panelAI }[E.tab]();
+    b.innerHTML = { sections: panelSections, pages: panelPages, media: panelMedia, design: () => panelDesign() + '<div class="sep"></div><div class="ph">Efeitos</div>' + panelEffects(), effects: panelEffects, biz: panelBiz, ai: panelAI }[E.tab]();
     b.scrollTop = st;
     if (E.tab === 'ai') bindAI();
   }
@@ -5400,7 +5644,7 @@ Style ids: ${'${STYLES}'}`;
         const fixed = ['nav', 'footer'].includes(s.type);
         const vs = VARIANTS[s.type === 'gallery3d' ? 'x' : s.type];
         const variant = vs ? `<div class="fld">Layout<div class="seg">${vs.map(([v, n]) => `<button type="button" data-act="variant" data-v="${v}" class="${(s.variant || vs[0][0]) === v ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '';
-        const fields = open ? `<div class="sec-f" data-sid="${s.id}">${variant}${Object.keys(s.data).map((k) => fieldHTML(k, s.data[k], k, s.data)).join('')}${fixed ? '' : `<div class="row2"><button type="button" class="btn-s" data-act="dup">${I('copy')}Duplicar</button><button type="button" class="btn-s danger" data-act="del">${I('trash')}Excluir</button></div>`}</div>` : '';
+        const fields = open ? `<div class="sec-f" data-sid="${s.id}">${variant}${s.type === 'pages' ? `<p class="hint">As páginas, os textos e as imagens desta seção ficam na aba Páginas.</p><button type="button" class="btn-s primary" data-tabgo="pages">${I('film')}Abrir aba Páginas</button>` : Object.keys(s.data).map((k) => fieldHTML(k, s.data[k], k, s.data)).join('')}${fixed ? '' : `<div class="row2"><button type="button" class="btn-s" data-act="dup">${I('copy')}Duplicar</button><button type="button" class="btn-s danger" data-act="del">${I('trash')}Excluir</button></div>`}</div>` : '';
         return `<div class="sec-i${open ? ' open' : ''}${s.hidden ? ' off' : ''}" data-sid="${s.id}"${fixed ? '' : ' draggable="true"'}><div class="sec-row"><span class="grip">${fixed ? '' : I('grip')}</span><button type="button" class="nm" data-act="open">${I(secIcon(s))}<span>${esc(secName(s))}</span></button>${fixed ? '' : `<button type="button" class="ib" data-act="up" title="Subir">${I('chevron-up')}</button><button type="button" class="ib" data-act="down" title="Descer">${I('chevron-down')}</button>`}<button type="button" class="ib" data-act="hide" title="${s.hidden ? 'Mostrar' : 'Ocultar'}">${I(s.hidden ? 'eye-off' : 'eye')}</button></div>${fields}</div>`;
       })
       .join('');
@@ -5408,6 +5652,132 @@ Style ids: ${'${STYLES}'}`;
       .map(([k, v]) => `<button type="button" data-add="${k}">${I(v.icon)}${esc(v.name)}${v.adv ? '<em>PRO</em>' : ''}</button>`)
       .join('');
     return `<p class="hint">Clique numa seção para editar os campos, arraste para reordenar, ou clique direto no site para escrever.</p><div class="secs">${items}</div><div class="ph">Adicionar seção</div><div class="lib">${lib}</div>`;
+  }
+
+  // ---------------- aba Páginas: plano de fundo fixo + páginas do scroll-telling ----------------
+  const pagesSec = () => E.site.sections.find((s) => s.type === 'pages');
+  const thumbSrc = (v) => (F.media.isRef(v) ? F.media.url(F.media.idOf(v)) : v);
+  const isMine = (v) => F.media.isRef(v) || /^data:/.test(v || '');
+  function listOf(key) {
+    if (key === 'bd') {
+      E.site.backdrop = E.site.backdrop || { on: false, images: [], particles: true };
+      E.site.backdrop.images = E.site.backdrop.images || [];
+      return E.site.backdrop.images;
+    }
+    const ps = pagesSec();
+    const pg = ps && ps.data.pages[+key];
+    if (!pg) return null;
+    pg.images = pg.images || [];
+    return pg.images;
+  }
+  function strip(list, key) {
+    const ps = pagesSec();
+    const dest = `<option value="">Mover para…</option>${key !== 'bd' ? '<option value="bd">Plano de fundo fixo</option>' : ''}${ps ? ps.data.pages.map((p, i) => (String(i) === String(key) ? '' : `<option value="${i}">Página ${i + 1}</option>`)).join('') : ''}`;
+    if (!list.length) return `<div class="strip empty">Nenhuma imagem ainda</div>`;
+    return `<div class="strip">${list
+      .map(
+        (v, j) => `<div class="thumb" style="background-image:url('${esc(thumbSrc(v))}')"><span class="tn">${j + 1}${isMine(v) ? '' : ' · banco'}</span><div class="th-acts"><button type="button" data-th="left" data-list="${key}" data-ix="${j}" title="Antes">${I('chevron-left')}</button><button type="button" data-th="right" data-list="${key}" data-ix="${j}" title="Depois">${I('chevron-right')}</button><button type="button" data-th="del" data-list="${key}" data-ix="${j}" title="Tirar">${I('x')}</button></div><select data-mv data-list="${key}" data-ix="${j}" aria-label="Mover imagem">${dest}</select></div>`
+      )
+      .join('')}</div>`;
+  }
+  function pagePrompts(pg) {
+    const tone = F.gen.TONE[E.site.theme.style] || F.gen.TONE.cinematico;
+    const subj = pg.q || E.site.meta.q || E.site.meta.nicheLabel;
+    return {
+      one: `Cinematic photograph: ${subj}. ${tone}. Shallow depth of field, ultra detailed, 16:9, no text, no logos.`,
+      seq: `Create 3 images of the SAME scene, same camera angle and framing, showing a progression from beginning to end (image 1: start, image 2: middle, image 3: final result): ${subj}. ${tone}. Photorealistic, 16:9, no text, no logos.`,
+    };
+  }
+  function panelPages() {
+    const bd = E.site.backdrop || { on: false, images: [], particles: true };
+    const ps = pagesSec();
+    let html = `<div class="ph">Plano de fundo fixo · site inteiro</div>
+<p class="hint">Fica atrás de todas as seções, do começo ao fim, enquanto a pessoa rola. Com várias imagens, o Forja faz a passagem de uma para outra ao longo do site.</p>
+<label class="tog"><input type="checkbox" data-bdopt="on"${bd.on ? ' checked' : ''}><span></span>Usar plano de fundo fixo</label>
+<label class="tog"><input type="checkbox" data-bdopt="particles"${bd.particles !== false ? ' checked' : ''}><span></span>Partículas de luz por cima</label>
+${strip(bd.images || [], 'bd')}
+<label class="btn-s btn-wide">${I('upload')}Enviar imagens para o plano de fundo<input type="file" accept="image/*" multiple data-up="bd" hidden></label>
+<div class="sep"></div>
+<div class="ph">Páginas do scroll-telling</div>`;
+    if (!ps) return html + `<p class="hint">Este site ainda não tem páginas de scroll-telling.</p><button type="button" class="btn-gen btn-wide" data-addpages style="justify-content:center">${I('plus')}Criar 5 páginas</button>`;
+    html += `<p class="hint">Cada página ocupa a tela inteira. Envie as imagens direto na página que você quer. <b>2 ou mais imagens na mesma página viram um “vídeo”</b> enquanto a pessoa rola (ex.: terreno → obra → casa pronta).</p>`;
+    html += ps.data.pages
+      .map((pg, i) => {
+        const pr = pagePrompts(pg);
+        return `<div class="pgc" data-pi="${i}"><div class="pgc-h"><b>Página ${i + 1}</b><span class="acts"><button type="button" class="ib" data-pgact="up" data-pi="${i}" title="Subir">${I('chevron-up')}</button><button type="button" class="ib" data-pgact="down" data-pi="${i}" title="Descer">${I('chevron-down')}</button><button type="button" class="ib" data-pgact="del" data-pi="${i}" title="Excluir página">${I('trash')}</button></span></div>
+<label class="fld">Título<input data-pf="title" data-pi="${i}" value="${esc(pg.title)}"></label>
+<label class="fld">Texto<textarea data-pf="text" data-pi="${i}" rows="2">${esc(pg.text)}</textarea></label>
+${strip(pg.images || [], i)}
+<label class="btn-s primary btn-wide">${I('upload')}Enviar imagens para a página ${i + 1}<input type="file" accept="image/*" multiple data-up="${i}" hidden></label>
+<details class="pgc-pr"><summary>Prompts para gerar as imagens na sua IA</summary><div class="mp"><span>1 imagem</span><p>${esc(pr.one)}</p><button type="button" class="btn-s" data-cpp="one" data-pi="${i}">${I('copy')}Copiar</button></div><div class="mp"><span>Sequência de 3 imagens (vira “vídeo”)</span><p>${esc(pr.seq)}</p><button type="button" class="btn-s" data-cpp="seq" data-pi="${i}">${I('copy')}Copiar</button></div></details></div>`;
+      })
+      .join('');
+    html += `<button type="button" class="btn-gen btn-wide" data-addpage style="justify-content:center">${I('plus')}Adicionar página ${ps.data.pages.length + 1}</button>`;
+    return html;
+  }
+  function fileToBlob(file, max = 1920) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const sc = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * sc);
+        cv.height = Math.round(img.height * sc);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        cv.toBlob((b) => (b ? res(b) : rej(new Error('não consegui converter'))), 'image/jpeg', 0.86);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        rej(new Error('arquivo de imagem inválido'));
+      };
+      img.src = url;
+    });
+  }
+  async function uploadTo(key, files) {
+    const list = Array.from(files || []).filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|avif|heic)$/i.test(f.name));
+    if (!list.length) return u.toast('Escolha arquivos de imagem.', 'warn');
+    u.toast(`Guardando ${list.length} imagem${list.length > 1 ? 'ns' : ''}…`, 'ok', 1500);
+    const refs = [];
+    for (const f of list) {
+      try {
+        refs.push('media:' + (await F.media.put(await fileToBlob(f))));
+      } catch (e) {
+        u.toast('Não consegui usar “' + f.name + '”: ' + e.message, 'err', 4000);
+      }
+    }
+    if (!refs.length) return;
+    change(() => {
+      const L = listOf(key);
+      if (!L) return;
+      // a primeira vez que você envia, as fotos do banco saem e ficam só as suas
+      if (!L.some(isMine)) L.splice(0, L.length);
+      L.push(...refs);
+      if (key === 'bd') E.site.backdrop.on = true;
+    }, '', true);
+    u.toast(key === 'bd' ? 'Plano de fundo atualizado ✓' : `Imagens na página ${+key + 1} ✓`);
+  }
+  function addPages(n) {
+    let ps = pagesSec();
+    const det = F.niches.detect(E.site.meta.niche);
+    const pack = F.niches.packFor(det);
+    const m = E.site.meta;
+    const ctx = { name: m.name, niche: m.nicheLabel.toLowerCase(), Niche: m.nicheLabel, city: m.city, em_city: m.city ? ' em ' + m.city : '', q: m.q };
+    change(() => {
+      if (!ps) {
+        ps = F.gen.newSection(E.site, 'pages');
+        const hi = E.site.sections.findIndex((x) => x.type === 'hero');
+        E.site.sections.splice(hi + 1, 0, ps);
+        return;
+      }
+      for (let k = 0; k < n; k++) ps.data.pages.push(F.gen.pageContent(pack, (v) => u.fill(v, ctx), ps.data.pages.length));
+    }, '', true);
+    F.gen.fillImages(E.site, { seed: Date.now() }).then(() => {
+      previewSoon();
+      renderPanel();
+      save();
+    });
   }
 
   function panelMedia() {
@@ -5426,7 +5796,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     const auto = web
       ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, crie uma chave grátis em pexels.com/api e cole em Configurações → Imagens → Chave Pexels.</p>`}`
       : `<p class="hint warn">${I('lock')}Dentro do link do Claude, fotos e vídeos de outros sites são bloqueados por segurança. Aqui aparecem as mídias que você enviar. Para buscar vídeos reais e criar imagens por IA automaticamente, use o app baixado (botão “Baixar app”).</p>`;
-    return `<p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
+    return `<p class="hint"><b>Imagens das páginas e do plano de fundo fixo:</b> ficam na aba Páginas.</p><p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
   }
 
   function panelDesign() {
@@ -5593,6 +5963,14 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     const b = $('#panel-body');
     b.addEventListener('input', (e) => {
       const el = e.target;
+      if (el.dataset.pf) {
+        const ps = pagesSec();
+        const pg = ps && ps.data.pages[+el.dataset.pi];
+        if (!pg) return;
+        snap('pf:' + el.dataset.pi + el.dataset.pf);
+        pg[el.dataset.pf] = el.value;
+        return after(false);
+      }
       const f = el.closest('.sec-f');
       if (f && el.dataset.path) {
         const s = sec(f.dataset.sid);
@@ -5636,6 +6014,35 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     });
     b.addEventListener('change', (e) => {
       const el = e.target;
+      if (el.dataset.up != null && el.files) {
+        const files = el.files;
+        uploadTo(el.dataset.up, files).finally(() => (el.value = ''));
+        return;
+      }
+      if (el.hasAttribute('data-mv') && el.value !== '') {
+        const from = listOf(el.dataset.list);
+        const to = listOf(el.value);
+        const j = +el.dataset.ix;
+        if (!from || !to) return;
+        const dest = el.value;
+        change(() => {
+          const [v] = from.splice(j, 1);
+          if (!to.some(isMine)) to.splice(0, to.length);
+          to.push(v);
+          if (dest === 'bd') E.site.backdrop.on = true;
+          if (el.dataset.list === 'bd' && !from.length) E.site.backdrop.on = false;
+        }, '', true);
+        u.toast(dest === 'bd' ? 'Imagem movida para o plano de fundo ✓' : `Imagem movida para a página ${+dest + 1} ✓`);
+        return;
+      }
+      if (el.dataset.bdopt) {
+        change(() => {
+          E.site.backdrop = E.site.backdrop || { on: false, images: [], particles: true };
+          E.site.backdrop[el.dataset.bdopt] = el.checked;
+        }, '', true);
+        if (el.dataset.bdopt === 'on' && el.checked && !(E.site.backdrop.images || []).length) u.toast('Agora envie uma ou mais imagens para o plano de fundo.', 'ok', 3500);
+        return;
+      }
       if (el.dataset.fx) change(() => (E.site.effects[el.dataset.fx] = el.checked));
       if (el.dataset.font) change(() => (E.site.theme.fonts[el.dataset.font] = el.value));
       if (el.hasAttribute('data-filter')) change(() => (E.site.theme.imgFilter = el.value));
@@ -5648,6 +6055,40 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const sid = item && item.dataset.sid;
       const act = t.dataset.act;
       if (t.dataset.open === 'settings') return F.app.openSettings();
+      if (t.dataset.tabgo) return setTab(t.dataset.tabgo);
+      if (t.hasAttribute('data-addpage')) return addPages(1);
+      if (t.hasAttribute('data-addpages')) return addPages(5);
+      if (t.dataset.cpp) {
+        const ps = pagesSec();
+        const pg = ps && ps.data.pages[+t.dataset.pi];
+        if (pg) copyText(pagePrompts(pg)[t.dataset.cpp]);
+        return;
+      }
+      if (t.dataset.pgact) {
+        const ps = pagesSec();
+        const i = +t.dataset.pi;
+        if (!ps) return;
+        const P = ps.data.pages;
+        if (t.dataset.pgact === 'del') {
+          if (P.length <= 1) return u.toast('A seção precisa de pelo menos 1 página.', 'warn');
+          return u.ask(`Excluir a página ${i + 1}?`, 'Excluir', true).then((ok) => ok && change(() => P.splice(i, 1), '', true));
+        }
+        return change(() => {
+          if (t.dataset.pgact === 'up' && i > 0) [P[i - 1], P[i]] = [P[i], P[i - 1]];
+          if (t.dataset.pgact === 'down' && i < P.length - 1) [P[i + 1], P[i]] = [P[i], P[i + 1]];
+        }, '', true);
+      }
+      if (t.dataset.th) {
+        const L = listOf(t.dataset.list);
+        const j = +t.dataset.ix;
+        if (!L) return;
+        return change(() => {
+          if (t.dataset.th === 'del') L.splice(j, 1);
+          if (t.dataset.th === 'left' && j > 0) [L[j - 1], L[j]] = [L[j], L[j - 1]];
+          if (t.dataset.th === 'right' && j < L.length - 1) [L[j + 1], L[j]] = [L[j], L[j + 1]];
+          if (t.dataset.list === 'bd' && !L.length) E.site.backdrop.on = false;
+        }, '', true);
+      }
       if (t.hasAttribute('data-autovid')) {
         if (!F.images.hasVideoSource()) {
           u.toast('Para buscar vídeos reais, cole uma chave grátis do Pexels em Configurações → Imagens.', 'warn', 5000);
@@ -6205,6 +6646,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     ['niche', 'name', 'tagline', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address', 'description', 'lang'].forEach((k) => (input[k] = (fd.get(k) || '').toString().trim()));
     input.level = state.level;
     input.style = state.style;
+    if (state.level === 'personalizado') input.pages = Math.max(1, Math.min(30, +fd.get('pages') || 5));
     if (state.level === 'personalizado') {
       input.custom = {
         sections: fd.getAll('cs'),
@@ -6279,7 +6721,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       ov(false);
       go('studio');
       E.open(site);
-      if (site.meta.level === 'personalizado') u.toast('Site cinematográfico criado! Para colocar seus vídeos: Editar site → Mídias (lá estão os prompts para a sua IA).', 'ok', 7000);
+      if (site.meta.level === 'personalizado') u.toast('Site cinematográfico criado! Para colocar suas imagens em cada página e no plano de fundo: Editar site → Páginas.', 'ok', 7000);
       else u.toast('Site criado! Clique em “Editar site” para ajustar qualquer coisa.', 'ok', 4000);
     } catch (err) {
       console.error(err);

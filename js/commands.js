@@ -48,9 +48,10 @@
     ['estatisticas', 'stats'], ['numeros', 'stats'],
     ['escolha seu andar', 'selector'], ['seletor', 'selector'], ['interativo', 'selector'],
     ['produto', 'product'], ['aneis', 'product'], ['hud', 'product'],
+    ['paginas cinematograficas', 'pages'], ['paginas', 'pages'],
     ['video controlado pelo scroll', 'scrub'], ['video controlado', 'scrub'], ['video no scroll', 'scrub'], ['scrub', 'scrub'],
     ['manifesto', 'manifesto'], ['texto que acende', 'manifesto'],
-    ['scroll telling', 'story'], ['scrollytelling', 'story'], ['storytelling', 'story'], ['historia', 'story'], ['scroll cinematografico', 'story'], ['cenas', 'story'], ['experiencia', 'story'],
+    ['scroll telling', 'pages'], ['scrollytelling', 'pages'], ['storytelling', 'pages'], ['historia', 'story'], ['scroll cinematografico', 'story'], ['cenas', 'story'], ['experiencia', 'story'],
     ['texto gigante', 'marquee'], ['letreiro', 'marquee'], ['faixa', 'marquee'], ['marquee', 'marquee'],
     ['chamada final', 'cta'], ['chamada', 'cta'], ['cta', 'cta'],
     ['servicos', 'services'], ['servico', 'services'], ['recursos', 'services'], ['beneficios', 'services'],
@@ -232,6 +233,14 @@
     if (/\b(capa|topo|hero|banner)\b/.test(t) && !/\b(foto|imagem|titulo|texto|botao)\b/.test(t)) {
       const hv = findWord(t, HERO_WORDS);
       if (hv) return { a: 'heroVariant', v: hv, desc: 'Layout da capa → ' + { split: 'dividida', centered: 'central', cinematic: 'cinematográfica', product: 'produto' }[hv] };
+    }
+
+    // mais páginas no scroll-telling
+    const pgM = t.match(/^(?:adicione|adiciona|acrescente|coloque|coloca|crie|cria|quero|mais|bota|ponha|poe|inclua)\b.*?(\d+|uma|duas|tres|quatro|cinco|mais)?\s*paginas?\b/);
+    if (pgM && !/\bsecao\b/.test(t)) {
+      const W = { uma: 1, duas: 2, tres: 3, quatro: 4, cinco: 5, mais: 1 };
+      const n = Math.max(1, Math.min(20, +pgM[1] || W[pgM[1]] || 1));
+      return { a: 'addPage', n, desc: `Adicionar ${n} página${n > 1 ? 's' : ''} ao scroll-telling` };
     }
 
     // variações
@@ -476,6 +485,21 @@
           list.splice(Math.min(to, list.length - 1), 0, m);
           break;
         }
+        case 'addPage': {
+          let sec = firstOf('pages');
+          if (!sec) {
+            sec = F.gen.newSection(site, 'pages');
+            sec.data.pages = sec.data.pages.slice(0, 0);
+            const hi = L().findIndex((x) => x.type === 'hero');
+            L().splice(hi + 1, 0, sec);
+          }
+          const det = F.niches.detect(site.meta.niche);
+          const pack = F.niches.packFor(det);
+          const ctx = { name: site.meta.name, niche: site.meta.nicheLabel.toLowerCase(), Niche: site.meta.nicheLabel, city: site.meta.city, em_city: site.meta.city ? ' em ' + site.meta.city : '', q: site.meta.q };
+          for (let k = 0; k < ac.n; k++) sec.data.pages.push(F.gen.pageContent(pack, (v) => u.fill(v, ctx), sec.data.pages.length));
+          site._needImages = true;
+          break;
+        }
         case 'level':
         case 'vary':
         case 'undo':
@@ -573,6 +597,9 @@
     fxOn.forEach((f) => actions.push({ a: 'fx', key: f, on: true, desc: `Efeito “${F.gen.EFFECTS[f].name}”` }));
     fxOff.forEach((f) => actions.push({ a: 'fx', key: f, on: false, desc: f === '*' ? 'Sem efeitos' : `Sem “${F.gen.EFFECTS[f].name}”` }));
 
+    const pgN = t.match(/\b(\d{1,2})\s*(?:paginas|secoes|telas)\b/);
+    if (pgN) input.pages = Math.max(1, Math.min(30, +pgN[1]));
+
     // nicho
     let niche = '';
     const restClean = rest.replace(/\s+/g, ' ');
@@ -618,6 +645,7 @@
     'deixe o site claro',
     'estilo luxo',
     'adicione uma seção de planos',
+    'adicione 3 páginas',
     'remova os depoimentos',
     'mova a galeria para o topo',
     'título: Bem-vindo à nossa casa',

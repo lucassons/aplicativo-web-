@@ -119,6 +119,7 @@
         else if (v && typeof v === 'object') Object.values(v).forEach(walk);
       };
       walk(site.sections);
+      walk(site.backdrop || {});
       return Array.from(out);
     },
     // garante links blob: para a pré-visualização

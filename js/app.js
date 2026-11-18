@@ -125,6 +125,7 @@
     ['niche', 'name', 'tagline', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address', 'description', 'lang'].forEach((k) => (input[k] = (fd.get(k) || '').toString().trim()));
     input.level = state.level;
     input.style = state.style;
+    if (state.level === 'personalizado') input.pages = Math.max(1, Math.min(30, +fd.get('pages') || 5));
     if (state.level === 'personalizado') {
       input.custom = {
         sections: fd.getAll('cs'),
@@ -199,7 +200,7 @@
       ov(false);
       go('studio');
       E.open(site);
-      if (site.meta.level === 'personalizado') u.toast('Site cinematográfico criado! Para colocar seus vídeos: Editar site → Mídias (lá estão os prompts para a sua IA).', 'ok', 7000);
+      if (site.meta.level === 'personalizado') u.toast('Site cinematográfico criado! Para colocar suas imagens em cada página e no plano de fundo: Editar site → Páginas.', 'ok', 7000);
       else u.toast('Site criado! Clique em “Editar site” para ajustar qualquer coisa.', 'ok', 4000);
     } catch (err) {
       console.error(err);

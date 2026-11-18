@@ -444,3 +444,26 @@ body.full-preview .frame.dev{margin-top:12px}
 
 .vid-grid button{position:relative}
 .vid-grid button span{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 6px;border-radius:6px}
+
+/* aba Páginas */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.strip.empty{display:block;font-size:12px;color:var(--dim);padding:12px;border:1px dashed var(--line2);border-radius:10px;text-align:center}
+.thumb{position:relative;aspect-ratio:4/3;border-radius:9px;background:var(--line) center/cover;border:1px solid var(--line2);overflow:hidden}
+.thumb .tn{position:absolute;left:5px;top:5px;background:rgba(0,0,0,.65);color:#fff;font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:6px}
+.th-acts{position:absolute;right:3px;top:3px;display:flex;gap:2px}
+.th-acts button{width:22px;height:22px;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center}
+.th-acts button:hover{background:#000}
+.th-acts svg{width:12px;height:12px}
+.thumb select{position:absolute;left:3px;right:3px;bottom:3px;font-size:10.5px;padding:3px 4px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;border:0}
+.pgc{border:1px solid var(--line);border-radius:13px;background:var(--card);padding:10px;display:grid;gap:9px}
+.pgc-h{display:flex;justify-content:space-between;align-items:center}
+.pgc-h b{font-size:13.5px}
+.pgc-h .acts{display:flex;gap:2px}
+.pgc-h .ib{width:28px;height:28px}
+.pgc-h .ib svg{width:14px;height:14px}
+.pgc .fld input,.pgc .fld textarea{font-size:13px;padding:8px 10px;border-radius:9px}
+.pgc .fld textarea{min-height:52px}
+.pgc-pr summary{cursor:pointer;font-size:12px;color:#c4b5fd}
+.pgc-pr .mp{margin-top:6px}
+
+.tabs button{padding:8px 7px;font-size:12px}

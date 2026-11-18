@@ -163,7 +163,9 @@
     else if (m.type === 'select') {
       if (!E.edit) return;
       E.openSid = m.sid;
-      if (E.tab !== 'sections') setTab('sections');
+      const selS = sec(m.sid);
+      if (selS && selS.type === 'pages' && !m.quiet) setTab('pages');
+      else if (E.tab !== 'sections') setTab('sections');
       else renderPanel();
       post({ type: 'highlight', sid: m.sid });
       const el = $(`#panel-body .sec-i[data-sid="${m.sid}"]`);
@@ -209,7 +211,7 @@
     const b = $('#panel-body');
     if (!b || !E.site) return;
     const st = b.scrollTop;
-    b.innerHTML = { sections: panelSections, media: panelMedia, design: panelDesign, effects: panelEffects, biz: panelBiz, ai: panelAI }[E.tab]();
+    b.innerHTML = { sections: panelSections, pages: panelPages, media: panelMedia, design: () => panelDesign() + '<div class="sep"></div><div class="ph">Efeitos</div>' + panelEffects(), effects: panelEffects, biz: panelBiz, ai: panelAI }[E.tab]();
     b.scrollTop = st;
     if (E.tab === 'ai') bindAI();
   }
@@ -249,7 +251,7 @@
         const fixed = ['nav', 'footer'].includes(s.type);
         const vs = VARIANTS[s.type === 'gallery3d' ? 'x' : s.type];
         const variant = vs ? `<div class="fld">Layout<div class="seg">${vs.map(([v, n]) => `<button type="button" data-act="variant" data-v="${v}" class="${(s.variant || vs[0][0]) === v ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '';
-        const fields = open ? `<div class="sec-f" data-sid="${s.id}">${variant}${Object.keys(s.data).map((k) => fieldHTML(k, s.data[k], k, s.data)).join('')}${fixed ? '' : `<div class="row2"><button type="button" class="btn-s" data-act="dup">${I('copy')}Duplicar</button><button type="button" class="btn-s danger" data-act="del">${I('trash')}Excluir</button></div>`}</div>` : '';
+        const fields = open ? `<div class="sec-f" data-sid="${s.id}">${variant}${s.type === 'pages' ? `<p class="hint">As páginas, os textos e as imagens desta seção ficam na aba Páginas.</p><button type="button" class="btn-s primary" data-tabgo="pages">${I('film')}Abrir aba Páginas</button>` : Object.keys(s.data).map((k) => fieldHTML(k, s.data[k], k, s.data)).join('')}${fixed ? '' : `<div class="row2"><button type="button" class="btn-s" data-act="dup">${I('copy')}Duplicar</button><button type="button" class="btn-s danger" data-act="del">${I('trash')}Excluir</button></div>`}</div>` : '';
         return `<div class="sec-i${open ? ' open' : ''}${s.hidden ? ' off' : ''}" data-sid="${s.id}"${fixed ? '' : ' draggable="true"'}><div class="sec-row"><span class="grip">${fixed ? '' : I('grip')}</span><button type="button" class="nm" data-act="open">${I(secIcon(s))}<span>${esc(secName(s))}</span></button>${fixed ? '' : `<button type="button" class="ib" data-act="up" title="Subir">${I('chevron-up')}</button><button type="button" class="ib" data-act="down" title="Descer">${I('chevron-down')}</button>`}<button type="button" class="ib" data-act="hide" title="${s.hidden ? 'Mostrar' : 'Ocultar'}">${I(s.hidden ? 'eye-off' : 'eye')}</button></div>${fields}</div>`;
       })
       .join('');
@@ -257,6 +259,132 @@
       .map(([k, v]) => `<button type="button" data-add="${k}">${I(v.icon)}${esc(v.name)}${v.adv ? '<em>PRO</em>' : ''}</button>`)
       .join('');
     return `<p class="hint">Clique numa seção para editar os campos, arraste para reordenar, ou clique direto no site para escrever.</p><div class="secs">${items}</div><div class="ph">Adicionar seção</div><div class="lib">${lib}</div>`;
+  }
+
+  // ---------------- aba Páginas: plano de fundo fixo + páginas do scroll-telling ----------------
+  const pagesSec = () => E.site.sections.find((s) => s.type === 'pages');
+  const thumbSrc = (v) => (F.media.isRef(v) ? F.media.url(F.media.idOf(v)) : v);
+  const isMine = (v) => F.media.isRef(v) || /^data:/.test(v || '');
+  function listOf(key) {
+    if (key === 'bd') {
+      E.site.backdrop = E.site.backdrop || { on: false, images: [], particles: true };
+      E.site.backdrop.images = E.site.backdrop.images || [];
+      return E.site.backdrop.images;
+    }
+    const ps = pagesSec();
+    const pg = ps && ps.data.pages[+key];
+    if (!pg) return null;
+    pg.images = pg.images || [];
+    return pg.images;
+  }
+  function strip(list, key) {
+    const ps = pagesSec();
+    const dest = `<option value="">Mover para…</option>${key !== 'bd' ? '<option value="bd">Plano de fundo fixo</option>' : ''}${ps ? ps.data.pages.map((p, i) => (String(i) === String(key) ? '' : `<option value="${i}">Página ${i + 1}</option>`)).join('') : ''}`;
+    if (!list.length) return `<div class="strip empty">Nenhuma imagem ainda</div>`;
+    return `<div class="strip">${list
+      .map(
+        (v, j) => `<div class="thumb" style="background-image:url('${esc(thumbSrc(v))}')"><span class="tn">${j + 1}${isMine(v) ? '' : ' · banco'}</span><div class="th-acts"><button type="button" data-th="left" data-list="${key}" data-ix="${j}" title="Antes">${I('chevron-left')}</button><button type="button" data-th="right" data-list="${key}" data-ix="${j}" title="Depois">${I('chevron-right')}</button><button type="button" data-th="del" data-list="${key}" data-ix="${j}" title="Tirar">${I('x')}</button></div><select data-mv data-list="${key}" data-ix="${j}" aria-label="Mover imagem">${dest}</select></div>`
+      )
+      .join('')}</div>`;
+  }
+  function pagePrompts(pg) {
+    const tone = F.gen.TONE[E.site.theme.style] || F.gen.TONE.cinematico;
+    const subj = pg.q || E.site.meta.q || E.site.meta.nicheLabel;
+    return {
+      one: `Cinematic photograph: ${subj}. ${tone}. Shallow depth of field, ultra detailed, 16:9, no text, no logos.`,
+      seq: `Create 3 images of the SAME scene, same camera angle and framing, showing a progression from beginning to end (image 1: start, image 2: middle, image 3: final result): ${subj}. ${tone}. Photorealistic, 16:9, no text, no logos.`,
+    };
+  }
+  function panelPages() {
+    const bd = E.site.backdrop || { on: false, images: [], particles: true };
+    const ps = pagesSec();
+    let html = `<div class="ph">Plano de fundo fixo · site inteiro</div>
+<p class="hint">Fica atrás de todas as seções, do começo ao fim, enquanto a pessoa rola. Com várias imagens, o Forja faz a passagem de uma para outra ao longo do site.</p>
+<label class="tog"><input type="checkbox" data-bdopt="on"${bd.on ? ' checked' : ''}><span></span>Usar plano de fundo fixo</label>
+<label class="tog"><input type="checkbox" data-bdopt="particles"${bd.particles !== false ? ' checked' : ''}><span></span>Partículas de luz por cima</label>
+${strip(bd.images || [], 'bd')}
+<label class="btn-s btn-wide">${I('upload')}Enviar imagens para o plano de fundo<input type="file" accept="image/*" multiple data-up="bd" hidden></label>
+<div class="sep"></div>
+<div class="ph">Páginas do scroll-telling</div>`;
+    if (!ps) return html + `<p class="hint">Este site ainda não tem páginas de scroll-telling.</p><button type="button" class="btn-gen btn-wide" data-addpages style="justify-content:center">${I('plus')}Criar 5 páginas</button>`;
+    html += `<p class="hint">Cada página ocupa a tela inteira. Envie as imagens direto na página que você quer. <b>2 ou mais imagens na mesma página viram um “vídeo”</b> enquanto a pessoa rola (ex.: terreno → obra → casa pronta).</p>`;
+    html += ps.data.pages
+      .map((pg, i) => {
+        const pr = pagePrompts(pg);
+        return `<div class="pgc" data-pi="${i}"><div class="pgc-h"><b>Página ${i + 1}</b><span class="acts"><button type="button" class="ib" data-pgact="up" data-pi="${i}" title="Subir">${I('chevron-up')}</button><button type="button" class="ib" data-pgact="down" data-pi="${i}" title="Descer">${I('chevron-down')}</button><button type="button" class="ib" data-pgact="del" data-pi="${i}" title="Excluir página">${I('trash')}</button></span></div>
+<label class="fld">Título<input data-pf="title" data-pi="${i}" value="${esc(pg.title)}"></label>
+<label class="fld">Texto<textarea data-pf="text" data-pi="${i}" rows="2">${esc(pg.text)}</textarea></label>
+${strip(pg.images || [], i)}
+<label class="btn-s primary btn-wide">${I('upload')}Enviar imagens para a página ${i + 1}<input type="file" accept="image/*" multiple data-up="${i}" hidden></label>
+<details class="pgc-pr"><summary>Prompts para gerar as imagens na sua IA</summary><div class="mp"><span>1 imagem</span><p>${esc(pr.one)}</p><button type="button" class="btn-s" data-cpp="one" data-pi="${i}">${I('copy')}Copiar</button></div><div class="mp"><span>Sequência de 3 imagens (vira “vídeo”)</span><p>${esc(pr.seq)}</p><button type="button" class="btn-s" data-cpp="seq" data-pi="${i}">${I('copy')}Copiar</button></div></details></div>`;
+      })
+      .join('');
+    html += `<button type="button" class="btn-gen btn-wide" data-addpage style="justify-content:center">${I('plus')}Adicionar página ${ps.data.pages.length + 1}</button>`;
+    return html;
+  }
+  function fileToBlob(file, max = 1920) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const sc = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * sc);
+        cv.height = Math.round(img.height * sc);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        cv.toBlob((b) => (b ? res(b) : rej(new Error('não consegui converter'))), 'image/jpeg', 0.86);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        rej(new Error('arquivo de imagem inválido'));
+      };
+      img.src = url;
+    });
+  }
+  async function uploadTo(key, files) {
+    const list = Array.from(files || []).filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|avif|heic)$/i.test(f.name));
+    if (!list.length) return u.toast('Escolha arquivos de imagem.', 'warn');
+    u.toast(`Guardando ${list.length} imagem${list.length > 1 ? 'ns' : ''}…`, 'ok', 1500);
+    const refs = [];
+    for (const f of list) {
+      try {
+        refs.push('media:' + (await F.media.put(await fileToBlob(f))));
+      } catch (e) {
+        u.toast('Não consegui usar “' + f.name + '”: ' + e.message, 'err', 4000);
+      }
+    }
+    if (!refs.length) return;
+    change(() => {
+      const L = listOf(key);
+      if (!L) return;
+      // a primeira vez que você envia, as fotos do banco saem e ficam só as suas
+      if (!L.some(isMine)) L.splice(0, L.length);
+      L.push(...refs);
+      if (key === 'bd') E.site.backdrop.on = true;
+    }, '', true);
+    u.toast(key === 'bd' ? 'Plano de fundo atualizado ✓' : `Imagens na página ${+key + 1} ✓`);
+  }
+  function addPages(n) {
+    let ps = pagesSec();
+    const det = F.niches.detect(E.site.meta.niche);
+    const pack = F.niches.packFor(det);
+    const m = E.site.meta;
+    const ctx = { name: m.name, niche: m.nicheLabel.toLowerCase(), Niche: m.nicheLabel, city: m.city, em_city: m.city ? ' em ' + m.city : '', q: m.q };
+    change(() => {
+      if (!ps) {
+        ps = F.gen.newSection(E.site, 'pages');
+        const hi = E.site.sections.findIndex((x) => x.type === 'hero');
+        E.site.sections.splice(hi + 1, 0, ps);
+        return;
+      }
+      for (let k = 0; k < n; k++) ps.data.pages.push(F.gen.pageContent(pack, (v) => u.fill(v, ctx), ps.data.pages.length));
+    }, '', true);
+    F.gen.fillImages(E.site, { seed: Date.now() }).then(() => {
+      previewSoon();
+      renderPanel();
+      save();
+    });
   }
 
   function panelMedia() {
@@ -275,7 +403,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     const auto = web
       ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, crie uma chave grátis em pexels.com/api e cole em Configurações → Imagens → Chave Pexels.</p>`}`
       : `<p class="hint warn">${I('lock')}Dentro do link do Claude, fotos e vídeos de outros sites são bloqueados por segurança. Aqui aparecem as mídias que você enviar. Para buscar vídeos reais e criar imagens por IA automaticamente, use o app baixado (botão “Baixar app”).</p>`;
-    return `<p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
+    return `<p class="hint"><b>Imagens das páginas e do plano de fundo fixo:</b> ficam na aba Páginas.</p><p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
   }
 
   function panelDesign() {
@@ -442,6 +570,14 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     const b = $('#panel-body');
     b.addEventListener('input', (e) => {
       const el = e.target;
+      if (el.dataset.pf) {
+        const ps = pagesSec();
+        const pg = ps && ps.data.pages[+el.dataset.pi];
+        if (!pg) return;
+        snap('pf:' + el.dataset.pi + el.dataset.pf);
+        pg[el.dataset.pf] = el.value;
+        return after(false);
+      }
       const f = el.closest('.sec-f');
       if (f && el.dataset.path) {
         const s = sec(f.dataset.sid);
@@ -485,6 +621,35 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     });
     b.addEventListener('change', (e) => {
       const el = e.target;
+      if (el.dataset.up != null && el.files) {
+        const files = el.files;
+        uploadTo(el.dataset.up, files).finally(() => (el.value = ''));
+        return;
+      }
+      if (el.hasAttribute('data-mv') && el.value !== '') {
+        const from = listOf(el.dataset.list);
+        const to = listOf(el.value);
+        const j = +el.dataset.ix;
+        if (!from || !to) return;
+        const dest = el.value;
+        change(() => {
+          const [v] = from.splice(j, 1);
+          if (!to.some(isMine)) to.splice(0, to.length);
+          to.push(v);
+          if (dest === 'bd') E.site.backdrop.on = true;
+          if (el.dataset.list === 'bd' && !from.length) E.site.backdrop.on = false;
+        }, '', true);
+        u.toast(dest === 'bd' ? 'Imagem movida para o plano de fundo ✓' : `Imagem movida para a página ${+dest + 1} ✓`);
+        return;
+      }
+      if (el.dataset.bdopt) {
+        change(() => {
+          E.site.backdrop = E.site.backdrop || { on: false, images: [], particles: true };
+          E.site.backdrop[el.dataset.bdopt] = el.checked;
+        }, '', true);
+        if (el.dataset.bdopt === 'on' && el.checked && !(E.site.backdrop.images || []).length) u.toast('Agora envie uma ou mais imagens para o plano de fundo.', 'ok', 3500);
+        return;
+      }
       if (el.dataset.fx) change(() => (E.site.effects[el.dataset.fx] = el.checked));
       if (el.dataset.font) change(() => (E.site.theme.fonts[el.dataset.font] = el.value));
       if (el.hasAttribute('data-filter')) change(() => (E.site.theme.imgFilter = el.value));
@@ -497,6 +662,40 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const sid = item && item.dataset.sid;
       const act = t.dataset.act;
       if (t.dataset.open === 'settings') return F.app.openSettings();
+      if (t.dataset.tabgo) return setTab(t.dataset.tabgo);
+      if (t.hasAttribute('data-addpage')) return addPages(1);
+      if (t.hasAttribute('data-addpages')) return addPages(5);
+      if (t.dataset.cpp) {
+        const ps = pagesSec();
+        const pg = ps && ps.data.pages[+t.dataset.pi];
+        if (pg) copyText(pagePrompts(pg)[t.dataset.cpp]);
+        return;
+      }
+      if (t.dataset.pgact) {
+        const ps = pagesSec();
+        const i = +t.dataset.pi;
+        if (!ps) return;
+        const P = ps.data.pages;
+        if (t.dataset.pgact === 'del') {
+          if (P.length <= 1) return u.toast('A seção precisa de pelo menos 1 página.', 'warn');
+          return u.ask(`Excluir a página ${i + 1}?`, 'Excluir', true).then((ok) => ok && change(() => P.splice(i, 1), '', true));
+        }
+        return change(() => {
+          if (t.dataset.pgact === 'up' && i > 0) [P[i - 1], P[i]] = [P[i], P[i - 1]];
+          if (t.dataset.pgact === 'down' && i < P.length - 1) [P[i + 1], P[i]] = [P[i], P[i + 1]];
+        }, '', true);
+      }
+      if (t.dataset.th) {
+        const L = listOf(t.dataset.list);
+        const j = +t.dataset.ix;
+        if (!L) return;
+        return change(() => {
+          if (t.dataset.th === 'del') L.splice(j, 1);
+          if (t.dataset.th === 'left' && j > 0) [L[j - 1], L[j]] = [L[j], L[j - 1]];
+          if (t.dataset.th === 'right' && j < L.length - 1) [L[j + 1], L[j]] = [L[j], L[j + 1]];
+          if (t.dataset.list === 'bd' && !L.length) E.site.backdrop.on = false;
+        }, '', true);
+      }
       if (t.hasAttribute('data-autovid')) {
         if (!F.images.hasVideoSource()) {
           u.toast('Para buscar vídeos reais, cole uma chave grátis do Pexels em Configurações → Imagens.', 'warn', 5000);

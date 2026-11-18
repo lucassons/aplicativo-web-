@@ -56,6 +56,13 @@ Na aba **Comandos** do editor, escreva o que quer mudar. Dá para juntar vários
 | **Avançado** | Site completo, bonito e organizado: seletor interativo ou produto com anéis HUD, galeria 3D curva, faixa de texto gigante, números, planos e animações elegantes. Sem scroll-telling. |
 | **Personalizado** | Nível Awwwards, como nos vídeos de referência: **scroll-telling com vídeo de fundo** (as cenas mudam e dão zoom enquanto você rola), **vídeo controlado pelo scroll** (ele avança e volta conforme a rolagem, como a casa sendo construída ou a cabeça que vira fibras), **manifesto** (o texto acende palavra por palavra), galeria com rolagem lateral, tela de abertura, cursor e textura de filme. Você envia suas imagens e vídeos e ainda pode escolher cada seção, efeito, cor e fonte. |
 
+### Páginas e plano de fundo (aba Páginas)
+
+- **Páginas do scroll-telling:** o Personalizado começa com 5 páginas; cada uma ocupa a tela inteira enquanto a pessoa rola. O botão **+ Adicionar página** cria quantas você quiser (ex.: 10 páginas para mostrar os pratos de um restaurante). No comando de texto: "com 10 páginas" ou "adicione 3 páginas".
+- **Suas imagens em cada página:** envie quantas imagens quiser direto na página escolhida. Com 2 ou mais imagens na mesma página, o Forja cria um "vídeo" entre elas enquanto a pessoa rola, com fusão, zoom e desfoque (ex.: terreno → obra → casa pronta). Cada imagem pode ir para outra página ou para o fundo pelo seletor "Mover para…".
+- **Plano de fundo fixo:** fica atrás do site inteiro, do começo ao fim, com partículas de luz por cima. Com várias imagens, ele passa de uma para outra ao longo da rolagem.
+- Cada página traz prompts prontos (1 imagem ou sequência de 3 imagens) para gerar na sua IA.
+
 ### Mídias (imagens e vídeos da sua IA)
 
 No editor, a aba **Mídias** lista cada lugar de imagem e vídeo do site com um **prompt pronto** para você gerar na sua IA (Veo, Sora, Kling, Runway, Midjourney…). O prompt combina o nicho com o estilo: numa academia, por exemplo, sai um atleta levantando peso em câmera lenta. Copie os prompts (um por um ou todos de uma vez), gere as mídias e envie cada uma no seu lugar. Os vídeos (MP4, de 5 a 10 segundos) ficam guardados no navegador e vão embutidos no site baixado.
