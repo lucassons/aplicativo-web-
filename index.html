@@ -46,6 +46,13 @@
     </section>
 
     <!-- 1. nicho -->
+    <!-- imagens -->
+    <section class="step imgs-step" id="st-imgs">
+      <header><span class="n"><span data-icon="image"></span></span><div><h2>Suas imagens <small>(opcional)</small></h2><p>Adicione 1 ou mais imagens. No <b>plano de fundo</b>, o Forja transforma as imagens num <b>vídeo animado</b> que fica atrás do site inteiro, do começo ao fim. Também dá para mandar cada imagem para a capa ou para uma página.</p></div></header>
+      <label class="drop"><input type="file" accept="image/*" multiple id="wiz-imgs" hidden><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
+      <div class="wiz-thumbs" id="wiz-thumbs"></div>
+    </section>
+
     <section class="step" id="st-niche">
       <header><span class="n">1</span><div><h2>Qual é o nicho?</h2><p>Escreva qualquer segmento, em qualquer língua. Ex.: “resort de esqui”, “barbearia”, “marca de energético”, “escola de surf”.</p></div></header>
       <div class="niche-box">
@@ -170,7 +177,8 @@
     </div>
   </div>
   <div class="quickbar" role="toolbar" aria-label="Atalhos">
-    <button type="button" class="qb main" data-quick-act="images"><span data-icon="upload"></span>Enviar imagens</button>
+    <label class="qb main"><input type="file" accept="image/*" multiple id="qb-imgs" hidden><span data-icon="image"></span>Adicionar imagens</label>
+    <button type="button" class="qb" data-quick-act="images"><span data-icon="film"></span>Páginas e fundo</button>
     <button type="button" class="qb" data-quick-act="page"><span data-icon="plus"></span>Adicionar página</button>
     <button type="button" class="qb" data-quick-act="section"><span data-icon="layers"></span>Adicionar seção</button>
     <button type="button" class="qb" data-quick-act="cmd"><span data-icon="message"></span>Pedir por texto</button>

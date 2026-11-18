@@ -302,6 +302,7 @@
 <p class="hint">Fica atrás de todas as seções, do começo ao fim, enquanto a pessoa rola. Com várias imagens, o Forja faz a passagem de uma para outra ao longo do site.</p>
 <label class="tog"><input type="checkbox" data-bdopt="on"${bd.on ? ' checked' : ''}><span></span>Usar plano de fundo fixo</label>
 <label class="tog"><input type="checkbox" data-bdopt="particles"${bd.particles !== false ? ' checked' : ''}><span></span>Partículas de luz por cima</label>
+<label class="fld">Como as imagens do fundo se movem<div class="seg"><button type="button" data-bdmode="video" class="${bd.mode !== 'scroll' ? 'on' : ''}">Como vídeo (sozinhas)</button><button type="button" data-bdmode="scroll" class="${bd.mode === 'scroll' ? 'on' : ''}">Conforme rola</button></div></label>
 ${strip(bd.images || [], 'bd')}
 <label class="btn-s btn-wide">${I('upload')}Enviar imagens para o plano de fundo<input type="file" accept="image/*" multiple data-up="bd" hidden></label>
 <div class="sep"></div>
@@ -345,7 +346,7 @@ ${strip(pg.images || [], i)}
   async function uploadTo(key, files) {
     const list = Array.from(files || []).filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|avif|heic)$/i.test(f.name));
     if (!list.length) return u.toast('Escolha arquivos de imagem.', 'warn');
-    u.toast(`Guardando ${list.length} imagem${list.length > 1 ? 'ns' : ''}…`, 'ok', 1500);
+    u.toast(`Guardando ${list.length} ${list.length > 1 ? 'imagens' : 'imagem'}…`, 'ok', 1500);
     const refs = [];
     for (const f of list) {
       try {
@@ -361,9 +362,12 @@ ${strip(pg.images || [], i)}
       // a primeira vez que você envia, as fotos do banco saem e ficam só as suas
       if (!L.some(isMine)) L.splice(0, L.length);
       L.push(...refs);
-      if (key === 'bd') E.site.backdrop.on = true;
+      if (key === 'bd') {
+        E.site.backdrop.on = true;
+        if (!E.site.backdrop.mode) E.site.backdrop.mode = 'video';
+      }
     }, '', true);
-    u.toast(key === 'bd' ? 'Plano de fundo atualizado ✓' : `Imagens na página ${+key + 1} ✓`);
+    u.toast(key === 'bd' ? `Plano de fundo em vídeo com ${listOf('bd').length} ${listOf('bd').length > 1 ? 'imagens' : 'imagem'} ✓` : `Imagens na página ${+key + 1} ✓`);
   }
   function addPages(n) {
     let ps = pagesSec();
@@ -663,6 +667,11 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const act = t.dataset.act;
       if (t.dataset.open === 'settings') return F.app.openSettings();
       if (t.dataset.tabgo) return setTab(t.dataset.tabgo);
+      if (t.dataset.bdmode)
+        return change(() => {
+          E.site.backdrop = E.site.backdrop || { on: false, images: [], particles: true };
+          E.site.backdrop.mode = t.dataset.bdmode;
+        }, '', true);
       if (t.hasAttribute('data-addpage')) return addPages(1);
       if (t.hasAttribute('data-addpages')) return addPages(5);
       if (t.dataset.cpp) {
@@ -1117,6 +1126,17 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       }
     });
     bindPanel();
+    // "Adicionar imagens" da barra: escolhe as fotos e elas viram o fundo em vídeo
+    $('#qb-imgs').addEventListener('change', (e) => {
+      const files = e.target.files;
+      if (!files || !files.length || !E.site) return;
+      if (!E.edit) toggleEdit(true);
+      setTab('pages');
+      uploadTo('bd', files).finally(() => {
+        e.target.value = '';
+        u.toast('Pronto! Para mandar uma imagem para uma página, use “Mover para…” embaixo dela.', 'ok', 5000);
+      });
+    });
     // barra de atalhos do estúdio
     document.querySelector('.quickbar').addEventListener('click', (e) => {
       const b = e.target.closest('[data-quick-act]');
@@ -1148,5 +1168,5 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     bindImageDlg();
   }
 
-  Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage, runCommands, undo });
+  Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage, runCommands, undo, fileToBlob });
 })();

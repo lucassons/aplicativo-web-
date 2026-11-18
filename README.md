@@ -56,6 +56,12 @@ Na aba **Comandos** do editor, escreva o que quer mudar. Dá para juntar vários
 | **Avançado** | Site completo, bonito e organizado: seletor interativo ou produto com anéis HUD, galeria 3D curva, faixa de texto gigante, números, planos e animações elegantes. Sem scroll-telling. |
 | **Personalizado** | Nível Awwwards, como nos vídeos de referência: **scroll-telling com vídeo de fundo** (as cenas mudam e dão zoom enquanto você rola), **vídeo controlado pelo scroll** (ele avança e volta conforme a rolagem, como a casa sendo construída ou a cabeça que vira fibras), **manifesto** (o texto acende palavra por palavra), galeria com rolagem lateral, tela de abertura, cursor e textura de filme. Você envia suas imagens e vídeos e ainda pode escolher cada seção, efeito, cor e fonte. |
 
+### Adicionar imagens
+
+- **Na tela de criar:** a área **"Adicionar imagens"** recebe uma ou várias fotos. Embaixo de cada uma, escolha onde ela vai: **Plano de fundo (vídeo)**, **Capa do site** ou **Página 1 a 10**.
+- **No estúdio:** o botão **"Adicionar imagens"** da barra de atalhos abre a galeria do celular ou do computador e coloca as fotos no plano de fundo.
+- **Plano de fundo em vídeo:** as imagens do fundo se movem sozinhas (zoom e deslize lento, como uma câmera) e passam de uma para outra em loop, com partículas por cima, atrás do site inteiro. Na aba Páginas dá para trocar para "Conforme rola".
+
 ### Páginas e plano de fundo (aba Páginas)
 
 - **Páginas do scroll-telling:** o Personalizado começa com 5 páginas; cada uma ocupa a tela inteira enquanto a pessoa rola. O botão **+ Adicionar página** cria quantas você quiser (ex.: 10 páginas para mostrar os pratos de um restaurante). No comando de texto: "com 10 páginas" ou "adicione 3 páginas".

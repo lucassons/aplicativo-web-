@@ -504,6 +504,23 @@ body.full-preview .quickbar{display:none!important}
 body[data-view="studio"]{overflow:hidden}
 @media (max-width:680px){.top{padding:8px 12px;gap:8px}.top-nav{gap:2px}.top-nav button{padding:8px 9px;font-size:14px}.logo{font-size:17px}}
 
+/* imagens no assistente */
+.imgs-step{border-color:#3a3360;background:linear-gradient(180deg,rgba(34,211,238,.08),var(--bg2))}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:26px 16px;border:2px dashed #4b4f6b;border-radius:18px;background:var(--bg);cursor:pointer;text-align:center;transition:border-color .2s,background .2s}
+.drop:hover{border-color:#a78bfa;background:#11131b}
+.drop svg{width:30px;height:30px;color:var(--brand2)}
+.drop b{font-size:17px}
+.drop small{color:var(--dim);font-size:12.5px}
+.wiz-thumbs{margin-top:12px;display:grid;gap:8px}
+.wiz-thumbs:empty{display:none}
+.wt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.wt{display:grid;gap:6px}
+.wt-img{position:relative;aspect-ratio:4/3;border-radius:12px;background:var(--line) center/cover;border:1px solid var(--line2)}
+.wt-img button{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center}
+.wt-img button svg{width:14px;height:14px}
+.wt select{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:8px;font-size:12.5px;color:var(--text)}
+label.qb{cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -537,6 +554,13 @@ body[data-view="studio"]{overflow:hidden}
     </section>
 
     <!-- 1. nicho -->
+    <!-- imagens -->
+    <section class="step imgs-step" id="st-imgs">
+      <header><span class="n"><span data-icon="image"></span></span><div><h2>Suas imagens <small>(opcional)</small></h2><p>Adicione 1 ou mais imagens. No <b>plano de fundo</b>, o Forja transforma as imagens num <b>vídeo animado</b> que fica atrás do site inteiro, do começo ao fim. Também dá para mandar cada imagem para a capa ou para uma página.</p></div></header>
+      <label class="drop"><input type="file" accept="image/*" multiple id="wiz-imgs" hidden><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
+      <div class="wiz-thumbs" id="wiz-thumbs"></div>
+    </section>
+
     <section class="step" id="st-niche">
       <header><span class="n">1</span><div><h2>Qual é o nicho?</h2><p>Escreva qualquer segmento, em qualquer língua. Ex.: “resort de esqui”, “barbearia”, “marca de energético”, “escola de surf”.</p></div></header>
       <div class="niche-box">
@@ -661,7 +685,8 @@ body[data-view="studio"]{overflow:hidden}
     </div>
   </div>
   <div class="quickbar" role="toolbar" aria-label="Atalhos">
-    <button type="button" class="qb main" data-quick-act="images"><span data-icon="upload"></span>Enviar imagens</button>
+    <label class="qb main"><input type="file" accept="image/*" multiple id="qb-imgs" hidden><span data-icon="image"></span>Adicionar imagens</label>
+    <button type="button" class="qb" data-quick-act="images"><span data-icon="film"></span>Páginas e fundo</button>
     <button type="button" class="qb" data-quick-act="page"><span data-icon="plus"></span>Adicionar página</button>
     <button type="button" class="qb" data-quick-act="section"><span data-icon="layers"></span>Adicionar seção</button>
     <button type="button" class="qb" data-quick-act="cmd"><span data-icon="message"></span>Pedir por texto</button>
@@ -2984,6 +3009,21 @@ body[data-view="studio"]{overflow:hidden}
     var bdEl = $('.backdrop');
     var bdLayers = bdEl ? $$('.bd-l', bdEl).map(function (l, i) { return { el: l, start: i, end: i + 1 }; }) : [];
     var bdP = 0;
+    var bdVideo = !!(bdEl && bdEl.dataset.mode === 'video');
+    // modo vídeo: as imagens passam sozinhas, em loop, mesmo sem rolar
+    if (bdVideo && bdLayers.length > 1 && !reduce) {
+      var bi = 0;
+      setInterval(function () {
+        if (d.hidden) return;
+        var prev = bi;
+        bi = (bi + 1) % bdLayers.length;
+        var nx = bdLayers[bi].el, img = nx.querySelector('img');
+        if (img) { img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; }
+        nx.style.zIndex = 2; bdLayers[prev].el.style.zIndex = 1;
+        nx.style.opacity = 1;
+        setTimeout(function () { if (bi !== prev) bdLayers[prev].el.style.opacity = 0; }, 1900);
+      }, 6500);
+    }
     // partículas de poeira/luz por cima dos fundos
     var dusts = $$('canvas.dust').map(function (cv) {
       var cs = getComputedStyle(B), acc = cs.getPropertyValue('--accent').trim() || '#ffffff';
@@ -3092,7 +3132,10 @@ body[data-view="studio"]{overflow:hidden}
         o.dots.forEach(function (b, i) { b.classList.toggle('on', i === pi); });
         if (o.bar) o.bar.style.transform = 'scaleX(' + (P / o.n) + ')';
       });
-      if (bdLayers.length) {
+      if (bdVideo && bdEl && !reduce) {
+        var dhv = Math.max(1, d.documentElement.scrollHeight - vh);
+        bdEl.style.transform = 'translateY(' + (-(y / dhv) * 2.5).toFixed(3) + '%)';
+      } else if (bdLayers.length) {
         var dh = d.documentElement.scrollHeight - vh, rawB = clamp(y / Math.max(1, dh), 0, 1) * bdLayers.length * 0.9999;
         bdP = reduce ? rawB : lerp(bdP, rawB, 0.1);
         xfade(bdLayers, bdP);
@@ -3378,6 +3421,16 @@ button,input,textarea,select{font:inherit;color:inherit}
 .bd-l img{width:100%;height:100%;object-fit:cover;filter:var(--imgf)}
 .backdrop::after{content:"";position:absolute;inset:0;background:var(--bdshade);pointer-events:none}
 html:has(body.has-bd){background:var(--bg)}
+/* fundo "vídeo forjado": as imagens se movem sozinhas (zoom e deslize lento) e passam uma para outra */
+.backdrop.video .bd-l{opacity:0;transition:opacity 1.8s ease}
+.backdrop.video .bd-l:first-child{opacity:1}
+.backdrop.video .bd-l img{animation:kb1 16s ease-in-out infinite alternate;transform-origin:50% 50%}
+.backdrop.video .bd-l:nth-child(3n+2) img{animation-name:kb2}
+.backdrop.video .bd-l:nth-child(3n+3) img{animation-name:kb3}
+@keyframes kb1{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.22) translate(-2.5%,-1.5%)}}
+@keyframes kb2{from{transform:scale(1.2) translate(2%,1.5%)}to{transform:scale(1.04) translate(-1%,0)}}
+@keyframes kb3{from{transform:scale(1.06) translate(-2%,1.5%)}to{transform:scale(1.22) translate(2%,-2%)}}
+@media (prefers-reduced-motion:reduce){.backdrop.video .bd-l img{animation:none}}
 body.has-bd{background:transparent!important}
 .has-bd .card,.has-bd .test,.has-bd .plan:not(.hi),.has-bd .form,.has-bd .cat-item,.has-bd .faq details{background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .has-bd .faq details{padding:0 16px;border-radius:var(--r);margin-bottom:8px}
@@ -4082,7 +4135,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
     const extras = [
       fx.preloader ? `<div class="pre" aria-hidden="true"><span class="brand">${esc(m.name)}</span><div><div class="pre-n" data-pre-n>0</div><div class="pre-bar"><i data-pre-bar></i></div></div></div>` : '',
-      bd ? `<div class="backdrop" aria-hidden="true">${bdImgs.map((im, i) => `<div class="bd-l" data-bd="${i}">${imgTag(base, im, '', i === 0)}</div>`).join('')}${site.backdrop.particles !== false ? '<canvas class="dust"></canvas>' : ''}</div>` : '',
+      bd ? `<div class="backdrop${site.backdrop.mode === 'scroll' ? '' : ' video'}" data-mode="${site.backdrop.mode === 'scroll' ? 'scroll' : 'video'}" aria-hidden="true">${bdImgs.map((im, i) => `<div class="bd-l" data-bd="${i}">${imgTag(base, im, '', i === 0)}</div>`).join('')}${site.backdrop.particles !== false ? '<canvas class="dust"></canvas>' : ''}</div>` : '',
       fx.grain ? '<div class="grain" aria-hidden="true"></div>' : '',
       fx.cursor ? '<div class="cur" aria-hidden="true"></div><div class="cur-r" aria-hidden="true"></div>' : '',
       fx.whatsappFloat && m.whatsapp ? `<a class="wa" href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">${I('whatsapp')}</a>` : '',
@@ -5722,6 +5775,7 @@ Style ids: ${'${STYLES}'}`;
 <p class="hint">Fica atrás de todas as seções, do começo ao fim, enquanto a pessoa rola. Com várias imagens, o Forja faz a passagem de uma para outra ao longo do site.</p>
 <label class="tog"><input type="checkbox" data-bdopt="on"${bd.on ? ' checked' : ''}><span></span>Usar plano de fundo fixo</label>
 <label class="tog"><input type="checkbox" data-bdopt="particles"${bd.particles !== false ? ' checked' : ''}><span></span>Partículas de luz por cima</label>
+<label class="fld">Como as imagens do fundo se movem<div class="seg"><button type="button" data-bdmode="video" class="${bd.mode !== 'scroll' ? 'on' : ''}">Como vídeo (sozinhas)</button><button type="button" data-bdmode="scroll" class="${bd.mode === 'scroll' ? 'on' : ''}">Conforme rola</button></div></label>
 ${strip(bd.images || [], 'bd')}
 <label class="btn-s btn-wide">${I('upload')}Enviar imagens para o plano de fundo<input type="file" accept="image/*" multiple data-up="bd" hidden></label>
 <div class="sep"></div>
@@ -5765,7 +5819,7 @@ ${strip(pg.images || [], i)}
   async function uploadTo(key, files) {
     const list = Array.from(files || []).filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|avif|heic)$/i.test(f.name));
     if (!list.length) return u.toast('Escolha arquivos de imagem.', 'warn');
-    u.toast(`Guardando ${list.length} imagem${list.length > 1 ? 'ns' : ''}…`, 'ok', 1500);
+    u.toast(`Guardando ${list.length} ${list.length > 1 ? 'imagens' : 'imagem'}…`, 'ok', 1500);
     const refs = [];
     for (const f of list) {
       try {
@@ -5781,9 +5835,12 @@ ${strip(pg.images || [], i)}
       // a primeira vez que você envia, as fotos do banco saem e ficam só as suas
       if (!L.some(isMine)) L.splice(0, L.length);
       L.push(...refs);
-      if (key === 'bd') E.site.backdrop.on = true;
+      if (key === 'bd') {
+        E.site.backdrop.on = true;
+        if (!E.site.backdrop.mode) E.site.backdrop.mode = 'video';
+      }
     }, '', true);
-    u.toast(key === 'bd' ? 'Plano de fundo atualizado ✓' : `Imagens na página ${+key + 1} ✓`);
+    u.toast(key === 'bd' ? `Plano de fundo em vídeo com ${listOf('bd').length} ${listOf('bd').length > 1 ? 'imagens' : 'imagem'} ✓` : `Imagens na página ${+key + 1} ✓`);
   }
   function addPages(n) {
     let ps = pagesSec();
@@ -6083,6 +6140,11 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const act = t.dataset.act;
       if (t.dataset.open === 'settings') return F.app.openSettings();
       if (t.dataset.tabgo) return setTab(t.dataset.tabgo);
+      if (t.dataset.bdmode)
+        return change(() => {
+          E.site.backdrop = E.site.backdrop || { on: false, images: [], particles: true };
+          E.site.backdrop.mode = t.dataset.bdmode;
+        }, '', true);
       if (t.hasAttribute('data-addpage')) return addPages(1);
       if (t.hasAttribute('data-addpages')) return addPages(5);
       if (t.dataset.cpp) {
@@ -6537,6 +6599,17 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       }
     });
     bindPanel();
+    // "Adicionar imagens" da barra: escolhe as fotos e elas viram o fundo em vídeo
+    $('#qb-imgs').addEventListener('change', (e) => {
+      const files = e.target.files;
+      if (!files || !files.length || !E.site) return;
+      if (!E.edit) toggleEdit(true);
+      setTab('pages');
+      uploadTo('bd', files).finally(() => {
+        e.target.value = '';
+        u.toast('Pronto! Para mandar uma imagem para uma página, use “Mover para…” embaixo dela.', 'ok', 5000);
+      });
+    });
     // barra de atalhos do estúdio
     document.querySelector('.quickbar').addEventListener('click', (e) => {
       const b = e.target.closest('[data-quick-act]');
@@ -6568,7 +6641,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     bindImageDlg();
   }
 
-  Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage, runCommands, undo });
+  Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage, runCommands, undo, fileToBlob });
 })();
 
 </script>
@@ -6585,7 +6658,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
   const esc = u.esc;
   const E = F.editor;
 
-  const state = { level: 'avancado', style: 'auto' };
+  const state = { level: 'avancado', style: 'auto', uploads: [] };
 
   function icons(root = document) {
     $$('[data-icon]', root).forEach((el) => {
@@ -6679,7 +6752,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     const v = $('#in-niche').value.trim();
     const lv = F.gen.LEVELS[state.level].name;
     const st = state.style === 'auto' ? 'estilo automático' : F.styles.STYLES[state.style].name;
-    const ai = $('#use-ai').checked ? ' · com IA' : '';
+    const ai = ($('#use-ai').checked ? ' · com IA' : '') + (state.uploads.length ? ` · ${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}` : '');
     $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · nível ${esc(lv)} · ${esc(st)}${ai}` : 'Escolha um nicho para começar';
   }
 
@@ -6764,6 +6837,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         }
       } else await wait(350);
       if (actions.length) F.cmd.apply(site, actions);
+      if (state.uploads.length) applyUploads(site);
       ov(true, 3);
       const det = F.niches.detect(input.niche);
       await F.gen.fillImages(site, { pack: F.niches.packFor(det), seed: site.seed });
@@ -6966,6 +7040,60 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     });
   }
 
+  // ---------------- imagens enviadas no assistente ----------------
+  function wizDestOptions(sel) {
+    const opts = [['bd', 'Plano de fundo (vídeo)'], ['hero', 'Capa do site']];
+    for (let i = 0; i < 10; i++) opts.push([String(i), 'Página ' + (i + 1)]);
+    return opts.map(([v, n]) => `<option value="${v}"${String(sel) === v ? ' selected' : ''}>${n}</option>`).join('');
+  }
+  function renderWizThumbs() {
+    const box = $('#wiz-thumbs');
+    if (!state.uploads.length) return (box.innerHTML = '');
+    const nBd = state.uploads.filter((x) => x.dest === 'bd').length;
+    box.innerHTML =
+      `<p class="hint">${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}. ${nBd ? `<b>${nBd} no plano de fundo</b> → viram um vídeo animado atrás do site inteiro.` : ''} Escolha onde cada uma vai:</p><div class="wt-grid">` +
+      state.uploads
+        .map((x, i) => `<div class="wt"><div class="wt-img" style="background-image:url('${esc(x.url)}')"><button type="button" data-wdel="${i}" title="Tirar">${I('x')}</button></div><select data-wdest="${i}" aria-label="Onde usar esta imagem">${wizDestOptions(x.dest)}</select></div>`)
+        .join('') +
+      '</div>';
+  }
+  async function addWizImages(files) {
+    const list = Array.from(files || []);
+    for (const f of list) {
+      try {
+        const blob = await E.fileToBlob(f);
+        const id = await F.media.put(blob);
+        state.uploads.push({ ref: 'media:' + id, url: F.media.url(id), dest: 'bd' });
+      } catch (err) {
+        u.toast('Não consegui usar “' + f.name + '”: ' + err.message, 'err', 4000);
+      }
+    }
+    renderWizThumbs();
+    if (list.length) u.toast('Imagens adicionadas ✓ — elas vão para o plano de fundo em vídeo (dá para trocar abaixo de cada uma).', 'ok', 5000);
+  }
+  // coloca as imagens do assistente no site gerado
+  function applyUploads(site) {
+    const bd = state.uploads.filter((x) => x.dest === 'bd').map((x) => x.ref);
+    if (bd.length) site.backdrop = { on: true, mode: 'video', particles: true, images: bd };
+    const hero = state.uploads.find((x) => x.dest === 'hero');
+    const heroS = site.sections.find((s) => s.type === 'hero');
+    if (hero && heroS) heroS.data.image = hero.ref;
+    const byPage = {};
+    state.uploads.filter((x) => /^\d+$/.test(x.dest)).forEach((x) => (byPage[x.dest] = byPage[x.dest] || []).push(x.ref));
+    const keys = Object.keys(byPage).map(Number);
+    if (!keys.length) return;
+    let ps = site.sections.find((s) => s.type === 'pages');
+    if (!ps) {
+      ps = F.gen.newSection(site, 'pages');
+      site.sections.splice(site.sections.findIndex((s) => s.type === 'hero') + 1, 0, ps);
+    }
+    const pack = F.niches.packFor(F.niches.detect(site.meta.niche));
+    const m = site.meta;
+    const ctx = { name: m.name, niche: m.nicheLabel.toLowerCase(), Niche: m.nicheLabel, city: m.city, em_city: m.city ? ' em ' + m.city : '', q: m.q };
+    while (ps.data.pages.length <= Math.max(...keys)) ps.data.pages.push(F.gen.pageContent(pack, (v) => u.fill(v, ctx), ps.data.pages.length));
+    keys.forEach((k) => (ps.data.pages[k].images = byPage[k]));
+  }
+
   // ---------------- criar por comando de texto ----------------
   const LV_NAME = (k) => (F.gen.LEVELS[k] || {}).name;
   function quickParse() {
@@ -7121,6 +7249,22 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       summary();
     });
     $('#wizard').addEventListener('submit', generate);
+    $('#wiz-imgs').addEventListener('change', (e) => {
+      const files = e.target.files;
+      addWizImages(files).finally(() => (e.target.value = ''));
+    });
+    $('#wiz-thumbs').addEventListener('change', (e) => {
+      const s = e.target.closest('[data-wdest]');
+      if (!s) return;
+      state.uploads[+s.dataset.wdest].dest = s.value;
+      renderWizThumbs();
+    });
+    $('#wiz-thumbs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-wdel]');
+      if (!b) return;
+      state.uploads.splice(+b.dataset.wdel, 1);
+      renderWizThumbs();
+    });
     $('#quick-ex').innerHTML = F.cmd.EXAMPLES_CREATE.map((x) => `<button type="button" data-quick="${esc(x)}">${esc(x)}</button>`).join('');
     $('#quick-ex').addEventListener('click', (e) => {
       const b = e.target.closest('[data-quick]');

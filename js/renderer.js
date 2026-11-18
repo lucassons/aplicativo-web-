@@ -129,6 +129,16 @@ button,input,textarea,select{font:inherit;color:inherit}
 .bd-l img{width:100%;height:100%;object-fit:cover;filter:var(--imgf)}
 .backdrop::after{content:"";position:absolute;inset:0;background:var(--bdshade);pointer-events:none}
 html:has(body.has-bd){background:var(--bg)}
+/* fundo "vídeo forjado": as imagens se movem sozinhas (zoom e deslize lento) e passam uma para outra */
+.backdrop.video .bd-l{opacity:0;transition:opacity 1.8s ease}
+.backdrop.video .bd-l:first-child{opacity:1}
+.backdrop.video .bd-l img{animation:kb1 16s ease-in-out infinite alternate;transform-origin:50% 50%}
+.backdrop.video .bd-l:nth-child(3n+2) img{animation-name:kb2}
+.backdrop.video .bd-l:nth-child(3n+3) img{animation-name:kb3}
+@keyframes kb1{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.22) translate(-2.5%,-1.5%)}}
+@keyframes kb2{from{transform:scale(1.2) translate(2%,1.5%)}to{transform:scale(1.04) translate(-1%,0)}}
+@keyframes kb3{from{transform:scale(1.06) translate(-2%,1.5%)}to{transform:scale(1.22) translate(2%,-2%)}}
+@media (prefers-reduced-motion:reduce){.backdrop.video .bd-l img{animation:none}}
 body.has-bd{background:transparent!important}
 .has-bd .card,.has-bd .test,.has-bd .plan:not(.hi),.has-bd .form,.has-bd .cat-item,.has-bd .faq details{background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .has-bd .faq details{padding:0 16px;border-radius:var(--r);margin-bottom:8px}
@@ -833,7 +843,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
     const extras = [
       fx.preloader ? `<div class="pre" aria-hidden="true"><span class="brand">${esc(m.name)}</span><div><div class="pre-n" data-pre-n>0</div><div class="pre-bar"><i data-pre-bar></i></div></div></div>` : '',
-      bd ? `<div class="backdrop" aria-hidden="true">${bdImgs.map((im, i) => `<div class="bd-l" data-bd="${i}">${imgTag(base, im, '', i === 0)}</div>`).join('')}${site.backdrop.particles !== false ? '<canvas class="dust"></canvas>' : ''}</div>` : '',
+      bd ? `<div class="backdrop${site.backdrop.mode === 'scroll' ? '' : ' video'}" data-mode="${site.backdrop.mode === 'scroll' ? 'scroll' : 'video'}" aria-hidden="true">${bdImgs.map((im, i) => `<div class="bd-l" data-bd="${i}">${imgTag(base, im, '', i === 0)}</div>`).join('')}${site.backdrop.particles !== false ? '<canvas class="dust"></canvas>' : ''}</div>` : '',
       fx.grain ? '<div class="grain" aria-hidden="true"></div>' : '',
       fx.cursor ? '<div class="cur" aria-hidden="true"></div><div class="cur-r" aria-hidden="true"></div>' : '',
       fx.whatsappFloat && m.whatsapp ? `<a class="wa" href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">${I('whatsapp')}</a>` : '',

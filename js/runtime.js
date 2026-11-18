@@ -262,6 +262,21 @@
     var bdEl = $('.backdrop');
     var bdLayers = bdEl ? $$('.bd-l', bdEl).map(function (l, i) { return { el: l, start: i, end: i + 1 }; }) : [];
     var bdP = 0;
+    var bdVideo = !!(bdEl && bdEl.dataset.mode === 'video');
+    // modo vídeo: as imagens passam sozinhas, em loop, mesmo sem rolar
+    if (bdVideo && bdLayers.length > 1 && !reduce) {
+      var bi = 0;
+      setInterval(function () {
+        if (d.hidden) return;
+        var prev = bi;
+        bi = (bi + 1) % bdLayers.length;
+        var nx = bdLayers[bi].el, img = nx.querySelector('img');
+        if (img) { img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; }
+        nx.style.zIndex = 2; bdLayers[prev].el.style.zIndex = 1;
+        nx.style.opacity = 1;
+        setTimeout(function () { if (bi !== prev) bdLayers[prev].el.style.opacity = 0; }, 1900);
+      }, 6500);
+    }
     // partículas de poeira/luz por cima dos fundos
     var dusts = $$('canvas.dust').map(function (cv) {
       var cs = getComputedStyle(B), acc = cs.getPropertyValue('--accent').trim() || '#ffffff';
@@ -370,7 +385,10 @@
         o.dots.forEach(function (b, i) { b.classList.toggle('on', i === pi); });
         if (o.bar) o.bar.style.transform = 'scaleX(' + (P / o.n) + ')';
       });
-      if (bdLayers.length) {
+      if (bdVideo && bdEl && !reduce) {
+        var dhv = Math.max(1, d.documentElement.scrollHeight - vh);
+        bdEl.style.transform = 'translateY(' + (-(y / dhv) * 2.5).toFixed(3) + '%)';
+      } else if (bdLayers.length) {
         var dh = d.documentElement.scrollHeight - vh, rawB = clamp(y / Math.max(1, dh), 0, 1) * bdLayers.length * 0.9999;
         bdP = reduce ? rawB : lerp(bdP, rawB, 0.1);
         xfade(bdLayers, bdP);

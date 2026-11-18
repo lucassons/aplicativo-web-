@@ -9,7 +9,7 @@
   const esc = u.esc;
   const E = F.editor;
 
-  const state = { level: 'avancado', style: 'auto' };
+  const state = { level: 'avancado', style: 'auto', uploads: [] };
 
   function icons(root = document) {
     $$('[data-icon]', root).forEach((el) => {
@@ -103,7 +103,7 @@
     const v = $('#in-niche').value.trim();
     const lv = F.gen.LEVELS[state.level].name;
     const st = state.style === 'auto' ? 'estilo automático' : F.styles.STYLES[state.style].name;
-    const ai = $('#use-ai').checked ? ' · com IA' : '';
+    const ai = ($('#use-ai').checked ? ' · com IA' : '') + (state.uploads.length ? ` · ${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}` : '');
     $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · nível ${esc(lv)} · ${esc(st)}${ai}` : 'Escolha um nicho para começar';
   }
 
@@ -188,6 +188,7 @@
         }
       } else await wait(350);
       if (actions.length) F.cmd.apply(site, actions);
+      if (state.uploads.length) applyUploads(site);
       ov(true, 3);
       const det = F.niches.detect(input.niche);
       await F.gen.fillImages(site, { pack: F.niches.packFor(det), seed: site.seed });
@@ -390,6 +391,60 @@
     });
   }
 
+  // ---------------- imagens enviadas no assistente ----------------
+  function wizDestOptions(sel) {
+    const opts = [['bd', 'Plano de fundo (vídeo)'], ['hero', 'Capa do site']];
+    for (let i = 0; i < 10; i++) opts.push([String(i), 'Página ' + (i + 1)]);
+    return opts.map(([v, n]) => `<option value="${v}"${String(sel) === v ? ' selected' : ''}>${n}</option>`).join('');
+  }
+  function renderWizThumbs() {
+    const box = $('#wiz-thumbs');
+    if (!state.uploads.length) return (box.innerHTML = '');
+    const nBd = state.uploads.filter((x) => x.dest === 'bd').length;
+    box.innerHTML =
+      `<p class="hint">${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}. ${nBd ? `<b>${nBd} no plano de fundo</b> → viram um vídeo animado atrás do site inteiro.` : ''} Escolha onde cada uma vai:</p><div class="wt-grid">` +
+      state.uploads
+        .map((x, i) => `<div class="wt"><div class="wt-img" style="background-image:url('${esc(x.url)}')"><button type="button" data-wdel="${i}" title="Tirar">${I('x')}</button></div><select data-wdest="${i}" aria-label="Onde usar esta imagem">${wizDestOptions(x.dest)}</select></div>`)
+        .join('') +
+      '</div>';
+  }
+  async function addWizImages(files) {
+    const list = Array.from(files || []);
+    for (const f of list) {
+      try {
+        const blob = await E.fileToBlob(f);
+        const id = await F.media.put(blob);
+        state.uploads.push({ ref: 'media:' + id, url: F.media.url(id), dest: 'bd' });
+      } catch (err) {
+        u.toast('Não consegui usar “' + f.name + '”: ' + err.message, 'err', 4000);
+      }
+    }
+    renderWizThumbs();
+    if (list.length) u.toast('Imagens adicionadas ✓ — elas vão para o plano de fundo em vídeo (dá para trocar abaixo de cada uma).', 'ok', 5000);
+  }
+  // coloca as imagens do assistente no site gerado
+  function applyUploads(site) {
+    const bd = state.uploads.filter((x) => x.dest === 'bd').map((x) => x.ref);
+    if (bd.length) site.backdrop = { on: true, mode: 'video', particles: true, images: bd };
+    const hero = state.uploads.find((x) => x.dest === 'hero');
+    const heroS = site.sections.find((s) => s.type === 'hero');
+    if (hero && heroS) heroS.data.image = hero.ref;
+    const byPage = {};
+    state.uploads.filter((x) => /^\d+$/.test(x.dest)).forEach((x) => (byPage[x.dest] = byPage[x.dest] || []).push(x.ref));
+    const keys = Object.keys(byPage).map(Number);
+    if (!keys.length) return;
+    let ps = site.sections.find((s) => s.type === 'pages');
+    if (!ps) {
+      ps = F.gen.newSection(site, 'pages');
+      site.sections.splice(site.sections.findIndex((s) => s.type === 'hero') + 1, 0, ps);
+    }
+    const pack = F.niches.packFor(F.niches.detect(site.meta.niche));
+    const m = site.meta;
+    const ctx = { name: m.name, niche: m.nicheLabel.toLowerCase(), Niche: m.nicheLabel, city: m.city, em_city: m.city ? ' em ' + m.city : '', q: m.q };
+    while (ps.data.pages.length <= Math.max(...keys)) ps.data.pages.push(F.gen.pageContent(pack, (v) => u.fill(v, ctx), ps.data.pages.length));
+    keys.forEach((k) => (ps.data.pages[k].images = byPage[k]));
+  }
+
   // ---------------- criar por comando de texto ----------------
   const LV_NAME = (k) => (F.gen.LEVELS[k] || {}).name;
   function quickParse() {
@@ -545,6 +600,22 @@
       summary();
     });
     $('#wizard').addEventListener('submit', generate);
+    $('#wiz-imgs').addEventListener('change', (e) => {
+      const files = e.target.files;
+      addWizImages(files).finally(() => (e.target.value = ''));
+    });
+    $('#wiz-thumbs').addEventListener('change', (e) => {
+      const s = e.target.closest('[data-wdest]');
+      if (!s) return;
+      state.uploads[+s.dataset.wdest].dest = s.value;
+      renderWizThumbs();
+    });
+    $('#wiz-thumbs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-wdel]');
+      if (!b) return;
+      state.uploads.splice(+b.dataset.wdel, 1);
+      renderWizThumbs();
+    });
     $('#quick-ex').innerHTML = F.cmd.EXAMPLES_CREATE.map((x) => `<button type="button" data-quick="${esc(x)}">${esc(x)}</button>`).join('');
     $('#quick-ex').addEventListener('click', (e) => {
       const b = e.target.closest('[data-quick]');
