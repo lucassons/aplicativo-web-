@@ -121,6 +121,89 @@
     if (burger) burger.addEventListener('click', function () { B.classList.toggle('menu-open'); });
     $$('.mnav a').forEach(function (a) { a.addEventListener('click', function () { B.classList.remove('menu-open'); }); });
 
+    /* ---------- rolagem suave com inércia (estilo Lenis, sem biblioteca) ---------- */
+    var smoothTo = null, de = d.documentElement;
+    if (fx.smooth && fine && !reduce && !C.edit) {
+      var sCur = w.scrollY, sTgt = w.scrollY, sRun = false;
+      de.style.scrollBehavior = 'auto';
+      var maxY = function () { return Math.max(0, de.scrollHeight - vh); };
+      var sStep = function () {
+        sCur = lerp(sCur, sTgt, 0.095);
+        if (Math.abs(sTgt - sCur) < 0.4) { sCur = sTgt; sRun = false; }
+        w.scrollTo(0, sCur);
+        if (sRun) requestAnimationFrame(sStep);
+      };
+      var sGo = function () { if (!sRun) { sRun = true; requestAnimationFrame(sStep); } };
+      w.addEventListener('wheel', function (e) {
+        if (e.ctrlKey || e.defaultPrevented || B.classList.contains('menu-open')) return;
+        // caixas com rolagem própria (chat, listas) rolam normalmente
+        for (var el = e.target; el && el !== B && el.nodeType === 1; el = el.parentElement) {
+          var oy = getComputedStyle(el).overflowY;
+          if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) return;
+        }
+        e.preventDefault();
+        if (!sRun) sCur = sTgt = w.scrollY;
+        sTgt = clamp(sTgt + e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? vh : 1), 0, maxY());
+        sGo();
+      }, { passive: false });
+      w.addEventListener('scroll', function () { if (!sRun) sCur = sTgt = w.scrollY; }, { passive: true });
+      smoothTo = function (y) { if (!sRun) sCur = w.scrollY; sTgt = clamp(y, 0, maxY()); sGo(); };
+    }
+
+    /* ---------- links do menu: cortina de cinema entre seções ---------- */
+    var curtain = null;
+    if (fx.transitions && !reduce && !C.edit) {
+      curtain = d.createElement('div');
+      curtain.className = 'fx-curtain';
+      var ct = d.createElement('span');
+      ct.textContent = C.name || '';
+      curtain.appendChild(ct);
+      B.appendChild(curtain);
+    }
+    if (curtain || smoothTo) {
+      d.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href^="#"]');
+        if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        var id = decodeURIComponent(a.getAttribute('href').slice(1));
+        var t = id && id !== 'top' ? d.getElementById(id) : null;
+        if (id && id !== 'top' && !t) return;
+        var y = t ? t.getBoundingClientRect().top + w.scrollY : 0;
+        e.preventDefault();
+        B.classList.remove('menu-open');
+        if (curtain && !curtain.busy) {
+          curtain.busy = true;
+          curtain.classList.add('in');
+          setTimeout(function () {
+            var old = de.style.scrollBehavior;
+            de.style.scrollBehavior = 'auto';
+            w.scrollTo(0, y);
+            de.style.scrollBehavior = old;
+            curtain.classList.add('out');
+            setTimeout(function () {
+              curtain.style.transition = 'none';
+              curtain.classList.remove('in', 'out');
+              void curtain.offsetWidth;
+              curtain.style.transition = '';
+              curtain.busy = false;
+            }, 750);
+          }, 680);
+        } else if (smoothTo) smoothTo(y);
+        else w.scrollTo(0, y);
+      });
+    }
+
+    /* ---------- imagens que se revelam (cortina) ---------- */
+    if (fx.imgReveal && !reduce && !C.edit && 'IntersectionObserver' in w) {
+      var rvs = $$('.media').filter(function (m) { return !m.closest('.hero,.film,[data-sfilm],.bd,.pg-l,.story,.cta,header,footer,[data-g3d],.chatw,.pd-orb'); });
+      if (rvs.length) {
+        B.classList.add('fx-imgrev');
+        var rio = new IntersectionObserver(function (en) {
+          en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('rv-in'); rio.unobserve(e.target); } });
+        }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+        rvs.forEach(function (m) { m.classList.add('rv'); rio.observe(m); });
+      }
+    }
+
     /* ---------- tela de abertura ---------- */
     var pre = $('.pre');
     if (pre && !reduce) {

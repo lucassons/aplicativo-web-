@@ -103,18 +103,28 @@ O modo **Automático** escolhe o estilo ideal para o nicho.
 - **Nicho desconhecido?** O app procura o arquétipo mais próximo pelas palavras (ex.: "haras de cavalos" vira Agro; "loja de bicicletas" vira Automotivo/Comércio) ou usa um modelo genérico que se adapta ao nome do nicho.
 - **Com IA (opcional)**, os textos são escritos 100% sob medida para o nicho, a cidade e a descrição do negócio, **em 10 idiomas**.
 
-## Botão "Editar site"
+## Estúdio (o editor)
 
-- **Clique em qualquer texto** do site para escrever direto nele.
-- **Clique em qualquer imagem** para trocar: enviar do celular ou computador, colar um link, escolher do banco ou buscar.
-- **Painel de seções**: reordenar (arrastando ou com as setas), ocultar, duplicar, excluir, adicionar novas seções e editar cada campo.
-- **Design**: estilo, paleta, cores uma a uma, fontes, maiúsculas, formato dos botões, arredondamento, escurecimento e filtro das fotos, nível do site e CSS personalizado.
-- **Efeitos**: liga e desliga os 13 efeitos.
-- **Negócio**: nome, WhatsApp, telefone, e-mail, Instagram e endereço (gera o mapa).
-- **Comandos**: pedidos em texto, sem IA (tabela acima). Com uma chave da Claude, dá também para fazer pedidos livres ("reescreva com tom mais jovem", "traduza para inglês").
-- **Variar**: nova versão completa, só textos, só imagens, outra paleta ou outro estilo.
-- **Desfazer/Refazer** (Ctrl+Z / Ctrl+Shift+Z) e **salvamento automático** em "Meus sites".
-- Pré-visualização em **computador, tablet e celular**.
+O editor funciona como os editores profissionais de sites: **ferramentas à esquerda** (no celular, na barra de baixo), **painel** ao lado com o título do que você está mexendo e a **prévia em tempo real** no centro, com moldura de computador, tablet ou celular.
+
+- **Barra de cima**: voltar, nome do site, **Salvo** (salvamento automático), aparelho da prévia (computador, tablet, celular, tela cheia) com o tamanho e o zoom, desfazer/refazer (Ctrl+Z / Ctrl+Shift+Z), **Variar**, **Visualizar/Editar** (abre e fecha o painel), **Exportar** e **Publicar**.
+- **Ferramentas**:
+  - **Seções**: reordenar (arrastando ou com as setas), ocultar, duplicar, excluir, layout, cada campo e **Aparece em: Todos / Só computador / Só celular**.
+  - **Páginas**: scroll-telling, capa em vídeo e fundo animado.
+  - **Design**: estilo, paleta, cores uma a uma, fontes, botões, arredondamento, fotos, nível e CSS.
+  - **Animações**: predefinições (**Sem animação, Sutil, Equilibrado, Cinematográfico**) e cada efeito em grupos (entrada e rolagem, aberturas e transições, microinterações, atmosfera).
+  - **Mídia**: imagens e vídeos de cada lugar do site, com prompts.
+  - **Sistemas**: o que o site já tem (agenda, pedidos, loja, pré-matrícula…), **Adicionar sistema** e **Banco de dados**.
+  - **Dados**: nome, WhatsApp, telefone, e-mail, Instagram, endereço, idioma e link.
+  - **Referência**: copiar o clima de um vídeo, print ou link.
+  - **Comandos**: pedidos em texto, sem IA (e pedidos livres com a chave da Claude).
+  - **+ Adicionar**: seção, página do scroll, imagens, sistema, banco de dados e prompts para fotos e vídeos.
+- **Barra de comando** embaixo da prévia: escreva "fundo preto", "adicione depoimentos", "estilo luxo"… e aplica na hora.
+- **Clique em qualquer texto** do site para escrever direto nele e **em qualquer imagem** para trocar.
+
+### Animações dos sites
+
+Os sites gerados trazem o próprio motor de animação (leve, sem depender de nada de fora, funciona offline e com a proteção ligada): animações ao rolar com atraso em sequência (stagger), títulos palavra a palavra (text reveal), **imagens que se revelam** (image reveal), parallax, zoom cinematográfico, seções fixas enquanto rola (pin), vídeo controlado pelo scroll, **rolagem suave com inércia** (estilo Lenis), **transição de cortina entre seções** ao tocar no menu, tela de abertura, números animados, cores por seção, cursor, botões magnéticos, cartões 3D, textura de filme e fibras de luz. Tudo respeita quem pede "reduzir movimento" no aparelho.
 
 ## IA (Claude): opcional
 

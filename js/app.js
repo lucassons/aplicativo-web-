@@ -84,7 +84,7 @@
       .filter(([k]) => !skip.includes(k))
       .map(([k, v]) => `<label class="ck"><input type="checkbox" name="cs" value="${k}"${defaults.includes(k) ? ' checked' : ''}><span>${esc(v.name)}</span></label>`)
       .join('');
-    const fxDef = ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'preloader', 'cursor', 'magnetic', 'tilt', 'grain', 'whatsappFloat'];
+    const fxDef = ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'preloader', 'cursor', 'magnetic', 'tilt', 'grain', 'whatsappFloat', 'smooth', 'imgReveal', 'transitions'];
     $('#custom-effects').innerHTML = Object.entries(F.gen.EFFECTS)
       .map(([k, v]) => `<label class="ck"><input type="checkbox" name="cf" value="${k}"${fxDef.includes(k) ? ' checked' : ''}><span>${esc(v.name)}<small>${esc(v.desc)}</small></span></label>`)
       .join('');
@@ -284,8 +284,8 @@
       ov(false);
       go('studio');
       E.open(site);
-      if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: Páginas e fundo.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: Páginas e fundo.', 'ok', 7000);
-      else u.toast('Site criado! Clique em “Editar site” para ajustar qualquer coisa.', 'ok', 4000);
+      if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: ferramenta Páginas.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: ferramenta Páginas.', 'ok', 7000);
+      else u.toast(window.innerWidth <= 760 ? 'Site criado! Use as ferramentas embaixo para ajustar qualquer coisa.' : 'Site criado! Use as ferramentas à esquerda ou peça uma mudança na barra de baixo.', 'ok', 4000);
     } catch (err) {
       console.error(err);
       ov(false);

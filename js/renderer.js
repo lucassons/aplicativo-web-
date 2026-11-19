@@ -94,6 +94,18 @@ button,input,textarea,select{font:inherit;color:inherit}
 .media{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 18% 12%,color-mix(in srgb,var(--text) 15%,transparent),transparent 62%),radial-gradient(90% 80% at 88% 92%,color-mix(in srgb,var(--text) 7%,transparent),transparent 60%),var(--surface)}
 .media img{width:100%;height:100%;object-fit:cover;filter:var(--imgf);transition:opacity .8s}
 .media img.fail{opacity:0}
+@media (max-width:760px){[data-only="d"]{display:none!important}}
+@media (min-width:761px){[data-only="m"]{display:none!important}}
+.fx-imgrev .media.rv>img,.fx-imgrev .media.rv>video{transition:clip-path 1.25s cubic-bezier(.77,0,.18,1),scale 1.7s cubic-bezier(.16,1,.3,1)}
+.fx-imgrev .media.rv:not(.rv-in)>img,.fx-imgrev .media.rv:not(.rv-in)>video{clip-path:inset(100% 0 0 0);scale:1.22}
+.fx-imgrev .media.rv{transition:background-color .6s}
+.fx-imgrev .media.rv:not(.rv-in){background:transparent}
+.fx-curtain{position:fixed;inset:0;z-index:9990;display:grid;place-items:center;background:var(--text);color:var(--bg);transform:translateY(100%);pointer-events:none;transition:transform .68s cubic-bezier(.77,0,.18,1)}
+.fx-curtain.in{transform:translateY(0)}
+.fx-curtain.in.out{transform:translateY(-100%)}
+.fx-curtain span{font-family:var(--fd);font-size:clamp(28px,6vw,84px);letter-spacing:-.02em;opacity:0;transform:translateY(20px);transition:opacity .4s .25s,transform .6s .2s cubic-bezier(.16,1,.3,1)}
+.fx-curtain.in span{opacity:1;transform:none}
+.fx-curtain.in.out span{opacity:0;transition-delay:0s}
 .media .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:var(--imgf)}
 .media.anim,.media:has(>img.fail){background-size:180% 180%,160% 160%,100% 100%;animation:aurora 14s ease-in-out infinite alternate}
 @keyframes aurora{0%{background-position:0% 0%,100% 100%,0 0}50%{background-position:60% 40%,30% 70%,0 0}100%{background-position:100% 100%,0% 0%,0 0}}
@@ -939,6 +951,8 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
       .map((s) => {
         const c = Object.assign({}, base, { sid: s.id, id: s._anchor || s.type });
         let html = R[s.type](s, site, c);
+        // responsividade: seção só no computador ou só no celular
+        if ((s.only === 'd' || s.only === 'm') && s.type !== 'nav') html = html.replace(/^(\s*<[a-z0-9]+)/i, `$1 data-only="${s.only}"`);
         if (fx.colorShift && ['selector', 'product', 'gallery3d', 'story', 'testimonials', 'pricing'].includes(s.type)) {
           const col = u.mix(site.theme.colors.bg, tones[toneI++ % tones.length], s.type === 'testimonials' || s.type === 'pricing' ? 0.05 : 0.09);
           html = html.replace(/^<(section|div)/, `<$1 data-bg="${col}"`);

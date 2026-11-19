@@ -6,6 +6,9 @@
 
   const EFFECTS = {
     reveal: { name: 'Animações ao rolar', desc: 'Elementos surgem suavemente conforme a rolagem.' },
+    smooth: { name: 'Rolagem suave', desc: 'Rolagem com inércia, macia como nos sites premiados (computador).' },
+    imgReveal: { name: 'Imagens que se revelam', desc: 'As fotos abrem como uma cortina quando aparecem na tela.' },
+    transitions: { name: 'Transição entre seções', desc: 'Cortina de cinema com o nome do site ao tocar nos links do menu.' },
     splitText: { name: 'Títulos palavra a palavra', desc: 'Títulos se revelam em sequência.' },
     heroZoom: { name: 'Zoom cinematográfico', desc: 'A foto do topo aproxima/afasta com o scroll (ref. hotel Chesney).' },
     parallax: { name: 'Parallax', desc: 'Imagens se movem em velocidades diferentes.' },
@@ -89,7 +92,7 @@
       desc: 'Site completo com números, galeria, depoimentos, perguntas e preços.',
       features: ['9 a 11 seções', 'Contadores e parallax', 'Galeria e depoimentos', 'Cardápio, planos ou etapas'],
       sections: ['hero', 'about', 'services', 'stats', '$extra1', 'gallery', 'testimonials', 'faq', 'cta', 'contact'],
-      effects: ['reveal', 'counters', 'parallax', 'heroZoom', 'whatsappFloat', 'splitText'],
+      effects: ['reveal', 'counters', 'parallax', 'heroZoom', 'whatsappFloat', 'splitText', 'imgReveal'],
     },
     avancado: {
       name: 'Avançado',
@@ -97,7 +100,7 @@
       desc: 'Site completo e caprichado: seletor interativo, galeria 3D, números, planos e animações elegantes. Sem scroll-telling.',
       features: ['12+ seções organizadas', 'Seletor interativo / HUD 3D', 'Galeria 3D curva', 'Animações elegantes'],
       sections: ['hero', 'marquee', 'about', 'services', '$special', 'stats', 'gallery3d', '$extra1', 'testimonials', 'faq', 'cta', 'contact'],
-      effects: ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'magnetic', 'tilt', 'whatsappFloat'],
+      effects: ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'magnetic', 'tilt', 'whatsappFloat', 'smooth', 'imgReveal'],
     },
     personalizado: {
       name: 'Personalizado',
@@ -105,7 +108,7 @@
       desc: 'Cinematográfico como nos sites premiados: scroll-telling com vídeo de fundo, cenas que mudam enquanto você rola, vídeo controlado pelo scroll. Você envia suas imagens e vídeos.',
       features: ['5 páginas de scroll-telling (+ quantas quiser)', 'Suas imagens viram “vídeo” ao rolar', 'Plano de fundo fixo com partículas', 'Vídeo controlado pelo scroll'],
       sections: ['hero', 'pages', 'manifesto', 'services', 'scrub', '$special', 'stats', 'gallery', 'marquee', 'testimonials', '$extra1', 'faq', 'cta', 'contact'],
-      effects: ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'preloader', 'cursor', 'magnetic', 'tilt', 'grain', 'whatsappFloat', '$styleFx'],
+      effects: ['reveal', 'splitText', 'heroZoom', 'parallax', 'counters', 'preloader', 'cursor', 'magnetic', 'tilt', 'grain', 'whatsappFloat', 'smooth', 'imgReveal', 'transitions', '$styleFx'],
     },
   };
 

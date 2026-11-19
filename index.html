@@ -82,7 +82,7 @@
 
     <!-- 4. personalizado -->
     <section class="step" id="st-custom" hidden>
-      <header><span class="n">★</span><div><h2>Personalizado · nível Awwwards</h2><p>Já vem com scroll-telling, vídeo de fundo, vídeo controlado pelo scroll e texto que acende. Ajuste as seções, efeitos, cores e fontes se quiser. Depois de criar, abra <b>Editar site → Mídias</b> para copiar os prompts e enviar suas imagens e vídeos.</p></div></header>
+      <header><span class="n">★</span><div><h2>Personalizado · nível Awwwards</h2><p>Já vem com scroll-telling, vídeo de fundo, vídeo controlado pelo scroll e texto que acende. Ajuste as seções, efeitos, cores e fontes se quiser. Depois de criar, abra a ferramenta <b>Mídia</b> para copiar os prompts e enviar suas imagens e vídeos.</p></div></header>
       <div class="custom">
         <div><h3>Seções</h3><div class="checks" id="custom-sections"></div></div>
         <div><h3>Efeitos</h3><div class="checks" id="custom-effects"></div></div>
@@ -152,12 +152,14 @@
     <div class="bar-l">
       <button class="ib" data-go="create" title="Voltar"><span data-icon="chevron-left"></span></button>
       <div class="site-title"><b id="st-name">Site</b><small id="st-meta"></small></div>
+      <span class="save-st" id="save-st" title="Tudo fica salvo neste aparelho"><i></i><span>Salvo</span></span>
     </div>
     <div class="bar-c devices" role="group" aria-label="Dispositivo">
       <button class="ib on" data-device="desktop" title="Computador"><span data-icon="monitor"></span></button>
       <button class="ib" data-device="tablet" title="Tablet"><span data-icon="tablet"></span></button>
       <button class="ib" data-device="mobile" title="Celular"><span data-icon="smartphone"></span></button>
       <button class="ib" id="btn-full" title="Ver em tela cheia"><span data-icon="maximize"></span></button>
+      <span class="zoom-lbl" id="zoom-lbl"></span>
     </div>
     <div class="bar-r">
       <button class="ib" id="btn-undo" title="Desfazer (Ctrl+Z)"><span data-icon="undo"></span></button>
@@ -172,10 +174,9 @@
           <button data-vary="style"><span data-icon="layers"></span>Experimentar outro estilo</button>
         </div>
       </div>
-      <button class="btn-edit" id="btn-edit"><span data-icon="edit"></span><span>Editar site</span></button>
-      <button class="btn-s pub-b" id="btn-publish" title="Pronto? Publicar na internet"><span data-icon="rocket"></span><span>Publicar</span></button>
+      <button class="btn-edit" id="btn-edit"><span data-icon="edit"></span><span>Editar</span></button>
       <div class="menu-w">
-        <button class="btn-s primary" id="btn-export"><span data-icon="download"></span><span class="hide-md">Exportar</span></button>
+        <button class="btn-s" id="btn-export"><span data-icon="download"></span><span class="hide-md">Exportar</span></button>
         <div class="menu right" id="menu-export">
           <button data-exp="html"><span data-icon="download"></span>Baixar site (.html)</button>
           <button data-exp="open"><span data-icon="external"></span>Abrir em nova aba</button>
@@ -184,40 +185,48 @@
           <button data-exp="publish"><span data-icon="rocket"></span>Publicar na internet</button>
         </div>
       </div>
+      <button class="btn-s pub-b" id="btn-publish" title="Pronto? Publicar na internet"><span data-icon="rocket"></span><span>Publicar</span></button>
     </div>
-  </div>
-  <div class="quickbar" role="toolbar" aria-label="Atalhos">
-    <label class="qb main"><input type="file" accept="image/*" multiple id="qb-imgs" class="vh-file"><span data-icon="image"></span>Adicionar imagens</label>
-    <button type="button" class="qb special pubq" data-quick-act="publish"><span data-icon="rocket"></span>Pronto? Publicar</button>
-    <button type="button" class="qb special" data-quick-act="prompts"><span data-icon="wand"></span>Prompts p/ fotos e vídeos</button>
-    <button type="button" class="qb special" data-quick-act="system"><span data-icon="calendar"></span>Adicionar sistema</button>
-    <button type="button" class="qb special" data-quick-act="db"><span data-icon="database"></span>Banco de dados</button>
-    <button type="button" class="qb" data-quick-act="images"><span data-icon="film"></span>Páginas e fundo</button>
-    <button type="button" class="qb" data-quick-act="page"><span data-icon="plus"></span>Adicionar página</button>
-    <button type="button" class="qb" data-quick-act="section"><span data-icon="layers"></span>Adicionar seção</button>
-    <button type="button" class="qb" data-quick-act="cmd"><span data-icon="message"></span>Pedir por texto</button>
   </div>
   <div class="stage">
-    <div class="canvas" id="canvas">
-      <div class="frame" id="frame"><iframe id="preview" title="Pré-visualização do site"></iframe></div>
-      <button class="full-exit" id="full-exit"><span data-icon="x"></span>Sair da tela cheia</button>
-      <div class="edit-tip" id="edit-tip"><span data-icon="edit"></span>Modo edição: clique em qualquer texto para escrever, em qualquer imagem para trocar, ou use o painel.</div>
-    </div>
+    <!-- trilho de ferramentas (no celular vira a barra de baixo) -->
+    <nav class="rail" aria-label="Ferramentas do editor">
+      <div class="tabs" role="tablist">
+        <button class="on" data-tab="sections" title="Seções do site"><span data-icon="layers"></span><i>Seções</i></button>
+        <button data-tab="pages" data-quick-act="images" title="Páginas do scroll e fundo animado"><span data-icon="film"></span><i>Páginas</i></button>
+        <button data-tab="design" title="Estilo, cores e tipografia"><span data-icon="palette"></span><i>Design</i></button>
+        <button data-tab="effects" title="Animações e transições"><span data-icon="sparkles"></span><i>Animações</i></button>
+        <button data-tab="media" title="Imagens e vídeos"><span data-icon="image"></span><i>Mídia</i></button>
+        <button data-tab="sys" title="Sistemas e banco de dados"><span data-icon="calendar"></span><i>Sistemas</i></button>
+        <button data-tab="biz" title="Dados do negócio"><span data-icon="briefcase"></span><i>Dados</i></button>
+        <button data-tab="ref" title="Referência"><span data-icon="eye"></span><i>Referência</i></button>
+        <button data-tab="ai" data-quick-act="cmd" title="Pedir mudanças por texto"><span data-icon="message"></span><i>Comandos</i></button>
+      </div>
+      <div class="rail-add menu-w quickbar" role="toolbar" aria-label="Adicionar">
+        <button type="button" class="rail-plus" id="rail-add" title="Adicionar" aria-haspopup="true"><span data-icon="plus"></span><i>Adicionar</i></button>
+        <div class="menu add-menu" id="menu-add">
+          <button type="button" class="qb" data-quick-act="section"><span data-icon="layers"></span>Seção<small>Galeria, planos, equipe…</small></button>
+          <button type="button" class="qb" data-quick-act="page"><span data-icon="film"></span>Página do scroll<small>Mais uma tela no scroll-telling</small></button>
+          <label class="qb main"><input type="file" accept="image/*" multiple id="qb-imgs" class="vh-file"><span data-icon="image"></span>Imagens<small>Viram o fundo animado</small></label>
+          <button type="button" class="qb special" data-quick-act="system"><span data-icon="calendar"></span>Sistema<small>Agenda, pedidos, matrícula…</small></button>
+          <button type="button" class="qb special" data-quick-act="db"><span data-icon="database"></span>Banco de dados<small>Planilha do Google</small></button>
+          <button type="button" class="qb special" data-quick-act="prompts"><span data-icon="wand"></span>Prompts p/ fotos e vídeos<small>Para gerar mídia no nível das referências</small></button>
+        </div>
+      </div>
+    </nav>
     <aside class="panel" id="panel">
       <div class="panel-h">
-        <div class="tabs" role="tablist">
-          <button class="on" data-tab="sections"><span data-icon="layers"></span>Seções</button>
-          <button data-tab="pages"><span data-icon="film"></span>Páginas</button>
-          <button data-tab="media"><span data-icon="image"></span>Mídias</button>
-          <button data-tab="design"><span data-icon="palette"></span>Design</button>
-          <button data-tab="ref"><span data-icon="eye"></span>Referência</button>
-          <button data-tab="biz"><span data-icon="briefcase"></span>Dados</button>
-          <button data-tab="ai"><span data-icon="message"></span>Comandos</button>
-        </div>
+        <div class="panel-t"><b id="panel-title">Seções</b><small id="panel-sub"></small></div>
         <button class="ib panel-x" id="panel-close" title="Fechar painel"><span data-icon="x"></span></button>
       </div>
       <div class="panel-b" id="panel-body"></div>
     </aside>
+    <div class="canvas" id="canvas">
+      <div class="frame" id="frame"><iframe id="preview" title="Pré-visualização do site"></iframe></div>
+      <button class="full-exit" id="full-exit"><span data-icon="x"></span>Sair da tela cheia</button>
+      <div class="edit-tip" id="edit-tip"><span data-icon="edit"></span>Clique em qualquer texto para escrever ou em qualquer imagem para trocar.</div>
+      <form class="cmdbar" id="cmdbar" autocomplete="off"><span data-icon="message"></span><input id="cmdbar-in" maxlength="400" placeholder="Peça uma mudança: “fundo preto”, “adicione depoimentos”…" aria-label="Pedir mudança por texto"><button type="submit" class="cmdbar-go" title="Aplicar"><span data-icon="arrow-right"></span></button></form>
+    </div>
   </div>
 </main>
 

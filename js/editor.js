@@ -52,7 +52,15 @@
     E.lastKey = '';
     after(true);
   }
-  const save = u.debounce(() => E.site && F.db.put(E.site).then(() => F.app && F.app.refreshCount()), 700);
+  // estado de salvamento na barra ("Salvando…" → "Salvo")
+  function saveState(ok) {
+    const el = $('#save-st');
+    if (!el) return;
+    el.classList.toggle('busy', !ok);
+    el.lastElementChild.textContent = ok ? 'Salvo' : 'Salvando…';
+  }
+  const saveNow = u.debounce(() => E.site && F.db.put(E.site).then(() => { if (F.app) F.app.refreshCount(); saveState(true); }).catch(() => saveState(true)), 700);
+  const save = () => { saveState(false); saveNow(); };
   const previewSoon = u.debounce(() => preview(), 260);
   function after(panelToo) {
     updUndo();
@@ -114,25 +122,42 @@
     if (!cv || !E.site) return;
     const cw = cv.clientWidth,
       ch = cv.clientHeight;
+    const full = document.body.classList.contains('full-preview');
+    const mob = window.innerWidth <= 760;
+    const bar = $('#cmdbar');
+    const cmdH = !full && bar && getComputedStyle(bar).display !== 'none' ? 78 : 0;
     fr.classList.toggle('dev', E.device !== 'desktop');
     if (E.device === 'desktop') {
-      const W = cw < 900 ? 1280 : cw;
-      const sc = Math.min(1, cw / W);
+      // computador: o site em largura real (ou 1280), com margem e moldura, como numa janela
+      const pad = full ? 0 : mob ? 8 : 24;
+      const top = full ? 0 : mob ? 56 : 20;
+      const avW = cw - pad * 2;
+      const W = avW < 1100 ? 1280 : avW;
+      const sc = Math.min(1, avW / W);
+      const H = Math.max(200, (ch - top - (full ? 0 : Math.max(cmdH, pad))) / sc);
       fr.style.width = W + 'px';
-      fr.style.height = ch / sc + 'px';
+      fr.style.height = H + 'px';
       fr.style.transform = sc < 1 ? `scale(${sc})` : '';
-      fr.style.marginTop = '0';
-      fr.style.borderRadius = '0';
+      fr.style.marginTop = top + 'px';
+      fr.style.borderRadius = full ? '0' : Math.round(12 / sc) + 'px';
+      zoomLbl(W, Math.round(H), sc);
     } else {
       const [W, H] = DEV[E.device];
-      const avH = ch - 40,
-        avW = cw - 40;
+      const top = full ? 12 : mob ? 60 : 22;
+      const avH = ch - top - (full ? 12 : Math.max(cmdH, 20)),
+        avW = cw - 36;
       const sc = Math.min(1, avW / W, avH / H);
       fr.style.width = W + 'px';
       fr.style.height = H + 'px';
       fr.style.transform = sc < 1 ? `scale(${sc})` : '';
+      fr.style.marginTop = top + 'px';
       fr.style.borderRadius = '';
+      zoomLbl(W, H, sc);
     }
+  }
+  function zoomLbl(w, h, sc) {
+    const z = $('#zoom-lbl');
+    if (z) z.textContent = `${w} × ${h} · ${Math.round(sc * 100)}%`;
   }
 
   // ---------------- mensagens da pré-visualização ----------------
@@ -202,16 +227,33 @@
   }
 
   // ---------------- painel ----------------
+  const PANELS = {
+    sections: ['Seções', 'Ordem, layout e conteúdo de cada parte do site'],
+    pages: ['Páginas e fundo', 'Scroll-telling, capa em vídeo e fundo animado'],
+    design: ['Design', 'Estilo, paleta, cores e tipografia'],
+    effects: ['Animações', 'Movimento, transições e microinterações'],
+    media: ['Mídia', 'Imagens e vídeos de cada parte do site'],
+    sys: ['Sistemas', 'Agenda, pedidos, formulários e banco de dados'],
+    biz: ['Dados do negócio', 'WhatsApp, endereço, idioma e link'],
+    ref: ['Referência', 'Copie o clima de um vídeo, print ou link'],
+    ai: ['Comandos', 'Peça mudanças escrevendo, sem IA'],
+  };
   function setTab(t) {
-    E.tab = t;
-    $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-    renderPanel();
+    E.tab = PANELS[t] ? t : 'sections';
+    $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === E.tab));
+    if (!E.edit) toggleEdit(true);
+    else renderPanel();
   }
   function renderPanel() {
     const b = $('#panel-body');
     if (!b || !E.site) return;
     const st = b.scrollTop;
-    b.innerHTML = { sections: panelSections, pages: panelPages, media: panelMedia, design: () => panelDesign() + '<div class="sep"></div><div class="ph">Efeitos</div>' + panelEffects(), effects: panelEffects, biz: panelBiz, ai: panelAI, ref: () => (F.ref && F.ref.panel ? F.ref.panel() : '') }[E.tab]();
+    const P = PANELS[E.tab] || PANELS.sections;
+    if ($('#panel-title')) {
+      $('#panel-title').textContent = P[0];
+      $('#panel-sub').textContent = P[1];
+    }
+    b.innerHTML = { sections: panelSections, pages: panelPages, media: panelMedia, design: panelDesign, effects: panelEffects, sys: panelSys, biz: panelBiz, ai: panelAI, ref: () => (F.ref && F.ref.panel ? F.ref.panel() : '') }[E.tab]();
     b.scrollTop = st;
     if (E.tab === 'ai') bindAI();
   }
@@ -252,8 +294,10 @@
         const fixed = ['nav', 'footer'].includes(s.type);
         const vs = VARIANTS[s.type === 'gallery3d' ? 'x' : s.type];
         const variant = vs ? `<div class="fld">Layout<div class="seg">${vs.map(([v, n]) => `<button type="button" data-act="variant" data-v="${v}" class="${(s.variant || vs[0][0]) === v ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '';
-        const fields = open ? `<div class="sec-f" data-sid="${s.id}">${variant}${s.type === 'shop' && F.sysui ? F.sysui.shopPanel(s) : s.type === 'pages' ? `<p class="hint">As páginas, os textos e as imagens desta seção ficam na aba Páginas.</p><button type="button" class="btn-s primary" data-tabgo="pages">${I('film')}Abrir aba Páginas</button>` : Object.keys(s.data).map((k) => fieldHTML(k, s.data[k], k, s.data)).join('')}${fixed ? '' : `<div class="row2"><button type="button" class="btn-s" data-act="dup">${I('copy')}Duplicar</button><button type="button" class="btn-s danger" data-act="del">${I('trash')}Excluir</button></div>`}</div>` : '';
-        return `<div class="sec-i${open ? ' open' : ''}${s.hidden ? ' off' : ''}" data-sid="${s.id}"${fixed ? '' : ' draggable="true"'}><div class="sec-row"><span class="grip">${fixed ? '' : I('grip')}</span><button type="button" class="nm" data-act="open">${I(secIcon(s))}<span>${esc(secName(s))}</span></button>${fixed ? '' : `<button type="button" class="ib" data-act="up" title="Subir">${I('chevron-up')}</button><button type="button" class="ib" data-act="down" title="Descer">${I('chevron-down')}</button>`}<button type="button" class="ib" data-act="hide" title="${s.hidden ? 'Mostrar' : 'Ocultar'}">${I(s.hidden ? 'eye-off' : 'eye')}</button></div>${fields}</div>`;
+        // responsividade: onde a seção aparece
+        const only = s.type === 'nav' ? '' : `<div class="fld">Aparece em<div class="seg seg-dev">${[['', 'monitor', 'Todos'], ['d', 'monitor', 'Só computador'], ['m', 'smartphone', 'Só celular']].map(([v, ic, n]) => `<button type="button" data-act="only" data-v="${v}" class="${(s.only || '') === v ? 'on' : ''}">${v ? I(ic) : ''}${n}</button>`).join('')}</div></div>`;
+        const fields = open ? `<div class="sec-f" data-sid="${s.id}">${variant}${only}${s.type === 'shop' && F.sysui ? F.sysui.shopPanel(s) : s.type === 'pages' ? `<p class="hint">As páginas, os textos e as imagens desta seção ficam na aba Páginas.</p><button type="button" class="btn-s primary" data-tabgo="pages">${I('film')}Abrir aba Páginas</button>` : Object.keys(s.data).map((k) => fieldHTML(k, s.data[k], k, s.data)).join('')}${fixed ? '' : `<div class="row2"><button type="button" class="btn-s" data-act="dup">${I('copy')}Duplicar</button><button type="button" class="btn-s danger" data-act="del">${I('trash')}Excluir</button></div>`}</div>` : '';
+        return `<div class="sec-i${open ? ' open' : ''}${s.hidden ? ' off' : ''}" data-sid="${s.id}"${fixed ? '' : ' draggable="true"'}><div class="sec-row"><span class="grip">${fixed ? '' : I('grip')}</span><button type="button" class="nm" data-act="open">${I(secIcon(s))}<span>${esc(secName(s))}</span>${s.only ? `<em class="only-b" title="${s.only === 'm' ? 'Só no celular' : 'Só no computador'}">${I(s.only === 'm' ? 'smartphone' : 'monitor')}</em>` : ''}</button>${fixed ? '' : `<button type="button" class="ib" data-act="up" title="Subir">${I('chevron-up')}</button><button type="button" class="ib" data-act="down" title="Descer">${I('chevron-down')}</button>`}<button type="button" class="ib" data-act="hide" title="${s.hidden ? 'Mostrar' : 'Ocultar'}">${I(s.hidden ? 'eye-off' : 'eye')}</button></div>${fields}</div>`;
       })
       .join('');
     const lib = Object.entries(F.gen.SECTIONS)
@@ -468,11 +512,47 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
 <div class="ph">CSS personalizado (avançado)</div><label class="fld"><textarea data-css rows="4" placeholder=".hero .h1{letter-spacing:-.06em}">${esc(E.site.customCss || '')}</textarea></label>`;
   }
 
+  // grupos e predefinições de animação (só ligam/desligam efeitos reais do site)
+  const FX_GROUPS = [
+    ['Entrada e rolagem', ['reveal', 'splitText', 'imgReveal', 'parallax', 'heroZoom', 'smooth', 'counters']],
+    ['Aberturas e transições', ['preloader', 'transitions', 'colorShift']],
+    ['Microinterações', ['magnetic', 'tilt', 'cursor']],
+    ['Atmosfera', ['grain', 'particles']],
+    ['Atalhos', ['whatsappFloat']],
+  ];
+  const FX_PRESETS = {
+    nenhuma: { name: 'Sem animação', desc: 'Site estático e leve', on: [] },
+    sutil: { name: 'Sutil', desc: 'Discreto e elegante', on: ['reveal', 'counters', 'smooth', 'imgReveal'] },
+    equilibrado: { name: 'Equilibrado', desc: 'Movimento na medida', on: ['reveal', 'splitText', 'parallax', 'counters', 'smooth', 'imgReveal', 'magnetic', 'heroZoom'] },
+    cinema: { name: 'Cinematográfico', desc: 'Nível Awwwards', on: ['reveal', 'splitText', 'parallax', 'counters', 'smooth', 'imgReveal', 'magnetic', 'heroZoom', 'preloader', 'transitions', 'tilt', 'cursor', 'grain'] },
+  };
+  const FX_MANAGED = ['reveal', 'splitText', 'imgReveal', 'parallax', 'heroZoom', 'smooth', 'counters', 'preloader', 'transitions', 'magnetic', 'tilt', 'cursor', 'grain'];
+  function fxPresetOf(fx) {
+    return Object.keys(FX_PRESETS).find((k) => FX_MANAGED.every((x) => !!fx[x] === FX_PRESETS[k].on.includes(x))) || '';
+  }
   function panelEffects() {
     const fx = E.site.effects;
-    return `<p class="hint">Liga e desliga os efeitos inspirados nas referências. Alguns aparecem só no computador (cursor, botões magnéticos, cartões 3D).</p><div class="fxl">${Object.entries(F.gen.EFFECTS)
-      .map(([k, v]) => `<label><div>${esc(v.name)}<small>${esc(v.desc)}</small></div><span class="tog"><input type="checkbox" data-fx="${k}"${fx[k] ? ' checked' : ''}><span></span></span></label>`)
+    const cur = fxPresetOf(fx);
+    const pre = `<div class="fx-pre">${Object.entries(FX_PRESETS)
+      .map(([k, v]) => `<button type="button" data-fxpre="${k}" class="${cur === k ? 'on' : ''}"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small></button>`)
       .join('')}</div>`;
+    const known = new Set();
+    const groups = FX_GROUPS.map(([g, keys]) => {
+      const rows = keys
+        .filter((k) => F.gen.EFFECTS[k])
+        .map((k) => {
+          known.add(k);
+          const v = F.gen.EFFECTS[k];
+          return `<label><div>${esc(v.name)}<small>${esc(v.desc)}</small></div><span class="tog"><input type="checkbox" data-fx="${k}"${fx[k] ? ' checked' : ''}><span></span></span></label>`;
+        })
+        .join('');
+      return rows ? `<div class="ph">${esc(g)}</div><div class="fxl">${rows}</div>` : '';
+    }).join('');
+    const rest = Object.entries(F.gen.EFFECTS)
+      .filter(([k]) => !known.has(k))
+      .map(([k, v]) => `<label><div>${esc(v.name)}<small>${esc(v.desc)}</small></div><span class="tog"><input type="checkbox" data-fx="${k}"${fx[k] ? ' checked' : ''}><span></span></span></label>`)
+      .join('');
+    return `<div class="ph">Predefinições</div>${pre}<p class="hint">Escolha uma base e ajuste cada efeito abaixo. Role a prévia para ver. Cursor, botões magnéticos, cartões 3D e rolagem suave aparecem no computador.</p>${groups}${rest ? `<div class="fxl">${rest}</div>` : ''}`;
   }
 
   function panelBiz() {
@@ -791,7 +871,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
         if (el.dataset.bdopt === 'on' && el.checked && !(E.site.backdrop.images || []).length) u.toast('Agora envie uma ou mais imagens para o plano de fundo.', 'ok', 3500);
         return;
       }
-      if (el.dataset.fx) change(() => (E.site.effects[el.dataset.fx] = el.checked));
+      if (el.dataset.fx) change(() => (E.site.effects[el.dataset.fx] = el.checked), '', E.tab === 'effects');
       if (el.dataset.font) change(() => (E.site.theme.fonts[el.dataset.font] = el.value));
       if (el.hasAttribute('data-filter')) change(() => (E.site.theme.imgFilter = el.value));
       if (el.closest('.sec-f') && el.tagName === 'SELECT') save();
@@ -1013,6 +1093,17 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       }
       if (['up', 'down', 'hide', 'dup', 'del'].includes(act)) return secAction(sid, act);
       if (act === 'variant') return change(() => (s.variant = t.dataset.v), '', true);
+      if (act === 'only') {
+        change(() => (t.dataset.v ? (s.only = t.dataset.v) : delete s.only), '', true);
+        // mostra a prévia no aparelho certo para conferir
+        const want = t.dataset.v === 'm' ? 'mobile' : t.dataset.v === 'd' ? 'desktop' : '';
+        if (want && E.device !== want && !(want === 'desktop' && E.device === 'tablet')) {
+          E.device = want;
+          $$('[data-device]').forEach((x) => x.classList.toggle('on', x.dataset.device === want));
+          fit();
+        }
+        return u.toast(t.dataset.v === 'm' ? 'Esta seção agora aparece só no celular ✓' : t.dataset.v === 'd' ? 'Esta seção agora aparece só no computador ✓' : 'Esta seção aparece em todos os aparelhos ✓', 'ok', 2500);
+      }
       const p = t.dataset.path;
       if (act === 'pick-image') return openImage(sid, p);
       if (['add-item', 'del-item', 'up-item', 'down-item'].includes(act)) {
@@ -1335,8 +1426,9 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     $('#view-studio').classList.toggle('editing', E.edit);
     const b = $('#btn-edit');
     b.classList.toggle('on', E.edit);
-    b.querySelector('span:last-child').textContent = E.edit ? 'Concluir edição' : 'Editar site';
-    b.firstElementChild.outerHTML = `<span>${I(E.edit ? 'check' : 'edit')}</span>`;
+    b.querySelector('span:last-child').textContent = E.edit ? 'Visualizar' : 'Editar';
+    b.title = E.edit ? 'Fechar o painel e ver o site limpo' : 'Abrir o painel de edição';
+    b.firstElementChild.outerHTML = `<span>${I(E.edit ? 'eye' : 'edit')}</span>`;
     if (E.edit) renderPanel();
     setTimeout(fit, 420);
     preview();
@@ -1365,7 +1457,8 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === E.tab));
     updUndo();
     updTitle();
-    toggleEdit(!!opts.edit);
+    toggleEdit(opts.edit != null ? !!opts.edit : window.innerWidth >= 1024);
+    saveState(true);
     requestAnimationFrame(fit);
   }
 
@@ -1430,17 +1523,22 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       });
     });
     // barra de atalhos do estúdio
-    document.querySelector('.quickbar').addEventListener('click', (e) => {
+    $('#view-studio').addEventListener('click', (e) => {
       const b = e.target.closest('[data-quick-act]');
       if (!b || !E.site) return;
       const act = b.dataset.quickAct;
-      if (!E.edit) toggleEdit(true);
+      closeAdd();
+      if (['images', 'page', 'section', 'cmd'].includes(act) && !E.edit) toggleEdit(true);
       const body = $('#panel-body');
       if (act === 'images') {
-        setTab('pages');
-        const hv = (E.site.sections.find((s) => s.type === 'hero') || {}).variant;
-        if (hv === 'scroll') u.toast('No topo: “Enviar o vídeo do scroll” (um vídeo contínuo de 6 a 12 s).', 'ok', 4500);
-        else if (!pagesSec()) u.toast('Toque em “Criar 5 páginas” e depois em “Enviar imagens”.', 'ok', 4000);
+        if (E.tab !== 'pages') setTab('pages');
+        // dica só na primeira vez em cada site
+        if (E._imgTip !== E.site.id) {
+          E._imgTip = E.site.id;
+          const hv = (E.site.sections.find((s) => s.type === 'hero') || {}).variant;
+          if (hv === 'scroll') u.toast('No topo: “Enviar o vídeo do scroll” (um vídeo contínuo de 6 a 12 s).', 'ok', 4500);
+          else if (!pagesSec()) u.toast('Toque em “Criar 5 páginas” e depois em “Enviar imagens”.', 'ok', 4000);
+        }
         body.scrollTop = 0;
       } else if (act === 'page') {
         const had = !!pagesSec();
@@ -1462,12 +1560,70 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       } else if (act === 'db') {
         F.sysui.openDb();
       } else if (act === 'cmd') {
-        setTab('ai');
+        if (E.tab !== 'ai') setTab('ai');
         body.scrollTop = 0;
         setTimeout(() => $('#cmd-in') && $('#cmd-in').focus(), 300);
       }
     });
     bindImageDlg();
+    // barra de comando flutuante (mesmo motor da aba Comandos)
+    const cb = $('#cmdbar');
+    if (cb)
+      cb.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const inp = $('#cmdbar-in');
+        const t = inp.value.trim();
+        if (!t || !E.site) return;
+        const acts = await runCommands(t);
+        const good = acts.filter((a) => a.ok !== false && a.a !== 'fail');
+        const bad = acts.filter((a) => a.a === 'fail' || a.ok === false);
+        if (good.length) inp.value = '';
+        u.toast(good.length ? good.map((a) => a.desc).filter(Boolean).join(' · ') + ' ✓' : 'Não entendi. Abra Comandos para ver exemplos.', good.length ? 'ok' : 'warn', 4000);
+        if (bad.length && good.length) u.toast('Não entendi: ' + bad.map((a) => a.text || a.desc).join(', '), 'warn', 4000);
+      });
+    const add = $('#rail-add');
+    if (add)
+      add.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const m = $('#menu-add');
+        const was = m.classList.contains('on');
+        $$('.menu').forEach((x) => x.classList.toggle('on', false));
+        m.classList.toggle('on', !was);
+      });
+    $('#qb-imgs').addEventListener('click', () => setTimeout(closeAdd, 200));
+    // painel Sistemas: "Editar" abre o sistema na aba Seções
+    $('#panel-body').addEventListener('click', (e) => {
+      const pr = e.target.closest('[data-fxpre]');
+      if (pr && E.site) {
+        const P = FX_PRESETS[pr.dataset.fxpre];
+        change(() => FX_MANAGED.forEach((k) => (E.site.effects[k] = P.on.includes(k))), '', true);
+        u.toast(`Animações: ${P.name} ✓ Role a prévia para ver.`, 'ok', 2500);
+        return;
+      }
+      const b = e.target.closest('[data-sysedit]');
+      if (!b) return;
+      E.openSid = b.dataset.sysedit;
+      setTab('sections');
+      post({ type: 'scrollTo', sid: E.openSid });
+    });
+  }
+  function closeAdd() {
+    const m = $('#menu-add');
+    if (m) m.classList.toggle('on', false);
+  }
+
+  // painel Sistemas: o que o site já tem + adicionar + banco de dados
+  function panelSys() {
+    const list = E.site.sections.filter((s) => F.sys && F.sys.TYPES.includes(s.type));
+    const kinds = F.sys ? F.sys.KINDS : [];
+    const row = (s) => {
+      const k = kinds.find((x) => x.id === F.sys.kindOf(s)) || { name: s.data.title || s.type, icon: 'calendar' };
+      return `<div class="sys-row${s.hidden ? ' off' : ''}"><span class="sys-ic">${I(k.icon || 'calendar')}</span><div><b>${esc(k.name)}</b><small>${esc(s.data.title || s.data.label || '')}</small></div><button type="button" class="btn-s" data-sysedit="${s.id}">${I('edit')}Editar</button></div>`;
+    };
+    return `${list.length ? `<div class="ph">No site</div><div class="sys-list">${list.map(row).join('')}</div>` : '<p class="hint">Este site ainda não tem sistemas. Adicione agenda, pedidos, loja, orçamento, pré-matrícula, chat e muito mais: tudo chega no WhatsApp.</p>'}
+<button type="button" class="btn-gen btn-wide" data-quick-act="system">${I('plus')}Adicionar sistema</button>
+<div class="sep"></div><div class="ph">Banco de dados</div><p class="hint">Opcional: guarde cada pedido, agendamento e formulário numa planilha do Google (grátis).</p>
+<button type="button" class="btn-s btn-wide" data-quick-act="db">${I('database')}Banco de dados</button>`;
   }
 
   Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage, runCommands, undo, fileToBlob, post, fieldHTML, seqFor, seqFromImages });
