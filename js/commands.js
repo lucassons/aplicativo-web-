@@ -43,6 +43,11 @@
     ['sistema de reservas', 'sys-reserva'], ['reservas', 'sys-reserva'], ['reserva', 'sys-reserva'],
     ['pedidos online', 'sys-order'], ['pedido online', 'sys-order'], ['carrinho', 'sys-order'], ['loja online', 'sys-order'], ['delivery', 'sys-order'], ['sistema de pedidos', 'sys-order'],
     ['pedido de orcamento', 'sys-quote'], ['orcamentos', 'sys-quote'], ['orcamento', 'sys-quote'],
+    ['loja com sacola', 'sys-shop'], ['sacola', 'sys-shop'], ['vitrine de produtos', 'sys-shop'],
+    ['calculadora', 'sys-calc'], ['simulador de preco', 'sys-calc'],
+    ['atendimento automatico', 'sys-chat'], ['chat automatico', 'sys-chat'], ['chatbot', 'sys-chat'],
+    ['inscricao', 'sys-form-inscricao'], ['inscricoes', 'sys-form-inscricao'], ['matricula', 'sys-form-inscricao'],
+    ['lista vip', 'sys-form-vip'], ['pesquisa de satisfacao', 'sys-form-pesquisa'], ['trabalhe conosco', 'sys-form-vagas'], ['formulario personalizado', 'sys-form-livre'],
     ['galeria 3d', 'gallery3d'], ['galeria curva', 'gallery3d'], ['carrossel 3d', 'gallery3d'], ['carrossel', 'gallery3d'],
     ['tabela de precos', 'catalog'], ['tabela de preco', 'catalog'], ['cardapio', 'catalog'], ['catalogo', 'catalog'], ['agenda de shows', 'catalog'], ['lista de precos', 'catalog'], ['precos', 'catalog'], ['preco', 'catalog'], ['servicos e precos', 'catalog'],
     ['planos', 'pricing'], ['plano', 'pricing'], ['assinatura', 'pricing'], ['pacotes', 'pricing'],
@@ -193,8 +198,8 @@
   // ---------- comandos de edição ----------
   const FIELD = { titulo: 'title', subtitulo: 'subtitle', frase: 'subtitle', slogan: 'subtitle', descricao: 'text', texto: 'text', botao: 'button', chamada: 'button' };
   const SEC_PT = Object.fromEntries(Object.entries(F.gen.SECTIONS).map(([k, v]) => [k, v.name]));
-  Object.assign(SEC_PT, { 'sys-agenda': 'Agendamento de horários', 'sys-mesa': 'Reserva de mesa', 'sys-estadia': 'Reserva de estadia', 'sys-reserva': 'Sistema de reservas', 'sys-order': 'Pedidos online', 'sys-quote': 'Pedido de orçamento' });
-  const SYS_TYPE = { agenda: 'booking', mesa: 'booking', estadia: 'booking', reserva: 'booking', order: 'order', quote: 'quote' };
+  Object.assign(SEC_PT, { 'sys-agenda': 'Agendamento de horários', 'sys-mesa': 'Reserva de mesa', 'sys-estadia': 'Reserva de estadia', 'sys-reserva': 'Sistema de reservas', 'sys-order': 'Pedidos online', 'sys-quote': 'Pedido de orçamento', 'sys-shop': 'Loja com sacola', 'sys-calc': 'Calculadora de preço', 'sys-chat': 'Atendimento automático', 'sys-form-inscricao': 'Inscrição / matrícula', 'sys-form-vip': 'Lista VIP', 'sys-form-pesquisa': 'Pesquisa de satisfação', 'sys-form-vagas': 'Trabalhe conosco', 'sys-form-livre': 'Formulário personalizado' });
+  const SYS_TYPE = { agenda: 'booking', mesa: 'booking', estadia: 'booking', reserva: 'booking', order: 'order', quote: 'quote', shop: 'shop', calc: 'calc', chat: 'chat', 'form-inscricao': 'form', 'form-vip': 'form', 'form-pesquisa': 'form', 'form-vagas': 'form', 'form-livre': 'form' };
   SEC_PT.nav = 'Menu';
   SEC_PT.footer = 'Rodapé';
 
@@ -541,12 +546,19 @@
   /* ---------- criação por comando ---------- */
   function parseCreate(raw) {
     raw = String(raw || '').trim().replace(/\b(Dr|Dra|Sr|Sra|Prof|Profa|Pe|St)\.\s/g, '$1\u2024 ');
-    const t = N(raw);
+    let t = N(raw);
     const input = {};
     const actions = [];
     let rest = ' ' + raw + ' ';
     const cut = (s) => s && (rest = rest.replace(s, ' '));
 
+    // capa: "capa com vídeo no scroll", "capa cinema", "capa normal"
+    const cp = t.match(/\bcapa\s+(?:com\s+)?(?:o\s+|um\s+)?(video no scroll|video controlado pelo scroll|scroll|cinema|videos em sequencia|normal)\b/);
+    if (cp) {
+      input.hero = /scroll/.test(cp[1]) ? 'scroll' : /normal/.test(cp[1]) ? 'cinematic' : 'film';
+      t = t.replace(cp[0], ' ');
+      rest = rest.replace(/\bcapa\s+(?:com\s+)?(?:o\s+|um\s+)?(v[ií]deo no scroll|v[ií]deo controlado pelo scroll|scroll|cinema|v[ií]deos em sequ[eê]ncia|normal)\b/i, ' ');
+    }
     // idioma do site: "em inglês", "em espanhol", "in english"
     const lg = t.match(/\b(?:em|in|en|idioma)\s+(ingles|english|espanhol|espanol|spanish)\b/);
     if (lg) {
@@ -624,6 +636,7 @@
       findAll(chunk, SECTION_WORDS).forEach((s) => !['nav', 'footer', 'hero', 'contact'].includes(s) && actions.push({ a: 'delSec', type: s, desc: `Sem “${SEC_PT[s]}”` }));
       findAll(chunk, EFFECT_WORDS).forEach((f) => fxOff.push(f));
     });
+    if (actions.some((a) => a.type === 'sys-mesa' || a.type === 'sys-estadia')) for (let k = actions.length - 1; k >= 0; k--) if (actions[k].type === 'sys-reserva') actions.splice(k, 1);
     fxOn.forEach((f) => actions.push({ a: 'fx', key: f, on: true, desc: `Efeito “${F.gen.EFFECTS[f].name}”` }));
     fxOff.forEach((f) => actions.push({ a: 'fx', key: f, on: false, desc: f === '*' ? 'Sem efeitos' : `Sem “${F.gen.EFFECTS[f].name}”` }));
 

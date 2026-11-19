@@ -148,6 +148,7 @@
     input.level = state.level;
     input.style = state.style;
     input.systems = fd.getAll('sys');
+    if (state.hero) input.hero = state.hero;
     if (state.level === 'personalizado') input.pages = Math.max(1, Math.min(30, +fd.get('pages') || 5));
     if (state.level === 'personalizado') {
       input.custom = {
@@ -182,6 +183,7 @@
   async function generate(e, preset) {
     if (e && e.preventDefault) e.preventDefault();
     const input = readForm();
+    state.hero = '';
     const actions = (preset && preset.actions) || [];
     if (!input.niche) {
       $('#in-niche').focus();
@@ -588,6 +590,8 @@
     if (I0.level) state.level = I0.level;
     if (I0.style) state.style = I0.style;
     if (I0.lang && f.lang) f.lang.value = I0.lang;
+    state.hero = I0.hero || '';
+    if (I0.pages && f.pages) f.pages.value = I0.pages;
     renderLevels();
     renderStyles();
     onNiche();

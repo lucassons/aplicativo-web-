@@ -159,7 +159,7 @@
     const ESTNOME = Object.fromEntries(Object.keys(ESTILO).map((k) => [k, (F.styles.STYLES[k] || { name: k }).name]));
     const video = ['scroll', 'cinema'].includes(st.tipo);
     d.innerHTML = `<div class="dlg-in">
-<header><h2>${I('wand')}Gerador de prompts</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
+<header><h2>${I('wand')}Prompts para fotos e vídeos</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
 <p class="hint">Escolha o que vai criar e o Forja escreve o pedido completo, em português, no nível dos sites das referências: cena, câmera, luz, estilo, espaço para o texto do site e o que a IA deve evitar.</p>
 <div class="gp-tipos">${TIPOS.map(([k, ic, n, ds]) => `<button type="button" class="gp-t${st.tipo === k ? ' on' : ''}" data-gp="tipo" data-v="${k}">${I(ic)}<b>${esc(n)}</b><small>${esc(ds)}</small></button>`).join('')}</div>
 <section class="gp-opts">

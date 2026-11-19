@@ -506,7 +506,7 @@
       const add = (path, q, extra) => slots.push(Object.assign({ key: s.id + '|' + path, query: q || site.meta.q || site.meta.nicheLabel, sets }, extra || {}));
       if ('image' in d) add('image', d.q);
       ['scenes', 'options', 'items'].forEach((arr) => {
-        if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && 'image' in it && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
+        if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && typeof it === 'object' && 'image' in it && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
       });
       if (Array.isArray(d.pages)) d.pages.forEach((pg, i) => pg && Array.isArray(pg.images) && !pg.images.length && add('pages.' + i + '.images.0', pg.q));
     });
@@ -564,12 +564,12 @@
       if (c.fontDisplay) theme.fonts.display = c.fontDisplay;
       if (c.fontBody) theme.fonts.body = c.fontBody;
     }
-    const heroVariant = level === 'personalizado' ? recipe.hero : level === 'basico' ? (F.styles.STYLES[style].heroVariant === 'cinematic' ? 'cinematic' : 'split') : F.styles.STYLES[style].heroVariant;
+    const heroVariant = level === 'personalizado' ? (['scroll', 'film', 'cinematic'].includes(input.hero) ? input.hero : recipe.hero) : level === 'basico' ? (F.styles.STYLES[style].heroVariant === 'cinematic' ? 'cinematic' : 'split') : F.styles.STYLES[style].heroVariant;
 
     let types = resolveSections(level, pack, input.custom);
     // com a capa "vídeo no scroll", não repete outro vídeo controlado pelo scroll (as 5 páginas continuam)
     const chose = input.custom && input.custom.sections && input.custom.sections.length && !input.custom.sectionsDefault;
-    if (level === 'personalizado' && recipe.hero === 'scroll' && !chose) types = types.filter((t) => t !== 'scrub');
+    if (level === 'personalizado' && heroVariant === 'scroll' && !chose) types = types.filter((t) => t !== 'scrub');
     const sections = [buildSection('nav', pack, ctx, r)];
     sections[0].data = { brand: name, cta: pack.hero.cta1 };
     types.forEach((t) => sections.push(buildSection(t, pack, ctx, r, { pages: input.pages })));
