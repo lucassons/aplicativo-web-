@@ -228,6 +228,30 @@ body.has-bd{background:transparent!important}
 .film-dots i{width:2px;height:18px;background:rgba(255,255,255,.35);display:block;transition:background .4s,height .4s}
 .film-dots i.on{background:#fff;height:30px}
 @media(max-width:640px){.film-brand{font-size:clamp(46px,17vw,96px)}.film-eyebrow,.film-tag{letter-spacing:.28em}.film-dots{display:none}}
+.sfilm{position:relative;background:#050506}
+.sf-pin{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;color:#fff}
+.sf-bg{position:absolute;left:-10%;top:-10%;width:120%;height:120%;filter:blur(46px) saturate(1.25) brightness(.75);opacity:0;z-index:-3}
+.sf-frame{position:absolute;inset:0;overflow:hidden;z-index:-2;will-change:transform;transform-origin:50% 50%;background:#050506}
+.sf-frame>.media,.sf-still{position:absolute;inset:0}
+.sf-frame>.media img,.sf-frame>.media .vid,.sf-still img{width:100%;height:100%;object-fit:cover;filter:none}
+.sf-still{opacity:0;will-change:opacity,transform}
+.sf-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sf-frame.drawn>.sf-poster{opacity:0;transition:opacity .5s}
+.sf-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.22) 48%,rgba(0,0,0,.05) 70%),linear-gradient(0deg,rgba(0,0,0,.55) 0%,transparent 42%),linear-gradient(180deg,rgba(0,0,0,.35),transparent 22%)}
+.sf-caps{position:absolute;inset:0;pointer-events:none}
+.sf-cap{position:absolute;left:max(24px,calc((100vw - 1240px)/2));bottom:clamp(86px,15vh,160px);max-width:min(780px,calc(100% - 48px));opacity:0;will-change:opacity,transform,filter;pointer-events:auto}
+.sf-cap.first{opacity:1}
+.sf-cap .eb{display:block;font-family:var(--fl);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.85;margin-bottom:20px}
+.sf-cap h1,.sf-cap h2{font-family:var(--fd);font-weight:var(--dw);font-size:clamp(48px,8.4vw,136px);line-height:.94;letter-spacing:-.025em;text-transform:var(--dcase);text-shadow:0 8px 40px rgba(0,0,0,.25)}
+.sf-cap h2{font-size:clamp(40px,6.6vw,104px)}
+.sf-cap p{margin-top:20px;font-size:clamp(16px,1.45vw,21px);max-width:46ch;color:rgba(255,255,255,.88);line-height:1.5}
+.sf-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.sf-hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-family:var(--fl);font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.8}
+.sf-hint i{width:1px;height:36px;background:linear-gradient(#fff,transparent);animation:filmline 2.2s ease-in-out infinite;transform-origin:top}
+.sf-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.14)}
+.sf-bar i{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left}
+@media(max-width:640px){.sf-cap{bottom:clamp(70px,12vh,120px)}.sf-cap h1{font-size:clamp(42px,13vw,72px)}.sf-cap h2{font-size:clamp(36px,11vw,60px)}}
+@media(prefers-reduced-motion:reduce){.sfilm{height:auto!important}.sf-pin{position:relative}.sf-cap{position:relative;left:auto;bottom:auto;opacity:1!important;padding:24px}.sf-caps{position:relative;padding:90px 0 60px}}
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;color:#fff;isolation:isolate}
 .hero-bg{position:absolute;inset:0;z-index:-2}
 .hero-bg .media{position:absolute;inset:-2%;transform-origin:50% 60%}
@@ -607,6 +631,13 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
 <div class="hp-orb" data-r="scale" style="--d:1">${hud()}${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true)}</div>
 </div></section>`;
     }
+    if (v === 'scroll') {
+      const wa = waLink(site.meta);
+      const h1 = wa || '#' + (c.anchor.contact || 'contato');
+      const first = `<span class="eb">${T(c, 'eyebrow', d.eyebrow)}</span>${T(c, 'title', d.title, 'h1', '')}${T(c, 'subtitle', d.subtitle, 'p')}<div class="sf-ctas"><a class="btn btn-light" data-mag href="${esc(h1)}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta1', d.cta1)}${I('arrow-right')}</a><a class="btn btn-outline-light" href="#${c.firstAnchor || 'sobre'}">${T(c, 'cta2', d.cta2)}</a></div>`;
+      const caps = [{ first: true, html: first }].concat((d.captions || []).map((x, i) => ({ html: `${T(c, `captions.${i}.title`, x.title, 'h2', '')}${x.text ? T(c, `captions.${i}.text`, x.text, 'p') : ''}` })));
+      return sfilm(s, site, c, { hero: true, caps, stills: c.stills, hint: T(c, 'hint', d.hint || L(c, 'scrollHint')) });
+    }
     if (v === 'film') {
       // vídeos da capa: os da própria capa, senão o vídeo/imagens do plano de fundo, senão a foto
       const bdo = site.backdrop && site.backdrop.on ? site.backdrop : {};
@@ -671,9 +702,26 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
     return `<section class="manifesto" id="${c.id}" data-sid="${s.id}"${c.fx.reveal && !c.edit ? ' data-manifesto style="height:240svh"' : ''}><div class="mf-pin${c.fx.reveal && !c.edit ? '' : ' mf-static'}"><div class="wrap"><div class="label">${T(c, 'label', d.label || 'Manifesto')}</div>${T(c, 'text', d.text, 'p', 'mf-text', ' data-mtext')}</div></div></section>`;
   };
 
+  // "scroll film": o vídeo anda quadro a quadro conforme a pessoa rola (como nas referências)
+  function sfilm(s, site, c, o) {
+    const d = s.data;
+    const sq = c.seq(d.seq);
+    const vid = !sq && d.video ? VID(c, 'video', d.video, 'scrub') : '';
+    const stills = !sq && !vid ? (o.stills || []).filter(Boolean).slice(0, 5).map((im, i) => `<div class="sf-still"${i === 0 ? ' style="opacity:1"' : ''}>${imgTag(c, im, '', i === 0)}</div>`).join('') : '';
+    const poster = d.image && (sq || !stills) ? `<div class="media sf-poster">${imgTag(c, d.image, d.title || site.meta.name, !!o.hero)}</div>` : '';
+    const caps = o.caps.map((x) => `<div class="sf-cap${x.first ? ' first' : ''}" data-sfcap>${x.html}</div>`).join('');
+    const h = Math.max(3.4, o.caps.length * 1.3 + 1.7);
+    const ed = c.edit ? ` data-ei="${c.sid}|image"` : '';
+    return `<section class="sfilm${o.hero ? ' sf-hero' : ''}" id="${o.hero ? 'top' : c.id}" data-sid="${s.id}" data-sfilm${sq} style="height:${(h * 100).toFixed(0)}svh"><div class="sf-pin"><canvas class="sf-bg" aria-hidden="true"></canvas><div class="sf-frame"${ed}>${poster}${vid ? `<div class="media">${vid}</div>` : ''}${stills}<canvas class="sf-cv" aria-hidden="true"></canvas>${c.edit ? '<span class="ei-badge">Trocar vídeo/imagem</span>' : ''}</div><div class="sf-shade"></div><div class="sf-caps">${caps}</div>${o.hint ? `<div class="sf-hint">${o.hint}<i></i></div>` : ''}<div class="sf-bar"><i data-sfbar></i></div></div></section>`;
+  }
+
   R.scrub = (s, site, c) => {
     const d = s.data;
     const caps = d.captions || [];
+    if (d.seq || site.meta.level === 'personalizado') {
+      const list = caps.map((x, i) => ({ first: i === 0, html: `${i === 0 ? `<span class="eb">${T(c, 'label', d.label || '')}</span>` : ''}${T(c, `captions.${i}.title`, x.title, 'h2', '')}${x.text ? T(c, `captions.${i}.text`, x.text, 'p') : ''}` }));
+      return sfilm(s, site, c, { caps: list.length ? list : [{ first: true, html: T(c, 'label', d.label || '', 'h2', '') }], stills: [d.image].concat(c.stills) });
+    }
     const capsH = caps.map((x, i) => `<div class="scrub-cap" data-cap="${i}">${T(c, `captions.${i}.title`, x.title, 'h2', 'h2')}${T(c, `captions.${i}.text`, x.text, 'p')}</div>`).join('');
     return `<section class="scrub" id="${c.id}" data-sid="${s.id}" data-scrub style="height:${Math.max(3, caps.length + 1) * 100}svh"><div class="scrub-pin">${MEDIA(c, 'image', d.image, 'video', d.video, '', d.label, false, '', 'scrub')}<div class="wrap scrub-top"><span>${T(c, 'label', d.label || 'Do começo ao fim')}</span><span data-scrub-n>00%</span></div><div class="scrub-caps"><div class="wrap">${capsH}</div></div><div class="scrub-bar"><i data-scrub-bar></i></div></div></section>`;
   };
@@ -842,7 +890,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const lang = F.i18n.code(site.meta.lang);
     if (anchor.contact) navLinks.push({ id: anchor.contact, label: F.i18n.nav(lang, 'contact') });
     const hero = visible.find((s) => s.type === 'hero');
-    const heroOver = hero && (!hero.variant || hero.variant === 'cinematic' || hero.variant === 'film');
+    const heroOver = hero && (!hero.variant || ['cinematic', 'film', 'scroll'].includes(hero.variant));
     const firstAnchor = (visible.find((s) => s._anchor) || {})._anchor;
     const stats = visible.find((s) => s.type === 'stats') || site.sections.find((s) => s.type === 'stats');
     const st0 = stats && stats.data.items && stats.data.items[0];
@@ -863,11 +911,24 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
       }
       return { src: '' };
     };
+    const seq = (ref) => {
+      if (!ref || !/^media:/.test(ref)) return '';
+      const id = ref.slice(6);
+      if (opts.seqFrames && opts.seqFrames[id]) return ` data-frames="${esc(JSON.stringify(opts.seqFrames[id]))}"`;
+      if (opts.mediaFiles && opts.mediaFiles[id]) return ` data-seq-src="${esc(opts.mediaFiles[id])}"`;
+      if (opts.exportMedia && opts.exportMedia[id]) {
+        usedMedia.add(id);
+        return ` data-seq-id="${id}"`;
+      }
+      return '';
+    };
     const bdImgs = site.backdrop && site.backdrop.on ? (site.backdrop.images || []).filter(Boolean) : [];
     const bdVid = site.backdrop && site.backdrop.on && site.backdrop.video ? site.backdrop.video : '';
     const bd = bdImgs.length > 0 || !!bdVid;
     if (bd) fx.colorShift = false;
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang };
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, stills: [] };
+    // imagens que viram "vídeo" quando a capa scroll não tem vídeo
+    base.stills = [hero && hero.data.image].concat(bdImgs, ...visible.map((s) => [s.data.image].concat(((s.data.pages || [])[0] || {}).images || []))).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 5);
 
     const tones = (site.theme.colors.shift || [site.theme.colors.primary, site.theme.colors.accent]).slice();
     let toneI = 0;

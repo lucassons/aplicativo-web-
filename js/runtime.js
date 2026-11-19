@@ -310,6 +310,59 @@
       }
       return o;
     });
+
+    /* ---------- scroll film: o vídeo anda quadro a quadro com o scroll ---------- */
+    var sfilms = $$('[data-sfilm]').map(function (el) {
+      var o = { el: el, frame: $('.sf-frame', el), cv: $('.sf-cv', el), bg: $('.sf-bg', el), caps: $$('[data-sfcap]', el), bar: $('[data-sfbar]', el), imgs: [], n: 0, p: 0, last: -1, k: 0, v: $('.sf-frame > .media video', el), stills: $$('.sf-still', el), dur: 0 };
+      o.ctx = o.cv.getContext('2d');
+      o.bctx = o.bg ? o.bg.getContext('2d') : null;
+      var use = function (list) {
+        o.n = list.length;
+        o.imgs = list.map(function (b, i) {
+          var im = new Image();
+          im.decoding = 'async';
+          im.onload = function () { im._ok = 1; o.last = -1; };
+          im.src = typeof b === 'string' ? b : URL.createObjectURL(b);
+          return im;
+        });
+        el.classList.add('has-seq');
+      };
+      var parse = function (u8) {
+        if (u8[0] !== 70 || u8[1] !== 83 || u8[2] !== 81) return;
+        var len = u8[4] | (u8[5] << 8) | (u8[6] << 16) | (u8[7] << 24);
+        var hd = JSON.parse(new TextDecoder().decode(u8.subarray(8, 8 + len))), off = 8 + len, out = [];
+        hd.sizes.forEach(function (sz) { out.push(new Blob([u8.subarray(off, off + sz)], { type: hd.type })); off += sz; });
+        use(out);
+      };
+      try {
+        if (el.dataset.frames) use(JSON.parse(el.dataset.frames));
+        else if (el.dataset.seqId) {
+          var sc = d.getElementById('media-' + el.dataset.seqId);
+          if (sc) { var bin = atob(sc.textContent.trim()), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); parse(u8); }
+        } else if (el.dataset.seqSrc) fetch(el.dataset.seqSrc).then(function (r) { return r.arrayBuffer(); }).then(function (b) { parse(new Uint8Array(b)); }).catch(function () {});
+      } catch (e) {}
+      if (o.v) {
+        var md = function () { o.dur = o.v.duration || 0; };
+        o.v.addEventListener('loadedmetadata', md); if (o.v.readyState >= 1) md();
+        var unlock = function () { var pr = o.v.play(); if (pr && pr.then) pr.then(function () { o.v.pause(); }).catch(function () {}); else o.v.pause(); w.removeEventListener('touchstart', unlock); };
+        w.addEventListener('touchstart', unlock, { passive: true });
+      }
+      return o;
+    });
+    var sfCover = function (ctx, im, W, H) { var iw = im.naturalWidth, ih = im.naturalHeight; if (!iw) return; var s = Math.max(W / iw, H / ih), dw = iw * s, dh = ih * s; ctx.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh); };
+    var sfDraw = function (o, f) {
+      var dpr = Math.min(2, w.devicePixelRatio || 1), W = Math.round(o.frame.offsetWidth * dpr), H = Math.round(o.frame.offsetHeight * dpr);
+      if (o.cv.width !== W || o.cv.height !== H) { o.cv.width = W; o.cv.height = H; o.last = -1; }
+      var t = Math.round(f * (o.n - 1));
+      if (t === o.last) return;
+      var im = null;
+      for (var k = 0; k < o.n && !im; k++) { var a = o.imgs[t - k], b = o.imgs[t + k]; if (a && a._ok) im = a; else if (b && b._ok) im = b; }
+      if (!im) return;
+      o.last = im === o.imgs[t] ? t : -1;
+      sfCover(o.ctx, im, W, H);
+      if (!o.drawn) { o.drawn = 1; o.frame.classList.add('drawn'); }
+      if (o.bctx && o.k > 0) { if (o.bg.width !== 192) { o.bg.width = 192; o.bg.height = 108; } sfCover(o.bctx, im, 192, 108); }
+    };
     var hg = $$('[data-hgal]').map(function (s) { return { el: s, tr: $('[data-hgal-track]', s), x: 0 }; });
     var mq = $$('[data-mq]').map(function (m) { return { el: m, x: 0 }; });
     var spins = $$('[data-spin] .hud');
@@ -401,6 +454,42 @@
       dusts.forEach(function (o) {
         var r = o.host.getBoundingClientRect();
         if (r.bottom > 0 && r.top < vh) drawDust(o, t, vel);
+      });
+      sfilms.forEach(function (o) {
+        var r = o.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+        var total = o.el.offsetHeight - vh, raw = clamp(-r.top / Math.max(1, total), 0, 1);
+        o.p = reduce ? raw : lerp(o.p, raw, 0.12);
+        var end = 0.84, fp = clamp(o.p / end, 0, 1);
+        if (o.n) sfDraw(o, fp);
+        else if (o.v && o.dur) { var tt = fp * Math.max(0, o.dur - 0.05); if (Math.abs(o.v.currentTime - tt) > 0.03 && !o.v.seeking) { try { o.v.currentTime = tt; } catch (e) {} } }
+        else if (o.stills.length) {
+          var m = o.stills.length, x = fp * (m - 1);
+          o.stills.forEach(function (st, i) { var op = clamp(1 - Math.abs(x - i), 0, 1); st.style.opacity = op; if (!reduce) st.style.transform = 'scale(' + (1.04 + fp * 0.2 - Math.abs(x - i) * 0.04).toFixed(4) + ')'; });
+        }
+        // no fim, o vídeo encolhe para um quadro com o fundo desfocado
+        var k = clamp((o.p - end) / (1 - end), 0, 1);
+        if (k !== o.k || k > 0) {
+          o.k = k;
+          o.frame.style.transform = k ? 'scale(' + (1 - 0.22 * k).toFixed(4) + ')' : '';
+          o.frame.style.borderRadius = (k * 28).toFixed(1) + 'px';
+          o.frame.style.boxShadow = k ? '0 40px 120px -30px rgba(0,0,0,' + (0.7 * k).toFixed(2) + ')' : '';
+          if (o.bg) o.bg.style.opacity = k;
+          if (o.n && k) { o.last = -1; sfDraw(o, fp); }
+        }
+        var n = o.caps.length;
+        o.caps.forEach(function (cp, i) {
+          var a = (i / n) * end, b = ((i + 1) / n) * end, mid = (a + b) / 2, half = Math.max(0.001, (b - a) / 2), dist = Math.abs(o.p - mid) / half, op;
+          if (i === 0 && o.p <= mid) op = 1;
+          else if (i === n - 1 && o.p >= mid) op = clamp(1 - k * 1.6, 0, 1);
+          else op = clamp(1.7 - dist * 1.7, 0, 1);
+          cp.style.opacity = op.toFixed(3);
+          cp.style.transform = 'translateY(' + ((o.p < mid ? 1 : -1) * (1 - op) * 46).toFixed(1) + 'px)';
+          cp.style.filter = op < 0.99 ? 'blur(' + ((1 - op) * 10).toFixed(1) + 'px)' : '';
+          cp.style.pointerEvents = op > 0.5 ? 'auto' : 'none';
+        });
+        if (o.bar) o.bar.style.transform = 'scaleX(' + o.p.toFixed(4) + ')';
+        if (!o.hint) o.hint = $('.sf-hint', o.el) || 1;
+        if (o.hint !== 1) o.hint.style.opacity = clamp(1 - o.p * 12, 0, 1).toFixed(2);
       });
       scrubs.forEach(function (o) {
         var r = o.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;

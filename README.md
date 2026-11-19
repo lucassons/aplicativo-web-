@@ -142,6 +142,31 @@ Se uma foto não carregar, o site mostra um degradê bonito com as cores do tema
 
 Também continuam: **Baixar site (.html)**, **Exportar projeto (.json)** e **Copiar código**.
 
+## Vídeo no scroll (o "scroll film" das referências)
+
+O efeito dos sites premiados: a pessoa rola e o vídeo anda **quadro a quadro**, liso, para frente e para trás (a casa vai sendo construída, a porta do hotel abre, o produto gira), com os textos aparecendo e sumindo no caminho. No fim, o vídeo **encolhe para um quadro** com uma cópia desfocada atrás.
+
+Como funciona: o Forja transforma o vídeo numa sequência de quadros (WebP) dentro do navegador e o site desenha esses quadros num canvas conforme a rolagem, com suavização. Funciona com:
+
+- o vídeo que você enviar (**Páginas e fundo → Enviar o vídeo do scroll**: um plano contínuo de 6 a 12 s, sem cortes);
+- um vídeo contínuo do **Pixabay** (com a chave);
+- sem vídeo, as fotos viram o "vídeo" ao rolar.
+
+O editor também mostra o **prompt pronto** para criar o vídeo perfeito na sua IA de vídeo (Kling, Veo, Higgsfield…).
+
+### Personalizado escolhe a referência certa para cada nicho
+
+| Tipo de negócio | Capa | Estilo |
+|---|---|---|
+| Construtora, imobiliária, reformas, energia, agro | vídeo no scroll (a obra sendo construída) | editorial / luxo |
+| Hotel, pousada, turismo | vídeo no scroll (a porta abre para o quarto) | luxo / cinematográfico |
+| Academia, esporte | vídeo no scroll (atleta em câmera lenta) | cinematográfico |
+| Tecnologia, produto, games | vídeo no scroll (o produto girando) | tech |
+| Criativo, marca pessoal | vídeo no scroll | minimalista |
+| Restaurante, café, bar, beleza, barbearia, moda, eventos | cinema (vídeos em sequência) | luxo / cinematográfico / editorial |
+
+As legendas do vídeo já vêm prontas para cada nicho (ex.: construtora: "O terreno." → "A estrutura." → "A entrega.").
+
 ## Capa cinema (vídeo de fundo como nas referências)
 
 No **Personalizado**, a capa é um "filme": vídeos reais na tela inteira, um depois do outro (troca suave), com o **nome do negócio grande no centro**, uma frase pequena, um botão discreto e a linha de "role". Ao rolar, o vídeo aproxima e o texto some. Os vídeos vêm de:
@@ -206,6 +231,7 @@ vendor/qrcode.min.js  gerador de QR code (qrcode-generator, licença MIT)
 js/commands.js        comandos de texto sem IA (criar e editar)
 js/ai.js              integração com a Claude (SDK oficial)
 js/storage.js         projetos salvos (IndexedDB)
+js/seq.js             vídeo → sequência de quadros (vídeo no scroll)
 js/editor.js          estúdio: pré-visualização, painel, edição direta, histórico
 js/app.js             fluxo do app
 vendor/anthropic-sdk.min.js   SDK oficial da Anthropic empacotado para o navegador

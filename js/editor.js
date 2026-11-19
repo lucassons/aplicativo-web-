@@ -15,7 +15,7 @@
   const ITEM = { items: 'Item', scenes: 'Cena', options: 'Opção', features: 'Recurso', plans: 'Plano', steps: 'Etapa' };
   const LONG = ['text', 'subtitle', 'a', 'desc'];
   const CAT = { hospitality: 'Hotelaria', ski: 'Neve & esqui', nature: 'Natureza', food: 'Comida', coffee: 'Café', drinks: 'Bebidas', health: 'Saúde', beauty: 'Beleza', barber: 'Barbearia', fitness: 'Fitness', yoga: 'Yoga', realestate: 'Imóveis', tower: 'Cidade & torres', construction: 'Construção', office: 'Escritório', law: 'Direito', finance: 'Finanças', tech: 'Tecnologia', product: 'Produtos', cosmetics: 'Cosméticos', fashion: 'Moda', creative: 'Arte & design', music: 'Música', education: 'Educação', events: 'Eventos', travel: 'Viagem', auto: 'Carros', pets: 'Pets', community: 'Comunidade', retail: 'Lojas', flowers: 'Flores', services: 'Serviços', agro: 'Campo', solar: 'Energia', gaming: 'Games', abstract: 'Abstrato', portraits: 'Pessoas' };
-  const VARIANTS = { booking: [['agenda', 'Horários'], ['mesa', 'Mesa'], ['estadia', 'Estadia']], hero: [['film', 'Cinema (vídeo)'], ['cinematic', 'Cinemático'], ['split', 'Dividido'], ['centered', 'Central'], ['product', 'Produto']], gallery: [['grid', 'Grade'], ['horizontal', 'Rolagem lateral']] };
+  const VARIANTS = { booking: [['agenda', 'Horários'], ['mesa', 'Mesa'], ['estadia', 'Estadia']], hero: [['scroll', 'Vídeo no scroll'], ['film', 'Cinema (vídeo)'], ['cinematic', 'Cinemático'], ['split', 'Dividido'], ['centered', 'Central'], ['product', 'Produto']], gallery: [['grid', 'Grade'], ['horizontal', 'Rolagem lateral']] };
   const secName = (s) => (F.gen.SECTIONS[s.type] || { name: s.type === 'nav' ? 'Menu' : s.type === 'footer' ? 'Rodapé' : s.type }).name;
   const secIcon = (s) => (F.gen.SECTIONS[s.type] || { icon: s.type === 'nav' ? 'menu' : 'layers' }).icon;
   const sec = (sid) => E.site.sections.find((s) => s.id === sid);
@@ -77,7 +77,7 @@
       if (ifr.contentWindow) y = ifr.contentWindow.scrollY;
     } catch (e) {}
     E._restoreY = y;
-    ifr.srcdoc = F.render(E.site, { edit: E.edit, noPreloader: E._preShown, preview: true, mediaURLs: F.media.urls() });
+    ifr.srcdoc = F.render(E.site, { edit: E.edit, noPreloader: E._preShown, preview: true, mediaURLs: F.media.urls(), seqFrames: F.seq ? F.seq.cache : null });
     E._preShown = true;
   }
   function onFrameLoad() {
@@ -219,6 +219,7 @@
   function fieldHTML(key, val, path, parent) {
     const lbl = LBL[key] || (F.sys && F.sys.LBL[key]) || u.cap(key);
     if (key === 'q' && parent && !('a' in parent)) return '';
+    if (key === 'seq' || key === 'videos') return '';
     if (key === 'video')
       return `<div class="fld">Vídeo de fundo<div class="img-f"><span class="th">${val ? I('play') : ''}</span><button type="button" class="btn-s" data-act="pick-image" data-path="${path.replace(/video$/, 'image')}">${I('film')}${val ? 'Trocar vídeo' : 'Enviar vídeo'}</button></div></div>`;
     if (key === 'image')
@@ -309,9 +310,19 @@
           : `<p class="hint">Nenhuma ainda. Mande as fotos no chat do Claude e peça para colocar no Forja.</p>`
       }<button type="button" class="btn-s btn-wide" data-chatrefresh>${I('shuffle')}Atualizar fotos do chat</button><div class="sep"></div>`;
     const heroS = E.site.sections.find((s) => s.type === 'hero');
-    if (heroS) {
+    if (heroS && heroS.variant === 'scroll') {
+      const pr = F.gen.scrollPrompt(E.site);
+      html += `<div class="ph">Capa · vídeo controlado pelo scroll</div>
+<p class="hint">Como nos sites das referências: a pessoa rola e o vídeo anda <b>quadro a quadro</b> (a casa vai sendo construída, a porta abre, o produto gira), com os textos aparecendo no caminho. No fim, o vídeo encolhe para um quadro com o fundo desfocado. Use <b>um vídeo contínuo de 6 a 12 segundos, sem cortes</b>.</p>
+<div class="seg" style="margin-bottom:4px"><button type="button" class="on">Vídeo no scroll</button><button type="button" data-herovar="film">Cinema (sequência)</button><button type="button" data-herovar="cinematic">Normal</button></div>
+${heroS.data.seq ? `<div class="strip"><div class="thumb vthumb" style="background-image:url('${esc(heroS.data.image && /^media:/.test(heroS.data.image) ? F.media.url(heroS.data.image.slice(6)) : heroS.data.image || '')}');background-size:cover"><span class="tn">vídeo no scroll ✓</span><div class="th-acts"><button type="button" data-seqdel title="Tirar o vídeo">${I('x')}</button></div></div></div>` : `<p class="hint">Ainda sem vídeo: por enquanto as fotos viram o “vídeo” ao rolar.</p>`}
+<label class="btn-s primary btn-wide">${I('upload')}Enviar o vídeo do scroll<input type="file" accept="video/*" data-upseq="hero" class="vh-file"></label>
+${F.images.canWeb() ? `<button type="button" class="btn-s btn-wide" data-seqpx>${I('film')}Buscar vídeo contínuo no Pixabay</button>` : ''}
+<details class="pgc-pr"><summary>Prompt para criar o vídeo perfeito na sua IA (Kling, Veo, Higgsfield…)</summary><div class="mp"><span>Um plano contínuo, sem cortes</span><p>${esc(pr)}</p><button type="button" class="btn-s" data-cpseq>${I('copy')}Copiar</button></div></details>
+<div class="sep"></div>`;
+    } else if (heroS) {
       const hv = (heroS.data.videos || []).filter(Boolean);
-      html += `<div class="ph">Capa em vídeo · cinema</div>
+      html += `<div class="seg" style="margin-bottom:4px"><button type="button" data-herovar="scroll">Vídeo no scroll</button><button type="button"${heroS.variant === 'film' ? ' class="on"' : ' data-herovar="film"'}>Cinema (sequência)</button><button type="button"${heroS.variant !== 'film' ? ' class="on"' : ' data-herovar="cinematic"'}>Normal</button></div><div class="ph">Capa em vídeo · cinema</div>
 <p class="hint">Como os sites das referências: <b>vídeos reais na tela inteira</b>, um depois do outro, com o nome do negócio grande no meio. Mande de 2 a 4 vídeos curtos (5 a 10 segundos), por exemplo: o chef cortando → o fogo → o prato pronto. Sem vídeo, ela usa as imagens do plano de fundo como um vídeo.</p>
 <label class="tog"><input type="checkbox" data-filmon${heroS.variant === 'film' ? ' checked' : ''}><span></span>Usar a capa cinema</label>
 ${hv.length ? `<div class="strip">${hv.map((v, i) => `<div class="thumb vthumb"><span class="tn">vídeo ${i + 1}</span><div class="th-acts"><button type="button" data-hvdel="${i}" title="Tirar este vídeo">${I('x')}</button></div></div>`).join('')}</div>` : ''}
@@ -675,6 +686,17 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         uploadTo(el.dataset.up, files).finally(() => (el.value = ''));
         return;
       }
+      if (el.hasAttribute('data-upseq') && el.files) {
+        const f = el.files[0];
+        el.value = '';
+        if (!f) return;
+        if (!/^video\//.test(f.type) && !/\.(mp4|webm|mov|m4v)$/i.test(f.name)) return u.toast('Escolha um arquivo de vídeo.', 'warn');
+        (async () => {
+          const id = await F.media.put(f);
+          await seqFor(E.site.sections.find((s) => s.type === 'hero'), 'media:' + id);
+        })().catch((err) => u.toast('Não consegui usar esse vídeo: ' + err.message, 'err', 6000));
+        return;
+      }
       if (el.hasAttribute('data-upv') && el.files) {
         const files = Array.from(el.files).filter((f) => /^video\//.test(f.type) || /\.(mp4|webm|mov|m4v)$/i.test(f.name));
         el.value = '';
@@ -771,6 +793,44 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       if (t.dataset.open === 'settings') return F.app.openSettings();
       if (t.dataset.tabgo) return setTab(t.dataset.tabgo);
       if (t.hasAttribute('data-chatrefresh')) return F.chat.refresh().then((l) => u.toast(l.length ? l.length + ' fotos no álbum' : 'Nenhuma foto ainda', 'ok', 2000));
+      if (t.dataset.herovar)
+        return change(() => (E.site.sections.find((s) => s.type === 'hero').variant = t.dataset.herovar), '', true);
+      if (t.hasAttribute('data-seqdel'))
+        return change(() => {
+          const h = E.site.sections.find((s) => s.type === 'hero');
+          h.data.seq = '';
+          h.data.video = '';
+        }, '', true);
+      if (t.hasAttribute('data-cpseq')) return copyText(F.gen.scrollPrompt(E.site));
+      if (t.hasAttribute('data-seqpx')) {
+        if (!F.images.hasVideoSource()) {
+          u.toast('Cole a chave do Pixabay em Ajustes primeiro.', 'warn', 4000);
+          return F.app.openSettings();
+        }
+        t.disabled = true;
+        const before = JSON.stringify(E.site);
+        const h = E.site.sections.find((s) => s.type === 'hero');
+        const old = { seq: h.data.seq, video: h.data.video };
+        h.data.seq = '';
+        F.gen.autoScroll(E.site, (lab) => (t.textContent = lab + '…'))
+          .then((ok) => {
+            if (!ok) {
+              Object.assign(h.data, old);
+              u.toast('Não achei vídeo agora. Confira a chave em Ajustes → Testar chave.', 'warn', 5000);
+            } else {
+              E.hist.push(before);
+              E.fut = [];
+              u.toast('Vídeo do scroll pronto ✓ Role a pré-visualização para ver.');
+            }
+            after(true);
+          })
+          .catch((err) => {
+            Object.assign(h.data, old);
+            u.toast('Não consegui: ' + err.message, 'err', 5000);
+            after(true);
+          });
+        return;
+      }
       if (t.dataset.hvdel != null)
         return change(() => {
           const h = E.site.sections.find((s) => s.type === 'hero');
@@ -1092,6 +1152,19 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     }
     change(() => u.setPath(s.data, tgt.vPath, val), '', true);
     $('#dlg-image').close();
+    if (tgt.vPath === 'video' && (s.type === 'scrub' || (s.type === 'hero' && s.variant === 'scroll'))) seqFor(s, val).catch((err) => u.toast('Não consegui preparar o vídeo do scroll: ' + err.message, 'warn', 6000));
+  }
+  // transforma o vídeo em quadros (para andar liso com o scroll)
+  async function seqFor(s, ref) {
+    if (!s) return;
+    const tt = u.toast('Preparando o vídeo do scroll…', 'ok', 60000);
+    const before = JSON.stringify(E.site);
+    await F.seq.attach(E.site, s, ref, (x) => tt && tt.querySelector && (tt.textContent = 'Preparando o vídeo do scroll… ' + Math.round(x * 100) + '%'));
+    E.hist.push(before);
+    E.fut = [];
+    if (tt && tt.remove) tt.remove();
+    u.toast('Vídeo do scroll pronto ✓ Role a pré-visualização para ver.');
+    after(true);
   }
   function bindImageDlg() {
     const d = $('#dlg-image');
@@ -1235,6 +1308,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
   async function open(site, opts = {}) {
     try {
       await F.media.preload(site);
+      if (F.seq) await F.seq.prepareSite(site).catch(() => {});
     } catch (e) {}
     E.site = site;
     E.hist = [];
@@ -1321,7 +1395,9 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const body = $('#panel-body');
       if (act === 'images') {
         setTab('pages');
-        if (!pagesSec()) u.toast('Toque em “Criar 5 páginas” e depois em “Enviar imagens”.', 'ok', 4000);
+        const hv = (E.site.sections.find((s) => s.type === 'hero') || {}).variant;
+        if (hv === 'scroll') u.toast('No topo: “Enviar o vídeo do scroll” (um vídeo contínuo de 6 a 12 s).', 'ok', 4500);
+        else if (!pagesSec()) u.toast('Toque em “Criar 5 páginas” e depois em “Enviar imagens”.', 'ok', 4000);
         body.scrollTop = 0;
       } else if (act === 'page') {
         const had = !!pagesSec();

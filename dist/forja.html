@@ -1238,6 +1238,7 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
       el.classList.remove('in');
       setTimeout(() => el.remove(), 400);
     }, ms);
+    return el;
   }
 
   F.u = { esc, uid, norm, cap, titleCase, rng, hash, pick, shuffle, fill, clone, debounce, getPath, setPath, store, hexToRgb, rgbToHex, mix, luminance, isDark, rgba, onColor, download, saveFile, ask, slug, toast };
@@ -2918,6 +2919,33 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
     quote: { name: 'Sistema: pedido de orçamento', icon: 'edit', sys: true },
   };
 
+  // Personalizado: qual referência combina mais com cada tipo de negócio
+  //  scroll = vídeo controlado pelo scroll (hotel Chesney, Altana, Amelia, construtora "Built to last",
+  //           torre, fones, cabeça que vira fibras); film = vídeos em sequência (hōrai, L'Écrin, Giorgio)
+  const RECIPE = {
+    construction: { hero: 'scroll', style: 'editorial', q: 'house construction timelapse' },
+    realestate: { hero: 'scroll', style: 'luxo', q: 'drone luxury building' },
+    hospitality: { hero: 'scroll', style: 'luxo', q: 'hotel room walking' },
+    travel: { hero: 'scroll', style: 'cinematico', q: 'drone flight landscape' },
+    energy: { hero: 'scroll', style: 'editorial', q: 'solar panels drone' },
+    agro: { hero: 'scroll', style: 'organico', q: 'drone farm field' },
+    fitness: { hero: 'scroll', style: 'cinematico', q: 'athlete workout slow motion' },
+    tech: { hero: 'scroll', style: 'tech', q: 'technology abstract particles' },
+    product: { hero: 'scroll', style: 'tech', q: 'product rotating studio' },
+    creative: { hero: 'scroll', style: 'minimal', q: 'ink water slow motion' },
+    personal: { hero: 'scroll', style: 'minimal', q: 'portrait slow motion' },
+    auto: { hero: 'scroll', style: 'cinematico', q: 'car driving road drone' },
+    professional: { hero: 'scroll', style: 'corporativo', q: 'city skyline aerial' },
+    homeservices: { hero: 'scroll', style: 'corporativo', q: 'house renovation' },
+    gaming: { hero: 'scroll', style: 'tech', q: 'neon gaming setup' },
+    food: { hero: 'film', style: 'luxo' }, cafe: { hero: 'film', style: 'organico' }, bar: { hero: 'film', style: 'cinematico' },
+    beauty: { hero: 'film', style: 'luxo' }, barber: { hero: 'film', style: 'cinematico' }, wellness: { hero: 'film', style: 'organico' },
+    health: { hero: 'film', style: 'minimal' }, fashion: { hero: 'film', style: 'editorial' }, retail: { hero: 'film', style: 'editorial' },
+    music: { hero: 'film', style: 'cinematico' }, events: { hero: 'film', style: 'luxo' }, pets: { hero: 'film', style: 'vibrante' },
+    education: { hero: 'film', style: 'corporativo' }, community: { hero: 'film', style: 'organico' }, generic: { hero: 'film', style: 'cinematico' },
+  };
+  const recipeOf = (arch) => RECIPE[arch] || RECIPE.generic;
+
   const LEVELS = {
     basico: {
       name: 'Básico',
@@ -3054,6 +3082,7 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
           video: '',
           q: pack.q || ctx.q,
           hint: g('scrollHint'),
+          captions: (SCRUB[pack.archetype] && lang === 'pt-BR' ? SCRUB[pack.archetype].caps : pack.story.map((x) => [x[0], x[1]])).map((x) => ({ title: f(x[0]), text: f(x[1]) })),
         });
         break;
       }
@@ -3267,6 +3296,31 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
     hero.variant = 'film';
     return refs.length;
   }
+  async function autoScroll(site, onStep) {
+    const hero = site.sections.find((s) => s.type === 'hero');
+    if (!hero || hero.variant !== 'scroll' || hero.data.seq || !F.images.hasVideoSource()) return false;
+    const rc = recipeOf(site.meta.archetype);
+    const qs = [rc.q, (FILMQ[site.meta.archetype] || [])[0], String(site.meta.q || site.meta.nicheLabel).split(/\s+/).slice(0, 3).join(' ')].filter(Boolean);
+    let pick = null;
+    for (const q of qs) {
+      onStep && onStep('vídeo do scroll');
+      const list = await F.images.searchVideos(q, 10);
+      pick = list.find((v) => v.w >= v.h && v.dur >= 6 && v.dur <= 40) || list[0];
+      if (pick) break;
+    }
+    if (!pick) return false;
+    onStep && onStep('baixando o vídeo do scroll');
+    const ref = await F.images.keepLocal(pick.hd || pick.url);
+    await F.seq.attach(site, hero, ref, (x) => onStep && onStep('preparando o vídeo do scroll ' + Math.round(x * 100) + '%'));
+    return true;
+  }
+  // pedido para a sua IA de vídeo (Kling, Veo, Higgsfield…): um plano contínuo que vira o scroll
+  function scrollPrompt(site) {
+    const sc = SCRUB[site.meta.archetype];
+    const tone = TONE[site.theme.style] || TONE.cinematico;
+    const subj = sc ? sc.q : (site.meta.q || site.meta.nicheLabel) + ', slow continuous camera move forward through the space';
+    return `Cinematic 8–10 second video: ${subj}. One single continuous shot, no cuts, steady forward progression from the first to the last frame (a website plays it with the scroll). ${tone}. Smooth stabilized camera, realistic, 4K, 16:9, no text, no logos.`;
+  }
   // plano de fundo em vídeo real (Pixabay/Pexels) quando o usuário não mandou nada
   async function autoBackdrop(site, onStep) {
     if (!F.images.hasVideoSource()) return false;
@@ -3349,7 +3403,8 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
     const lang = F.i18n.code(input.lang || 'pt-BR');
     const pack = F.niches.packFor(det, input.lang);
     const level = LEVELS[input.level] ? input.level : 'intermediario';
-    const style = input.style && input.style !== 'auto' && F.styles.STYLES[input.style] ? input.style : pack.style;
+    const recipe = recipeOf(det.archetype);
+    const style = input.style && input.style !== 'auto' && F.styles.STYLES[input.style] ? input.style : input.level === 'personalizado' && F.styles.STYLES[recipe.style] && !(det.niche && det.niche.style) ? recipe.style : pack.style;
     const name = (input.name || '').trim() || F.niches.suggestName(det, seed);
     const city = (input.city || '').trim();
     const label = F.i18n.label(det.label || 'Negócio', lang);
@@ -3362,9 +3417,12 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
       if (c.fontDisplay) theme.fonts.display = c.fontDisplay;
       if (c.fontBody) theme.fonts.body = c.fontBody;
     }
-    const heroVariant = level === 'personalizado' ? 'film' : level === 'basico' ? (F.styles.STYLES[style].heroVariant === 'cinematic' ? 'cinematic' : 'split') : F.styles.STYLES[style].heroVariant;
+    const heroVariant = level === 'personalizado' ? recipe.hero : level === 'basico' ? (F.styles.STYLES[style].heroVariant === 'cinematic' ? 'cinematic' : 'split') : F.styles.STYLES[style].heroVariant;
 
-    const types = resolveSections(level, pack, input.custom);
+    let types = resolveSections(level, pack, input.custom);
+    // com a capa "vídeo no scroll", não repete outro vídeo controlado pelo scroll (as 5 páginas continuam)
+    const chose = input.custom && input.custom.sections && input.custom.sections.length && !input.custom.sectionsDefault;
+    if (level === 'personalizado' && recipe.hero === 'scroll' && !chose) types = types.filter((t) => t !== 'scrub');
     const sections = [buildSection('nav', pack, ctx, r)];
     sections[0].data = { brand: name, cta: pack.hero.cta1 };
     types.forEach((t) => sections.push(buildSection(t, pack, ctx, r, { pages: input.pages })));
@@ -3461,7 +3519,7 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
     return site;
   }
 
-  F.gen = { autoFilm, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
+  F.gen = { autoFilm, autoScroll, scrollPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
 })();
 
 </script>
@@ -3779,6 +3837,59 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
       }
       return o;
     });
+
+    /* ---------- scroll film: o vídeo anda quadro a quadro com o scroll ---------- */
+    var sfilms = $$('[data-sfilm]').map(function (el) {
+      var o = { el: el, frame: $('.sf-frame', el), cv: $('.sf-cv', el), bg: $('.sf-bg', el), caps: $$('[data-sfcap]', el), bar: $('[data-sfbar]', el), imgs: [], n: 0, p: 0, last: -1, k: 0, v: $('.sf-frame > .media video', el), stills: $$('.sf-still', el), dur: 0 };
+      o.ctx = o.cv.getContext('2d');
+      o.bctx = o.bg ? o.bg.getContext('2d') : null;
+      var use = function (list) {
+        o.n = list.length;
+        o.imgs = list.map(function (b, i) {
+          var im = new Image();
+          im.decoding = 'async';
+          im.onload = function () { im._ok = 1; o.last = -1; };
+          im.src = typeof b === 'string' ? b : URL.createObjectURL(b);
+          return im;
+        });
+        el.classList.add('has-seq');
+      };
+      var parse = function (u8) {
+        if (u8[0] !== 70 || u8[1] !== 83 || u8[2] !== 81) return;
+        var len = u8[4] | (u8[5] << 8) | (u8[6] << 16) | (u8[7] << 24);
+        var hd = JSON.parse(new TextDecoder().decode(u8.subarray(8, 8 + len))), off = 8 + len, out = [];
+        hd.sizes.forEach(function (sz) { out.push(new Blob([u8.subarray(off, off + sz)], { type: hd.type })); off += sz; });
+        use(out);
+      };
+      try {
+        if (el.dataset.frames) use(JSON.parse(el.dataset.frames));
+        else if (el.dataset.seqId) {
+          var sc = d.getElementById('media-' + el.dataset.seqId);
+          if (sc) { var bin = atob(sc.textContent.trim()), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); parse(u8); }
+        } else if (el.dataset.seqSrc) fetch(el.dataset.seqSrc).then(function (r) { return r.arrayBuffer(); }).then(function (b) { parse(new Uint8Array(b)); }).catch(function () {});
+      } catch (e) {}
+      if (o.v) {
+        var md = function () { o.dur = o.v.duration || 0; };
+        o.v.addEventListener('loadedmetadata', md); if (o.v.readyState >= 1) md();
+        var unlock = function () { var pr = o.v.play(); if (pr && pr.then) pr.then(function () { o.v.pause(); }).catch(function () {}); else o.v.pause(); w.removeEventListener('touchstart', unlock); };
+        w.addEventListener('touchstart', unlock, { passive: true });
+      }
+      return o;
+    });
+    var sfCover = function (ctx, im, W, H) { var iw = im.naturalWidth, ih = im.naturalHeight; if (!iw) return; var s = Math.max(W / iw, H / ih), dw = iw * s, dh = ih * s; ctx.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh); };
+    var sfDraw = function (o, f) {
+      var dpr = Math.min(2, w.devicePixelRatio || 1), W = Math.round(o.frame.offsetWidth * dpr), H = Math.round(o.frame.offsetHeight * dpr);
+      if (o.cv.width !== W || o.cv.height !== H) { o.cv.width = W; o.cv.height = H; o.last = -1; }
+      var t = Math.round(f * (o.n - 1));
+      if (t === o.last) return;
+      var im = null;
+      for (var k = 0; k < o.n && !im; k++) { var a = o.imgs[t - k], b = o.imgs[t + k]; if (a && a._ok) im = a; else if (b && b._ok) im = b; }
+      if (!im) return;
+      o.last = im === o.imgs[t] ? t : -1;
+      sfCover(o.ctx, im, W, H);
+      if (!o.drawn) { o.drawn = 1; o.frame.classList.add('drawn'); }
+      if (o.bctx && o.k > 0) { if (o.bg.width !== 192) { o.bg.width = 192; o.bg.height = 108; } sfCover(o.bctx, im, 192, 108); }
+    };
     var hg = $$('[data-hgal]').map(function (s) { return { el: s, tr: $('[data-hgal-track]', s), x: 0 }; });
     var mq = $$('[data-mq]').map(function (m) { return { el: m, x: 0 }; });
     var spins = $$('[data-spin] .hud');
@@ -3870,6 +3981,42 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
       dusts.forEach(function (o) {
         var r = o.host.getBoundingClientRect();
         if (r.bottom > 0 && r.top < vh) drawDust(o, t, vel);
+      });
+      sfilms.forEach(function (o) {
+        var r = o.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+        var total = o.el.offsetHeight - vh, raw = clamp(-r.top / Math.max(1, total), 0, 1);
+        o.p = reduce ? raw : lerp(o.p, raw, 0.12);
+        var end = 0.84, fp = clamp(o.p / end, 0, 1);
+        if (o.n) sfDraw(o, fp);
+        else if (o.v && o.dur) { var tt = fp * Math.max(0, o.dur - 0.05); if (Math.abs(o.v.currentTime - tt) > 0.03 && !o.v.seeking) { try { o.v.currentTime = tt; } catch (e) {} } }
+        else if (o.stills.length) {
+          var m = o.stills.length, x = fp * (m - 1);
+          o.stills.forEach(function (st, i) { var op = clamp(1 - Math.abs(x - i), 0, 1); st.style.opacity = op; if (!reduce) st.style.transform = 'scale(' + (1.04 + fp * 0.2 - Math.abs(x - i) * 0.04).toFixed(4) + ')'; });
+        }
+        // no fim, o vídeo encolhe para um quadro com o fundo desfocado
+        var k = clamp((o.p - end) / (1 - end), 0, 1);
+        if (k !== o.k || k > 0) {
+          o.k = k;
+          o.frame.style.transform = k ? 'scale(' + (1 - 0.22 * k).toFixed(4) + ')' : '';
+          o.frame.style.borderRadius = (k * 28).toFixed(1) + 'px';
+          o.frame.style.boxShadow = k ? '0 40px 120px -30px rgba(0,0,0,' + (0.7 * k).toFixed(2) + ')' : '';
+          if (o.bg) o.bg.style.opacity = k;
+          if (o.n && k) { o.last = -1; sfDraw(o, fp); }
+        }
+        var n = o.caps.length;
+        o.caps.forEach(function (cp, i) {
+          var a = (i / n) * end, b = ((i + 1) / n) * end, mid = (a + b) / 2, half = Math.max(0.001, (b - a) / 2), dist = Math.abs(o.p - mid) / half, op;
+          if (i === 0 && o.p <= mid) op = 1;
+          else if (i === n - 1 && o.p >= mid) op = clamp(1 - k * 1.6, 0, 1);
+          else op = clamp(1.7 - dist * 1.7, 0, 1);
+          cp.style.opacity = op.toFixed(3);
+          cp.style.transform = 'translateY(' + ((o.p < mid ? 1 : -1) * (1 - op) * 46).toFixed(1) + 'px)';
+          cp.style.filter = op < 0.99 ? 'blur(' + ((1 - op) * 10).toFixed(1) + 'px)' : '';
+          cp.style.pointerEvents = op > 0.5 ? 'auto' : 'none';
+        });
+        if (o.bar) o.bar.style.transform = 'scaleX(' + o.p.toFixed(4) + ')';
+        if (!o.hint) o.hint = $('.sf-hint', o.el) || 1;
+        if (o.hint !== 1) o.hint.style.opacity = clamp(1 - o.p * 12, 0, 1).toFixed(2);
       });
       scrubs.forEach(function (o) {
         var r = o.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
@@ -4286,6 +4433,30 @@ body.has-bd{background:transparent!important}
 .film-dots i{width:2px;height:18px;background:rgba(255,255,255,.35);display:block;transition:background .4s,height .4s}
 .film-dots i.on{background:#fff;height:30px}
 @media(max-width:640px){.film-brand{font-size:clamp(46px,17vw,96px)}.film-eyebrow,.film-tag{letter-spacing:.28em}.film-dots{display:none}}
+.sfilm{position:relative;background:#050506}
+.sf-pin{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;color:#fff}
+.sf-bg{position:absolute;left:-10%;top:-10%;width:120%;height:120%;filter:blur(46px) saturate(1.25) brightness(.75);opacity:0;z-index:-3}
+.sf-frame{position:absolute;inset:0;overflow:hidden;z-index:-2;will-change:transform;transform-origin:50% 50%;background:#050506}
+.sf-frame>.media,.sf-still{position:absolute;inset:0}
+.sf-frame>.media img,.sf-frame>.media .vid,.sf-still img{width:100%;height:100%;object-fit:cover;filter:none}
+.sf-still{opacity:0;will-change:opacity,transform}
+.sf-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sf-frame.drawn>.sf-poster{opacity:0;transition:opacity .5s}
+.sf-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.22) 48%,rgba(0,0,0,.05) 70%),linear-gradient(0deg,rgba(0,0,0,.55) 0%,transparent 42%),linear-gradient(180deg,rgba(0,0,0,.35),transparent 22%)}
+.sf-caps{position:absolute;inset:0;pointer-events:none}
+.sf-cap{position:absolute;left:max(24px,calc((100vw - 1240px)/2));bottom:clamp(86px,15vh,160px);max-width:min(780px,calc(100% - 48px));opacity:0;will-change:opacity,transform,filter;pointer-events:auto}
+.sf-cap.first{opacity:1}
+.sf-cap .eb{display:block;font-family:var(--fl);font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.85;margin-bottom:20px}
+.sf-cap h1,.sf-cap h2{font-family:var(--fd);font-weight:var(--dw);font-size:clamp(48px,8.4vw,136px);line-height:.94;letter-spacing:-.025em;text-transform:var(--dcase);text-shadow:0 8px 40px rgba(0,0,0,.25)}
+.sf-cap h2{font-size:clamp(40px,6.6vw,104px)}
+.sf-cap p{margin-top:20px;font-size:clamp(16px,1.45vw,21px);max-width:46ch;color:rgba(255,255,255,.88);line-height:1.5}
+.sf-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.sf-hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-family:var(--fl);font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.8}
+.sf-hint i{width:1px;height:36px;background:linear-gradient(#fff,transparent);animation:filmline 2.2s ease-in-out infinite;transform-origin:top}
+.sf-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.14)}
+.sf-bar i{position:absolute;inset:0;background:var(--accent);transform:scaleX(0);transform-origin:left}
+@media(max-width:640px){.sf-cap{bottom:clamp(70px,12vh,120px)}.sf-cap h1{font-size:clamp(42px,13vw,72px)}.sf-cap h2{font-size:clamp(36px,11vw,60px)}}
+@media(prefers-reduced-motion:reduce){.sfilm{height:auto!important}.sf-pin{position:relative}.sf-cap{position:relative;left:auto;bottom:auto;opacity:1!important;padding:24px}.sf-caps{position:relative;padding:90px 0 60px}}
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;color:#fff;isolation:isolate}
 .hero-bg{position:absolute;inset:0;z-index:-2}
 .hero-bg .media{position:absolute;inset:-2%;transform-origin:50% 60%}
@@ -4665,6 +4836,13 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
 <div class="hp-orb" data-r="scale" style="--d:1">${hud()}${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true)}</div>
 </div></section>`;
     }
+    if (v === 'scroll') {
+      const wa = waLink(site.meta);
+      const h1 = wa || '#' + (c.anchor.contact || 'contato');
+      const first = `<span class="eb">${T(c, 'eyebrow', d.eyebrow)}</span>${T(c, 'title', d.title, 'h1', '')}${T(c, 'subtitle', d.subtitle, 'p')}<div class="sf-ctas"><a class="btn btn-light" data-mag href="${esc(h1)}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta1', d.cta1)}${I('arrow-right')}</a><a class="btn btn-outline-light" href="#${c.firstAnchor || 'sobre'}">${T(c, 'cta2', d.cta2)}</a></div>`;
+      const caps = [{ first: true, html: first }].concat((d.captions || []).map((x, i) => ({ html: `${T(c, `captions.${i}.title`, x.title, 'h2', '')}${x.text ? T(c, `captions.${i}.text`, x.text, 'p') : ''}` })));
+      return sfilm(s, site, c, { hero: true, caps, stills: c.stills, hint: T(c, 'hint', d.hint || L(c, 'scrollHint')) });
+    }
     if (v === 'film') {
       // vídeos da capa: os da própria capa, senão o vídeo/imagens do plano de fundo, senão a foto
       const bdo = site.backdrop && site.backdrop.on ? site.backdrop : {};
@@ -4729,9 +4907,26 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
     return `<section class="manifesto" id="${c.id}" data-sid="${s.id}"${c.fx.reveal && !c.edit ? ' data-manifesto style="height:240svh"' : ''}><div class="mf-pin${c.fx.reveal && !c.edit ? '' : ' mf-static'}"><div class="wrap"><div class="label">${T(c, 'label', d.label || 'Manifesto')}</div>${T(c, 'text', d.text, 'p', 'mf-text', ' data-mtext')}</div></div></section>`;
   };
 
+  // "scroll film": o vídeo anda quadro a quadro conforme a pessoa rola (como nas referências)
+  function sfilm(s, site, c, o) {
+    const d = s.data;
+    const sq = c.seq(d.seq);
+    const vid = !sq && d.video ? VID(c, 'video', d.video, 'scrub') : '';
+    const stills = !sq && !vid ? (o.stills || []).filter(Boolean).slice(0, 5).map((im, i) => `<div class="sf-still"${i === 0 ? ' style="opacity:1"' : ''}>${imgTag(c, im, '', i === 0)}</div>`).join('') : '';
+    const poster = d.image && (sq || !stills) ? `<div class="media sf-poster">${imgTag(c, d.image, d.title || site.meta.name, !!o.hero)}</div>` : '';
+    const caps = o.caps.map((x) => `<div class="sf-cap${x.first ? ' first' : ''}" data-sfcap>${x.html}</div>`).join('');
+    const h = Math.max(3.4, o.caps.length * 1.3 + 1.7);
+    const ed = c.edit ? ` data-ei="${c.sid}|image"` : '';
+    return `<section class="sfilm${o.hero ? ' sf-hero' : ''}" id="${o.hero ? 'top' : c.id}" data-sid="${s.id}" data-sfilm${sq} style="height:${(h * 100).toFixed(0)}svh"><div class="sf-pin"><canvas class="sf-bg" aria-hidden="true"></canvas><div class="sf-frame"${ed}>${poster}${vid ? `<div class="media">${vid}</div>` : ''}${stills}<canvas class="sf-cv" aria-hidden="true"></canvas>${c.edit ? '<span class="ei-badge">Trocar vídeo/imagem</span>' : ''}</div><div class="sf-shade"></div><div class="sf-caps">${caps}</div>${o.hint ? `<div class="sf-hint">${o.hint}<i></i></div>` : ''}<div class="sf-bar"><i data-sfbar></i></div></div></section>`;
+  }
+
   R.scrub = (s, site, c) => {
     const d = s.data;
     const caps = d.captions || [];
+    if (d.seq || site.meta.level === 'personalizado') {
+      const list = caps.map((x, i) => ({ first: i === 0, html: `${i === 0 ? `<span class="eb">${T(c, 'label', d.label || '')}</span>` : ''}${T(c, `captions.${i}.title`, x.title, 'h2', '')}${x.text ? T(c, `captions.${i}.text`, x.text, 'p') : ''}` }));
+      return sfilm(s, site, c, { caps: list.length ? list : [{ first: true, html: T(c, 'label', d.label || '', 'h2', '') }], stills: [d.image].concat(c.stills) });
+    }
     const capsH = caps.map((x, i) => `<div class="scrub-cap" data-cap="${i}">${T(c, `captions.${i}.title`, x.title, 'h2', 'h2')}${T(c, `captions.${i}.text`, x.text, 'p')}</div>`).join('');
     return `<section class="scrub" id="${c.id}" data-sid="${s.id}" data-scrub style="height:${Math.max(3, caps.length + 1) * 100}svh"><div class="scrub-pin">${MEDIA(c, 'image', d.image, 'video', d.video, '', d.label, false, '', 'scrub')}<div class="wrap scrub-top"><span>${T(c, 'label', d.label || 'Do começo ao fim')}</span><span data-scrub-n>00%</span></div><div class="scrub-caps"><div class="wrap">${capsH}</div></div><div class="scrub-bar"><i data-scrub-bar></i></div></div></section>`;
   };
@@ -4900,7 +5095,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const lang = F.i18n.code(site.meta.lang);
     if (anchor.contact) navLinks.push({ id: anchor.contact, label: F.i18n.nav(lang, 'contact') });
     const hero = visible.find((s) => s.type === 'hero');
-    const heroOver = hero && (!hero.variant || hero.variant === 'cinematic' || hero.variant === 'film');
+    const heroOver = hero && (!hero.variant || ['cinematic', 'film', 'scroll'].includes(hero.variant));
     const firstAnchor = (visible.find((s) => s._anchor) || {})._anchor;
     const stats = visible.find((s) => s.type === 'stats') || site.sections.find((s) => s.type === 'stats');
     const st0 = stats && stats.data.items && stats.data.items[0];
@@ -4921,11 +5116,24 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
       }
       return { src: '' };
     };
+    const seq = (ref) => {
+      if (!ref || !/^media:/.test(ref)) return '';
+      const id = ref.slice(6);
+      if (opts.seqFrames && opts.seqFrames[id]) return ` data-frames="${esc(JSON.stringify(opts.seqFrames[id]))}"`;
+      if (opts.mediaFiles && opts.mediaFiles[id]) return ` data-seq-src="${esc(opts.mediaFiles[id])}"`;
+      if (opts.exportMedia && opts.exportMedia[id]) {
+        usedMedia.add(id);
+        return ` data-seq-id="${id}"`;
+      }
+      return '';
+    };
     const bdImgs = site.backdrop && site.backdrop.on ? (site.backdrop.images || []).filter(Boolean) : [];
     const bdVid = site.backdrop && site.backdrop.on && site.backdrop.video ? site.backdrop.video : '';
     const bd = bdImgs.length > 0 || !!bdVid;
     if (bd) fx.colorShift = false;
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang };
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, stills: [] };
+    // imagens que viram "vídeo" quando a capa scroll não tem vídeo
+    base.stills = [hero && hero.data.image].concat(bdImgs, ...visible.map((s) => [s.data.image].concat(((s.data.pages || [])[0] || {}).images || []))).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 5);
 
     const tones = (site.theme.colors.shift || [site.theme.colors.primary, site.theme.colors.accent]).slice();
     let toneI = 0;
@@ -7513,6 +7721,141 @@ Style ids: ${'${STYLES}'}`;
 
 </script>
 <script>
+/* js/seq.js */
+/* Forja — "scroll film": transforma um vídeo numa sequência de quadros (como os sites premiados).
+   No site, os quadros são desenhados conforme a pessoa rola: liso, quadro a quadro, para frente e para trás.
+   Formato do arquivo (.fsq): "FSQ1" + tamanho do cabeçalho (4 bytes) + cabeçalho JSON + imagens coladas. */
+(function () {
+  'use strict';
+  const F = (window.F = window.F || {});
+  const cache = {}; // id -> [urls dos quadros] (pré-visualização do editor)
+
+  const canWebp = (() => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = c.height = 2;
+      return c.toDataURL('image/webp').indexOf('data:image/webp') === 0;
+    } catch (e) {
+      return false;
+    }
+  })();
+
+  function pack(frames, w, h, type) {
+    const sizes = frames.map((b) => b.length);
+    const head = new TextEncoder().encode(JSON.stringify({ v: 1, w, h, n: frames.length, type, sizes }));
+    const out = new Uint8Array(8 + head.length + sizes.reduce((a, b) => a + b, 0));
+    out.set([70, 83, 81, 49], 0);
+    new DataView(out.buffer).setUint32(4, head.length, true);
+    out.set(head, 8);
+    let off = 8 + head.length;
+    frames.forEach((b) => {
+      out.set(b, off);
+      off += b.length;
+    });
+    return new Blob([out], { type: 'application/x-forja-seq' });
+  }
+  function unpack(u8) {
+    if (u8[0] !== 70 || u8[1] !== 83 || u8[2] !== 81) return null;
+    const len = new DataView(u8.buffer, u8.byteOffset).getUint32(4, true);
+    const hd = JSON.parse(new TextDecoder().decode(u8.subarray(8, 8 + len)));
+    let off = 8 + len;
+    hd.frames = hd.sizes.map((sz) => {
+      const b = new Blob([u8.subarray(off, off + sz)], { type: hd.type });
+      off += sz;
+      return b;
+    });
+    return hd;
+  }
+
+  // vídeo (media:id, blob: ou URL) -> sequência de quadros guardada como mídia
+  async function extract(ref, opts = {}) {
+    let blob = null;
+    if (/^media:/.test(ref)) blob = await F.media.get(ref.slice(6));
+    else blob = await (await fetch(ref)).blob();
+    if (!blob) throw new Error('vídeo não encontrado');
+    const url = URL.createObjectURL(blob);
+    const v = document.createElement('video');
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.src = url;
+    await new Promise((res, rej) => {
+      v.onloadeddata = res;
+      v.onerror = () => rej(new Error('o navegador não conseguiu abrir esse vídeo (use MP4 ou WebM)'));
+      setTimeout(() => rej(new Error('o vídeo demorou demais para abrir')), 20000);
+    });
+    const dur = v.duration || 0;
+    if (!dur || !v.videoWidth) throw new Error('vídeo vazio');
+    const n = Math.max(40, Math.min(opts.max || 110, Math.round(dur * 12)));
+    const W = Math.min(opts.width || 1280, v.videoWidth);
+    const H = Math.round((W * v.videoHeight) / v.videoWidth);
+    const cv = document.createElement('canvas');
+    cv.width = W;
+    cv.height = H;
+    const ctx = cv.getContext('2d');
+    const type = canWebp ? 'image/webp' : 'image/jpeg';
+    const frames = [];
+    const seek = (t) =>
+      new Promise((res) => {
+        const done = () => {
+          v.removeEventListener('seeked', done);
+          res();
+        };
+        v.addEventListener('seeked', done);
+        v.currentTime = t;
+        setTimeout(done, 3000);
+      });
+    for (let i = 0; i < n; i++) {
+      await seek(Math.min(dur - 0.04, (i / (n - 1)) * dur));
+      ctx.drawImage(v, 0, 0, W, H);
+      const b = await new Promise((res) => cv.toBlob(res, type, opts.quality || 0.72));
+      frames.push(new Uint8Array(await b.arrayBuffer()));
+      if (opts.onProgress) opts.onProgress((i + 1) / n);
+    }
+    URL.revokeObjectURL(url);
+    const poster = new Blob([frames[0]], { type });
+    const id = await F.media.put(pack(frames, W, H, type));
+    const pid = await F.media.put(poster);
+    cache[id] = null;
+    await prepare(id);
+    return { seq: 'media:' + id, poster: 'media:' + pid, n, w: W, h: H };
+  }
+
+  // prepara os quadros para a pré-visualização do editor (links blob: de cada quadro)
+  async function prepare(id) {
+    if (cache[id]) return cache[id];
+    const blob = await F.media.get(id);
+    if (!blob) return null;
+    const hd = unpack(new Uint8Array(await blob.arrayBuffer()));
+    if (!hd) return null;
+    cache[id] = hd.frames.map((b) => URL.createObjectURL(b));
+    return cache[id];
+  }
+  // todas as sequências usadas no site
+  function refs(site) {
+    const out = [];
+    site.sections.forEach((s) => s.data && s.data.seq && out.push(String(s.data.seq).replace(/^media:/, '')));
+    return out;
+  }
+  async function prepareSite(site) {
+    for (const id of refs(site)) await prepare(id);
+    return cache;
+  }
+
+  // liga um vídeo a uma seção de scroll (capa "scroll" ou "vídeo controlado pelo scroll")
+  async function attach(site, sec, ref, onProgress) {
+    const r = await extract(ref, { onProgress });
+    sec.data.video = ref;
+    sec.data.seq = r.seq;
+    if (!sec.data.image || !/^media:/.test(sec.data.image)) sec.data.image = r.poster;
+    return r;
+  }
+
+  F.seq = { extract, prepare, prepareSite, attach, unpack, pack, cache, refs, canWebp };
+})();
+
+</script>
+<script>
 /* js/editor.js */
 /* Forja — estúdio/editor: pré-visualização ao vivo + painel de edição + edição direta no site */
 (function () {
@@ -7531,7 +7874,7 @@ Style ids: ${'${STYLES}'}`;
   const ITEM = { items: 'Item', scenes: 'Cena', options: 'Opção', features: 'Recurso', plans: 'Plano', steps: 'Etapa' };
   const LONG = ['text', 'subtitle', 'a', 'desc'];
   const CAT = { hospitality: 'Hotelaria', ski: 'Neve & esqui', nature: 'Natureza', food: 'Comida', coffee: 'Café', drinks: 'Bebidas', health: 'Saúde', beauty: 'Beleza', barber: 'Barbearia', fitness: 'Fitness', yoga: 'Yoga', realestate: 'Imóveis', tower: 'Cidade & torres', construction: 'Construção', office: 'Escritório', law: 'Direito', finance: 'Finanças', tech: 'Tecnologia', product: 'Produtos', cosmetics: 'Cosméticos', fashion: 'Moda', creative: 'Arte & design', music: 'Música', education: 'Educação', events: 'Eventos', travel: 'Viagem', auto: 'Carros', pets: 'Pets', community: 'Comunidade', retail: 'Lojas', flowers: 'Flores', services: 'Serviços', agro: 'Campo', solar: 'Energia', gaming: 'Games', abstract: 'Abstrato', portraits: 'Pessoas' };
-  const VARIANTS = { booking: [['agenda', 'Horários'], ['mesa', 'Mesa'], ['estadia', 'Estadia']], hero: [['film', 'Cinema (vídeo)'], ['cinematic', 'Cinemático'], ['split', 'Dividido'], ['centered', 'Central'], ['product', 'Produto']], gallery: [['grid', 'Grade'], ['horizontal', 'Rolagem lateral']] };
+  const VARIANTS = { booking: [['agenda', 'Horários'], ['mesa', 'Mesa'], ['estadia', 'Estadia']], hero: [['scroll', 'Vídeo no scroll'], ['film', 'Cinema (vídeo)'], ['cinematic', 'Cinemático'], ['split', 'Dividido'], ['centered', 'Central'], ['product', 'Produto']], gallery: [['grid', 'Grade'], ['horizontal', 'Rolagem lateral']] };
   const secName = (s) => (F.gen.SECTIONS[s.type] || { name: s.type === 'nav' ? 'Menu' : s.type === 'footer' ? 'Rodapé' : s.type }).name;
   const secIcon = (s) => (F.gen.SECTIONS[s.type] || { icon: s.type === 'nav' ? 'menu' : 'layers' }).icon;
   const sec = (sid) => E.site.sections.find((s) => s.id === sid);
@@ -7593,7 +7936,7 @@ Style ids: ${'${STYLES}'}`;
       if (ifr.contentWindow) y = ifr.contentWindow.scrollY;
     } catch (e) {}
     E._restoreY = y;
-    ifr.srcdoc = F.render(E.site, { edit: E.edit, noPreloader: E._preShown, preview: true, mediaURLs: F.media.urls() });
+    ifr.srcdoc = F.render(E.site, { edit: E.edit, noPreloader: E._preShown, preview: true, mediaURLs: F.media.urls(), seqFrames: F.seq ? F.seq.cache : null });
     E._preShown = true;
   }
   function onFrameLoad() {
@@ -7735,6 +8078,7 @@ Style ids: ${'${STYLES}'}`;
   function fieldHTML(key, val, path, parent) {
     const lbl = LBL[key] || (F.sys && F.sys.LBL[key]) || u.cap(key);
     if (key === 'q' && parent && !('a' in parent)) return '';
+    if (key === 'seq' || key === 'videos') return '';
     if (key === 'video')
       return `<div class="fld">Vídeo de fundo<div class="img-f"><span class="th">${val ? I('play') : ''}</span><button type="button" class="btn-s" data-act="pick-image" data-path="${path.replace(/video$/, 'image')}">${I('film')}${val ? 'Trocar vídeo' : 'Enviar vídeo'}</button></div></div>`;
     if (key === 'image')
@@ -7825,9 +8169,19 @@ Style ids: ${'${STYLES}'}`;
           : `<p class="hint">Nenhuma ainda. Mande as fotos no chat do Claude e peça para colocar no Forja.</p>`
       }<button type="button" class="btn-s btn-wide" data-chatrefresh>${I('shuffle')}Atualizar fotos do chat</button><div class="sep"></div>`;
     const heroS = E.site.sections.find((s) => s.type === 'hero');
-    if (heroS) {
+    if (heroS && heroS.variant === 'scroll') {
+      const pr = F.gen.scrollPrompt(E.site);
+      html += `<div class="ph">Capa · vídeo controlado pelo scroll</div>
+<p class="hint">Como nos sites das referências: a pessoa rola e o vídeo anda <b>quadro a quadro</b> (a casa vai sendo construída, a porta abre, o produto gira), com os textos aparecendo no caminho. No fim, o vídeo encolhe para um quadro com o fundo desfocado. Use <b>um vídeo contínuo de 6 a 12 segundos, sem cortes</b>.</p>
+<div class="seg" style="margin-bottom:4px"><button type="button" class="on">Vídeo no scroll</button><button type="button" data-herovar="film">Cinema (sequência)</button><button type="button" data-herovar="cinematic">Normal</button></div>
+${heroS.data.seq ? `<div class="strip"><div class="thumb vthumb" style="background-image:url('${esc(heroS.data.image && /^media:/.test(heroS.data.image) ? F.media.url(heroS.data.image.slice(6)) : heroS.data.image || '')}');background-size:cover"><span class="tn">vídeo no scroll ✓</span><div class="th-acts"><button type="button" data-seqdel title="Tirar o vídeo">${I('x')}</button></div></div></div>` : `<p class="hint">Ainda sem vídeo: por enquanto as fotos viram o “vídeo” ao rolar.</p>`}
+<label class="btn-s primary btn-wide">${I('upload')}Enviar o vídeo do scroll<input type="file" accept="video/*" data-upseq="hero" class="vh-file"></label>
+${F.images.canWeb() ? `<button type="button" class="btn-s btn-wide" data-seqpx>${I('film')}Buscar vídeo contínuo no Pixabay</button>` : ''}
+<details class="pgc-pr"><summary>Prompt para criar o vídeo perfeito na sua IA (Kling, Veo, Higgsfield…)</summary><div class="mp"><span>Um plano contínuo, sem cortes</span><p>${esc(pr)}</p><button type="button" class="btn-s" data-cpseq>${I('copy')}Copiar</button></div></details>
+<div class="sep"></div>`;
+    } else if (heroS) {
       const hv = (heroS.data.videos || []).filter(Boolean);
-      html += `<div class="ph">Capa em vídeo · cinema</div>
+      html += `<div class="seg" style="margin-bottom:4px"><button type="button" data-herovar="scroll">Vídeo no scroll</button><button type="button"${heroS.variant === 'film' ? ' class="on"' : ' data-herovar="film"'}>Cinema (sequência)</button><button type="button"${heroS.variant !== 'film' ? ' class="on"' : ' data-herovar="cinematic"'}>Normal</button></div><div class="ph">Capa em vídeo · cinema</div>
 <p class="hint">Como os sites das referências: <b>vídeos reais na tela inteira</b>, um depois do outro, com o nome do negócio grande no meio. Mande de 2 a 4 vídeos curtos (5 a 10 segundos), por exemplo: o chef cortando → o fogo → o prato pronto. Sem vídeo, ela usa as imagens do plano de fundo como um vídeo.</p>
 <label class="tog"><input type="checkbox" data-filmon${heroS.variant === 'film' ? ' checked' : ''}><span></span>Usar a capa cinema</label>
 ${hv.length ? `<div class="strip">${hv.map((v, i) => `<div class="thumb vthumb"><span class="tn">vídeo ${i + 1}</span><div class="th-acts"><button type="button" data-hvdel="${i}" title="Tirar este vídeo">${I('x')}</button></div></div>`).join('')}</div>` : ''}
@@ -8191,6 +8545,17 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         uploadTo(el.dataset.up, files).finally(() => (el.value = ''));
         return;
       }
+      if (el.hasAttribute('data-upseq') && el.files) {
+        const f = el.files[0];
+        el.value = '';
+        if (!f) return;
+        if (!/^video\//.test(f.type) && !/\.(mp4|webm|mov|m4v)$/i.test(f.name)) return u.toast('Escolha um arquivo de vídeo.', 'warn');
+        (async () => {
+          const id = await F.media.put(f);
+          await seqFor(E.site.sections.find((s) => s.type === 'hero'), 'media:' + id);
+        })().catch((err) => u.toast('Não consegui usar esse vídeo: ' + err.message, 'err', 6000));
+        return;
+      }
       if (el.hasAttribute('data-upv') && el.files) {
         const files = Array.from(el.files).filter((f) => /^video\//.test(f.type) || /\.(mp4|webm|mov|m4v)$/i.test(f.name));
         el.value = '';
@@ -8287,6 +8652,44 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       if (t.dataset.open === 'settings') return F.app.openSettings();
       if (t.dataset.tabgo) return setTab(t.dataset.tabgo);
       if (t.hasAttribute('data-chatrefresh')) return F.chat.refresh().then((l) => u.toast(l.length ? l.length + ' fotos no álbum' : 'Nenhuma foto ainda', 'ok', 2000));
+      if (t.dataset.herovar)
+        return change(() => (E.site.sections.find((s) => s.type === 'hero').variant = t.dataset.herovar), '', true);
+      if (t.hasAttribute('data-seqdel'))
+        return change(() => {
+          const h = E.site.sections.find((s) => s.type === 'hero');
+          h.data.seq = '';
+          h.data.video = '';
+        }, '', true);
+      if (t.hasAttribute('data-cpseq')) return copyText(F.gen.scrollPrompt(E.site));
+      if (t.hasAttribute('data-seqpx')) {
+        if (!F.images.hasVideoSource()) {
+          u.toast('Cole a chave do Pixabay em Ajustes primeiro.', 'warn', 4000);
+          return F.app.openSettings();
+        }
+        t.disabled = true;
+        const before = JSON.stringify(E.site);
+        const h = E.site.sections.find((s) => s.type === 'hero');
+        const old = { seq: h.data.seq, video: h.data.video };
+        h.data.seq = '';
+        F.gen.autoScroll(E.site, (lab) => (t.textContent = lab + '…'))
+          .then((ok) => {
+            if (!ok) {
+              Object.assign(h.data, old);
+              u.toast('Não achei vídeo agora. Confira a chave em Ajustes → Testar chave.', 'warn', 5000);
+            } else {
+              E.hist.push(before);
+              E.fut = [];
+              u.toast('Vídeo do scroll pronto ✓ Role a pré-visualização para ver.');
+            }
+            after(true);
+          })
+          .catch((err) => {
+            Object.assign(h.data, old);
+            u.toast('Não consegui: ' + err.message, 'err', 5000);
+            after(true);
+          });
+        return;
+      }
       if (t.dataset.hvdel != null)
         return change(() => {
           const h = E.site.sections.find((s) => s.type === 'hero');
@@ -8608,6 +9011,19 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     }
     change(() => u.setPath(s.data, tgt.vPath, val), '', true);
     $('#dlg-image').close();
+    if (tgt.vPath === 'video' && (s.type === 'scrub' || (s.type === 'hero' && s.variant === 'scroll'))) seqFor(s, val).catch((err) => u.toast('Não consegui preparar o vídeo do scroll: ' + err.message, 'warn', 6000));
+  }
+  // transforma o vídeo em quadros (para andar liso com o scroll)
+  async function seqFor(s, ref) {
+    if (!s) return;
+    const tt = u.toast('Preparando o vídeo do scroll…', 'ok', 60000);
+    const before = JSON.stringify(E.site);
+    await F.seq.attach(E.site, s, ref, (x) => tt && tt.querySelector && (tt.textContent = 'Preparando o vídeo do scroll… ' + Math.round(x * 100) + '%'));
+    E.hist.push(before);
+    E.fut = [];
+    if (tt && tt.remove) tt.remove();
+    u.toast('Vídeo do scroll pronto ✓ Role a pré-visualização para ver.');
+    after(true);
   }
   function bindImageDlg() {
     const d = $('#dlg-image');
@@ -8751,6 +9167,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
   async function open(site, opts = {}) {
     try {
       await F.media.preload(site);
+      if (F.seq) await F.seq.prepareSite(site).catch(() => {});
     } catch (e) {}
     E.site = site;
     E.hist = [];
@@ -8837,7 +9254,9 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const body = $('#panel-body');
       if (act === 'images') {
         setTab('pages');
-        if (!pagesSec()) u.toast('Toque em “Criar 5 páginas” e depois em “Enviar imagens”.', 'ok', 4000);
+        const hv = (E.site.sections.find((s) => s.type === 'hero') || {}).variant;
+        if (hv === 'scroll') u.toast('No topo: “Enviar o vídeo do scroll” (um vídeo contínuo de 6 a 12 s).', 'ok', 4500);
+        else if (!pagesSec()) u.toast('Toque em “Criar 5 páginas” e depois em “Enviar imagens”.', 'ok', 4000);
         body.scrollTop = 0;
       } else if (act === 'page') {
         const had = !!pagesSec();
@@ -9352,7 +9771,7 @@ document.addEventListener('click', (e) => {
   }
 
   /* ---------- arquivos do site ---------- */
-  const EXT = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
+  const EXT = { 'application/x-forja-seq': 'fsq', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
   async function siteFiles(site, o) {
     // fotos e vídeos enviados viram arquivos à parte: o site abre bem mais rápido
     const files = [];
@@ -9376,6 +9795,7 @@ document.addEventListener('click', (e) => {
       if (map[id] && /^image/.test(types[id]) && o.url) { ogImage = o.url + map[id]; break; }
     }
     const html = F.render(site, { edit: false, mediaFiles: map, url: o.url || '', ogImage, demo: o.demo ? { agency: o.agency, wa: o.agencyWa } : null });
+    for (let i = files.length - 1; i >= 0; i--) if (!html.includes(files[i].name)) files.splice(i, 1);
     files.unshift({ name: 'index.html', data: html });
     if (o.demo) files.push({ name: 'robots.txt', data: 'User-agent: *\nDisallow: /\n' });
     else {
@@ -9875,6 +10295,7 @@ ${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}${shield}</div>`;
   function renderCustom() {
     const skip = ['hero', 'contact'];
     const defaults = F.gen.LEVELS.personalizado.sections.filter((s) => !s.startsWith('$')).concat(['selector', 'pricing']);
+    state.csDefault = Object.keys(F.gen.SECTIONS).filter((k) => !skip.includes(k) && defaults.includes(k)).sort().join(',');
     $('#custom-sections').innerHTML = Object.entries(F.gen.SECTIONS)
       .filter(([k]) => !skip.includes(k))
       .map(([k, v]) => `<label class="ck"><input type="checkbox" name="cs" value="${k}"${defaults.includes(k) ? ' checked' : ''}><span>${esc(v.name)}</span></label>`)
@@ -9963,6 +10384,7 @@ ${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}${shield}</div>`;
     if (state.level === 'personalizado') {
       input.custom = {
         sections: fd.getAll('cs'),
+        sectionsDefault: fd.getAll('cs').slice().sort().join(',') === state.csDefault,
         effects: Object.fromEntries(Object.keys(F.gen.EFFECTS).map((k) => [k, fd.getAll('cf').includes(k)])),
         fontDisplay: $('#custom-fd').value || null,
         fontBody: $('#custom-fb').value || null,
@@ -10021,15 +10443,30 @@ ${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}${shield}</div>`;
       ov(true, 3);
       const det = F.niches.detect(input.niche);
       await F.gen.fillImages(site, { pack: F.niches.packFor(det), seed: site.seed });
+      // vídeo enviado para a capa "vídeo no scroll": vira quadros (fica liso ao rolar)
+      const heroS = site.sections.find((s) => s.type === 'hero');
+      if (heroS && heroS.variant === 'scroll' && heroS.data.video && !heroS.data.seq) {
+        try {
+          await F.seq.attach(site, heroS, heroS.data.video, (x) => ov(true, 3, 'Preparando o vídeo do scroll… ' + Math.round(x * 100) + '%'));
+        } catch (err) {
+          u.toast('Não consegui preparar o vídeo do scroll: ' + err.message, 'warn', 6000);
+        }
+      }
       if (site.meta.level === 'personalizado' && F.images.hasVideoSource()) {
         ov(true, 3, 'Buscando vídeos reais na internet…');
         try {
-          const nf = await F.gen.autoFilm(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…'));
-          if (nf) u.toast(`Capa cinema com ${nf} vídeos reais ✓`, 'ok', 3500);
-          const okBd = await F.gen.autoBackdrop(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…'));
+          const ok = heroS && heroS.variant === 'scroll' ? await F.gen.autoScroll(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…')) : await F.gen.autoFilm(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…'));
+          if (ok) u.toast(heroS.variant === 'scroll' ? 'Capa com vídeo real controlado pelo scroll ✓' : `Capa cinema com ${ok} vídeos reais ✓`, 'ok', 3500);
           const nv = await F.gen.autoVideos(site, (lab) => ov(true, 3, 'Buscando vídeo: ' + lab));
-          if (nv || okBd) u.toast((okBd ? 'Plano de fundo em vídeo real ✓ ' : '') + (nv ? nv + ' vídeos reais nas seções.' : ''), 'ok', 4000);
-          else u.toast('Não achei vídeos no Pixabay agora. Confira a chave em Ajustes → Testar chave.', 'warn', 5000);
+          // o "vídeo controlado pelo scroll" também vira quadros (fica liso)
+          for (const sc of site.sections.filter((s) => s.type === 'scrub' && s.data.video && !s.data.seq)) {
+            try {
+              await F.seq.attach(site, sc, sc.data.video, (x) => ov(true, 3, 'Preparando o vídeo do scroll… ' + Math.round(x * 100) + '%'));
+            } catch (err) {
+              console.warn(err);
+            }
+          }
+          if (!ok && !nv) u.toast('Não achei vídeos no Pixabay agora. Confira a chave em Ajustes → Testar chave.', 'warn', 5000);
         } catch (err) {
           console.warn(err);
         }
@@ -10044,7 +10481,7 @@ ${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}${shield}</div>`;
       ov(false);
       go('studio');
       E.open(site);
-      if (site.meta.level === 'personalizado') u.toast('Site cinematográfico criado! Para colocar suas imagens em cada página e no plano de fundo: Editar site → Páginas.', 'ok', 7000);
+      if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: Páginas e fundo.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: Páginas e fundo.', 'ok', 7000);
       else u.toast('Site criado! Clique em “Editar site” para ajustar qualquer coisa.', 'ok', 4000);
     } catch (err) {
       console.error(err);
@@ -10333,7 +10770,7 @@ ${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}${shield}</div>`;
     if (vids.length && heroS) {
       heroS.data.videos = vids;
       heroS.data.video = vids[0];
-      if (site.meta.level !== 'avancado') heroS.variant = 'film';
+      if (site.meta.level !== 'avancado' && heroS.variant !== 'scroll') heroS.variant = 'film';
     }
     const byPage = {};
     state.uploads.filter((x) => /^\d+$/.test(x.dest)).forEach((x) => (byPage[x.dest] = byPage[x.dest] || []).push(x.ref));

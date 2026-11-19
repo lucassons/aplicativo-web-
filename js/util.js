@@ -243,6 +243,7 @@
       el.classList.remove('in');
       setTimeout(() => el.remove(), 400);
     }, ms);
+    return el;
   }
 
   F.u = { esc, uid, norm, cap, titleCase, rng, hash, pick, shuffle, fill, clone, debounce, getPath, setPath, store, hexToRgb, rgbToHex, mix, luminance, isDark, rgba, onColor, download, saveFile, ask, slug, toast };

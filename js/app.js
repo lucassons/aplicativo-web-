@@ -63,6 +63,7 @@
   function renderCustom() {
     const skip = ['hero', 'contact'];
     const defaults = F.gen.LEVELS.personalizado.sections.filter((s) => !s.startsWith('$')).concat(['selector', 'pricing']);
+    state.csDefault = Object.keys(F.gen.SECTIONS).filter((k) => !skip.includes(k) && defaults.includes(k)).sort().join(',');
     $('#custom-sections').innerHTML = Object.entries(F.gen.SECTIONS)
       .filter(([k]) => !skip.includes(k))
       .map(([k, v]) => `<label class="ck"><input type="checkbox" name="cs" value="${k}"${defaults.includes(k) ? ' checked' : ''}><span>${esc(v.name)}</span></label>`)
@@ -151,6 +152,7 @@
     if (state.level === 'personalizado') {
       input.custom = {
         sections: fd.getAll('cs'),
+        sectionsDefault: fd.getAll('cs').slice().sort().join(',') === state.csDefault,
         effects: Object.fromEntries(Object.keys(F.gen.EFFECTS).map((k) => [k, fd.getAll('cf').includes(k)])),
         fontDisplay: $('#custom-fd').value || null,
         fontBody: $('#custom-fb').value || null,
@@ -209,15 +211,30 @@
       ov(true, 3);
       const det = F.niches.detect(input.niche);
       await F.gen.fillImages(site, { pack: F.niches.packFor(det), seed: site.seed });
+      // vídeo enviado para a capa "vídeo no scroll": vira quadros (fica liso ao rolar)
+      const heroS = site.sections.find((s) => s.type === 'hero');
+      if (heroS && heroS.variant === 'scroll' && heroS.data.video && !heroS.data.seq) {
+        try {
+          await F.seq.attach(site, heroS, heroS.data.video, (x) => ov(true, 3, 'Preparando o vídeo do scroll… ' + Math.round(x * 100) + '%'));
+        } catch (err) {
+          u.toast('Não consegui preparar o vídeo do scroll: ' + err.message, 'warn', 6000);
+        }
+      }
       if (site.meta.level === 'personalizado' && F.images.hasVideoSource()) {
         ov(true, 3, 'Buscando vídeos reais na internet…');
         try {
-          const nf = await F.gen.autoFilm(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…'));
-          if (nf) u.toast(`Capa cinema com ${nf} vídeos reais ✓`, 'ok', 3500);
-          const okBd = await F.gen.autoBackdrop(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…'));
+          const ok = heroS && heroS.variant === 'scroll' ? await F.gen.autoScroll(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…')) : await F.gen.autoFilm(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…'));
+          if (ok) u.toast(heroS.variant === 'scroll' ? 'Capa com vídeo real controlado pelo scroll ✓' : `Capa cinema com ${ok} vídeos reais ✓`, 'ok', 3500);
           const nv = await F.gen.autoVideos(site, (lab) => ov(true, 3, 'Buscando vídeo: ' + lab));
-          if (nv || okBd) u.toast((okBd ? 'Plano de fundo em vídeo real ✓ ' : '') + (nv ? nv + ' vídeos reais nas seções.' : ''), 'ok', 4000);
-          else u.toast('Não achei vídeos no Pixabay agora. Confira a chave em Ajustes → Testar chave.', 'warn', 5000);
+          // o "vídeo controlado pelo scroll" também vira quadros (fica liso)
+          for (const sc of site.sections.filter((s) => s.type === 'scrub' && s.data.video && !s.data.seq)) {
+            try {
+              await F.seq.attach(site, sc, sc.data.video, (x) => ov(true, 3, 'Preparando o vídeo do scroll… ' + Math.round(x * 100) + '%'));
+            } catch (err) {
+              console.warn(err);
+            }
+          }
+          if (!ok && !nv) u.toast('Não achei vídeos no Pixabay agora. Confira a chave em Ajustes → Testar chave.', 'warn', 5000);
         } catch (err) {
           console.warn(err);
         }
@@ -232,7 +249,7 @@
       ov(false);
       go('studio');
       E.open(site);
-      if (site.meta.level === 'personalizado') u.toast('Site cinematográfico criado! Para colocar suas imagens em cada página e no plano de fundo: Editar site → Páginas.', 'ok', 7000);
+      if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: Páginas e fundo.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: Páginas e fundo.', 'ok', 7000);
       else u.toast('Site criado! Clique em “Editar site” para ajustar qualquer coisa.', 'ok', 4000);
     } catch (err) {
       console.error(err);
@@ -521,7 +538,7 @@
     if (vids.length && heroS) {
       heroS.data.videos = vids;
       heroS.data.video = vids[0];
-      if (site.meta.level !== 'avancado') heroS.variant = 'film';
+      if (site.meta.level !== 'avancado' && heroS.variant !== 'scroll') heroS.variant = 'film';
     }
     const byPage = {};
     state.uploads.filter((x) => /^\d+$/.test(x.dest)).forEach((x) => (byPage[x.dest] = byPage[x.dest] || []).push(x.ref));

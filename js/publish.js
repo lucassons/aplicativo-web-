@@ -97,7 +97,7 @@
   }
 
   /* ---------- arquivos do site ---------- */
-  const EXT = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
+  const EXT = { 'application/x-forja-seq': 'fsq', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
   async function siteFiles(site, o) {
     // fotos e vídeos enviados viram arquivos à parte: o site abre bem mais rápido
     const files = [];
@@ -121,6 +121,7 @@
       if (map[id] && /^image/.test(types[id]) && o.url) { ogImage = o.url + map[id]; break; }
     }
     const html = F.render(site, { edit: false, mediaFiles: map, url: o.url || '', ogImage, demo: o.demo ? { agency: o.agency, wa: o.agencyWa } : null });
+    for (let i = files.length - 1; i >= 0; i--) if (!html.includes(files[i].name)) files.splice(i, 1);
     files.unshift({ name: 'index.html', data: html });
     if (o.demo) files.push({ name: 'robots.txt', data: 'User-agent: *\nDisallow: /\n' });
     else {

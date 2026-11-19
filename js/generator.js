@@ -47,6 +47,33 @@
     quote: { name: 'Sistema: pedido de orçamento', icon: 'edit', sys: true },
   };
 
+  // Personalizado: qual referência combina mais com cada tipo de negócio
+  //  scroll = vídeo controlado pelo scroll (hotel Chesney, Altana, Amelia, construtora "Built to last",
+  //           torre, fones, cabeça que vira fibras); film = vídeos em sequência (hōrai, L'Écrin, Giorgio)
+  const RECIPE = {
+    construction: { hero: 'scroll', style: 'editorial', q: 'house construction timelapse' },
+    realestate: { hero: 'scroll', style: 'luxo', q: 'drone luxury building' },
+    hospitality: { hero: 'scroll', style: 'luxo', q: 'hotel room walking' },
+    travel: { hero: 'scroll', style: 'cinematico', q: 'drone flight landscape' },
+    energy: { hero: 'scroll', style: 'editorial', q: 'solar panels drone' },
+    agro: { hero: 'scroll', style: 'organico', q: 'drone farm field' },
+    fitness: { hero: 'scroll', style: 'cinematico', q: 'athlete workout slow motion' },
+    tech: { hero: 'scroll', style: 'tech', q: 'technology abstract particles' },
+    product: { hero: 'scroll', style: 'tech', q: 'product rotating studio' },
+    creative: { hero: 'scroll', style: 'minimal', q: 'ink water slow motion' },
+    personal: { hero: 'scroll', style: 'minimal', q: 'portrait slow motion' },
+    auto: { hero: 'scroll', style: 'cinematico', q: 'car driving road drone' },
+    professional: { hero: 'scroll', style: 'corporativo', q: 'city skyline aerial' },
+    homeservices: { hero: 'scroll', style: 'corporativo', q: 'house renovation' },
+    gaming: { hero: 'scroll', style: 'tech', q: 'neon gaming setup' },
+    food: { hero: 'film', style: 'luxo' }, cafe: { hero: 'film', style: 'organico' }, bar: { hero: 'film', style: 'cinematico' },
+    beauty: { hero: 'film', style: 'luxo' }, barber: { hero: 'film', style: 'cinematico' }, wellness: { hero: 'film', style: 'organico' },
+    health: { hero: 'film', style: 'minimal' }, fashion: { hero: 'film', style: 'editorial' }, retail: { hero: 'film', style: 'editorial' },
+    music: { hero: 'film', style: 'cinematico' }, events: { hero: 'film', style: 'luxo' }, pets: { hero: 'film', style: 'vibrante' },
+    education: { hero: 'film', style: 'corporativo' }, community: { hero: 'film', style: 'organico' }, generic: { hero: 'film', style: 'cinematico' },
+  };
+  const recipeOf = (arch) => RECIPE[arch] || RECIPE.generic;
+
   const LEVELS = {
     basico: {
       name: 'Básico',
@@ -183,6 +210,7 @@
           video: '',
           q: pack.q || ctx.q,
           hint: g('scrollHint'),
+          captions: (SCRUB[pack.archetype] && lang === 'pt-BR' ? SCRUB[pack.archetype].caps : pack.story.map((x) => [x[0], x[1]])).map((x) => ({ title: f(x[0]), text: f(x[1]) })),
         });
         break;
       }
@@ -396,6 +424,31 @@
     hero.variant = 'film';
     return refs.length;
   }
+  async function autoScroll(site, onStep) {
+    const hero = site.sections.find((s) => s.type === 'hero');
+    if (!hero || hero.variant !== 'scroll' || hero.data.seq || !F.images.hasVideoSource()) return false;
+    const rc = recipeOf(site.meta.archetype);
+    const qs = [rc.q, (FILMQ[site.meta.archetype] || [])[0], String(site.meta.q || site.meta.nicheLabel).split(/\s+/).slice(0, 3).join(' ')].filter(Boolean);
+    let pick = null;
+    for (const q of qs) {
+      onStep && onStep('vídeo do scroll');
+      const list = await F.images.searchVideos(q, 10);
+      pick = list.find((v) => v.w >= v.h && v.dur >= 6 && v.dur <= 40) || list[0];
+      if (pick) break;
+    }
+    if (!pick) return false;
+    onStep && onStep('baixando o vídeo do scroll');
+    const ref = await F.images.keepLocal(pick.hd || pick.url);
+    await F.seq.attach(site, hero, ref, (x) => onStep && onStep('preparando o vídeo do scroll ' + Math.round(x * 100) + '%'));
+    return true;
+  }
+  // pedido para a sua IA de vídeo (Kling, Veo, Higgsfield…): um plano contínuo que vira o scroll
+  function scrollPrompt(site) {
+    const sc = SCRUB[site.meta.archetype];
+    const tone = TONE[site.theme.style] || TONE.cinematico;
+    const subj = sc ? sc.q : (site.meta.q || site.meta.nicheLabel) + ', slow continuous camera move forward through the space';
+    return `Cinematic 8–10 second video: ${subj}. One single continuous shot, no cuts, steady forward progression from the first to the last frame (a website plays it with the scroll). ${tone}. Smooth stabilized camera, realistic, 4K, 16:9, no text, no logos.`;
+  }
   // plano de fundo em vídeo real (Pixabay/Pexels) quando o usuário não mandou nada
   async function autoBackdrop(site, onStep) {
     if (!F.images.hasVideoSource()) return false;
@@ -478,7 +531,8 @@
     const lang = F.i18n.code(input.lang || 'pt-BR');
     const pack = F.niches.packFor(det, input.lang);
     const level = LEVELS[input.level] ? input.level : 'intermediario';
-    const style = input.style && input.style !== 'auto' && F.styles.STYLES[input.style] ? input.style : pack.style;
+    const recipe = recipeOf(det.archetype);
+    const style = input.style && input.style !== 'auto' && F.styles.STYLES[input.style] ? input.style : input.level === 'personalizado' && F.styles.STYLES[recipe.style] && !(det.niche && det.niche.style) ? recipe.style : pack.style;
     const name = (input.name || '').trim() || F.niches.suggestName(det, seed);
     const city = (input.city || '').trim();
     const label = F.i18n.label(det.label || 'Negócio', lang);
@@ -491,9 +545,12 @@
       if (c.fontDisplay) theme.fonts.display = c.fontDisplay;
       if (c.fontBody) theme.fonts.body = c.fontBody;
     }
-    const heroVariant = level === 'personalizado' ? 'film' : level === 'basico' ? (F.styles.STYLES[style].heroVariant === 'cinematic' ? 'cinematic' : 'split') : F.styles.STYLES[style].heroVariant;
+    const heroVariant = level === 'personalizado' ? recipe.hero : level === 'basico' ? (F.styles.STYLES[style].heroVariant === 'cinematic' ? 'cinematic' : 'split') : F.styles.STYLES[style].heroVariant;
 
-    const types = resolveSections(level, pack, input.custom);
+    let types = resolveSections(level, pack, input.custom);
+    // com a capa "vídeo no scroll", não repete outro vídeo controlado pelo scroll (as 5 páginas continuam)
+    const chose = input.custom && input.custom.sections && input.custom.sections.length && !input.custom.sectionsDefault;
+    if (level === 'personalizado' && recipe.hero === 'scroll' && !chose) types = types.filter((t) => t !== 'scrub');
     const sections = [buildSection('nav', pack, ctx, r)];
     sections[0].data = { brand: name, cta: pack.hero.cta1 };
     types.forEach((t) => sections.push(buildSection(t, pack, ctx, r, { pages: input.pages })));
@@ -590,5 +647,5 @@
     return site;
   }
 
-  F.gen = { autoFilm, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
+  F.gen = { autoFilm, autoScroll, scrollPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
 })();
