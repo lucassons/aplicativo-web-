@@ -14,6 +14,10 @@ As técnicas visuais foram tiradas dos 9 vídeos de referência (sites premiados
 - **Instalar como aplicativo:** quando o Forja estiver publicado num link (GitHub Pages ou Netlify), o botão **Baixar app** do topo permite instalar no celular ou no computador, com ícone na tela inicial e funcionando offline. No iPhone: Safari → Compartilhar → "Adicionar à Tela de Início".
 - **Projeto completo:** baixe ou clone este repositório e abra o `index.html`.
 
+### Ícone na tela do celular
+
+O Chrome só mostra **Instalar app** quando o Forja está num endereço de internet (https); abrindo o arquivo forja.html ou o link do Claude, não aparece. Em **Baixar app → App de verdade, grátis, no seu GitHub**, escolha o arquivo forja.html: a Forja publica o app em `seu-usuario.github.io/forja-app` com manifesto, ícones e service worker. Abrindo esse endereço no Chrome, aparece **Instalar** (ícone na tela inicial, tela cheia e funciona sem internet). Para atualizar, é só fazer de novo com o forja.html novo.
+
 ## Como usar
 
 **Por comando de texto (sem IA):** escreva tudo numa frase na caixa "Criar por comando de texto" e clique em **Criar site com este comando**. Exemplo:
@@ -155,6 +159,10 @@ Como funciona: o Forja transforma o vídeo numa sequência de quadros (WebP) den
 
 O editor também mostra o **prompt pronto** para criar o vídeo perfeito na sua IA de vídeo (Kling, Veo, Higgsfield…).
 
+### Referência (vídeo, print ou link)
+
+Na tela **Criar** (vale para o comando de texto e para o modo manual) e na aba **Referência** do estúdio: mande um **vídeo** ou um **print** de um site que você gostou, ou cole um **link**. A Forja analisa no próprio aparelho, sem internet e sem IA: cores principais, fundo claro ou escuro, tons quentes ou frios e se o vídeo tem movimento contínuo (→ capa com vídeo no scroll) ou cortes de cena (→ capa cinema). Você escolhe o que usar: cores, estilo, tipo de capa e, se o vídeo for seu, o próprio vídeo na capa. Links de TikTok, Instagram e sites de outras pessoas não podem ser abertos dentro do app (o navegador bloqueia): o link fica salvo e você pode escolher uma das **referências que a Forja já conhece** (hotel com porta que abre, construtora, neve, restaurante escuro, italiano vinho, pizza no fogo, luxo francês, produto tech, criativo claro, torre).
+
 ### Gerador de prompt da Forja
 
 Na tela **Criar**, o botão **Gerador de prompt** monta o pedido completo para a própria Forja: nicho, nome, cidade, nível, capa (automática, vídeo no scroll, cinema ou normal), estilo, cor, seções extras, sistemas, número de páginas, idioma, WhatsApp, Instagram e endereço. Tem **ideias prontas** (academia, construtora, hotel, restaurante, barbearia, loja de roupas, clínica, pet shop) e o botão **"Deixar incrível para este nicho"**, que escolhe o melhor que a Forja sabe fazer. Embaixo ele mostra o que a Forja entendeu, e **Criar site agora** cria o site na hora.
@@ -238,6 +246,7 @@ js/sysui.js           botões "Adicionar sistema" e "Banco de dados" (Google Pla
 js/publish.js         publicar: demonstração/oficial, GitHub Pages, Netlify e .zip
 js/prompts.js         prompts em português para fotos e vídeos (para a sua IA)
 js/fprompt.js         gerador de prompt da Forja (monta o comando de criação)
+js/ref.js             referência: analisa vídeo/print (cores, luz, movimento) e aplica no site
 vendor/qrcode.min.js  gerador de QR code (qrcode-generator, licença MIT)
 js/commands.js        comandos de texto sem IA (criar e editar)
 js/ai.js              integração com a Claude (SDK oficial)

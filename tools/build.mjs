@@ -17,6 +17,9 @@ html = html
   .replace(/<link rel="manifest"[^>]*>\n?/, '')
   .replace(/<link rel="apple-touch-icon"[^>]*>\n?/, '')
   .replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script>window.FORJA_SINGLE=true</script>');
+// ícones do app (usados para instalar o Forja com ícone pelo GitHub Pages)
+const icon = (p) => 'data:image/png;base64,' + readFileSync(path.join(root, p)).toString('base64');
+html = html.replace('</head>', () => `<script>window.FORJA_ICONS={i192:'${icon('assets/icon-192.png')}',i512:'${icon('assets/icon-512.png')}'}</script>\n</head>`);
 // versão para publicar como Artifact do claude.ai (o artifact já coloca <html>, <head> e <body>):
 // node tools/build.mjs --artifact <arquivo-de-saida>
 const ai = process.argv.indexOf('--artifact');

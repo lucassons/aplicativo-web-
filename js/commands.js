@@ -709,10 +709,10 @@
     'desfazer',
   ];
   const EXAMPLES_CREATE = [
-    'Site avançado para barbearia Navalha de Ouro em São Paulo, estilo escuro, cor dourada, WhatsApp (11) 99999-8888, com planos e galeria',
-    'Quero um site básico de escola de surf chamada Onda Livre em Florianópolis, cor azul, Instagram @ondalivre',
-    'Site intermediário para clínica odontológica Sorriso Pleno em Recife, estilo corporativo, com equipe e perguntas',
-    'Site avançado para resort de esqui Altana em Gramado, estilo cinematográfico, com cursor e tela de abertura',
+    'Site básico para escola de surf "Onda Livre" em Florianópolis, cor azul, Instagram @ondalivre',
+    'Site intermediário para clínica odontológica "Sorriso Pleno" em Recife, estilo corporativo, com equipe e perguntas frequentes',
+    'Site avançado para barbearia "Navalha de Ouro" em São Paulo, estilo escuro, cor dourada, WhatsApp (11) 99999-8888, com planos, galeria e agendamento online',
+    'Site personalizado para hotel boutique "Amélia" em Salvador, estilo luxo, capa com vídeo no scroll, com reserva de estadia, galeria e depoimentos',
   ];
 
   F.cmd = { parseEdit, parseCreate, apply, splitCommands, tintTheme, setMode, COLORS, EXAMPLES_EDIT, EXAMPLES_CREATE };

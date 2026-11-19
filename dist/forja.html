@@ -672,7 +672,26 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
 .gp-use .btn-gen{cursor:pointer}
 @media (max-width:560px){.gp-tipos{grid-template-columns:1fr 1fr}.gp-t{padding:10px 12px;display:flex;align-items:center;gap:8px}.gp-t small{display:none}.gp-t b{font-size:13px;line-height:1.25}}
 
+.quick-ex button .lv-tag{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:#7c5cf6;color:#fff;margin-right:8px;vertical-align:1px}
+
+.ref-card{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:12px;border-radius:14px;border:1px solid #7c5cf6;background:color-mix(in srgb,#7c5cf6 10%,var(--bg))}
+.ref-card img,.ref-ph{width:120px;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:var(--card);display:grid;place-items:center;color:#b8a6ff}
+.ref-card b{font-size:14px}
+.ref-card a{display:block;margin-top:6px;word-break:break-all;color:#c4b5ff}
+.ref-sw{display:flex;gap:6px;margin-top:8px}
+.ref-sw i{width:26px;height:26px;border-radius:8px;border:1px solid var(--line2)}
+.ref-tg{display:grid;gap:8px;margin:10px 0}
+.ref-in{display:grid;gap:10px;margin:10px 0}
+.ref-in .btn-s{justify-content:center;cursor:pointer}
+.ref-link{display:flex;gap:8px}
+.ref-link .inp{flex:1;min-width:0}
+@media (max-width:560px){.ref-card{grid-template-columns:1fr}.ref-card img,.ref-ph{width:100%}}
+.dlg-in>*,.dlg section,.dlg section>*{min-width:0}
+.dlg .btn-gen{white-space:normal;text-align:center;line-height:1.3}
+.dlg-in{overflow-x:hidden}
+
 </style>
+<script>window.FORJA_ICONS={i192:'data:image/png;base64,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',i512:'data:image/png;base64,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'}</script>
 </head>
 <body>
 <header class="top">
@@ -867,6 +886,7 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
           <button data-tab="pages"><span data-icon="film"></span>Páginas</button>
           <button data-tab="media"><span data-icon="image"></span>Mídias</button>
           <button data-tab="design"><span data-icon="palette"></span>Design</button>
+          <button data-tab="ref"><span data-icon="eye"></span>Referência</button>
           <button data-tab="biz"><span data-icon="briefcase"></span>Dados</button>
           <button data-tab="ai"><span data-icon="message"></span>Comandos</button>
         </div>
@@ -981,10 +1001,21 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
       <div class="row-btns"><a class="btn-gen" id="app-dl" href="dist/forja.html" download="forja.html"><span data-icon="download"></span>Baixar forja.html</a><span class="test-out" id="app-dl-note"></span></div>
     </section>
     <section id="app-install-box">
-      <h3><span data-icon="smartphone"></span>Instalar como aplicativo</h3>
+      <h3><span data-icon="smartphone"></span>Ícone na tela do celular</h3>
       <p class="hint" id="app-install-hint">Quando o Forja estiver publicado num link (GitHub Pages, Netlify…), ele pode ser instalado no celular e no computador, com ícone na tela inicial e funcionando offline.</p>
       <div class="row-btns"><button type="button" class="btn-s primary" id="app-install" hidden><span data-icon="plus"></span>Instalar agora</button></div>
-      <p class="hint"><b>iPhone/iPad:</b> abra o link no Safari → toque em Compartilhar → “Adicionar à Tela de Início”.<br><b>Android:</b> no Chrome, menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”.</p>
+      <p class="hint"><b>Por que o Chrome não mostra “Instalar”?</b> Ele só oferece quando o Forja está num endereço de internet (https). Abrindo o arquivo forja.html ou o link do Claude, não aparece.</p>
+      <p class="hint"><b>Jeito rápido:</b> abra o link do Forja no Chrome → menu ⋮ → <b>Adicionar à tela inicial</b>. Cria um ícone que abre o Forja.</p>
+    </section>
+    <section id="app-gh-box">
+      <h3><span data-icon="download"></span>App de verdade, grátis, no seu GitHub</h3>
+      <p class="hint">O Forja vai para um endereço seu (<b>seu-usuario.github.io/forja-app</b>). Abrindo esse endereço no Chrome, aparece <b>Instalar app</b>: ícone na tela inicial, abre em tela cheia e funciona sem internet. Faça isto no <b>forja.html</b> aberto no Chrome (no link do Claude a internet fica bloqueada).</p>
+      <label class="fld">Token do GitHub (o mesmo de publicar os sites)<input id="app-gh-token" class="inp" type="password" placeholder="ghp_…" autocomplete="off"></label>
+      <p class="hint">Não tem? Crie grátis em <a href="https://github.com/settings/tokens/new?scopes=repo&description=Forja%20app" target="_blank" rel="noopener"><b>github.com/settings/tokens/new</b></a> (deixe marcado <b>repo</b>).</p>
+      <label class="btn-gen btn-wide" style="justify-content:center;cursor:pointer"><span data-icon="upload"></span>Escolher o arquivo forja.html e publicar<input type="file" accept=".html,text/html" id="app-gh-file" class="vh-file"></label>
+      <div class="pb-log" id="app-gh-log" hidden></div>
+      <div id="app-gh-out"></div>
+      <p class="hint">Os sites que você já criou ficam salvos em cada lugar. Para levar para o app instalado: <b>Meus sites → Exportar projeto (.json)</b> e depois <b>Importar</b> no app.</p>
     </section>
   </div>
 </dialog>
@@ -7166,10 +7197,10 @@ body.has-demo{padding-bottom:64px}
     'desfazer',
   ];
   const EXAMPLES_CREATE = [
-    'Site avançado para barbearia Navalha de Ouro em São Paulo, estilo escuro, cor dourada, WhatsApp (11) 99999-8888, com planos e galeria',
-    'Quero um site básico de escola de surf chamada Onda Livre em Florianópolis, cor azul, Instagram @ondalivre',
-    'Site intermediário para clínica odontológica Sorriso Pleno em Recife, estilo corporativo, com equipe e perguntas',
-    'Site avançado para resort de esqui Altana em Gramado, estilo cinematográfico, com cursor e tela de abertura',
+    'Site básico para escola de surf "Onda Livre" em Florianópolis, cor azul, Instagram @ondalivre',
+    'Site intermediário para clínica odontológica "Sorriso Pleno" em Recife, estilo corporativo, com equipe e perguntas frequentes',
+    'Site avançado para barbearia "Navalha de Ouro" em São Paulo, estilo escuro, cor dourada, WhatsApp (11) 99999-8888, com planos, galeria e agendamento online',
+    'Site personalizado para hotel boutique "Amélia" em Salvador, estilo luxo, capa com vídeo no scroll, com reserva de estadia, galeria e depoimentos',
   ];
 
   F.cmd = { parseEdit, parseCreate, apply, splitCommands, tintTheme, setMode, COLORS, EXAMPLES_EDIT, EXAMPLES_CREATE };
@@ -8204,7 +8235,7 @@ Style ids: ${'${STYLES}'}`;
     const b = $('#panel-body');
     if (!b || !E.site) return;
     const st = b.scrollTop;
-    b.innerHTML = { sections: panelSections, pages: panelPages, media: panelMedia, design: () => panelDesign() + '<div class="sep"></div><div class="ph">Efeitos</div>' + panelEffects(), effects: panelEffects, biz: panelBiz, ai: panelAI }[E.tab]();
+    b.innerHTML = { sections: panelSections, pages: panelPages, media: panelMedia, design: () => panelDesign() + '<div class="sep"></div><div class="ph">Efeitos</div>' + panelEffects(), effects: panelEffects, biz: panelBiz, ai: panelAI, ref: () => (F.ref && F.ref.panel ? F.ref.panel() : '') }[E.tab]();
     b.scrollTop = st;
     if (E.tab === 'ai') bindAI();
   }
@@ -10403,7 +10434,105 @@ ${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}${shield}</div>`;
     if (q) q.lastChild.textContent = live ? 'Atualizar site' : 'Pronto? Publicar';
   }
 
-  F.publish = { open, update, refreshBtn, zip, b64, crc32, siteFiles, cfg, publishGitHub, publishNetlify };
+  // ---------- o próprio Forja com ícone no celular (GitHub Pages) ----------
+  const APP_SW = `/* Forja instalado: funciona sem internet e se atualiza sozinho */
+const V = 'forja-app-v1';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then((r) => { const c = r.clone(); caches.open(V).then((x) => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request).then((r) => r || caches.match('index.html'))));
+});
+`;
+  const APP_MANIFEST = JSON.stringify({ name: 'Forja — Gerador de Sites', short_name: 'Forja', description: 'Crie sites de qualquer nicho, do básico ao nível agência, e edite tudo.', lang: 'pt-BR', start_url: './', scope: './', display: 'standalone', background_color: '#0a0b0f', theme_color: '#0a0b0f', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, null, 2);
+  const dataBytes = (d) => {
+    const bin = atob(String(d).split(',')[1] || '');
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+  function appHtml(src) {
+    if (!/<head>/i.test(src) || !/FORJA_SINGLE/.test(src) || /window\.FORJA_SINGLE=true;window\.FORJA_ARTIFACT=true/.test(src)) throw new Error('esse arquivo não é o forja.html (escolha o arquivo do app que você baixou)');
+    let h = src.replace(/<head>/i, '<head>\n<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">');
+    const i = h.lastIndexOf('</body>');
+    return h.slice(0, i) + `<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});<\/script>\n` + h.slice(i);
+  }
+  async function publishApp(src, token, log) {
+    const gh = ghApi(token);
+    log('Entrando no GitHub…');
+    const login = (await gh('/user')).j.login;
+    const repo = 'forja-app';
+    let info = (await gh(`/repos/${login}/${repo}`, { allow: [404] })).j;
+    if (!info || !info.id) {
+      log('Criando o repositório forja-app…');
+      info = (await gh('/user/repos', { method: 'POST', body: { name: repo, description: 'Forja — gerador de sites (app instalável)', auto_init: true, has_issues: false, has_projects: false, has_wiki: false } })).j;
+    }
+    const branch = info.default_branch || 'main';
+    let head = null;
+    for (let i = 0; i < 8 && !head; i++) {
+      const r = await gh(`/repos/${login}/${repo}/git/ref/heads/${branch}`, { allow: [404, 409] });
+      if (r.status === 200) head = r.j.object.sha;
+      else await new Promise((res) => setTimeout(res, 1200));
+    }
+    if (!head) throw new Error('o GitHub ainda não liberou o repositório. Tente de novo em 1 minuto.');
+    const icons = window.FORJA_ICONS || {};
+    const files = [
+      { name: 'index.html', data: appHtml(src) },
+      { name: 'manifest.webmanifest', data: APP_MANIFEST },
+      { name: 'sw.js', data: APP_SW },
+      { name: '.nojekyll', data: 'forja\n' },
+    ];
+    if (icons.i192) files.push({ name: 'icon-192.png', data: dataBytes(icons.i192) });
+    if (icons.i512) files.push({ name: 'icon-512.png', data: dataBytes(icons.i512) });
+    const tree = [];
+    for (const f of files) {
+      log('Enviando ' + f.name + '…');
+      const blob = (await gh(`/repos/${login}/${repo}/git/blobs`, { method: 'POST', body: { content: b64(f.data), encoding: 'base64' } })).j;
+      tree.push({ path: f.name, mode: '100644', type: 'blob', sha: blob.sha });
+    }
+    const t = (await gh(`/repos/${login}/${repo}/git/trees`, { method: 'POST', body: { tree } })).j;
+    const c = (await gh(`/repos/${login}/${repo}/git/commits`, { method: 'POST', body: { message: 'Forja (app instalável)', tree: t.sha, parents: [head] } })).j;
+    await gh(`/repos/${login}/${repo}/git/refs/heads/${branch}`, { method: 'PATCH', body: { sha: c.sha, force: true } });
+    log('Ligando o GitHub Pages…');
+    const pg = await gh(`/repos/${login}/${repo}/pages`, { allow: [404] });
+    if (pg.status === 404) await gh(`/repos/${login}/${repo}/pages`, { method: 'POST', body: { source: { branch, path: '/' } }, allow: [409] });
+    await gh(`/repos/${login}/${repo}/pages`, { method: 'PUT', body: { https_enforced: true }, allow: [400, 404, 409, 422] });
+    return { url: `https://${login.toLowerCase()}.github.io/${repo}/` };
+  }
+  function bindApp() {
+    const inp = document.getElementById('app-gh-file');
+    if (!inp || inp._bound) return;
+    inp._bound = true;
+    const tok = document.getElementById('app-gh-token');
+    if (tok && !tok.value) tok.value = cfg().ghToken || '';
+    inp.addEventListener('change', async () => {
+      const f = inp.files && inp.files[0];
+      inp.value = '';
+      if (!f) return;
+      const token = tok.value.trim();
+      const out = document.getElementById('app-gh-out');
+      const lg = document.getElementById('app-gh-log');
+      lg.hidden = false;
+      lg.innerHTML = '';
+      out.innerHTML = '';
+      const log = (t) => (lg.innerHTML += `<div>${esc(t)}</div>`);
+      if (!token) return log('Cole o token do GitHub primeiro.');
+      saveCfg(Object.assign(cfg(), { ghToken: token }));
+      try {
+        const r = await publishApp(await f.text(), token, log);
+        log('Pronto ✓');
+        out.innerHTML = `<div class="pb-ok"><b>${I('check')}O Forja está no seu GitHub!</b><div class="pb-link"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a></div><p class="hint">1. Espere 1 a 2 minutos (na primeira vez). 2. Abra esse endereço no <b>Chrome</b>. 3. Toque em <b>Instalar</b> (ou menu ⋮ → <b>Instalar app</b>). Pronto: ícone do Forja na tela do celular.<br>Quando eu mandar um forja.html novo, é só fazer isto de novo para atualizar.</p></div>`;
+      } catch (err) {
+        log('Erro: ' + (err.status ? err.message : err.message || 'sem conexão.') + (window.FORJA_ARTIFACT ? ' (no link do Claude a internet é bloqueada: use o forja.html no Chrome)' : ''));
+      }
+    });
+  }
+  document.addEventListener('click', (e) => e.target.closest && e.target.closest('[data-open=app]') && setTimeout(bindApp, 50));
+  if (document.readyState !== 'loading') bindApp();
+  else document.addEventListener('DOMContentLoaded', bindApp);
+
+  F.publish = { publishApp, appHtml, open, update, refreshBtn, zip, b64, crc32, siteFiles, cfg, publishGitHub, publishNetlify };
 })();
 
 </script>
@@ -10880,6 +11009,416 @@ ${per ? `<label class="fld">Páginas do scroll-telling<input id="fp-paginas" cla
 
 </script>
 <script>
+/* js/ref.js */
+/* Forja — Referência: você manda um vídeo, um print ou um link de um site que gosta,
+   e a Forja copia o clima (cores, luz, estilo e tipo de capa) para o site Personalizado.
+   A análise é feita no próprio aparelho, sem internet e sem IA. */
+(function () {
+  'use strict';
+  const F = (window.F = window.F || {});
+  const u = F.u;
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = u.esc;
+  const I = (n) => F.icon(n, 'class="ic"');
+
+  // referências que a Forja já conhece (os sites dos vídeos que você mandou)
+  const PRESETS = [
+    { id: 'hotel', name: 'Hotel: a porta que abre (Amelia, Chesney)', style: 'luxo', hero: 'scroll', bg: '#120e0a', primary: '#d8a85b', accent: '#f1e3c8' },
+    { id: 'obra', name: 'Construtora: a casa sendo construída', style: 'editorial', hero: 'scroll', bg: '#0f1011', primary: '#e8e1d4', accent: '#c89b5f' },
+    { id: 'neve', name: 'Resort na neve (Altana)', style: 'cinematico', hero: 'scroll', bg: '#0a1220', primary: '#cfe0f5', accent: '#e8b36a' },
+    { id: 'horai', name: 'Restaurante escuro elegante (hōrai)', style: 'luxo', hero: 'film', bg: '#0b0a09', primary: '#cdb18a', accent: '#f3e9da' },
+    { id: 'giorgio', name: 'Italiano clássico vinho (Giorgio)', style: 'luxo', hero: 'film', bg: '#2a0d11', primary: '#ead9bd', accent: '#c9a227' },
+    { id: 'brace', name: 'Pizza no fogo, escuro e laranja (BRACE)', style: 'vibrante', hero: 'scroll', bg: '#120c09', primary: '#f26b1d', accent: '#ffd29a' },
+    { id: 'ecrin', name: 'Fachada à noite, luxo francês (L’Écrin)', style: 'luxo', hero: 'film', bg: '#0d0b0a', primary: '#f0c36a', accent: '#ffffff' },
+    { id: 'tech', name: 'Produto tech girando (fones azuis)', style: 'tech', hero: 'scroll', bg: '#05070f', primary: '#2f6bff', accent: '#8fb2ff' },
+    { id: 'fibras', name: 'Criativo claro: rosto que vira fibras', style: 'minimal', hero: 'scroll', bg: '#f3f1ed', primary: '#ff6a1a', accent: '#222222' },
+    { id: 'torre', name: 'Torre de luxo: escolha seu andar', style: 'corporativo', hero: 'scroll', bg: '#0c1726', primary: '#7cc4ff', accent: '#f2f6fb' },
+  ];
+  const NOMES = [['preto', 10, 10, 10], ['branco', 245, 245, 245], ['cinza', 128, 128, 128], ['dourado', 201, 162, 39], ['bege', 214, 195, 165], ['marrom', 124, 74, 45], ['vinho', 127, 29, 29], ['vermelho', 220, 38, 38], ['laranja', 249, 115, 22], ['amarelo', 250, 204, 21], ['verde', 31, 157, 99], ['turquesa', 20, 184, 166], ['azul', 37, 99, 235], ['azul-marinho', 30, 58, 138], ['roxo', 124, 58, 237], ['rosa', 236, 72, 153]];
+  const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const nameOf = (h) => {
+    const [r, g, b] = u.hexToRgb(h);
+    let best = NOMES[0], bd = 1e9;
+    NOMES.forEach((n) => {
+      const d = (n[1] - r) ** 2 + (n[2] - g) ** 2 + (n[3] - b) ** 2;
+      if (d < bd) {
+        bd = d;
+        best = n;
+      }
+    });
+    return best[0];
+  };
+  function hsl(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+    const s = mx === mn ? 0 : l > 0.5 ? (mx - mn) / (2 - mx - mn) : (mx - mn) / (mx + mn);
+    return [s, l];
+  }
+
+  // ---------- pega quadros do vídeo/foto ----------
+  const W = 64;
+  async function framesOf(blob) {
+    const out = { frames: [], thumb: '', dur: 0, kind: /^image/.test(blob.type) ? 'image' : 'video' };
+    const url = URL.createObjectURL(blob);
+    const cv = document.createElement('canvas');
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    const tcv = document.createElement('canvas');
+    try {
+      if (out.kind === 'image') {
+        const im = await createImageBitmap(blob);
+        cv.width = W;
+        cv.height = Math.max(8, Math.round((W * im.height) / im.width));
+        ctx.drawImage(im, 0, 0, cv.width, cv.height);
+        out.frames.push(ctx.getImageData(0, 0, cv.width, cv.height).data);
+        tcv.width = 320;
+        tcv.height = Math.round((320 * im.height) / im.width);
+        tcv.getContext('2d').drawImage(im, 0, 0, tcv.width, tcv.height);
+      } else {
+        const v = document.createElement('video');
+        v.muted = true;
+        v.playsInline = true;
+        v.preload = 'auto';
+        v.src = url;
+        await new Promise((res, rej) => {
+          v.onloadeddata = res;
+          v.onerror = () => rej(new Error('não consegui abrir esse vídeo (use MP4 ou WebM)'));
+          setTimeout(() => rej(new Error('o vídeo demorou demais para abrir')), 20000);
+        });
+        out.dur = v.duration || 0;
+        // gravação em pé (celular filmando o notebook/TikTok): olha só a faixa do meio, onde fica a tela
+        const tall = v.videoHeight > v.videoWidth * 1.2;
+        const crop = tall ? [0.05, 0.2, 0.9, 0.5] : [0.04, 0.06, 0.92, 0.88];
+        const sx = v.videoWidth * crop[0], sy = v.videoHeight * crop[1], sw = v.videoWidth * crop[2], sh = v.videoHeight * crop[3];
+        cv.width = W;
+        cv.height = Math.max(8, Math.round((W * sh) / sw));
+        const n = Math.max(8, Math.min(40, Math.round(out.dur * 1.5)));
+        for (let i = 0; i < n; i++) {
+          await new Promise((res) => {
+            const done = () => {
+              v.removeEventListener('seeked', done);
+              res();
+            };
+            v.addEventListener('seeked', done);
+            v.currentTime = Math.min(out.dur - 0.05, ((i + 0.5) / n) * out.dur);
+            setTimeout(done, 2500);
+          });
+          ctx.drawImage(v, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+          out.frames.push(ctx.getImageData(0, 0, cv.width, cv.height).data);
+          if (i === Math.floor(n / 3)) {
+            tcv.width = 320;
+            tcv.height = Math.round((320 * sh) / sw);
+            tcv.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, tcv.width, tcv.height);
+          }
+        }
+      }
+      out.thumb = tcv.width ? tcv.toDataURL('image/jpeg', 0.7) : '';
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    return out;
+  }
+
+  // ---------- análise: luz, temperatura, cores, movimento e cortes ----------
+  function analyze(fr) {
+    let L = 0, S = 0, warm = 0, n = 0, wn = 0;
+    const px = [];
+    fr.frames.forEach((d) => {
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const [s, l] = hsl(r, g, b);
+        L += l;
+        S += s;
+        if (l > 0.12 && l < 0.92 && s > 0.12) {
+          warm += (r - b) / 255;
+          wn++;
+        }
+        n++;
+        if ((i / 4) % 3 === 0) px.push([r, g, b]);
+      }
+    });
+    L /= n;
+    S /= n;
+    warm = wn ? warm / wn : 0;
+    // k-means simples para achar as cores principais
+    const K = 6;
+    let cs = Array.from({ length: K }, (_, k) => px[Math.floor(((k + 0.5) / K) * px.length)].slice());
+    let cnt = new Array(K).fill(0);
+    for (let it = 0; it < 8; it++) {
+      const sum = cs.map(() => [0, 0, 0]);
+      cnt = new Array(K).fill(0);
+      px.forEach((p) => {
+        let bi = 0, bd = 1e9;
+        cs.forEach((c, k) => {
+          const dd = (c[0] - p[0]) ** 2 + (c[1] - p[1]) ** 2 + (c[2] - p[2]) ** 2;
+          if (dd < bd) {
+            bd = dd;
+            bi = k;
+          }
+        });
+        sum[bi][0] += p[0];
+        sum[bi][1] += p[1];
+        sum[bi][2] += p[2];
+        cnt[bi]++;
+      });
+      cs = cs.map((c, k) => (cnt[k] ? sum[k].map((v) => v / cnt[k]) : c));
+    }
+    const cl = cs.map((c, k) => ({ hex: hex(...c), n: cnt[k] / px.length, s: hsl(...c)[0], l: hsl(...c)[1] })).filter((c) => c.n > 0.01).sort((a, b) => b.n - a.n);
+    // movimento entre quadros e cortes de cena
+    let mot = 0, cuts = 0;
+    const diffs = [];
+    for (let f = 1; f < fr.frames.length; f++) {
+      const a = fr.frames[f - 1], b = fr.frames[f];
+      let dsum = 0;
+      for (let i = 0; i < a.length; i += 4) dsum += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+      diffs.push(dsum / (a.length / 4) / 765);
+    }
+    if (diffs.length) {
+      const med = diffs.slice().sort((x, y) => x - y)[Math.floor(diffs.length / 2)];
+      diffs.forEach((dd) => dd > Math.max(0.09, med * 2.6) && cuts++);
+      mot = diffs.reduce((x, y) => x + y, 0) / diffs.length;
+    }
+    const dark = L < 0.42;
+    // estilo
+    let style;
+    if (dark) style = warm > 0.05 ? (S > 0.45 ? 'vibrante' : 'luxo') : S > 0.35 && cl.some((c) => c.s > 0.5 && u.hexToRgb(c.hex)[2] > u.hexToRgb(c.hex)[0]) ? 'tech' : 'cinematico';
+    else if (L > 0.62) style = S < 0.18 ? 'minimal' : warm > 0.04 ? 'organico' : 'editorial';
+    else style = S > 0.45 ? 'vibrante' : 'editorial';
+    // cores do site
+    const ext = cl.filter((c) => (dark ? c.l < 0.22 : c.l > 0.82));
+    const bgC = (ext[0] || cl.slice().sort((a, b) => (dark ? a.l - b.l : b.l - a.l))[0]).hex;
+    const lb = u.luminance(bgC);
+    const visible = (h) => {
+      let c = h;
+      for (let k = 0; k < 6 && Math.abs(u.luminance(c) - lb) < 0.3; k++) c = u.mix(c, dark ? '#ffffff' : '#000000', 0.25);
+      return c;
+    };
+    const sat = cl.filter((c) => c.l > 0.15 && c.l < 0.9 && c.s > 0.2).sort((a, b) => b.s * Math.sqrt(b.n) - a.s * Math.sqrt(a.n));
+    const primary = visible(sat[0] ? sat[0].hex : dark ? '#e8dcc6' : '#151515');
+    const accent = visible(sat[1] ? sat[1].hex : u.mix(primary, dark ? '#ffffff' : '#000000', 0.3));
+    const hero = fr.kind === 'video' ? (cuts >= 3 ? 'film' : 'scroll') : '';
+    return { style, hero, bg: bgC, primary, accent, palette: cl.slice(0, 5).map((c) => c.hex), dark, warm: warm > 0.04, light: L, sat: S, motion: mot, cuts, kind: fr.kind, thumb: fr.thumb, dur: fr.dur };
+  }
+  function summary(r) {
+    if (r.preset) return `Referência: ${r.name}.`;
+    if (r.kind === 'link') return r.social ? 'Link salvo. Vídeos do TikTok, Instagram e YouTube não podem ser abertos aqui dentro: salve o vídeo (ou grave a tela) e envie o arquivo para a Forja analisar. Ou escolha abaixo uma referência parecida.' : 'Link salvo. Sites de outras pessoas não podem ser abertos aqui dentro: tire um print ou grave a tela do site e envie o arquivo para a Forja analisar. Ou escolha abaixo uma referência parecida.';
+    const p = [r.dark ? 'fundo escuro' : r.light > 0.62 ? 'fundo claro' : 'luz média', r.warm ? 'tons quentes' : 'tons frios', `cor de destaque ${nameOf(r.primary)}`];
+    if (r.kind === 'video') p.push(r.hero === 'scroll' ? 'movimento contínuo → capa com vídeo no scroll' : `${r.cuts} cortes de cena → capa cinema (vídeos em sequência)`);
+    return `A Forja viu: ${p.join(', ')}. Estilo sugerido: ${(F.styles.STYLES[r.style] || { name: r.style }).name}.`;
+  }
+
+  async function fromBlob(blob, name) {
+    const fr = await framesOf(blob);
+    const r = analyze(fr);
+    r.name = name || (r.kind === 'video' ? 'vídeo enviado' : 'imagem enviada');
+    r.blob = blob;
+    r.summary = summary(r);
+    return r;
+  }
+  async function fromLink(raw) {
+    let url = String(raw || '').trim();
+    if (!url) throw new Error('cole um link');
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    let host = '';
+    try {
+      host = new URL(url).hostname.replace(/^www\./, '');
+    } catch (e) {
+      throw new Error('esse link não parece válido');
+    }
+    if (/\.(mp4|webm|mov|m4v|jpe?g|png|webp|gif|avif)(\?|#|$)/i.test(url)) {
+      try {
+        const res = await fetch(url);
+        if (res.ok) {
+          const r = await fromBlob(await res.blob(), host);
+          r.url = url;
+          return r;
+        }
+      } catch (e) {}
+    }
+    const social = /tiktok|instagram|youtube|youtu\.be|facebook|fb\.watch|pinterest|vimeo|kwai|x\.com|twitter/.test(host);
+    const r = { kind: 'link', url, host, social, name: host };
+    r.summary = summary(r);
+    return r;
+  }
+  const preset = (id) => {
+    const p = PRESETS.find((x) => x.id === id);
+    if (!p) return null;
+    const r = Object.assign({ preset: true, kind: 'preset', palette: [p.bg, p.primary, p.accent], dark: u.isDark(p.bg) }, p);
+    r.summary = summary(r);
+    return r;
+  };
+
+  // ---------- aplicar no site ----------
+  function applyTo(site, r, what) {
+    const done = [];
+    if (what.style && r.style && F.styles.STYLES[r.style]) {
+      const prev = site.theme.style;
+      site.theme = F.styles.themeFromStyle(r.style, 0);
+      const h = site.sections.find((s) => s.type === 'hero');
+      if (h && site.meta.level !== 'personalizado' && (!h.variant || h.variant === (F.styles.STYLES[prev] || {}).heroVariant)) h.variant = F.styles.STYLES[r.style].heroVariant;
+      done.push('estilo');
+    }
+    if (what.colors && r.bg) {
+      F.cmd.tintTheme(site.theme, r.bg, 'bg');
+      if (r.primary) F.cmd.tintTheme(site.theme, r.primary, 'primary');
+      if (r.accent && Math.abs(u.luminance(r.accent) - u.luminance(site.theme.colors.bg)) > 0.25) site.theme.colors.accent = r.accent;
+      done.push('cores');
+    }
+    if (what.hero && r.hero && site.meta.level === 'personalizado') {
+      const h = site.sections.find((s) => s.type === 'hero');
+      if (h) {
+        h.variant = r.hero;
+        done.push('tipo de capa');
+      }
+    }
+    site.meta.reference = { name: r.name || '', url: r.url || '', summary: r.summary || '', palette: r.palette || [], thumb: r.thumb || '', preset: r.preset ? r.id : '' };
+    return done;
+  }
+  // coloca o próprio vídeo da referência na capa (só quando o vídeo é seu)
+  async function useVideo(site, r) {
+    if (!r.blob || r.kind !== 'video') return false;
+    const ref = 'media:' + (await F.media.put(r.blob));
+    const h = site.sections.find((s) => s.type === 'hero');
+    if (!h) return false;
+    h.data.video = ref;
+    h.data.seq = '';
+    if (h.variant === 'film') h.data.videos = [ref];
+    return ref;
+  }
+
+  // ---------- caixa de referência (usada no assistente e na aba do estúdio) ----------
+  const opts = { style: true, colors: true, hero: true, video: false };
+  function box(where, r) {
+    const chat = F.chat && F.chat.ns && F.chat.list.length ? F.chat.list : [];
+    const cur = r
+      ? `<div class="ref-card">${r.thumb ? `<img src="${esc(r.thumb)}" alt="">` : `<div class="ref-ph">${I(r.kind === 'link' ? 'link' : 'eye')}</div>`}<div><b>${esc(r.name || 'Referência')}</b><p class="hint">${esc(r.summary || '')}</p>${(r.palette || []).length ? `<div class="ref-sw">${r.palette.map((c) => `<i style="background:${esc(c)}" title="${esc(c)}"></i>`).join('')}</div>` : ''}${r.url ? `<a class="hint" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.url.slice(0, 60))}</a>` : ''}</div></div>
+${r.kind !== 'link' ? `<div class="ref-tg"><label class="tog"><input type="checkbox" data-refopt="colors"${opts.colors ? ' checked' : ''}><span></span>Usar as cores</label><label class="tog"><input type="checkbox" data-refopt="style"${opts.style ? ' checked' : ''}><span></span>Usar o estilo</label>${r.hero ? `<label class="tog"><input type="checkbox" data-refopt="hero"${opts.hero ? ' checked' : ''}><span></span>Usar o tipo de capa</label>` : ''}${r.kind === 'video' ? `<label class="tog"><input type="checkbox" data-refopt="video"${opts.video ? ' checked' : ''}><span></span>Usar este vídeo na capa (só se o vídeo for seu)</label>` : ''}</div>` : ''}
+<div class="row-btns">${where === 'studio' && r.kind !== 'link' ? `<button type="button" class="btn-gen" data-refapply>${I('check')}Aplicar no site</button>` : ''}<button type="button" class="btn-s" data-refclear="${where}">${I('x')}Tirar referência</button></div>`
+      : '';
+    return `${cur}
+<div class="ref-in"><label class="btn-s primary">${I('upload')}Enviar vídeo ou print<input type="file" accept="video/*,image/*" data-reffile="${where}" class="vh-file"></label><div class="ref-link"><input class="inp" data-refurl="${where}" placeholder="ou cole um link (TikTok, Instagram, site ou vídeo .mp4)"><button type="button" class="btn-s" data-reflink="${where}">${I('link')}Usar link</button></div></div>
+${chat.length ? `<div class="fld">Ou use algo que você mandou no chat<div class="gp-seg">${chat.slice(0, 8).map((a, i) => `<button type="button" data-refchat="${i}" data-where="${where}">${/^video/.test(a.contentType) ? 'Vídeo' : 'Foto'} ${i + 1}</button>`).join('')}</div></div>` : ''}
+<div class="fld">Ou escolha uma referência que a Forja já conhece<div class="gp-seg">${PRESETS.map((p) => `<button type="button" data-refpre="${p.id}" data-where="${where}" class="${r && r.preset && r.id === p.id ? 'on' : ''}">${esc(p.name)}</button>`).join('')}</div></div>`;
+  }
+
+  // assistente (vale para o comando de texto e para o manual)
+  F.ref = { cur: null };
+  function renderWizard() {
+    const el = $('#ref-box');
+    if (el) el.innerHTML = box('wiz', F.ref.cur);
+    const sum = $('#gen-summary');
+    if (sum && F.ref.cur && !/Referência/.test(sum.textContent)) sum.insertAdjacentHTML('beforeend', ' · <b>com referência</b>');
+  }
+  function mount() {
+    const quick = $('#st-quick');
+    if (!quick || $('#st-ref')) return;
+    const sec = document.createElement('section');
+    sec.className = 'step';
+    sec.id = 'st-ref';
+    sec.innerHTML = `<header><span class="n">${I('eye')}</span><div><h2>Sua referência <small>(opcional · ideal para o Personalizado)</small></h2><p>Mande um vídeo, um print ou um link de um site que você gostou. A Forja copia o clima: <b>cores, luz, estilo e o tipo de capa</b> (vídeo no scroll ou cinema). Vale para o comando de texto e para o modo manual.</p></div></header><div id="ref-box"></div>`;
+    quick.after(sec);
+    renderWizard();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+
+  // estúdio: aba "Referência"
+  F.ref.panel = function () {
+    const site = F.editor.site;
+    const r = F.ref.studio || (site.meta.reference && (site.meta.reference.summary || site.meta.reference.url) ? Object.assign({ kind: site.meta.reference.preset ? 'preset' : site.meta.reference.url && !site.meta.reference.palette.length ? 'link' : 'saved' }, site.meta.reference) : null);
+    return `<p class="hint">Mande um vídeo, um print ou um link de uma referência e aplique o clima dela neste site: cores, luz, estilo e tipo de capa.</p>${box('studio', r)}`;
+  };
+
+  const set = (where, r) => {
+    if (r) opts.hero = !!r.preset;
+    if (where === 'wiz') {
+      F.ref.cur = r;
+      renderWizard();
+    } else {
+      F.ref.studio = r;
+      F.editor.renderPanel();
+    }
+  };
+  async function run(where, job) {
+    const tt = u.toast('Analisando a referência…', 'ok', 30000);
+    try {
+      const r = await job();
+      set(where, r);
+      if (tt.remove) tt.remove();
+      u.toast(r.kind === 'link' ? 'Link salvo como referência.' : 'Referência analisada ✓', 'ok', 3000);
+    } catch (err) {
+      if (tt.remove) tt.remove();
+      u.toast('Não consegui usar essa referência: ' + err.message, 'err', 6000);
+    }
+  }
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el.dataset && el.dataset.reffile && el.files && el.files[0]) {
+      const f = el.files[0];
+      el.value = '';
+      run(el.dataset.reffile, () => fromBlob(f, f.name));
+    }
+    if (el.dataset && el.dataset.refopt) opts[el.dataset.refopt] = el.checked;
+  });
+  document.addEventListener('click', async (e) => {
+    const t = e.target.closest && e.target.closest('[data-reflink],[data-refpre],[data-refclear],[data-refapply],[data-refchat]');
+    if (!t) return;
+    if (t.dataset.reflink) {
+      const inp = document.querySelector(`[data-refurl="${t.dataset.reflink}"]`);
+      return run(t.dataset.reflink, () => fromLink(inp && inp.value));
+    }
+    if (t.dataset.refpre) return set(t.dataset.where, preset(t.dataset.refpre));
+    if (t.dataset.refchat) {
+      const a = F.chat.list[+t.dataset.refchat];
+      return run(t.dataset.where, async () => {
+        const res = await fetch(a.url);
+        return fromBlob(await res.blob(), 'do chat');
+      });
+    }
+    if (t.dataset.refclear) {
+      if (t.dataset.refclear === 'studio') F.editor.change(() => delete F.editor.site.meta.reference, '', true);
+      return set(t.dataset.refclear, null);
+    }
+    if (t.hasAttribute('data-refapply')) {
+      const ed = F.editor;
+      const r = F.ref.studio;
+      if (!r) return;
+      let done = [];
+      ed.change(() => (done = applyTo(ed.site, r, opts)), '', true);
+      if (opts.video && r.kind === 'video') {
+        const h = ed.site.sections.find((s) => s.type === 'hero');
+        const ref = await useVideo(ed.site, r);
+        if (ref && h.variant === 'scroll') await ed.seqFor(h, ref);
+        else ed.after(true);
+        done.push('vídeo na capa');
+      }
+      u.toast(done.length ? 'Referência aplicada: ' + done.join(', ') + ' ✓' : 'Nada para aplicar.', 'ok', 4000);
+    }
+  });
+
+  // usado pelo app ao criar o site
+  F.ref.prepInput = function (input) {
+    const r = F.ref.cur;
+    if (!r || r.kind === 'link') return;
+    if (opts.style && r.style && (!input.style || input.style === 'auto')) input.style = r.style;
+    if (opts.hero && r.hero && input.level === 'personalizado' && !input.hero) input.hero = r.hero;
+  };
+  F.ref.afterGenerate = async function (site) {
+    const r = F.ref.cur;
+    if (!r) return;
+    if (r.kind === 'link') {
+      site.meta.reference = { name: r.name, url: r.url, summary: r.summary, palette: [], thumb: '' };
+      return;
+    }
+    applyTo(site, r, { style: false, colors: opts.colors, hero: false });
+    if (opts.video) await useVideo(site, r);
+  };
+  Object.assign(F.ref, { fromBlob, fromLink, preset, applyTo, analyze, PRESETS, opts });
+})();
+
+</script>
+<script>
 /* js/app.js */
 /* Forja — aplicação: assistente de criação, geração, meus sites, configurações e exportação */
 (function () {
@@ -11067,6 +11606,7 @@ ${per ? `<label class="fld">Páginas do scroll-telling<input id="fp-paginas" cla
     if (e && e.preventDefault) e.preventDefault();
     const input = readForm();
     state.hero = '';
+    if (F.ref) F.ref.prepInput(input);
     const actions = (preset && preset.actions) || [];
     if (!input.niche) {
       $('#in-niche').focus();
@@ -11093,6 +11633,7 @@ ${per ? `<label class="fld">Páginas do scroll-telling<input id="fp-paginas" cla
       } else await wait(350);
       if (actions.length) F.cmd.apply(site, actions);
       if (state.uploads.length) applyUploads(site);
+      if (F.ref && F.ref.cur) await F.ref.afterGenerate(site);
       ov(true, 3);
       const det = F.niches.detect(input.niche);
       await F.gen.fillImages(site, { pack: F.niches.packFor(det), seed: site.seed });
@@ -11688,7 +12229,8 @@ ${per ? `<label class="fld">Páginas do scroll-telling<input id="fp-paginas" cla
       state.uploads.splice(+b.dataset.wdel, 1);
       renderWizThumbs();
     });
-    $('#quick-ex').innerHTML = F.cmd.EXAMPLES_CREATE.map((x) => `<button type="button" data-quick="${esc(x)}">${esc(x)}</button>`).join('');
+    const LVL = { básico: 'Básico', intermediário: 'Intermediário', avançado: 'Avançado', personalizado: 'Personalizado' };
+    $('#quick-ex').innerHTML = F.cmd.EXAMPLES_CREATE.map((x) => { const k = Object.keys(LVL).find((w) => x.toLowerCase().includes(w)); return `<button type="button" data-quick="${esc(x)}">${k ? `<em class="lv-tag">${LVL[k]}</em>` : ''}${esc(x)}</button>`; }).join('');
     $('#quick-ex').addEventListener('click', (e) => {
       const b = e.target.closest('[data-quick]');
       if (!b) return;

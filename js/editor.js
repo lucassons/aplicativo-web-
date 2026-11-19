@@ -211,7 +211,7 @@
     const b = $('#panel-body');
     if (!b || !E.site) return;
     const st = b.scrollTop;
-    b.innerHTML = { sections: panelSections, pages: panelPages, media: panelMedia, design: () => panelDesign() + '<div class="sep"></div><div class="ph">Efeitos</div>' + panelEffects(), effects: panelEffects, biz: panelBiz, ai: panelAI }[E.tab]();
+    b.innerHTML = { sections: panelSections, pages: panelPages, media: panelMedia, design: () => panelDesign() + '<div class="sep"></div><div class="ph">Efeitos</div>' + panelEffects(), effects: panelEffects, biz: panelBiz, ai: panelAI, ref: () => (F.ref && F.ref.panel ? F.ref.panel() : '') }[E.tab]();
     b.scrollTop = st;
     if (E.tab === 'ai') bindAI();
   }

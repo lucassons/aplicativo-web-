@@ -184,6 +184,7 @@
     if (e && e.preventDefault) e.preventDefault();
     const input = readForm();
     state.hero = '';
+    if (F.ref) F.ref.prepInput(input);
     const actions = (preset && preset.actions) || [];
     if (!input.niche) {
       $('#in-niche').focus();
@@ -210,6 +211,7 @@
       } else await wait(350);
       if (actions.length) F.cmd.apply(site, actions);
       if (state.uploads.length) applyUploads(site);
+      if (F.ref && F.ref.cur) await F.ref.afterGenerate(site);
       ov(true, 3);
       const det = F.niches.detect(input.niche);
       await F.gen.fillImages(site, { pack: F.niches.packFor(det), seed: site.seed });
@@ -805,7 +807,8 @@
       state.uploads.splice(+b.dataset.wdel, 1);
       renderWizThumbs();
     });
-    $('#quick-ex').innerHTML = F.cmd.EXAMPLES_CREATE.map((x) => `<button type="button" data-quick="${esc(x)}">${esc(x)}</button>`).join('');
+    const LVL = { básico: 'Básico', intermediário: 'Intermediário', avançado: 'Avançado', personalizado: 'Personalizado' };
+    $('#quick-ex').innerHTML = F.cmd.EXAMPLES_CREATE.map((x) => { const k = Object.keys(LVL).find((w) => x.toLowerCase().includes(w)); return `<button type="button" data-quick="${esc(x)}">${k ? `<em class="lv-tag">${LVL[k]}</em>` : ''}${esc(x)}</button>`; }).join('');
     $('#quick-ex').addEventListener('click', (e) => {
       const b = e.target.closest('[data-quick]');
       if (!b) return;

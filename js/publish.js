@@ -550,5 +550,103 @@ ${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}${shield}</div>`;
     if (q) q.lastChild.textContent = live ? 'Atualizar site' : 'Pronto? Publicar';
   }
 
-  F.publish = { open, update, refreshBtn, zip, b64, crc32, siteFiles, cfg, publishGitHub, publishNetlify };
+  // ---------- o próprio Forja com ícone no celular (GitHub Pages) ----------
+  const APP_SW = `/* Forja instalado: funciona sem internet e se atualiza sozinho */
+const V = 'forja-app-v1';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then((r) => { const c = r.clone(); caches.open(V).then((x) => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request).then((r) => r || caches.match('index.html'))));
+});
+`;
+  const APP_MANIFEST = JSON.stringify({ name: 'Forja — Gerador de Sites', short_name: 'Forja', description: 'Crie sites de qualquer nicho, do básico ao nível agência, e edite tudo.', lang: 'pt-BR', start_url: './', scope: './', display: 'standalone', background_color: '#0a0b0f', theme_color: '#0a0b0f', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] }, null, 2);
+  const dataBytes = (d) => {
+    const bin = atob(String(d).split(',')[1] || '');
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  };
+  function appHtml(src) {
+    if (!/<head>/i.test(src) || !/FORJA_SINGLE/.test(src) || /window\.FORJA_SINGLE=true;window\.FORJA_ARTIFACT=true/.test(src)) throw new Error('esse arquivo não é o forja.html (escolha o arquivo do app que você baixou)');
+    let h = src.replace(/<head>/i, '<head>\n<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">');
+    const i = h.lastIndexOf('</body>');
+    return h.slice(0, i) + `<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>\n` + h.slice(i);
+  }
+  async function publishApp(src, token, log) {
+    const gh = ghApi(token);
+    log('Entrando no GitHub…');
+    const login = (await gh('/user')).j.login;
+    const repo = 'forja-app';
+    let info = (await gh(`/repos/${login}/${repo}`, { allow: [404] })).j;
+    if (!info || !info.id) {
+      log('Criando o repositório forja-app…');
+      info = (await gh('/user/repos', { method: 'POST', body: { name: repo, description: 'Forja — gerador de sites (app instalável)', auto_init: true, has_issues: false, has_projects: false, has_wiki: false } })).j;
+    }
+    const branch = info.default_branch || 'main';
+    let head = null;
+    for (let i = 0; i < 8 && !head; i++) {
+      const r = await gh(`/repos/${login}/${repo}/git/ref/heads/${branch}`, { allow: [404, 409] });
+      if (r.status === 200) head = r.j.object.sha;
+      else await new Promise((res) => setTimeout(res, 1200));
+    }
+    if (!head) throw new Error('o GitHub ainda não liberou o repositório. Tente de novo em 1 minuto.');
+    const icons = window.FORJA_ICONS || {};
+    const files = [
+      { name: 'index.html', data: appHtml(src) },
+      { name: 'manifest.webmanifest', data: APP_MANIFEST },
+      { name: 'sw.js', data: APP_SW },
+      { name: '.nojekyll', data: 'forja\n' },
+    ];
+    if (icons.i192) files.push({ name: 'icon-192.png', data: dataBytes(icons.i192) });
+    if (icons.i512) files.push({ name: 'icon-512.png', data: dataBytes(icons.i512) });
+    const tree = [];
+    for (const f of files) {
+      log('Enviando ' + f.name + '…');
+      const blob = (await gh(`/repos/${login}/${repo}/git/blobs`, { method: 'POST', body: { content: b64(f.data), encoding: 'base64' } })).j;
+      tree.push({ path: f.name, mode: '100644', type: 'blob', sha: blob.sha });
+    }
+    const t = (await gh(`/repos/${login}/${repo}/git/trees`, { method: 'POST', body: { tree } })).j;
+    const c = (await gh(`/repos/${login}/${repo}/git/commits`, { method: 'POST', body: { message: 'Forja (app instalável)', tree: t.sha, parents: [head] } })).j;
+    await gh(`/repos/${login}/${repo}/git/refs/heads/${branch}`, { method: 'PATCH', body: { sha: c.sha, force: true } });
+    log('Ligando o GitHub Pages…');
+    const pg = await gh(`/repos/${login}/${repo}/pages`, { allow: [404] });
+    if (pg.status === 404) await gh(`/repos/${login}/${repo}/pages`, { method: 'POST', body: { source: { branch, path: '/' } }, allow: [409] });
+    await gh(`/repos/${login}/${repo}/pages`, { method: 'PUT', body: { https_enforced: true }, allow: [400, 404, 409, 422] });
+    return { url: `https://${login.toLowerCase()}.github.io/${repo}/` };
+  }
+  function bindApp() {
+    const inp = document.getElementById('app-gh-file');
+    if (!inp || inp._bound) return;
+    inp._bound = true;
+    const tok = document.getElementById('app-gh-token');
+    if (tok && !tok.value) tok.value = cfg().ghToken || '';
+    inp.addEventListener('change', async () => {
+      const f = inp.files && inp.files[0];
+      inp.value = '';
+      if (!f) return;
+      const token = tok.value.trim();
+      const out = document.getElementById('app-gh-out');
+      const lg = document.getElementById('app-gh-log');
+      lg.hidden = false;
+      lg.innerHTML = '';
+      out.innerHTML = '';
+      const log = (t) => (lg.innerHTML += `<div>${esc(t)}</div>`);
+      if (!token) return log('Cole o token do GitHub primeiro.');
+      saveCfg(Object.assign(cfg(), { ghToken: token }));
+      try {
+        const r = await publishApp(await f.text(), token, log);
+        log('Pronto ✓');
+        out.innerHTML = `<div class="pb-ok"><b>${I('check')}O Forja está no seu GitHub!</b><div class="pb-link"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a></div><p class="hint">1. Espere 1 a 2 minutos (na primeira vez). 2. Abra esse endereço no <b>Chrome</b>. 3. Toque em <b>Instalar</b> (ou menu ⋮ → <b>Instalar app</b>). Pronto: ícone do Forja na tela do celular.<br>Quando eu mandar um forja.html novo, é só fazer isto de novo para atualizar.</p></div>`;
+      } catch (err) {
+        log('Erro: ' + (err.status ? err.message : err.message || 'sem conexão.') + (window.FORJA_ARTIFACT ? ' (no link do Claude a internet é bloqueada: use o forja.html no Chrome)' : ''));
+      }
+    });
+  }
+  document.addEventListener('click', (e) => e.target.closest && e.target.closest('[data-open=app]') && setTimeout(bindApp, 50));
+  if (document.readyState !== 'loading') bindApp();
+  else document.addEventListener('DOMContentLoaded', bindApp);
+
+  F.publish = { publishApp, appHtml, open, update, refreshBtn, zip, b64, crc32, siteFiles, cfg, publishGitHub, publishNetlify };
 })();
