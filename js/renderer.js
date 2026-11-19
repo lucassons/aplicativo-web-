@@ -803,7 +803,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     if (!list) list = `<div data-r>${I('message')}<span><small>${esc(L(c, 'contact'))}</small>${esc(L(c, 'fillForm'))}</span></div>`;
     const map = m.address ? `<div class="map" data-r><iframe loading="lazy" title="${esc(L(c, 'map'))}" src="https://www.google.com/maps?q=${encodeURIComponent(m.address)}&output=embed"></iframe></div>` : '';
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="ct-grid"><div><div class="label" data-r>${T(c, 'label', d.label || L(c, 'contact'))}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', 'lead', ' data-r style="margin-top:22px"')}<div class="ct-list">${list}</div></div>
-<form class="form" data-form data-wa="${esc(wa ? wa.split('?')[0] : '')}" data-mail="${esc(m.email || '')}" data-hello="${esc(L(c, 'formHello'))}" data-ct="${esc(L(c, 'formContact'))}" data-subj="${esc(L(c, 'formSubject'))}" data-r="scale"><label>${esc(L(c, 'yourName'))}<input name="nome" required autocomplete="name" placeholder="${esc(L(c, 'namePh'))}"></label><label>${esc(L(c, 'contactField'))}<input name="contato" required placeholder="${esc(L(c, 'contactPh'))}"></label><label>${esc(L(c, 'message'))}<textarea name="msg" placeholder="${esc(L(c, 'messagePh'))}"></textarea></label><button class="btn btn-primary" type="submit">${esc(L(c, 'sendMsg'))} ${I('arrow-right')}</button><p class="ok">${esc(L(c, wa || m.email ? 'thanks' : 'thanksDb'))}</p></form></div>${map}</div></section>`;
+<form class="form" data-form data-wa="${esc(wa ? wa.split('?')[0] : '')}" data-mail="${esc(m.email || '')}" data-hello="${esc(L(c, 'formHello'))}" data-ct="${esc(L(c, 'formContact'))}" data-subj="${esc(L(c, 'formSubject'))}" data-r="scale"><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><label>${esc(L(c, 'yourName'))}<input name="nome" required maxlength="80" autocomplete="name" placeholder="${esc(L(c, 'namePh'))}"></label><label>${esc(L(c, 'contactField'))}<input name="contato" required maxlength="120" placeholder="${esc(L(c, 'contactPh'))}"></label><label>${esc(L(c, 'message'))}<textarea name="msg" maxlength="1500" placeholder="${esc(L(c, 'messagePh'))}"></textarea></label><button class="btn btn-primary" type="submit">${esc(L(c, 'sendMsg'))} ${I('arrow-right')}</button><p class="ok">${esc(L(c, wa || m.email ? 'thanks' : 'thanksDb'))}</p></form></div>${map}</div></section>`;
   };
 
   R.footer = (s, site, c) => {
@@ -856,6 +856,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
       if (!/^media:/.test(v)) return { src: v };
       const id = v.slice(6);
       if (opts.mediaURLs && opts.mediaURLs[id]) return { src: opts.mediaURLs[id] };
+      if (opts.mediaFiles && opts.mediaFiles[id]) return { src: opts.mediaFiles[id] };
       if (opts.exportMedia && opts.exportMedia[id]) {
         usedMedia.add(id);
         return { src: '', attr: ` data-media="${id}"` };
@@ -904,6 +905,10 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
 
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
+    // proteção: só no site de verdade (não na pré-visualização do editor)
+    const prod = !edit && !opts.preview;
+    const protect = Object.assign({ images: true }, site.protect || {});
+    const og = opts.ogImage || (heroS.image && /^https?:/.test(heroS.image) ? heroS.image : '');
     const extras = [
       fx.preloader ? `<div class="pre" aria-hidden="true"><span class="brand">${esc(m.name)}</span><div><div class="pre-n" data-pre-n>0</div><div class="pre-bar"><i data-pre-bar></i></div></div></div>` : '',
       bd ? `<div class="backdrop${site.backdrop.mode === 'scroll' ? '' : ' video'}" data-mode="${site.backdrop.mode === 'scroll' ? 'scroll' : 'video'}" aria-hidden="true">${bdVid ? (() => { const r = mres(bdVid); return `<div class="bd-l bd-v"><video class="vid" autoplay muted loop playsinline preload="auto"${r.src ? ` src="${esc(r.src)}"` : ''}${r.attr || ''}></video></div>`; })() : ''}${bdImgs.map((im, i) => `<div class="bd-l" data-bd="${i}">${imgTag(base, im, '', i === 0 && !bdVid)}</div>`).join('')}${site.backdrop.particles !== false ? '<canvas class="dust"></canvas>' : ''}</div>` : '',
@@ -924,11 +929,14 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="${esc(info.locale.replace('-', '_'))}">
-${heroS.image && /^https?:/.test(heroS.image) ? `<meta property="og:image" content="${esc(heroS.image)}">` : ''}
+${og ? `<meta property="og:image" content="${esc(og)}">` : ''}
 ${pubUrl ? `<link rel="canonical" href="${esc(pubUrl)}"><meta property="og:url" content="${esc(pubUrl)}">` : ''}
 ${demo || opts.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <meta name="theme-color" content="${esc(site.theme.colors.bg)}">
 <meta name="generator" content="Forja — gerador de sites">
+${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>(function(){if(self===top)return;try{if(top.location.hostname===location.hostname)return}catch(e){}document.documentElement.style.display='none';try{top.location=location.href}catch(e){}})()</script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${fontsUrl}">
 <script>addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'){t.classList.add('fail')}},true)</script>
@@ -943,8 +951,9 @@ ${Array.from(usedMedia).map((id) => `<script type="text/plain" id="media-${id}" 
 ${share && F.QR_SRC ? `<script>${F.QR_SRC}</script>` : ''}
 ${needRt ? `<script>(${F.sysRuntime.toString()})(${JSON.stringify(sysCfg).replace(/</g, '\\u003c')});</script>` : ''}
 ${edit ? `<script>(${F.editBridge.toString()})();</script>` : ''}
+${prod && protect.images ? `<script>document.addEventListener('contextmenu',function(e){var t=e.target;if(t&&t.closest&&t.closest('img,video,.media,.film-media'))e.preventDefault()});document.addEventListener('dragstart',function(e){if(e.target&&(e.target.tagName==='IMG'||e.target.tagName==='VIDEO'))e.preventDefault()})</script>` : ''}
 </body>
-</html>`;
+</html>`.replace(/rel="noopener"/g, 'rel="noopener noreferrer"');
   }
 
   const EDIT_CSS = `

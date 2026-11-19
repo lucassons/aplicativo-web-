@@ -3973,6 +3973,8 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         if (C.edit) return;
+        // robô preencheu o campo escondido: finge que enviou e não faz nada
+        if (f.elements.website && f.elements.website.value) { var ok0 = $('.ok', f); if (ok0) ok0.style.display = 'block'; f.reset(); return; }
         var fd = new FormData(f), msg = (f.dataset.hello || 'Olá! Meu nome é ') + (fd.get('nome') || '') + '.\n' + (fd.get('msg') || '') + '\n' + (f.dataset.ct || 'Contato: ') + (fd.get('contato') || '');
         if (f.dataset.wa) { var wurl = f.dataset.wa + '?text=' + encodeURIComponent(msg); if (!w.open(wurl, '_blank')) location.href = wurl; }
         else if (f.dataset.mail) location.href = 'mailto:' + f.dataset.mail + '?subject=' + encodeURIComponent(f.dataset.subj || 'Contato pelo site') + '&body=' + encodeURIComponent(msg);
@@ -4859,7 +4861,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     if (!list) list = `<div data-r>${I('message')}<span><small>${esc(L(c, 'contact'))}</small>${esc(L(c, 'fillForm'))}</span></div>`;
     const map = m.address ? `<div class="map" data-r><iframe loading="lazy" title="${esc(L(c, 'map'))}" src="https://www.google.com/maps?q=${encodeURIComponent(m.address)}&output=embed"></iframe></div>` : '';
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="ct-grid"><div><div class="label" data-r>${T(c, 'label', d.label || L(c, 'contact'))}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', 'lead', ' data-r style="margin-top:22px"')}<div class="ct-list">${list}</div></div>
-<form class="form" data-form data-wa="${esc(wa ? wa.split('?')[0] : '')}" data-mail="${esc(m.email || '')}" data-hello="${esc(L(c, 'formHello'))}" data-ct="${esc(L(c, 'formContact'))}" data-subj="${esc(L(c, 'formSubject'))}" data-r="scale"><label>${esc(L(c, 'yourName'))}<input name="nome" required autocomplete="name" placeholder="${esc(L(c, 'namePh'))}"></label><label>${esc(L(c, 'contactField'))}<input name="contato" required placeholder="${esc(L(c, 'contactPh'))}"></label><label>${esc(L(c, 'message'))}<textarea name="msg" placeholder="${esc(L(c, 'messagePh'))}"></textarea></label><button class="btn btn-primary" type="submit">${esc(L(c, 'sendMsg'))} ${I('arrow-right')}</button><p class="ok">${esc(L(c, wa || m.email ? 'thanks' : 'thanksDb'))}</p></form></div>${map}</div></section>`;
+<form class="form" data-form data-wa="${esc(wa ? wa.split('?')[0] : '')}" data-mail="${esc(m.email || '')}" data-hello="${esc(L(c, 'formHello'))}" data-ct="${esc(L(c, 'formContact'))}" data-subj="${esc(L(c, 'formSubject'))}" data-r="scale"><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><label>${esc(L(c, 'yourName'))}<input name="nome" required maxlength="80" autocomplete="name" placeholder="${esc(L(c, 'namePh'))}"></label><label>${esc(L(c, 'contactField'))}<input name="contato" required maxlength="120" placeholder="${esc(L(c, 'contactPh'))}"></label><label>${esc(L(c, 'message'))}<textarea name="msg" maxlength="1500" placeholder="${esc(L(c, 'messagePh'))}"></textarea></label><button class="btn btn-primary" type="submit">${esc(L(c, 'sendMsg'))} ${I('arrow-right')}</button><p class="ok">${esc(L(c, wa || m.email ? 'thanks' : 'thanksDb'))}</p></form></div>${map}</div></section>`;
   };
 
   R.footer = (s, site, c) => {
@@ -4912,6 +4914,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
       if (!/^media:/.test(v)) return { src: v };
       const id = v.slice(6);
       if (opts.mediaURLs && opts.mediaURLs[id]) return { src: opts.mediaURLs[id] };
+      if (opts.mediaFiles && opts.mediaFiles[id]) return { src: opts.mediaFiles[id] };
       if (opts.exportMedia && opts.exportMedia[id]) {
         usedMedia.add(id);
         return { src: '', attr: ` data-media="${id}"` };
@@ -4960,6 +4963,10 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
 
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
+    // proteção: só no site de verdade (não na pré-visualização do editor)
+    const prod = !edit && !opts.preview;
+    const protect = Object.assign({ images: true }, site.protect || {});
+    const og = opts.ogImage || (heroS.image && /^https?:/.test(heroS.image) ? heroS.image : '');
     const extras = [
       fx.preloader ? `<div class="pre" aria-hidden="true"><span class="brand">${esc(m.name)}</span><div><div class="pre-n" data-pre-n>0</div><div class="pre-bar"><i data-pre-bar></i></div></div></div>` : '',
       bd ? `<div class="backdrop${site.backdrop.mode === 'scroll' ? '' : ' video'}" data-mode="${site.backdrop.mode === 'scroll' ? 'scroll' : 'video'}" aria-hidden="true">${bdVid ? (() => { const r = mres(bdVid); return `<div class="bd-l bd-v"><video class="vid" autoplay muted loop playsinline preload="auto"${r.src ? ` src="${esc(r.src)}"` : ''}${r.attr || ''}></video></div>`; })() : ''}${bdImgs.map((im, i) => `<div class="bd-l" data-bd="${i}">${imgTag(base, im, '', i === 0 && !bdVid)}</div>`).join('')}${site.backdrop.particles !== false ? '<canvas class="dust"></canvas>' : ''}</div>` : '',
@@ -4980,11 +4987,14 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="${esc(info.locale.replace('-', '_'))}">
-${heroS.image && /^https?:/.test(heroS.image) ? `<meta property="og:image" content="${esc(heroS.image)}">` : ''}
+${og ? `<meta property="og:image" content="${esc(og)}">` : ''}
 ${pubUrl ? `<link rel="canonical" href="${esc(pubUrl)}"><meta property="og:url" content="${esc(pubUrl)}">` : ''}
 ${demo || opts.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <meta name="theme-color" content="${esc(site.theme.colors.bg)}">
 <meta name="generator" content="Forja — gerador de sites">
+${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>(function(){if(self===top)return;try{if(top.location.hostname===location.hostname)return}catch(e){}document.documentElement.style.display='none';try{top.location=location.href}catch(e){}})()<\/script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${fontsUrl}">
 <script>addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'){t.classList.add('fail')}},true)<\/script>
@@ -4999,8 +5009,9 @@ ${Array.from(usedMedia).map((id) => `<script type="text/plain" id="media-${id}" 
 ${share && F.QR_SRC ? `<script>${F.QR_SRC}<\/script>` : ''}
 ${needRt ? `<script>(${F.sysRuntime.toString()})(${JSON.stringify(sysCfg).replace(/</g, '\\u003c')});<\/script>` : ''}
 ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
+${prod && protect.images ? `<script>document.addEventListener('contextmenu',function(e){var t=e.target;if(t&&t.closest&&t.closest('img,video,.media,.film-media'))e.preventDefault()});document.addEventListener('dragstart',function(e){if(e.target&&(e.target.tagName==='IMG'||e.target.tagName==='VIDEO'))e.preventDefault()})<\/script>` : ''}
 </body>
-</html>`;
+</html>`.replace(/rel="noopener"/g, 'rel="noopener noreferrer"');
   }
 
   const EDIT_CSS = `
@@ -5262,7 +5273,7 @@ ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
       const conf = { items: items.map((x) => ({ name: x.name, p: +x.price || 0 })), cur: curr, fee: +d.fee || 0, min: +d.minimum || 0, title: d.title };
       return `<section class="sec sys" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sys-head wide">${head(s, c).replace(/^<div class="sys-head">|<\/div>$/g, '')}</div>
 <form class="sys-order" data-order novalidate${cfg(conf)}><div class="ord-list">${list}</div>
-<div class="ord-bar" data-bar hidden><span data-count></span><b data-total></b><button type="button" class="btn btn-primary" data-open-co>${esc(L(c, 'checkoutBtn'))}</button></div>
+<div class="ord-bar" data-bar hidden><span data-cnt></span><b data-total></b><button type="button" class="btn btn-primary" data-open-co>${esc(L(c, 'checkoutBtn'))}</button></div>
 <div class="sys-card ord-co" data-co hidden><div class="sys-step">${st(1, L(c, 'cart'))}<div class="ord-cart" data-cart></div></div>
 <div class="sys-step">${st(2, L(c, 'delivery') + ' / ' + L(c, 'pickup'))}<div class="sys-chips">${seg}</div><label style="margin-top:12px" data-addr>${esc(L(c, 'address'))}<input name="addr" autocomplete="street-address"></label>${pay.length ? `<label style="margin-top:12px">${esc(L(c, 'payment'))}<select name="pay">${pay.map((p) => `<option>${esc(p)}</option>`).join('')}</select></label>` : ''}</div>
 ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
@@ -5524,7 +5535,7 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
 <form class="sys-order" data-shop novalidate${cfg(conf)}>${hp}<div class="shop-bar"><div class="shop-cats">${chips}</div><label class="shop-sort"><span>${esc(L(c, 'sortLbl'))}</span><select data-sort><option value="0">${esc(L(c, 'sortRel'))}</option><option value="1">${esc(L(c, 'sortLow'))}</option><option value="2">${esc(L(c, 'sortHigh'))}</option></select></label></div>
 <div class="shop-grid">${cards}</div>
 <div class="shop-qv" data-qv hidden></div>
-<div class="ord-bar" data-bar hidden><span data-count></span><b data-total></b><button type="button" class="btn btn-primary" data-open-co>${esc(L(c, 'checkoutBtn'))}</button></div>
+<div class="ord-bar" data-bar hidden><span data-cnt></span><b data-total></b><button type="button" class="btn btn-primary" data-open-co>${esc(L(c, 'checkoutBtn'))}</button></div>
 <div class="sys-card ord-co" data-co hidden><div class="sys-step">${st(1, L(c, 'bag'))}<div class="ord-cart" data-cart></div></div>
 <div class="sys-step">${st(2, L(c, 'delivery') + ' / ' + L(c, 'pickup'))}<div class="sys-chips">${seg}</div><label style="margin-top:12px" data-addr>${esc(L(c, 'address'))}<input name="addr" maxlength="200" autocomplete="street-address"></label>${pay.length ? `<label style="margin-top:12px">${esc(L(c, 'payment'))}<select name="pay">${pay.map((p) => `<option>${esc(p)}</option>`).join('')}</select></label>` : ''}</div>
 ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
@@ -5866,7 +5877,7 @@ body.has-demo .chatw{bottom:150px}
         var k = calc();
         q.forEach(function (n, i) { var el = $('[data-qty="' + i + '"]', f); if (el) el.textContent = n; });
         bar.hidden = !k.count;
-        $('[data-count]', f).textContent = k.count + ' ' + (k.count === 1 ? L.item1 : L.items);
+        $('[data-cnt]', f).textContent = k.count + ' ' + (k.count === 1 ? L.item1 : L.items);
         $('[data-total]', f).textContent = money(k.total, c.cur);
         var cart = $('[data-cart]', f);
         cart.innerHTML = k.lines.length ? k.lines.map(function (l) { return '<div class="ord-line"><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></div>'; }).join('') : '<p class="sys-hint">' + esc(L.emptyCart) + '</p>';
@@ -5934,7 +5945,7 @@ body.has-demo .chatw{bottom:150px}
         bag.forEach(function (b) { count += b.n; sub += b.n * c.items[b.i].p; });
         var fee = mode() === 'delivery' ? c.fee : 0;
         bar.hidden = !count;
-        $('[data-count]', f).textContent = count + ' ' + (count === 1 ? L.item1 : L.items);
+        $('[data-cnt]', f).textContent = count + ' ' + (count === 1 ? L.item1 : L.items);
         $('[data-total]', f).textContent = money(sub + fee, c.cur);
         $('[data-cart]', f).innerHTML = bag.length ? bag.map(function (b, k) { var it = c.items[b.i]; return '<div class="ord-line"><span>' + esc(it.name + (b.size ? ' · ' + b.size : '') + (b.color ? ' · ' + b.color : '')) + '</span><span class="ord-q"><button type="button" data-bdec="' + k + '">−</button><span>' + b.n + '</span><button type="button" data-binc="' + k + '">+</button></span></div>'; }).join('') : '<p class="sys-hint">' + esc(L.emptyCart) + '</p>';
         var rows = [[L.subtotal, money(sub, c.cur)]];
@@ -6075,7 +6086,8 @@ body.has-demo .chatw{bottom:150px}
       var norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' '); };
       function say(t, who, html) { var m = d.createElement('div'); m.className = 'cw-m ' + who; if (html) m.innerHTML = html; else m.textContent = t; log.appendChild(m); log.scrollTop = log.scrollHeight; }
       function answer(q) {
-        var w = norm(q).split(/\s+/).filter(function (x) { return x.length > 2; }), best = null, bs = 0;
+        var STOP = ' voces voce vcs qual quais que para com uma tem tenho gostaria queria saber por favor sobre meu minha esta isso essa esse pode podem fazem faz como ola bom dia boa tarde noite the you your what how are can does have los las una unos esta hola buenos usted ustedes '; 
+        var w = norm(q).split(/\s+/).filter(function (x) { return x.length > 2 && STOP.indexOf(' ' + x + ' ') < 0; }), best = null, bs = 0;
         c.qa.forEach(function (it) { var hay = ' ' + norm(it.q + ' ' + it.keys) + ' ', s = 0; w.forEach(function (x) { if (hay.indexOf(x) >= 0) s += x.length > 4 ? 2 : 1; }); if (s > bs) { bs = s; best = it; } });
         return bs >= 2 || (bs >= 1 && w.length <= 2) ? best : null;
       }
@@ -7975,7 +7987,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     const langs = Object.entries({ 'pt-BR': 'Português (Brasil)', en: 'English (inglês)', es: 'Español (espanhol)', 'pt-PT': 'Português (Portugal)', fr: 'Français', it: 'Italiano', de: 'Deutsch' });
     const cur = m.lang || 'pt-BR';
     const lang = `<label class="fld">Idioma do site<select data-lang>${langs.map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${v}</option>`).join('')}</select></label><p class="hint">Troca menus, botões, formulários e sistemas na hora. Para trocar também os textos prontos (títulos, serviços, perguntas…), use o botão abaixo — com IA, peça “traduza o site para inglês” na aba Comandos.</p><button type="button" class="btn-s" data-retext>${I('languages')}Reescrever os textos prontos neste idioma</button>`;
-    const extra = `<div class="sep"></div><div class="ph">Link e compartilhar</div>${f('url', 'Endereço do site (o link publicado)', 'https://…')}<label class="tog" style="font-size:13px"><input type="checkbox" data-share${E.site.share !== false ? ' checked' : ''}><span></span>Botão “Compartilhar” no site (link, WhatsApp e QR code)</label><div class="sep"></div><div class="ph">Sistemas e banco de dados</div><div class="row2"><button type="button" class="btn-s" data-quick-sys>${I('calendar')}Adicionar sistema</button><button type="button" class="btn-s" data-quick-db>${I('database')}Banco de dados${E.site.db ? ' ✓' : ''}</button></div>`;
+    const extra = `<div class="sep"></div><div class="ph">Link e compartilhar</div>${f('url', 'Endereço do site (o link publicado)', 'https://…')}<label class="tog" style="font-size:13px"><input type="checkbox" data-share${E.site.share !== false ? ' checked' : ''}><span></span>Botão “Compartilhar” no site (link, WhatsApp e QR code)</label><div class="sep"></div><div class="ph">Proteção</div><p class="hint">Todo site publicado já sai protegido: cadeado HTTPS, bloqueio de códigos de fora, não pode ser colocado dentro de outro site e formulários com proteção contra robôs.</p><label class="tog" style="font-size:13px"><input type="checkbox" data-protimg${(E.site.protect || {}).images !== false ? ' checked' : ''}><span></span>Proteger as fotos (bloqueia “salvar imagem”)</label><div class="sep"></div><div class="ph">Sistemas e banco de dados</div><div class="row2"><button type="button" class="btn-s" data-quick-sys>${I('calendar')}Adicionar sistema</button><button type="button" class="btn-s" data-quick-db>${I('database')}Banco de dados${E.site.db ? ' ✓' : ''}</button></div>`;
     return `<p class="hint">Esses dados alimentam os botões de WhatsApp, o formulário, o mapa e o rodapé.</p>${lang}${f('name', 'Nome do negócio')}${f('nicheLabel', 'Nicho (como aparece no site)')}${f('city', 'Cidade / região')}${f('whatsapp', 'WhatsApp', '(11) 99999-8888 ou +351 …')}${f('phone', 'Telefone')}${f('email', 'E-mail', '', 'email')}${f('instagram', 'Instagram', 'seuperfil')}${f('address', 'Endereço (mostra o mapa)')}${extra}`;
   }
 
@@ -8144,6 +8156,11 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         F.i18n.relabel(E.site, from, el.value);
         u.toast('Idioma do site: ' + el.options[el.selectedIndex].text);
         return after(true);
+      }
+      if (el.hasAttribute('data-protimg')) {
+        snap('protimg');
+        E.site.protect = Object.assign({}, E.site.protect, { images: el.checked });
+        return after(false);
       }
       if (el.hasAttribute('data-share')) {
         snap('share');
@@ -8930,8 +8947,16 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
+    if (!e.postData || String(e.postData.contents || '').length > 20000) return json_({ ok: false, erro: 'grande' });
     const p = JSON.parse(e.postData.contents);
     if (p.action !== 'add') return json_({ ok: false, erro: 'acao' });
+    if (['agendamento', 'reserva', 'pedido', 'orcamento', 'contato', 'formulario'].indexOf(String(p.type)) < 0) return json_({ ok: false, erro: 'tipo' });
+    // no máximo 40 registros por minuto (protege contra robôs)
+    const cache = CacheService.getScriptCache();
+    const slot = 'rl' + Math.floor(Date.now() / 60000);
+    const n0 = Number(cache.get(slot) || 0);
+    if (n0 >= 40) return json_({ ok: false, erro: 'limite' });
+    cache.put(slot, String(n0 + 1), 120);
     const d = p.data || {};
     if (d.data && d.hora) {
       const ini = min_(d.hora), fim = ini + (Number(d.dur) || 30);
@@ -9109,7 +9134,7 @@ function doGet(e) {
       if (e.target.id !== 'sys-find') return;
       const q = u.norm(e.target.value);
       d.querySelectorAll('.sys-k').forEach((b) => (b.hidden = q && !u.norm(b.dataset.find).includes(q)));
-      d.querySelectorAll('[data-cat]').forEach((c) => (c.hidden = !c.querySelector('.sys-k:not([hidden])')));
+      d.querySelectorAll('[data-cat]').forEach((c) => (c.hidden = !c.querySelector('.sys-k:not([hidden])') || (!!q && c.hasAttribute('data-rec'))));
     });
     d.addEventListener('click', (e) => {
       if (e.target.closest('[data-close]') || e.target === d) return d.close();
@@ -9135,7 +9160,7 @@ function doGet(e) {
 <header><h2>${I('calendar')}Adicionar sistema</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
 <p class="hint">O sistema funciona dentro do site publicado: o cliente agenda, compra, pede orçamento ou se inscreve, e tudo chega pronto no <b>WhatsApp</b> do negócio. Ligando o <b>Banco de dados</b>, também fica salvo numa planilha.</p>
 <input class="inp" id="sys-find" placeholder="Procurar sistema (ex.: loja, agenda, inscrição)…" autocomplete="off">
-${recs.length ? `<div class="sys-cat" data-cat><div class="sys-cat-h">${I('star')}Recomendados para ${esc(site.meta.nicheLabel)}</div><div class="sys-kinds">${recs.map(card).join('')}</div></div>` : ''}
+${recs.length ? `<div class="sys-cat" data-cat data-rec><div class="sys-cat-h">${I('star')}Recomendados para ${esc(site.meta.nicheLabel)}</div><div class="sys-kinds">${recs.map(card).join('')}</div></div>` : ''}
 ${cats.join('')}
 <div class="sys-more">${I('message')}<div><b>Precisa de outro sistema?</b><small>Peça aqui no chat do Claude (ex.: “quero um sistema de rifa”, “controle de estoque”, “área de membros”) que eu crio e coloco nesta lista. Enquanto isso, o <b>Formulário personalizado</b> resolve quase tudo.</small></div></div>
 ${has.length ? `<p class="hint">Já no site: <b>${esc(has.join(', '))}</b>.</p>` : ''}
@@ -9327,10 +9352,31 @@ document.addEventListener('click', (e) => {
   }
 
   /* ---------- arquivos do site ---------- */
+  const EXT = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
   async function siteFiles(site, o) {
-    const media = await F.media.pack(site);
-    const html = F.render(site, { edit: false, exportMedia: media, url: o.url || '', demo: o.demo ? { agency: o.agency, wa: o.agencyWa } : null });
-    const files = [{ name: 'index.html', data: html }];
+    // fotos e vídeos enviados viram arquivos à parte: o site abre bem mais rápido
+    const files = [];
+    const map = {};
+    const types = {};
+    for (const id of F.media.refs(site)) {
+      const blob = await F.media.get(id);
+      if (!blob) continue;
+      const path = `media/${id}.${EXT[blob.type] || (/^video/.test(blob.type) ? 'mp4' : 'jpg')}`;
+      map[id] = path;
+      types[id] = blob.type || '';
+      files.push({ name: path, data: new Uint8Array(await blob.arrayBuffer()) });
+    }
+    // imagem que aparece quando o link é mandado no WhatsApp/Facebook
+    const hero = site.sections.find((s) => s.type === 'hero');
+    const cands = [hero && hero.data.image].concat((site.backdrop && site.backdrop.images) || []).filter(Boolean);
+    let ogImage = '';
+    for (const v of cands) {
+      if (/^https?:/.test(v)) { ogImage = v; break; }
+      const id = String(v).replace(/^media:/, '');
+      if (map[id] && /^image/.test(types[id]) && o.url) { ogImage = o.url + map[id]; break; }
+    }
+    const html = F.render(site, { edit: false, mediaFiles: map, url: o.url || '', ogImage, demo: o.demo ? { agency: o.agency, wa: o.agencyWa } : null });
+    files.unshift({ name: 'index.html', data: html });
     if (o.demo) files.push({ name: 'robots.txt', data: 'User-agent: *\nDisallow: /\n' });
     else {
       files.push({ name: 'robots.txt', data: `User-agent: *\nAllow: /\n${o.url ? `Sitemap: ${o.url}sitemap.xml\n` : ''}` });
@@ -9414,6 +9460,8 @@ document.addEventListener('click', (e) => {
     const pg = await gh(`/repos/${login}/${repo}/pages`, { allow: [404] });
     if (pg.status === 404) await gh(`/repos/${login}/${repo}/pages`, { method: 'POST', body: { source: { branch, path: '/' } }, allow: [409] });
     if (o.domain) await gh(`/repos/${login}/${repo}/pages`, { method: 'PUT', body: { cname: o.domain, source: { branch, path: '/' } }, allow: [400, 422] });
+    // cadeado (HTTPS) sempre ligado; num domínio novo o GitHub libera depois que o DNS aponta
+    await gh(`/repos/${login}/${repo}/pages`, { method: 'PUT', body: { https_enforced: true }, allow: [400, 404, 409, 422] });
     return { url, host: 'github', repo, login, domain: o.domain || '', at: Date.now(), wait: true };
   }
 
@@ -9714,10 +9762,11 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
         }</table><p class="hint">Pode levar de alguns minutos a algumas horas para funcionar. Enquanto isso, o endereço grátis já abre: <b>https://${esc(r.host === 'github' ? host + '/' + r.repo : host)}/</b></p></div>`
       : '';
     const google = demo ? '' : `<div class="pb-dns"><b>${I('search')}Aparecer no Google</b><p class="hint">O site já sai com título, descrição, dados do negócio e mapa do site. Para o Google achar mais rápido: abra o <a href="https://search.google.com/search-console" target="_blank" rel="noopener"><b>Google Search Console</b></a> → Adicionar propriedade → cole o link → em “Sitemaps” envie <b>sitemap.xml</b>. Também vale cadastrar o link no <b>Perfil da Empresa no Google</b> (Google Maps) do cliente.</p></div>`;
+    const shield = `<div class="pb-dns"><b>${I('shield')}Proteção ligada</b><p class="hint">Cadeado HTTPS · bloqueio de códigos de fora (CSP) · não pode ser colocado dentro de outro site · links seguros · campo-armadilha e limite de envios contra robôs nos formulários · senha do banco de dados fora do site${(E().site.protect || {}).images !== false ? ' · fotos protegidas contra “salvar imagem”' : ''}.${r.domain ? ' Num domínio novo, o cadeado liga sozinho quando o DNS estiver apontado.' : ''}</p></div>`;
     res.innerHTML = `<div class="pb-ok"><b>${I('check')}${demo ? 'Demonstração publicada!' : 'Site publicado!'}</b>${r.wait ? '<p class="hint">O GitHub leva de 1 a 2 minutos para deixar o link no ar na primeira vez.</p>' : ''}
 <div class="pb-link"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a></div>
 <div class="row-btns"><button type="button" class="btn-s" data-copyurl="${esc(r.url)}">${I('copy')}Copiar link</button><button type="button" class="btn-s primary" data-sharewa="${esc('https://wa.me/?text=' + encodeURIComponent(msg))}">${I('whatsapp')}${demo ? 'Mandar para o cliente' : 'Compartilhar no WhatsApp'}</button><a class="btn-s" href="${esc(r.url)}" target="_blank" rel="noopener">${I('external')}Abrir</a></div>
-${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}</div>`;
+${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}${shield}</div>`;
   }
   function open() {
     if (!E().site) return;

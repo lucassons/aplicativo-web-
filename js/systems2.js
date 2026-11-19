@@ -163,7 +163,7 @@
 <form class="sys-order" data-shop novalidate${cfg(conf)}>${hp}<div class="shop-bar"><div class="shop-cats">${chips}</div><label class="shop-sort"><span>${esc(L(c, 'sortLbl'))}</span><select data-sort><option value="0">${esc(L(c, 'sortRel'))}</option><option value="1">${esc(L(c, 'sortLow'))}</option><option value="2">${esc(L(c, 'sortHigh'))}</option></select></label></div>
 <div class="shop-grid">${cards}</div>
 <div class="shop-qv" data-qv hidden></div>
-<div class="ord-bar" data-bar hidden><span data-count></span><b data-total></b><button type="button" class="btn btn-primary" data-open-co>${esc(L(c, 'checkoutBtn'))}</button></div>
+<div class="ord-bar" data-bar hidden><span data-cnt></span><b data-total></b><button type="button" class="btn btn-primary" data-open-co>${esc(L(c, 'checkoutBtn'))}</button></div>
 <div class="sys-card ord-co" data-co hidden><div class="sys-step">${st(1, L(c, 'bag'))}<div class="ord-cart" data-cart></div></div>
 <div class="sys-step">${st(2, L(c, 'delivery') + ' / ' + L(c, 'pickup'))}<div class="sys-chips">${seg}</div><label style="margin-top:12px" data-addr>${esc(L(c, 'address'))}<input name="addr" maxlength="200" autocomplete="street-address"></label>${pay.length ? `<label style="margin-top:12px">${esc(L(c, 'payment'))}<select name="pay">${pay.map((p) => `<option>${esc(p)}</option>`).join('')}</select></label>` : ''}</div>
 ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;

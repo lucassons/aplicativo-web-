@@ -142,17 +142,34 @@ Se uma foto não carregar, o site mostra um degradê bonito com as cores do tema
 
 Também continuam: **Baixar site (.html)**, **Exportar projeto (.json)** e **Copiar código**.
 
+## Capa cinema (vídeo de fundo como nas referências)
+
+No **Personalizado**, a capa é um "filme": vídeos reais na tela inteira, um depois do outro (troca suave), com o **nome do negócio grande no centro**, uma frase pequena, um botão discreto e a linha de "role". Ao rolar, o vídeo aproxima e o texto some. Os vídeos vêm de:
+
+- **Seus vídeos** (mande 2 a 4 vídeos curtos em **Páginas e fundo → Capa em vídeo**, no assistente ou pelo álbum do chat);
+- **Pixabay** (com a chave): 3 vídeos de filmagem real em HD, escolhidos para o nicho (ex.: chef cortando → fogo → prato);
+- sem vídeo, as imagens do plano de fundo viram o "filme".
+
+Também pode ser ligada em qualquer nível pelo layout **Cinema (vídeo)** da capa.
+
 ## Sistemas (botão "Adicionar sistema")
 
-Funcionam dentro do site publicado e mandam tudo pronto para o WhatsApp do negócio:
+Funcionam dentro do site publicado, organizados por categoria (com busca), e mandam tudo pronto para o WhatsApp do negócio:
 
-- **Agendamento de horários**: serviço → dia → horário livre (dias, horário de funcionamento, intervalo, duração e quantos atendimentos ao mesmo tempo), com "Salvar na agenda" (.ics).
-- **Reserva de mesa**: dia, horário e número de pessoas.
-- **Reserva de estadia**: entrada, saída, hóspedes e acomodação, com total por noites.
-- **Pedidos online**: cardápio/produtos com carrinho, entrega ou retirada, taxa, pedido mínimo e forma de pagamento.
-- **Pedido de orçamento**: o cliente marca o que precisa, o prazo e descreve.
+- **Agenda e reservas**: agendamento de horários (serviço → dia → horário livre, com "Salvar na agenda"), reserva de mesa e reserva de estadia (total por noites).
+- **Vendas**: **Loja / catálogo com sacola** (fotos, preço e preço antigo, tamanhos, cores, categorias, "Novo" e "Esgotado", filtros e ordenação), pedidos online com carrinho e **calculadora de preço** (por m², por convidado, por unidade).
+- **Atendimento**: pedido de orçamento e **atendimento automático** (chat que responde sozinho horário, endereço, preços, entrega e pagamento, e passa para o WhatsApp quando não sabe).
+- **Cadastros e formulários**: inscrição/matrícula, lista VIP, pesquisa de satisfação (estrelas), trabalhe conosco e **formulário personalizado** (você escolhe as perguntas).
 
-Também por comando: "adicione agendamento", "coloque reserva de mesa", "adicione pedidos online", "remova o orçamento".
+Também por comando: "adicione agendamento", "coloque reserva de mesa", "adicione pedidos online", "remova o orçamento". Precisa de outro sistema? Peça no chat do Claude.
+
+### Loja que muda toda semana
+
+Na seção **Loja**, o botão **"Chegou novidade? Envie as fotos"** transforma cada foto num produto novo (no começo da loja, com "Novo"). É só pôr nome e preço e tocar em **Atualizar site**: a versão nova vai para o mesmo endereço, num clique (GitHub Pages ou Netlify).
+
+## Proteção
+
+Todo site publicado sai com: cadeado HTTPS (ligado automaticamente no GitHub Pages), política de segurança de conteúdo (CSP: bloqueia códigos de fora), proteção contra ser colocado dentro de outro site, links externos seguros (`noopener noreferrer`), campo-armadilha e limite de envios contra robôs nos formulários, limite de tamanho e de envios por minuto na planilha, senha do banco de dados fora do site e, como opção (ligada por padrão), fotos protegidas contra "salvar imagem". Fotos e vídeos publicados viram arquivos separados, o que deixa o site mais leve.
 
 ## Banco de dados (botão "Banco de dados")
 
@@ -181,6 +198,7 @@ js/generator.js       níveis, seções, efeitos e montagem do modelo do site
 js/renderer.js        modelo → HTML/CSS completo de cada seção
 js/runtime.js         efeitos que rodam dentro do site gerado + ponte de edição
 js/systems.js         sistemas: agendamento, reservas, pedidos e orçamento
+js/systems2.js        loja, calculadora, formulários e atendimento automático
 js/sysruntime.js      código dos sistemas, compartilhar e demonstração dentro do site
 js/sysui.js           botões "Adicionar sistema" e "Banco de dados" (Google Planilhas)
 js/publish.js         publicar: demonstração/oficial, GitHub Pages, Netlify e .zip

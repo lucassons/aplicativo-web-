@@ -471,7 +471,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     const langs = Object.entries({ 'pt-BR': 'Português (Brasil)', en: 'English (inglês)', es: 'Español (espanhol)', 'pt-PT': 'Português (Portugal)', fr: 'Français', it: 'Italiano', de: 'Deutsch' });
     const cur = m.lang || 'pt-BR';
     const lang = `<label class="fld">Idioma do site<select data-lang>${langs.map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${v}</option>`).join('')}</select></label><p class="hint">Troca menus, botões, formulários e sistemas na hora. Para trocar também os textos prontos (títulos, serviços, perguntas…), use o botão abaixo — com IA, peça “traduza o site para inglês” na aba Comandos.</p><button type="button" class="btn-s" data-retext>${I('languages')}Reescrever os textos prontos neste idioma</button>`;
-    const extra = `<div class="sep"></div><div class="ph">Link e compartilhar</div>${f('url', 'Endereço do site (o link publicado)', 'https://…')}<label class="tog" style="font-size:13px"><input type="checkbox" data-share${E.site.share !== false ? ' checked' : ''}><span></span>Botão “Compartilhar” no site (link, WhatsApp e QR code)</label><div class="sep"></div><div class="ph">Sistemas e banco de dados</div><div class="row2"><button type="button" class="btn-s" data-quick-sys>${I('calendar')}Adicionar sistema</button><button type="button" class="btn-s" data-quick-db>${I('database')}Banco de dados${E.site.db ? ' ✓' : ''}</button></div>`;
+    const extra = `<div class="sep"></div><div class="ph">Link e compartilhar</div>${f('url', 'Endereço do site (o link publicado)', 'https://…')}<label class="tog" style="font-size:13px"><input type="checkbox" data-share${E.site.share !== false ? ' checked' : ''}><span></span>Botão “Compartilhar” no site (link, WhatsApp e QR code)</label><div class="sep"></div><div class="ph">Proteção</div><p class="hint">Todo site publicado já sai protegido: cadeado HTTPS, bloqueio de códigos de fora, não pode ser colocado dentro de outro site e formulários com proteção contra robôs.</p><label class="tog" style="font-size:13px"><input type="checkbox" data-protimg${(E.site.protect || {}).images !== false ? ' checked' : ''}><span></span>Proteger as fotos (bloqueia “salvar imagem”)</label><div class="sep"></div><div class="ph">Sistemas e banco de dados</div><div class="row2"><button type="button" class="btn-s" data-quick-sys>${I('calendar')}Adicionar sistema</button><button type="button" class="btn-s" data-quick-db>${I('database')}Banco de dados${E.site.db ? ' ✓' : ''}</button></div>`;
     return `<p class="hint">Esses dados alimentam os botões de WhatsApp, o formulário, o mapa e o rodapé.</p>${lang}${f('name', 'Nome do negócio')}${f('nicheLabel', 'Nicho (como aparece no site)')}${f('city', 'Cidade / região')}${f('whatsapp', 'WhatsApp', '(11) 99999-8888 ou +351 …')}${f('phone', 'Telefone')}${f('email', 'E-mail', '', 'email')}${f('instagram', 'Instagram', 'seuperfil')}${f('address', 'Endereço (mostra o mapa)')}${extra}`;
   }
 
@@ -640,6 +640,11 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         F.i18n.relabel(E.site, from, el.value);
         u.toast('Idioma do site: ' + el.options[el.selectedIndex].text);
         return after(true);
+      }
+      if (el.hasAttribute('data-protimg')) {
+        snap('protimg');
+        E.site.protect = Object.assign({}, E.site.protect, { images: el.checked });
+        return after(false);
       }
       if (el.hasAttribute('data-share')) {
         snap('share');

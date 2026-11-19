@@ -74,8 +74,16 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
+    if (!e.postData || String(e.postData.contents || '').length > 20000) return json_({ ok: false, erro: 'grande' });
     const p = JSON.parse(e.postData.contents);
     if (p.action !== 'add') return json_({ ok: false, erro: 'acao' });
+    if (['agendamento', 'reserva', 'pedido', 'orcamento', 'contato', 'formulario'].indexOf(String(p.type)) < 0) return json_({ ok: false, erro: 'tipo' });
+    // no máximo 40 registros por minuto (protege contra robôs)
+    const cache = CacheService.getScriptCache();
+    const slot = 'rl' + Math.floor(Date.now() / 60000);
+    const n0 = Number(cache.get(slot) || 0);
+    if (n0 >= 40) return json_({ ok: false, erro: 'limite' });
+    cache.put(slot, String(n0 + 1), 120);
     const d = p.data || {};
     if (d.data && d.hora) {
       const ini = min_(d.hora), fim = ini + (Number(d.dur) || 30);
@@ -253,7 +261,7 @@ function doGet(e) {
       if (e.target.id !== 'sys-find') return;
       const q = u.norm(e.target.value);
       d.querySelectorAll('.sys-k').forEach((b) => (b.hidden = q && !u.norm(b.dataset.find).includes(q)));
-      d.querySelectorAll('[data-cat]').forEach((c) => (c.hidden = !c.querySelector('.sys-k:not([hidden])')));
+      d.querySelectorAll('[data-cat]').forEach((c) => (c.hidden = !c.querySelector('.sys-k:not([hidden])') || (!!q && c.hasAttribute('data-rec'))));
     });
     d.addEventListener('click', (e) => {
       if (e.target.closest('[data-close]') || e.target === d) return d.close();
@@ -279,7 +287,7 @@ function doGet(e) {
 <header><h2>${I('calendar')}Adicionar sistema</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
 <p class="hint">O sistema funciona dentro do site publicado: o cliente agenda, compra, pede orçamento ou se inscreve, e tudo chega pronto no <b>WhatsApp</b> do negócio. Ligando o <b>Banco de dados</b>, também fica salvo numa planilha.</p>
 <input class="inp" id="sys-find" placeholder="Procurar sistema (ex.: loja, agenda, inscrição)…" autocomplete="off">
-${recs.length ? `<div class="sys-cat" data-cat><div class="sys-cat-h">${I('star')}Recomendados para ${esc(site.meta.nicheLabel)}</div><div class="sys-kinds">${recs.map(card).join('')}</div></div>` : ''}
+${recs.length ? `<div class="sys-cat" data-cat data-rec><div class="sys-cat-h">${I('star')}Recomendados para ${esc(site.meta.nicheLabel)}</div><div class="sys-kinds">${recs.map(card).join('')}</div></div>` : ''}
 ${cats.join('')}
 <div class="sys-more">${I('message')}<div><b>Precisa de outro sistema?</b><small>Peça aqui no chat do Claude (ex.: “quero um sistema de rifa”, “controle de estoque”, “área de membros”) que eu crio e coloco nesta lista. Enquanto isso, o <b>Formulário personalizado</b> resolve quase tudo.</small></div></div>
 ${has.length ? `<p class="hint">Já no site: <b>${esc(has.join(', '))}</b>.</p>` : ''}

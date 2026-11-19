@@ -97,10 +97,31 @@
   }
 
   /* ---------- arquivos do site ---------- */
+  const EXT = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
   async function siteFiles(site, o) {
-    const media = await F.media.pack(site);
-    const html = F.render(site, { edit: false, exportMedia: media, url: o.url || '', demo: o.demo ? { agency: o.agency, wa: o.agencyWa } : null });
-    const files = [{ name: 'index.html', data: html }];
+    // fotos e vídeos enviados viram arquivos à parte: o site abre bem mais rápido
+    const files = [];
+    const map = {};
+    const types = {};
+    for (const id of F.media.refs(site)) {
+      const blob = await F.media.get(id);
+      if (!blob) continue;
+      const path = `media/${id}.${EXT[blob.type] || (/^video/.test(blob.type) ? 'mp4' : 'jpg')}`;
+      map[id] = path;
+      types[id] = blob.type || '';
+      files.push({ name: path, data: new Uint8Array(await blob.arrayBuffer()) });
+    }
+    // imagem que aparece quando o link é mandado no WhatsApp/Facebook
+    const hero = site.sections.find((s) => s.type === 'hero');
+    const cands = [hero && hero.data.image].concat((site.backdrop && site.backdrop.images) || []).filter(Boolean);
+    let ogImage = '';
+    for (const v of cands) {
+      if (/^https?:/.test(v)) { ogImage = v; break; }
+      const id = String(v).replace(/^media:/, '');
+      if (map[id] && /^image/.test(types[id]) && o.url) { ogImage = o.url + map[id]; break; }
+    }
+    const html = F.render(site, { edit: false, mediaFiles: map, url: o.url || '', ogImage, demo: o.demo ? { agency: o.agency, wa: o.agencyWa } : null });
+    files.unshift({ name: 'index.html', data: html });
     if (o.demo) files.push({ name: 'robots.txt', data: 'User-agent: *\nDisallow: /\n' });
     else {
       files.push({ name: 'robots.txt', data: `User-agent: *\nAllow: /\n${o.url ? `Sitemap: ${o.url}sitemap.xml\n` : ''}` });
@@ -184,6 +205,8 @@
     const pg = await gh(`/repos/${login}/${repo}/pages`, { allow: [404] });
     if (pg.status === 404) await gh(`/repos/${login}/${repo}/pages`, { method: 'POST', body: { source: { branch, path: '/' } }, allow: [409] });
     if (o.domain) await gh(`/repos/${login}/${repo}/pages`, { method: 'PUT', body: { cname: o.domain, source: { branch, path: '/' } }, allow: [400, 422] });
+    // cadeado (HTTPS) sempre ligado; num domínio novo o GitHub libera depois que o DNS aponta
+    await gh(`/repos/${login}/${repo}/pages`, { method: 'PUT', body: { https_enforced: true }, allow: [400, 404, 409, 422] });
     return { url, host: 'github', repo, login, domain: o.domain || '', at: Date.now(), wait: true };
   }
 
@@ -484,10 +507,11 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
         }</table><p class="hint">Pode levar de alguns minutos a algumas horas para funcionar. Enquanto isso, o endereço grátis já abre: <b>https://${esc(r.host === 'github' ? host + '/' + r.repo : host)}/</b></p></div>`
       : '';
     const google = demo ? '' : `<div class="pb-dns"><b>${I('search')}Aparecer no Google</b><p class="hint">O site já sai com título, descrição, dados do negócio e mapa do site. Para o Google achar mais rápido: abra o <a href="https://search.google.com/search-console" target="_blank" rel="noopener"><b>Google Search Console</b></a> → Adicionar propriedade → cole o link → em “Sitemaps” envie <b>sitemap.xml</b>. Também vale cadastrar o link no <b>Perfil da Empresa no Google</b> (Google Maps) do cliente.</p></div>`;
+    const shield = `<div class="pb-dns"><b>${I('shield')}Proteção ligada</b><p class="hint">Cadeado HTTPS · bloqueio de códigos de fora (CSP) · não pode ser colocado dentro de outro site · links seguros · campo-armadilha e limite de envios contra robôs nos formulários · senha do banco de dados fora do site${(E().site.protect || {}).images !== false ? ' · fotos protegidas contra “salvar imagem”' : ''}.${r.domain ? ' Num domínio novo, o cadeado liga sozinho quando o DNS estiver apontado.' : ''}</p></div>`;
     res.innerHTML = `<div class="pb-ok"><b>${I('check')}${demo ? 'Demonstração publicada!' : 'Site publicado!'}</b>${r.wait ? '<p class="hint">O GitHub leva de 1 a 2 minutos para deixar o link no ar na primeira vez.</p>' : ''}
 <div class="pb-link"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a></div>
 <div class="row-btns"><button type="button" class="btn-s" data-copyurl="${esc(r.url)}">${I('copy')}Copiar link</button><button type="button" class="btn-s primary" data-sharewa="${esc('https://wa.me/?text=' + encodeURIComponent(msg))}">${I('whatsapp')}${demo ? 'Mandar para o cliente' : 'Compartilhar no WhatsApp'}</button><a class="btn-s" href="${esc(r.url)}" target="_blank" rel="noopener">${I('external')}Abrir</a></div>
-${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}</div>`;
+${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}${shield}</div>`;
   }
   function open() {
     if (!E().site) return;

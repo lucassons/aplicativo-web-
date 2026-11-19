@@ -504,6 +504,8 @@
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         if (C.edit) return;
+        // robô preencheu o campo escondido: finge que enviou e não faz nada
+        if (f.elements.website && f.elements.website.value) { var ok0 = $('.ok', f); if (ok0) ok0.style.display = 'block'; f.reset(); return; }
         var fd = new FormData(f), msg = (f.dataset.hello || 'Olá! Meu nome é ') + (fd.get('nome') || '') + '.\n' + (fd.get('msg') || '') + '\n' + (f.dataset.ct || 'Contato: ') + (fd.get('contato') || '');
         if (f.dataset.wa) { var wurl = f.dataset.wa + '?text=' + encodeURIComponent(msg); if (!w.open(wurl, '_blank')) location.href = wurl; }
         else if (f.dataset.mail) location.href = 'mailto:' + f.dataset.mail + '?subject=' + encodeURIComponent(f.dataset.subj || 'Contato pelo site') + '&body=' + encodeURIComponent(msg);

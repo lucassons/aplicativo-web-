@@ -210,7 +210,7 @@
         var k = calc();
         q.forEach(function (n, i) { var el = $('[data-qty="' + i + '"]', f); if (el) el.textContent = n; });
         bar.hidden = !k.count;
-        $('[data-count]', f).textContent = k.count + ' ' + (k.count === 1 ? L.item1 : L.items);
+        $('[data-cnt]', f).textContent = k.count + ' ' + (k.count === 1 ? L.item1 : L.items);
         $('[data-total]', f).textContent = money(k.total, c.cur);
         var cart = $('[data-cart]', f);
         cart.innerHTML = k.lines.length ? k.lines.map(function (l) { return '<div class="ord-line"><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></div>'; }).join('') : '<p class="sys-hint">' + esc(L.emptyCart) + '</p>';
@@ -278,7 +278,7 @@
         bag.forEach(function (b) { count += b.n; sub += b.n * c.items[b.i].p; });
         var fee = mode() === 'delivery' ? c.fee : 0;
         bar.hidden = !count;
-        $('[data-count]', f).textContent = count + ' ' + (count === 1 ? L.item1 : L.items);
+        $('[data-cnt]', f).textContent = count + ' ' + (count === 1 ? L.item1 : L.items);
         $('[data-total]', f).textContent = money(sub + fee, c.cur);
         $('[data-cart]', f).innerHTML = bag.length ? bag.map(function (b, k) { var it = c.items[b.i]; return '<div class="ord-line"><span>' + esc(it.name + (b.size ? ' · ' + b.size : '') + (b.color ? ' · ' + b.color : '')) + '</span><span class="ord-q"><button type="button" data-bdec="' + k + '">−</button><span>' + b.n + '</span><button type="button" data-binc="' + k + '">+</button></span></div>'; }).join('') : '<p class="sys-hint">' + esc(L.emptyCart) + '</p>';
         var rows = [[L.subtotal, money(sub, c.cur)]];
@@ -419,7 +419,8 @@
       var norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' '); };
       function say(t, who, html) { var m = d.createElement('div'); m.className = 'cw-m ' + who; if (html) m.innerHTML = html; else m.textContent = t; log.appendChild(m); log.scrollTop = log.scrollHeight; }
       function answer(q) {
-        var w = norm(q).split(/\s+/).filter(function (x) { return x.length > 2; }), best = null, bs = 0;
+        var STOP = ' voces voce vcs qual quais que para com uma tem tenho gostaria queria saber por favor sobre meu minha esta isso essa esse pode podem fazem faz como ola bom dia boa tarde noite the you your what how are can does have los las una unos esta hola buenos usted ustedes '; 
+        var w = norm(q).split(/\s+/).filter(function (x) { return x.length > 2 && STOP.indexOf(' ' + x + ' ') < 0; }), best = null, bs = 0;
         c.qa.forEach(function (it) { var hay = ' ' + norm(it.q + ' ' + it.keys) + ' ', s = 0; w.forEach(function (x) { if (hay.indexOf(x) >= 0) s += x.length > 4 ? 2 : 1; }); if (s > bs) { bs = s; best = it; } });
         return bs >= 2 || (bs >= 1 && w.length <= 2) ? best : null;
       }

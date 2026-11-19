@@ -217,7 +217,7 @@
       const conf = { items: items.map((x) => ({ name: x.name, p: +x.price || 0 })), cur: curr, fee: +d.fee || 0, min: +d.minimum || 0, title: d.title };
       return `<section class="sec sys" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sys-head wide">${head(s, c).replace(/^<div class="sys-head">|<\/div>$/g, '')}</div>
 <form class="sys-order" data-order novalidate${cfg(conf)}><div class="ord-list">${list}</div>
-<div class="ord-bar" data-bar hidden><span data-count></span><b data-total></b><button type="button" class="btn btn-primary" data-open-co>${esc(L(c, 'checkoutBtn'))}</button></div>
+<div class="ord-bar" data-bar hidden><span data-cnt></span><b data-total></b><button type="button" class="btn btn-primary" data-open-co>${esc(L(c, 'checkoutBtn'))}</button></div>
 <div class="sys-card ord-co" data-co hidden><div class="sys-step">${st(1, L(c, 'cart'))}<div class="ord-cart" data-cart></div></div>
 <div class="sys-step">${st(2, L(c, 'delivery') + ' / ' + L(c, 'pickup'))}<div class="sys-chips">${seg}</div><label style="margin-top:12px" data-addr>${esc(L(c, 'address'))}<input name="addr" autocomplete="street-address"></label>${pay.length ? `<label style="margin-top:12px">${esc(L(c, 'payment'))}<select name="pay">${pay.map((p) => `<option>${esc(p)}</option>`).join('')}</select></label>` : ''}</div>
 ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
