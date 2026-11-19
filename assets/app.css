@@ -514,3 +514,22 @@ label:has(>.vh-file){position:relative}
 .px-box{border-color:#3a3360!important;background:linear-gradient(180deg,rgba(34,211,238,.1),var(--card))!important}
 .paste-zone{min-height:96px;border:2px dashed #4b4f6b;border-radius:14px;padding:16px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:14px;background:var(--bg);outline:none}
 .paste-zone:focus{border-color:#a78bfa;color:var(--text)}
+
+/* fotos enviadas no chat */
+.chat-photos:empty{display:none}
+.chat-photos{margin-top:14px;border:1px solid #3a3360;border-radius:16px;padding:12px;background:var(--bg);display:grid;gap:8px}
+.ct-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ct-h b{display:flex;align-items:center;gap:8px;font-size:14px}
+.ct-h b svg{width:16px;height:16px;color:var(--brand2)}
+.ct-h .btn-s{height:32px;font-size:12px}
+.ct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.ct-it{aspect-ratio:1;border-radius:12px;background:var(--line) center/cover;border:2px solid transparent;transition:border-color .2s,transform .2s}
+.ct-it:hover{border-color:#a78bfa;transform:scale(1.03)}
+.ct-it.vid{display:grid;place-items:center;align-content:center;gap:4px;background:linear-gradient(135deg,#6d4aff,#22d3ee);color:#0a0b0f;font-weight:700;font-size:12px}
+.ct-it.vid svg{width:22px;height:22px}
+.wt-img.is-vid{background:linear-gradient(135deg,#6d4aff,#22d3ee)}
+.wt-v{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;align-items:center;font-size:12px;font-weight:700;color:#0a0b0f}
+.wt-v svg{width:14px;height:14px}
+.thumb.vthumb{background:linear-gradient(135deg,#6d4aff,#22d3ee)}
+.thumb select[data-chatuse]{background:rgba(0,0,0,.78)}
+#px-out:empty{display:none}

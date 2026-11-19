@@ -50,6 +50,7 @@
     <section class="step imgs-step" id="st-imgs">
       <header><span class="n"><span data-icon="image"></span></span><div><h2>Suas imagens <small>(opcional)</small></h2><p>Adicione 1 ou mais imagens. No <b>plano de fundo</b>, o Forja transforma as imagens num <b>vídeo animado</b> que fica atrás do site inteiro, do começo ao fim. Também dá para mandar cada imagem para a capa ou para uma página.</p></div></header>
       <label class="drop"><input type="file" accept="image/*" multiple id="wiz-imgs" class="vh-file"><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
+      <div class="chat-photos" id="chat-photos"></div>
       <div class="wiz-thumbs" id="wiz-thumbs"></div>
     </section>
 
@@ -227,7 +228,8 @@
       <p class="hint">Cole aqui a API key que aparece em <b>pixabay.com/api/docs</b> (com a sua conta aberta). Depois toque em <b>Salvar</b>, lá embaixo.</p>
       <label class="fld">Chave Pixabay<input type="text" name="pixabayKey" id="pixabay-key" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Cole a chave aqui (ex.: 12345678-abcdef…)"></label>
       <p class="hint warn" id="px-link-note" hidden><span data-icon="lock"></span>Dentro do link do Claude a busca de fotos e vídeos é bloqueada por segurança. A chave funciona no app baixado (forja.html), no computador ou no Chrome do Android.</p>
-      <button type="button" class="btn-s primary btn-wide" id="px-save"><span data-icon="check"></span>Salvar chave</button>
+      <div class="row2"><button type="button" class="btn-s" id="px-test"><span data-icon="zap"></span>Testar chave</button><button type="button" class="btn-s primary" id="px-save"><span data-icon="check"></span>Salvar chave</button></div>
+      <p class="test-out" id="px-out"></p>
     </section>
     <section>
       <h3><span data-icon="wand"></span>Inteligência artificial (Claude)</h3>

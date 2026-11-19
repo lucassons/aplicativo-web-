@@ -195,11 +195,16 @@
       if (site.meta.level === 'personalizado' && F.images.hasVideoSource()) {
         ov(true, 3, 'Buscando vídeos reais na internet…');
         try {
+          const okBd = await F.gen.autoBackdrop(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…'));
           const nv = await F.gen.autoVideos(site, (lab) => ov(true, 3, 'Buscando vídeo: ' + lab));
-          if (nv) u.toast(nv + ' vídeos reais adicionados.', 'ok', 3500);
+          if (nv || okBd) u.toast((okBd ? 'Plano de fundo em vídeo real ✓ ' : '') + (nv ? nv + ' vídeos reais nas seções.' : ''), 'ok', 4000);
+          else u.toast('Não achei vídeos no Pixabay agora. Confira a chave em Ajustes → Testar chave.', 'warn', 5000);
         } catch (err) {
           console.warn(err);
         }
+      } else if (window.FORJA_ARTIFACT && (u.store.get('settings', {}) || {}).pixabayKey && !state._pxWarned) {
+        state._pxWarned = true;
+        u.toast('Neste link do Claude o Pixabay é bloqueado. Para vídeos e fotos automáticos use o forja.html no Chrome — ou mande suas fotos no chat.', 'warn', 8000);
       }
       ov(true, 4);
       await wait(250);
@@ -406,7 +411,7 @@
     box.innerHTML =
       `<p class="hint">${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}. ${nBd ? `<b>${nBd} no plano de fundo</b> → viram um vídeo animado atrás do site inteiro.` : ''} Escolha onde cada uma vai:</p><div class="wt-grid">` +
       state.uploads
-        .map((x, i) => `<div class="wt"><div class="wt-img" style="background-image:url('${esc(x.url)}')"><button type="button" data-wdel="${i}" title="Tirar">${I('x')}</button></div><select data-wdest="${i}" aria-label="Onde usar esta imagem">${wizDestOptions(x.dest)}</select></div>`)
+        .map((x, i) => `<div class="wt"><div class="wt-img${x.video ? ' is-vid' : ''}" style="${x.url ? `background-image:url('${esc(x.url)}')` : ''}">${x.video ? `<span class="wt-v">${I('play')} vídeo</span>` : ''}<button type="button" data-wdel="${i}" title="Tirar">${I('x')}</button></div><select data-wdest="${i}" aria-label="Onde usar esta imagem">${wizDestOptions(x.dest)}</select></div>`)
         .join('') +
       '</div>';
   }
@@ -424,10 +429,71 @@
     renderWizThumbs();
     if (list.length) u.toast('Imagens adicionadas ✓ — elas vão para o plano de fundo em vídeo (dá para trocar abaixo de cada uma).', 'ok', 5000);
   }
+  // ---------------- fotos enviadas no chat (álbum do link) ----------------
+  F.chat = {
+    ns: null,
+    list: [],
+    async init() {
+      if (!window.claude || typeof window.claude.use !== 'function') return;
+      try {
+        this.ns = await window.claude.use('assets');
+      } catch (e) {
+        this.ns = null;
+      }
+      await this.refresh();
+    },
+    async refresh() {
+      if (!this.ns) return [];
+      try {
+        const r = await this.ns.list();
+        this.list = (r.assets || []).filter((a) => /^(image|video)\//.test(a.contentType)).reverse();
+      } catch (e) {
+        this.list = [];
+      }
+      renderChatTray();
+      if (E.site && E.tab === 'pages') E.renderPanel();
+      return this.list;
+    },
+    // copia a foto do álbum para o projeto (assim ela vai junto no site baixado)
+    async take(a) {
+      const res = await fetch(a.url);
+      if (!res.ok) throw new Error('não consegui abrir a foto (' + res.status + ')');
+      const blob = await res.blob();
+      const id = await F.media.put(blob);
+      return { ref: 'media:' + id, url: F.media.url(id), video: /^video\//.test(a.contentType || blob.type) };
+    },
+  };
+  function renderChatTray() {
+    const box = $('#chat-photos');
+    if (!box) return;
+    if (!F.chat.ns) return (box.innerHTML = '');
+    const L = F.chat.list;
+    box.innerHTML = `<div class="ct-h"><b>${I('message')}Fotos que você mandou no chat</b><button type="button" class="btn-s" id="chat-refresh">${I('shuffle')}Atualizar</button></div>${
+      L.length
+        ? `<p class="hint">Toque numa foto para usar no site (vai para o plano de fundo em vídeo; dá para trocar o lugar depois).</p><div class="ct-grid">${L.map((a, i) => (/^video/.test(a.contentType) ? `<button type="button" class="ct-it vid" data-chat="${i}">${I('play')}<span>vídeo</span></button>` : `<button type="button" class="ct-it" data-chat="${i}" style="background-image:url('${esc(a.url)}')"></button>`)).join('')}</div>`
+        : `<p class="hint">Nenhuma ainda. <b>Mande as fotos aqui no chat do Claude</b> e peça para colocar no Forja; depois toque em “Atualizar”.</p>`
+    }`;
+  }
+  async function useChatPhoto(i) {
+    const a = F.chat.list[i];
+    if (!a) return;
+    try {
+      u.toast('Pegando a foto…', 'ok', 1200);
+      const t = await F.chat.take(a);
+      state.uploads.push({ ref: t.ref, url: t.video ? '' : t.url, dest: 'bd', video: t.video });
+      renderWizThumbs();
+      summary();
+      u.toast(t.video ? 'Vídeo adicionado ao plano de fundo ✓' : 'Foto adicionada ✓ — escolha embaixo dela onde vai.', 'ok', 3500);
+    } catch (e) {
+      u.toast('Não consegui usar essa foto: ' + e.message, 'err', 4000);
+    }
+  }
+
   // coloca as imagens do assistente no site gerado
   function applyUploads(site) {
-    const bd = state.uploads.filter((x) => x.dest === 'bd').map((x) => x.ref);
-    if (bd.length) site.backdrop = { on: true, mode: 'video', particles: true, images: bd };
+    const bd = state.uploads.filter((x) => x.dest === 'bd' && !x.video).map((x) => x.ref);
+    const bdv = state.uploads.find((x) => x.dest === 'bd' && x.video);
+    if (bd.length || bdv) site.backdrop = { on: true, mode: 'video', particles: true, images: bd, video: bdv ? bdv.ref : '' };
     const hero = state.uploads.find((x) => x.dest === 'hero');
     const heroS = site.sections.find((s) => s.type === 'hero');
     if (hero && heroS) heroS.data.image = hero.ref;
@@ -654,6 +720,12 @@
       summary();
     });
     $('#wizard').addEventListener('submit', generate);
+    $('#chat-photos').addEventListener('click', (e) => {
+      if (e.target.closest('#chat-refresh')) return F.chat.refresh().then((l) => u.toast(l.length ? l.length + ' fotos no álbum' : 'Nenhuma foto ainda', 'ok', 2000));
+      const b = e.target.closest('[data-chat]');
+      if (b) useChatPhoto(+b.dataset.chat);
+    });
+    F.chat.init();
     $('#wiz-imgs').addEventListener('change', (e) => {
       const files = e.target.files;
       addWizImages(files).finally(() => (e.target.value = ''));
@@ -743,6 +815,16 @@
     bindSettings();
     watchPickers();
     if (window.FORJA_ARTIFACT) $('#px-link-note').hidden = false;
+    $('#px-test').addEventListener('click', async () => {
+      const k = $('#pixabay-key').value.trim();
+      const out = $('#px-out');
+      if (!k) return (out.textContent = 'Cole a chave primeiro.');
+      out.className = 'test-out';
+      out.textContent = 'Testando…';
+      const r = await F.images.testPixabay(k);
+      out.className = 'test-out ' + (r.ok ? 'ok' : 'err');
+      out.textContent = r.msg;
+    });
     $('#px-save').addEventListener('click', () => {
       const s = Object.assign({}, u.store.get('settings', {}) || {}, readSettings());
       u.store.set('settings', s);

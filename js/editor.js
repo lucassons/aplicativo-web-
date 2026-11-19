@@ -298,13 +298,25 @@
   function panelPages() {
     const bd = E.site.backdrop || { on: false, images: [], particles: true };
     const ps = pagesSec();
-    let html = `<div class="ph">Plano de fundo fixo · site inteiro</div>
+    const chat = F.chat && F.chat.ns ? F.chat.list : null;
+    const ps0 = pagesSec();
+    const destOpts = `<option value="">Usar em…</option><option value="bd">Plano de fundo</option>${ps0 ? ps0.data.pages.map((p, i) => `<option value="${i}">Página ${i + 1}</option>`).join('') : ''}`;
+    let html = '';
+    if (chat)
+      html += `<div class="ph">Fotos que você mandou no chat</div>${
+        chat.length
+          ? `<div class="strip">${chat.map((a, i) => `<div class="thumb${/^video/.test(a.contentType) ? ' vthumb' : ''}" style="${/^video/.test(a.contentType) ? '' : `background-image:url('${esc(a.url)}')`}">${/^video/.test(a.contentType) ? `<span class="tn">vídeo</span>` : ''}<select data-chatuse="${i}" aria-label="Usar esta foto">${/^video/.test(a.contentType) ? '<option value="">Usar em…</option><option value="bdv">Vídeo de fundo</option>' : destOpts}</select></div>`).join('')}</div>`
+          : `<p class="hint">Nenhuma ainda. Mande as fotos no chat do Claude e peça para colocar no Forja.</p>`
+      }<button type="button" class="btn-s btn-wide" data-chatrefresh>${I('shuffle')}Atualizar fotos do chat</button><div class="sep"></div>`;
+    html += `<div class="ph">Plano de fundo fixo · site inteiro</div>
 <p class="hint">Fica atrás de todas as seções, do começo ao fim, enquanto a pessoa rola. Com várias imagens, o Forja faz a passagem de uma para outra ao longo do site.</p>
 <label class="tog"><input type="checkbox" data-bdopt="on"${bd.on ? ' checked' : ''}><span></span>Usar plano de fundo fixo</label>
 <label class="tog"><input type="checkbox" data-bdopt="particles"${bd.particles !== false ? ' checked' : ''}><span></span>Partículas de luz por cima</label>
 <label class="fld">Como as imagens do fundo se movem<div class="seg"><button type="button" data-bdmode="video" class="${bd.mode !== 'scroll' ? 'on' : ''}">Como vídeo (sozinhas)</button><button type="button" data-bdmode="scroll" class="${bd.mode === 'scroll' ? 'on' : ''}">Conforme rola</button></div></label>
 ${strip(bd.images || [], 'bd')}
+${bd.video ? `<div class="strip"><div class="thumb vthumb"><span class="tn">vídeo de fundo</span><div class="th-acts"><button type="button" data-bdvdel title="Tirar o vídeo">${I('x')}</button></div></div></div>` : ''}
 <label class="btn-s btn-wide">${I('upload')}Enviar imagens para o plano de fundo<input type="file" accept="image/*" multiple data-up="bd" class="vh-file"></label>
+${F.images.canWeb() ? `<button type="button" class="btn-s btn-wide" data-bdpx>${I('film')}Buscar vídeo de fundo no Pixabay</button>` : ''}
 <div class="sep"></div>
 <div class="ph">Páginas do scroll-telling</div>`;
     if (!ps) return html + `<p class="hint">Este site ainda não tem páginas de scroll-telling.</p><button type="button" class="btn-gen btn-wide" data-addpages style="justify-content:center">${I('plus')}Criar 5 páginas</button>`;
@@ -630,6 +642,34 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         uploadTo(el.dataset.up, files).finally(() => (el.value = ''));
         return;
       }
+      if (el.dataset.chatuse != null && el.value !== '') {
+        const a = F.chat.list[+el.dataset.chatuse];
+        const dest = el.value;
+        u.toast('Pegando a foto…', 'ok', 1200);
+        F.chat
+          .take(a)
+          .then((tk) => {
+            change(() => {
+              E.site.backdrop = E.site.backdrop || { on: false, images: [], particles: true };
+              if (dest === 'bdv') {
+                E.site.backdrop.video = tk.ref;
+                E.site.backdrop.on = true;
+                return;
+              }
+              const L = listOf(dest);
+              if (!L) return;
+              if (!L.some(isMine)) L.splice(0, L.length);
+              L.push(tk.ref);
+              if (dest === 'bd') {
+                E.site.backdrop.on = true;
+                if (!E.site.backdrop.mode) E.site.backdrop.mode = 'video';
+              }
+            }, '', true);
+            u.toast(dest === 'bd' || dest === 'bdv' ? 'No plano de fundo ✓' : `Na página ${+dest + 1} ✓`);
+          })
+          .catch((err) => u.toast('Não consegui usar essa foto: ' + err.message, 'err', 4000));
+        return;
+      }
       if (el.hasAttribute('data-mv') && el.value !== '') {
         const from = listOf(el.dataset.list);
         const to = listOf(el.value);
@@ -667,6 +707,36 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const act = t.dataset.act;
       if (t.dataset.open === 'settings') return F.app.openSettings();
       if (t.dataset.tabgo) return setTab(t.dataset.tabgo);
+      if (t.hasAttribute('data-chatrefresh')) return F.chat.refresh().then((l) => u.toast(l.length ? l.length + ' fotos no álbum' : 'Nenhuma foto ainda', 'ok', 2000));
+      if (t.hasAttribute('data-bdvdel'))
+        return change(() => {
+          E.site.backdrop.video = '';
+          if (!(E.site.backdrop.images || []).length) E.site.backdrop.on = false;
+        }, '', true);
+      if (t.hasAttribute('data-bdpx')) {
+        if (!F.images.hasVideoSource()) {
+          u.toast('Cole a chave do Pixabay em Ajustes primeiro.', 'warn', 4000);
+          return F.app.openSettings();
+        }
+        t.disabled = true;
+        t.textContent = 'Buscando vídeo…';
+        const before = JSON.stringify(E.site);
+        const bdOld = E.site.backdrop;
+        E.site.backdrop = Object.assign({}, bdOld, { on: false, images: [], video: '' });
+        F.gen.autoBackdrop(E.site).then((ok) => {
+          if (!ok) {
+            E.site.backdrop = bdOld;
+            u.toast('Não achei vídeo agora. Confira a chave em Ajustes → Testar chave.', 'warn', 5000);
+          } else {
+            E.site.backdrop.images = (bdOld && bdOld.images) || [];
+            E.hist.push(before);
+            E.fut = [];
+            u.toast('Vídeo de fundo do Pixabay ✓');
+          }
+          after(true);
+        });
+        return;
+      }
       if (t.dataset.bdmode)
         return change(() => {
           E.site.backdrop = E.site.backdrop || { on: false, images: [], particles: true };

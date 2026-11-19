@@ -130,6 +130,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .backdrop::after{content:"";position:absolute;inset:0;background:var(--bdshade);pointer-events:none}
 html:has(body.has-bd){background:var(--bg)}
 /* fundo "vídeo forjado": as imagens se movem sozinhas (zoom e deslize lento) e passam uma para outra */
+.backdrop video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:var(--imgf)}
 .backdrop.video .bd-l{opacity:0;transition:opacity 1.8s ease}
 .backdrop.video .bd-l:first-child{opacity:1}
 .backdrop.video .bd-l img{animation:kb1 16s ease-in-out infinite alternate;transform-origin:50% 50%}
@@ -812,7 +813,8 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
       return { src: '' };
     };
     const bdImgs = site.backdrop && site.backdrop.on ? (site.backdrop.images || []).filter(Boolean) : [];
-    const bd = bdImgs.length > 0;
+    const bdVid = site.backdrop && site.backdrop.on && site.backdrop.video ? site.backdrop.video : '';
+    const bd = bdImgs.length > 0 || !!bdVid;
     if (bd) fx.colorShift = false;
     const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd };
 
@@ -843,7 +845,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
     const extras = [
       fx.preloader ? `<div class="pre" aria-hidden="true"><span class="brand">${esc(m.name)}</span><div><div class="pre-n" data-pre-n>0</div><div class="pre-bar"><i data-pre-bar></i></div></div></div>` : '',
-      bd ? `<div class="backdrop${site.backdrop.mode === 'scroll' ? '' : ' video'}" data-mode="${site.backdrop.mode === 'scroll' ? 'scroll' : 'video'}" aria-hidden="true">${bdImgs.map((im, i) => `<div class="bd-l" data-bd="${i}">${imgTag(base, im, '', i === 0)}</div>`).join('')}${site.backdrop.particles !== false ? '<canvas class="dust"></canvas>' : ''}</div>` : '',
+      bd ? `<div class="backdrop${site.backdrop.mode === 'scroll' ? '' : ' video'}" data-mode="${site.backdrop.mode === 'scroll' ? 'scroll' : 'video'}" aria-hidden="true">${bdVid ? (() => { const r = mres(bdVid); return `<div class="bd-l bd-v"><video class="vid" autoplay muted loop playsinline preload="auto"${r.src ? ` src="${esc(r.src)}"` : ''}${r.attr || ''}></video></div>`; })() : ''}${bdImgs.map((im, i) => `<div class="bd-l" data-bd="${i}">${imgTag(base, im, '', i === 0 && !bdVid)}</div>`).join('')}${site.backdrop.particles !== false ? '<canvas class="dust"></canvas>' : ''}</div>` : '',
       fx.grain ? '<div class="grain" aria-hidden="true"></div>' : '',
       fx.cursor ? '<div class="cur" aria-hidden="true"></div><div class="cur-r" aria-hidden="true"></div>' : '',
       fx.whatsappFloat && m.whatsapp ? `<a class="wa" href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">${I('whatsapp')}</a>` : '',

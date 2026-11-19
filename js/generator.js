@@ -351,6 +351,20 @@
     }
     return n;
   }
+  // plano de fundo em vídeo real (Pixabay/Pexels) quando o usuário não mandou nada
+  async function autoBackdrop(site, onStep) {
+    if (!F.images.hasVideoSource()) return false;
+    const bd = site.backdrop || {};
+    if (bd.on && ((bd.images || []).length || bd.video)) return false;
+    const q = String(site.meta.q || site.meta.nicheLabel).split(/[,.;]/)[0].split(/\s+/).slice(0, 4).join(' ');
+    onStep && onStep('vídeo do plano de fundo');
+    const list = await F.images.searchVideos(q, 6);
+    if (!list.length) return false;
+    const pick = list[0];
+    site.backdrop = { on: true, mode: 'video', particles: true, images: [], video: await F.images.keepLocal(pick.url) };
+    return true;
+  }
+
   // troca as imagens que não foram enviadas por imagens criadas por IA (pelo prompt de cada lugar)
   function aiImages(site, seed) {
     let n = 0;
@@ -517,5 +531,5 @@
     return site;
   }
 
-  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent };
+  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
 })();

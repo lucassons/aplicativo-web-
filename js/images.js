@@ -94,8 +94,15 @@
   }
 
   // busca online por palavra-chave (precisa de chave do usuário)
-  async function searchOnline(query, n = 12) {
+  // provedor de fotos efetivo: com chave do Pixabay salva, o banco curado vira Pixabay
+  function effProvider() {
     const s = settings();
+    const p = s.imageProvider || 'curated';
+    if (p === 'curated' && (s.pixabayKey || '').trim() && !window.FORJA_ARTIFACT) return 'pixabay';
+    return p;
+  }
+  async function searchOnline(query, n = 12) {
+    const s = Object.assign({}, settings(), { imageProvider: effProvider() });
     try {
       if (s.imageProvider === 'unsplash' && s.unsplashKey) {
         const res = await fetch(`https://api.unsplash.com/search/photos?per_page=${n}&orientation=landscape&query=${encodeURIComponent(query)}&client_id=${encodeURIComponent(s.unsplashKey)}`);
@@ -141,6 +148,19 @@
     } catch (e) {
       console.warn('[Forja] não consegui baixar do Pixabay, usando o link:', e.message);
       return url;
+    }
+  }
+  // confere a chave do Pixabay (usado no botão "Testar chave")
+  async function testPixabay(key) {
+    if (window.FORJA_ARTIFACT) return { ok: false, msg: 'Dentro do link do Claude o Pixabay é bloqueado. Teste no forja.html (Chrome ou computador).' };
+    try {
+      const res = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(key)}&q=nature&per_page=3`);
+      if (res.status === 400 || res.status === 401 || res.status === 403) return { ok: false, msg: 'Chave inválida. Copie de novo em pixabay.com/api/docs.' };
+      if (!res.ok) return { ok: false, msg: 'O Pixabay respondeu com erro ' + res.status + '. Tente mais tarde.' };
+      const j = await res.json();
+      return { ok: true, msg: `Funcionando ✓ (${j.totalHits || (j.hits || []).length} vídeos encontrados no teste)` };
+    } catch (e) {
+      return { ok: false, msg: 'Sem conexão com o Pixabay (internet ou bloqueio do navegador).' };
     }
   }
   async function pixabayVideos(query, n) {
@@ -193,7 +213,7 @@
     const s = settings();
     const seed = (opts && opts.seed) || 1;
     const out = {};
-    const prov = s.imageProvider || 'curated';
+    const prov = effProvider();
     if (prov === 'none') {
       slots.forEach((sl) => (out[sl.key] = ''));
       return out;
@@ -232,5 +252,5 @@
     return out;
   }
 
-  F.images = { LIB, unsplash, art, pollinations, curated, resolve, searchOnline, pool, searchVideos, hasVideoSource, canWeb, keepLocal, isPixabay };
+  F.images = { LIB, unsplash, art, pollinations, curated, resolve, searchOnline, pool, searchVideos, hasVideoSource, canWeb, keepLocal, isPixabay, effProvider, testPixabay };
 })();

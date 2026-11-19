@@ -530,6 +530,25 @@ label:has(>.vh-file){position:relative}
 .paste-zone{min-height:96px;border:2px dashed #4b4f6b;border-radius:14px;padding:16px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:14px;background:var(--bg);outline:none}
 .paste-zone:focus{border-color:#a78bfa;color:var(--text)}
 
+/* fotos enviadas no chat */
+.chat-photos:empty{display:none}
+.chat-photos{margin-top:14px;border:1px solid #3a3360;border-radius:16px;padding:12px;background:var(--bg);display:grid;gap:8px}
+.ct-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ct-h b{display:flex;align-items:center;gap:8px;font-size:14px}
+.ct-h b svg{width:16px;height:16px;color:var(--brand2)}
+.ct-h .btn-s{height:32px;font-size:12px}
+.ct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.ct-it{aspect-ratio:1;border-radius:12px;background:var(--line) center/cover;border:2px solid transparent;transition:border-color .2s,transform .2s}
+.ct-it:hover{border-color:#a78bfa;transform:scale(1.03)}
+.ct-it.vid{display:grid;place-items:center;align-content:center;gap:4px;background:linear-gradient(135deg,#6d4aff,#22d3ee);color:#0a0b0f;font-weight:700;font-size:12px}
+.ct-it.vid svg{width:22px;height:22px}
+.wt-img.is-vid{background:linear-gradient(135deg,#6d4aff,#22d3ee)}
+.wt-v{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;align-items:center;font-size:12px;font-weight:700;color:#0a0b0f}
+.wt-v svg{width:14px;height:14px}
+.thumb.vthumb{background:linear-gradient(135deg,#6d4aff,#22d3ee)}
+.thumb select[data-chatuse]{background:rgba(0,0,0,.78)}
+#px-out:empty{display:none}
+
 </style>
 </head>
 <body>
@@ -567,6 +586,7 @@ label:has(>.vh-file){position:relative}
     <section class="step imgs-step" id="st-imgs">
       <header><span class="n"><span data-icon="image"></span></span><div><h2>Suas imagens <small>(opcional)</small></h2><p>Adicione 1 ou mais imagens. No <b>plano de fundo</b>, o Forja transforma as imagens num <b>vídeo animado</b> que fica atrás do site inteiro, do começo ao fim. Também dá para mandar cada imagem para a capa ou para uma página.</p></div></header>
       <label class="drop"><input type="file" accept="image/*" multiple id="wiz-imgs" class="vh-file"><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
+      <div class="chat-photos" id="chat-photos"></div>
       <div class="wiz-thumbs" id="wiz-thumbs"></div>
     </section>
 
@@ -744,7 +764,8 @@ label:has(>.vh-file){position:relative}
       <p class="hint">Cole aqui a API key que aparece em <b>pixabay.com/api/docs</b> (com a sua conta aberta). Depois toque em <b>Salvar</b>, lá embaixo.</p>
       <label class="fld">Chave Pixabay<input type="text" name="pixabayKey" id="pixabay-key" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Cole a chave aqui (ex.: 12345678-abcdef…)"></label>
       <p class="hint warn" id="px-link-note" hidden><span data-icon="lock"></span>Dentro do link do Claude a busca de fotos e vídeos é bloqueada por segurança. A chave funciona no app baixado (forja.html), no computador ou no Chrome do Android.</p>
-      <button type="button" class="btn-s primary btn-wide" id="px-save"><span data-icon="check"></span>Salvar chave</button>
+      <div class="row2"><button type="button" class="btn-s" id="px-test"><span data-icon="zap"></span>Testar chave</button><button type="button" class="btn-s primary" id="px-save"><span data-icon="check"></span>Salvar chave</button></div>
+      <p class="test-out" id="px-out"></p>
     </section>
     <section>
       <h3><span data-icon="wand"></span>Inteligência artificial (Claude)</h3>
@@ -1508,8 +1529,15 @@ label:has(>.vh-file){position:relative}
   }
 
   // busca online por palavra-chave (precisa de chave do usuário)
-  async function searchOnline(query, n = 12) {
+  // provedor de fotos efetivo: com chave do Pixabay salva, o banco curado vira Pixabay
+  function effProvider() {
     const s = settings();
+    const p = s.imageProvider || 'curated';
+    if (p === 'curated' && (s.pixabayKey || '').trim() && !window.FORJA_ARTIFACT) return 'pixabay';
+    return p;
+  }
+  async function searchOnline(query, n = 12) {
+    const s = Object.assign({}, settings(), { imageProvider: effProvider() });
     try {
       if (s.imageProvider === 'unsplash' && s.unsplashKey) {
         const res = await fetch(`https://api.unsplash.com/search/photos?per_page=${n}&orientation=landscape&query=${encodeURIComponent(query)}&client_id=${encodeURIComponent(s.unsplashKey)}`);
@@ -1555,6 +1583,19 @@ label:has(>.vh-file){position:relative}
     } catch (e) {
       console.warn('[Forja] não consegui baixar do Pixabay, usando o link:', e.message);
       return url;
+    }
+  }
+  // confere a chave do Pixabay (usado no botão "Testar chave")
+  async function testPixabay(key) {
+    if (window.FORJA_ARTIFACT) return { ok: false, msg: 'Dentro do link do Claude o Pixabay é bloqueado. Teste no forja.html (Chrome ou computador).' };
+    try {
+      const res = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(key)}&q=nature&per_page=3`);
+      if (res.status === 400 || res.status === 401 || res.status === 403) return { ok: false, msg: 'Chave inválida. Copie de novo em pixabay.com/api/docs.' };
+      if (!res.ok) return { ok: false, msg: 'O Pixabay respondeu com erro ' + res.status + '. Tente mais tarde.' };
+      const j = await res.json();
+      return { ok: true, msg: `Funcionando ✓ (${j.totalHits || (j.hits || []).length} vídeos encontrados no teste)` };
+    } catch (e) {
+      return { ok: false, msg: 'Sem conexão com o Pixabay (internet ou bloqueio do navegador).' };
     }
   }
   async function pixabayVideos(query, n) {
@@ -1607,7 +1648,7 @@ label:has(>.vh-file){position:relative}
     const s = settings();
     const seed = (opts && opts.seed) || 1;
     const out = {};
-    const prov = s.imageProvider || 'curated';
+    const prov = effProvider();
     if (prov === 'none') {
       slots.forEach((sl) => (out[sl.key] = ''));
       return out;
@@ -1646,7 +1687,7 @@ label:has(>.vh-file){position:relative}
     return out;
   }
 
-  F.images = { LIB, unsplash, art, pollinations, curated, resolve, searchOnline, pool, searchVideos, hasVideoSource, canWeb, keepLocal, isPixabay };
+  F.images = { LIB, unsplash, art, pollinations, curated, resolve, searchOnline, pool, searchVideos, hasVideoSource, canWeb, keepLocal, isPixabay, effProvider, testPixabay };
 })();
 
 </script>
@@ -2670,6 +2711,20 @@ label:has(>.vh-file){position:relative}
     }
     return n;
   }
+  // plano de fundo em vídeo real (Pixabay/Pexels) quando o usuário não mandou nada
+  async function autoBackdrop(site, onStep) {
+    if (!F.images.hasVideoSource()) return false;
+    const bd = site.backdrop || {};
+    if (bd.on && ((bd.images || []).length || bd.video)) return false;
+    const q = String(site.meta.q || site.meta.nicheLabel).split(/[,.;]/)[0].split(/\s+/).slice(0, 4).join(' ');
+    onStep && onStep('vídeo do plano de fundo');
+    const list = await F.images.searchVideos(q, 6);
+    if (!list.length) return false;
+    const pick = list[0];
+    site.backdrop = { on: true, mode: 'video', particles: true, images: [], video: await F.images.keepLocal(pick.url) };
+    return true;
+  }
+
   // troca as imagens que não foram enviadas por imagens criadas por IA (pelo prompt de cada lugar)
   function aiImages(site, seed) {
     let n = 0;
@@ -2836,7 +2891,7 @@ label:has(>.vh-file){position:relative}
     return site;
   }
 
-  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent };
+  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
 })();
 
 </script>
@@ -3519,6 +3574,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .backdrop::after{content:"";position:absolute;inset:0;background:var(--bdshade);pointer-events:none}
 html:has(body.has-bd){background:var(--bg)}
 /* fundo "vídeo forjado": as imagens se movem sozinhas (zoom e deslize lento) e passam uma para outra */
+.backdrop video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:var(--imgf)}
 .backdrop.video .bd-l{opacity:0;transition:opacity 1.8s ease}
 .backdrop.video .bd-l:first-child{opacity:1}
 .backdrop.video .bd-l img{animation:kb1 16s ease-in-out infinite alternate;transform-origin:50% 50%}
@@ -4201,7 +4257,8 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
       return { src: '' };
     };
     const bdImgs = site.backdrop && site.backdrop.on ? (site.backdrop.images || []).filter(Boolean) : [];
-    const bd = bdImgs.length > 0;
+    const bdVid = site.backdrop && site.backdrop.on && site.backdrop.video ? site.backdrop.video : '';
+    const bd = bdImgs.length > 0 || !!bdVid;
     if (bd) fx.colorShift = false;
     const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd };
 
@@ -4232,7 +4289,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
     const extras = [
       fx.preloader ? `<div class="pre" aria-hidden="true"><span class="brand">${esc(m.name)}</span><div><div class="pre-n" data-pre-n>0</div><div class="pre-bar"><i data-pre-bar></i></div></div></div>` : '',
-      bd ? `<div class="backdrop${site.backdrop.mode === 'scroll' ? '' : ' video'}" data-mode="${site.backdrop.mode === 'scroll' ? 'scroll' : 'video'}" aria-hidden="true">${bdImgs.map((im, i) => `<div class="bd-l" data-bd="${i}">${imgTag(base, im, '', i === 0)}</div>`).join('')}${site.backdrop.particles !== false ? '<canvas class="dust"></canvas>' : ''}</div>` : '',
+      bd ? `<div class="backdrop${site.backdrop.mode === 'scroll' ? '' : ' video'}" data-mode="${site.backdrop.mode === 'scroll' ? 'scroll' : 'video'}" aria-hidden="true">${bdVid ? (() => { const r = mres(bdVid); return `<div class="bd-l bd-v"><video class="vid" autoplay muted loop playsinline preload="auto"${r.src ? ` src="${esc(r.src)}"` : ''}${r.attr || ''}></video></div>`; })() : ''}${bdImgs.map((im, i) => `<div class="bd-l" data-bd="${i}">${imgTag(base, im, '', i === 0 && !bdVid)}</div>`).join('')}${site.backdrop.particles !== false ? '<canvas class="dust"></canvas>' : ''}</div>` : '',
       fx.grain ? '<div class="grain" aria-hidden="true"></div>' : '',
       fx.cursor ? '<div class="cur" aria-hidden="true"></div><div class="cur-r" aria-hidden="true"></div>' : '',
       fx.whatsappFloat && m.whatsapp ? `<a class="wa" href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">${I('whatsapp')}</a>` : '',
@@ -5868,13 +5925,25 @@ Style ids: ${'${STYLES}'}`;
   function panelPages() {
     const bd = E.site.backdrop || { on: false, images: [], particles: true };
     const ps = pagesSec();
-    let html = `<div class="ph">Plano de fundo fixo · site inteiro</div>
+    const chat = F.chat && F.chat.ns ? F.chat.list : null;
+    const ps0 = pagesSec();
+    const destOpts = `<option value="">Usar em…</option><option value="bd">Plano de fundo</option>${ps0 ? ps0.data.pages.map((p, i) => `<option value="${i}">Página ${i + 1}</option>`).join('') : ''}`;
+    let html = '';
+    if (chat)
+      html += `<div class="ph">Fotos que você mandou no chat</div>${
+        chat.length
+          ? `<div class="strip">${chat.map((a, i) => `<div class="thumb${/^video/.test(a.contentType) ? ' vthumb' : ''}" style="${/^video/.test(a.contentType) ? '' : `background-image:url('${esc(a.url)}')`}">${/^video/.test(a.contentType) ? `<span class="tn">vídeo</span>` : ''}<select data-chatuse="${i}" aria-label="Usar esta foto">${/^video/.test(a.contentType) ? '<option value="">Usar em…</option><option value="bdv">Vídeo de fundo</option>' : destOpts}</select></div>`).join('')}</div>`
+          : `<p class="hint">Nenhuma ainda. Mande as fotos no chat do Claude e peça para colocar no Forja.</p>`
+      }<button type="button" class="btn-s btn-wide" data-chatrefresh>${I('shuffle')}Atualizar fotos do chat</button><div class="sep"></div>`;
+    html += `<div class="ph">Plano de fundo fixo · site inteiro</div>
 <p class="hint">Fica atrás de todas as seções, do começo ao fim, enquanto a pessoa rola. Com várias imagens, o Forja faz a passagem de uma para outra ao longo do site.</p>
 <label class="tog"><input type="checkbox" data-bdopt="on"${bd.on ? ' checked' : ''}><span></span>Usar plano de fundo fixo</label>
 <label class="tog"><input type="checkbox" data-bdopt="particles"${bd.particles !== false ? ' checked' : ''}><span></span>Partículas de luz por cima</label>
 <label class="fld">Como as imagens do fundo se movem<div class="seg"><button type="button" data-bdmode="video" class="${bd.mode !== 'scroll' ? 'on' : ''}">Como vídeo (sozinhas)</button><button type="button" data-bdmode="scroll" class="${bd.mode === 'scroll' ? 'on' : ''}">Conforme rola</button></div></label>
 ${strip(bd.images || [], 'bd')}
+${bd.video ? `<div class="strip"><div class="thumb vthumb"><span class="tn">vídeo de fundo</span><div class="th-acts"><button type="button" data-bdvdel title="Tirar o vídeo">${I('x')}</button></div></div></div>` : ''}
 <label class="btn-s btn-wide">${I('upload')}Enviar imagens para o plano de fundo<input type="file" accept="image/*" multiple data-up="bd" class="vh-file"></label>
+${F.images.canWeb() ? `<button type="button" class="btn-s btn-wide" data-bdpx>${I('film')}Buscar vídeo de fundo no Pixabay</button>` : ''}
 <div class="sep"></div>
 <div class="ph">Páginas do scroll-telling</div>`;
     if (!ps) return html + `<p class="hint">Este site ainda não tem páginas de scroll-telling.</p><button type="button" class="btn-gen btn-wide" data-addpages style="justify-content:center">${I('plus')}Criar 5 páginas</button>`;
@@ -6200,6 +6269,34 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         uploadTo(el.dataset.up, files).finally(() => (el.value = ''));
         return;
       }
+      if (el.dataset.chatuse != null && el.value !== '') {
+        const a = F.chat.list[+el.dataset.chatuse];
+        const dest = el.value;
+        u.toast('Pegando a foto…', 'ok', 1200);
+        F.chat
+          .take(a)
+          .then((tk) => {
+            change(() => {
+              E.site.backdrop = E.site.backdrop || { on: false, images: [], particles: true };
+              if (dest === 'bdv') {
+                E.site.backdrop.video = tk.ref;
+                E.site.backdrop.on = true;
+                return;
+              }
+              const L = listOf(dest);
+              if (!L) return;
+              if (!L.some(isMine)) L.splice(0, L.length);
+              L.push(tk.ref);
+              if (dest === 'bd') {
+                E.site.backdrop.on = true;
+                if (!E.site.backdrop.mode) E.site.backdrop.mode = 'video';
+              }
+            }, '', true);
+            u.toast(dest === 'bd' || dest === 'bdv' ? 'No plano de fundo ✓' : `Na página ${+dest + 1} ✓`);
+          })
+          .catch((err) => u.toast('Não consegui usar essa foto: ' + err.message, 'err', 4000));
+        return;
+      }
       if (el.hasAttribute('data-mv') && el.value !== '') {
         const from = listOf(el.dataset.list);
         const to = listOf(el.value);
@@ -6237,6 +6334,36 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const act = t.dataset.act;
       if (t.dataset.open === 'settings') return F.app.openSettings();
       if (t.dataset.tabgo) return setTab(t.dataset.tabgo);
+      if (t.hasAttribute('data-chatrefresh')) return F.chat.refresh().then((l) => u.toast(l.length ? l.length + ' fotos no álbum' : 'Nenhuma foto ainda', 'ok', 2000));
+      if (t.hasAttribute('data-bdvdel'))
+        return change(() => {
+          E.site.backdrop.video = '';
+          if (!(E.site.backdrop.images || []).length) E.site.backdrop.on = false;
+        }, '', true);
+      if (t.hasAttribute('data-bdpx')) {
+        if (!F.images.hasVideoSource()) {
+          u.toast('Cole a chave do Pixabay em Ajustes primeiro.', 'warn', 4000);
+          return F.app.openSettings();
+        }
+        t.disabled = true;
+        t.textContent = 'Buscando vídeo…';
+        const before = JSON.stringify(E.site);
+        const bdOld = E.site.backdrop;
+        E.site.backdrop = Object.assign({}, bdOld, { on: false, images: [], video: '' });
+        F.gen.autoBackdrop(E.site).then((ok) => {
+          if (!ok) {
+            E.site.backdrop = bdOld;
+            u.toast('Não achei vídeo agora. Confira a chave em Ajustes → Testar chave.', 'warn', 5000);
+          } else {
+            E.site.backdrop.images = (bdOld && bdOld.images) || [];
+            E.hist.push(before);
+            E.fut = [];
+            u.toast('Vídeo de fundo do Pixabay ✓');
+          }
+          after(true);
+        });
+        return;
+      }
       if (t.dataset.bdmode)
         return change(() => {
           E.site.backdrop = E.site.backdrop || { on: false, images: [], particles: true };
@@ -6951,11 +7078,16 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       if (site.meta.level === 'personalizado' && F.images.hasVideoSource()) {
         ov(true, 3, 'Buscando vídeos reais na internet…');
         try {
+          const okBd = await F.gen.autoBackdrop(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…'));
           const nv = await F.gen.autoVideos(site, (lab) => ov(true, 3, 'Buscando vídeo: ' + lab));
-          if (nv) u.toast(nv + ' vídeos reais adicionados.', 'ok', 3500);
+          if (nv || okBd) u.toast((okBd ? 'Plano de fundo em vídeo real ✓ ' : '') + (nv ? nv + ' vídeos reais nas seções.' : ''), 'ok', 4000);
+          else u.toast('Não achei vídeos no Pixabay agora. Confira a chave em Ajustes → Testar chave.', 'warn', 5000);
         } catch (err) {
           console.warn(err);
         }
+      } else if (window.FORJA_ARTIFACT && (u.store.get('settings', {}) || {}).pixabayKey && !state._pxWarned) {
+        state._pxWarned = true;
+        u.toast('Neste link do Claude o Pixabay é bloqueado. Para vídeos e fotos automáticos use o forja.html no Chrome — ou mande suas fotos no chat.', 'warn', 8000);
       }
       ov(true, 4);
       await wait(250);
@@ -7162,7 +7294,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     box.innerHTML =
       `<p class="hint">${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}. ${nBd ? `<b>${nBd} no plano de fundo</b> → viram um vídeo animado atrás do site inteiro.` : ''} Escolha onde cada uma vai:</p><div class="wt-grid">` +
       state.uploads
-        .map((x, i) => `<div class="wt"><div class="wt-img" style="background-image:url('${esc(x.url)}')"><button type="button" data-wdel="${i}" title="Tirar">${I('x')}</button></div><select data-wdest="${i}" aria-label="Onde usar esta imagem">${wizDestOptions(x.dest)}</select></div>`)
+        .map((x, i) => `<div class="wt"><div class="wt-img${x.video ? ' is-vid' : ''}" style="${x.url ? `background-image:url('${esc(x.url)}')` : ''}">${x.video ? `<span class="wt-v">${I('play')} vídeo</span>` : ''}<button type="button" data-wdel="${i}" title="Tirar">${I('x')}</button></div><select data-wdest="${i}" aria-label="Onde usar esta imagem">${wizDestOptions(x.dest)}</select></div>`)
         .join('') +
       '</div>';
   }
@@ -7180,10 +7312,71 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     renderWizThumbs();
     if (list.length) u.toast('Imagens adicionadas ✓ — elas vão para o plano de fundo em vídeo (dá para trocar abaixo de cada uma).', 'ok', 5000);
   }
+  // ---------------- fotos enviadas no chat (álbum do link) ----------------
+  F.chat = {
+    ns: null,
+    list: [],
+    async init() {
+      if (!window.claude || typeof window.claude.use !== 'function') return;
+      try {
+        this.ns = await window.claude.use('assets');
+      } catch (e) {
+        this.ns = null;
+      }
+      await this.refresh();
+    },
+    async refresh() {
+      if (!this.ns) return [];
+      try {
+        const r = await this.ns.list();
+        this.list = (r.assets || []).filter((a) => /^(image|video)\//.test(a.contentType)).reverse();
+      } catch (e) {
+        this.list = [];
+      }
+      renderChatTray();
+      if (E.site && E.tab === 'pages') E.renderPanel();
+      return this.list;
+    },
+    // copia a foto do álbum para o projeto (assim ela vai junto no site baixado)
+    async take(a) {
+      const res = await fetch(a.url);
+      if (!res.ok) throw new Error('não consegui abrir a foto (' + res.status + ')');
+      const blob = await res.blob();
+      const id = await F.media.put(blob);
+      return { ref: 'media:' + id, url: F.media.url(id), video: /^video\//.test(a.contentType || blob.type) };
+    },
+  };
+  function renderChatTray() {
+    const box = $('#chat-photos');
+    if (!box) return;
+    if (!F.chat.ns) return (box.innerHTML = '');
+    const L = F.chat.list;
+    box.innerHTML = `<div class="ct-h"><b>${I('message')}Fotos que você mandou no chat</b><button type="button" class="btn-s" id="chat-refresh">${I('shuffle')}Atualizar</button></div>${
+      L.length
+        ? `<p class="hint">Toque numa foto para usar no site (vai para o plano de fundo em vídeo; dá para trocar o lugar depois).</p><div class="ct-grid">${L.map((a, i) => (/^video/.test(a.contentType) ? `<button type="button" class="ct-it vid" data-chat="${i}">${I('play')}<span>vídeo</span></button>` : `<button type="button" class="ct-it" data-chat="${i}" style="background-image:url('${esc(a.url)}')"></button>`)).join('')}</div>`
+        : `<p class="hint">Nenhuma ainda. <b>Mande as fotos aqui no chat do Claude</b> e peça para colocar no Forja; depois toque em “Atualizar”.</p>`
+    }`;
+  }
+  async function useChatPhoto(i) {
+    const a = F.chat.list[i];
+    if (!a) return;
+    try {
+      u.toast('Pegando a foto…', 'ok', 1200);
+      const t = await F.chat.take(a);
+      state.uploads.push({ ref: t.ref, url: t.video ? '' : t.url, dest: 'bd', video: t.video });
+      renderWizThumbs();
+      summary();
+      u.toast(t.video ? 'Vídeo adicionado ao plano de fundo ✓' : 'Foto adicionada ✓ — escolha embaixo dela onde vai.', 'ok', 3500);
+    } catch (e) {
+      u.toast('Não consegui usar essa foto: ' + e.message, 'err', 4000);
+    }
+  }
+
   // coloca as imagens do assistente no site gerado
   function applyUploads(site) {
-    const bd = state.uploads.filter((x) => x.dest === 'bd').map((x) => x.ref);
-    if (bd.length) site.backdrop = { on: true, mode: 'video', particles: true, images: bd };
+    const bd = state.uploads.filter((x) => x.dest === 'bd' && !x.video).map((x) => x.ref);
+    const bdv = state.uploads.find((x) => x.dest === 'bd' && x.video);
+    if (bd.length || bdv) site.backdrop = { on: true, mode: 'video', particles: true, images: bd, video: bdv ? bdv.ref : '' };
     const hero = state.uploads.find((x) => x.dest === 'hero');
     const heroS = site.sections.find((s) => s.type === 'hero');
     if (hero && heroS) heroS.data.image = hero.ref;
@@ -7410,6 +7603,12 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       summary();
     });
     $('#wizard').addEventListener('submit', generate);
+    $('#chat-photos').addEventListener('click', (e) => {
+      if (e.target.closest('#chat-refresh')) return F.chat.refresh().then((l) => u.toast(l.length ? l.length + ' fotos no álbum' : 'Nenhuma foto ainda', 'ok', 2000));
+      const b = e.target.closest('[data-chat]');
+      if (b) useChatPhoto(+b.dataset.chat);
+    });
+    F.chat.init();
     $('#wiz-imgs').addEventListener('change', (e) => {
       const files = e.target.files;
       addWizImages(files).finally(() => (e.target.value = ''));
@@ -7499,6 +7698,16 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     bindSettings();
     watchPickers();
     if (window.FORJA_ARTIFACT) $('#px-link-note').hidden = false;
+    $('#px-test').addEventListener('click', async () => {
+      const k = $('#pixabay-key').value.trim();
+      const out = $('#px-out');
+      if (!k) return (out.textContent = 'Cole a chave primeiro.');
+      out.className = 'test-out';
+      out.textContent = 'Testando…';
+      const r = await F.images.testPixabay(k);
+      out.className = 'test-out ' + (r.ok ? 'ok' : 'err');
+      out.textContent = r.msg;
+    });
     $('#px-save').addEventListener('click', () => {
       const s = Object.assign({}, u.store.get('settings', {}) || {}, readSettings());
       u.store.set('settings', s);
