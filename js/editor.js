@@ -289,12 +289,7 @@
       .join('')}</div>`;
   }
   function pagePrompts(pg) {
-    const tone = F.gen.TONE[E.site.theme.style] || F.gen.TONE.cinematico;
-    const subj = pg.q || E.site.meta.q || E.site.meta.nicheLabel;
-    return {
-      one: `Cinematic photograph: ${subj}. ${tone}. Shallow depth of field, ultra detailed, 16:9, no text, no logos.`,
-      seq: `Create 3 images of the SAME scene, same camera angle and framing, showing a progression from beginning to end (image 1: start, image 2: middle, image 3: final result): ${subj}. ${tone}. Photorealistic, 16:9, no text, no logos.`,
-    };
+    return F.prompts.page(E.site, pg);
   }
   function panelPages() {
     const bd = E.site.backdrop || { on: false, images: [], particles: true };
@@ -311,7 +306,7 @@
       }<button type="button" class="btn-s btn-wide" data-chatrefresh>${I('shuffle')}Atualizar fotos do chat</button><div class="sep"></div>`;
     const heroS = E.site.sections.find((s) => s.type === 'hero');
     if (heroS && heroS.variant === 'scroll') {
-      const pr = F.gen.scrollPrompt(E.site);
+      const pr = F.prompts.scroll(E.site);
       html += `<div class="ph">Capa · vídeo controlado pelo scroll</div>
 <p class="hint">Como nos sites das referências: a pessoa rola e o vídeo anda <b>quadro a quadro</b> (a casa vai sendo construída, a porta abre, o produto gira), com os textos aparecendo no caminho. No fim, o vídeo encolhe para um quadro com o fundo desfocado. Use <b>um vídeo contínuo de 6 a 12 segundos, sem cortes</b>.</p>
 <div class="seg" style="margin-bottom:4px"><button type="button" class="on">Vídeo no scroll</button><button type="button" data-herovar="film">Cinema (sequência)</button><button type="button" data-herovar="cinematic">Normal</button></div>
@@ -321,7 +316,8 @@ ${heroS.data.seq ? `<div class="strip"><div class="thumb vthumb" style="backgrou
 ${F.images.canWeb() ? `<button type="button" class="btn-s btn-wide" data-seqpick>${I('search')}Escolher vídeo grátis do Pixabay</button>` : ''}
 <label class="btn-s btn-wide">${I('image')}Forjar o vídeo com fotos (grátis)<input type="file" accept="image/*" multiple data-seqimgs="hero" class="vh-file"></label>
 <button type="button" class="btn-s btn-wide" data-seqsite>${I('sparkles')}Forjar com as fotos que já estão no site</button>
-<details class="pgc-pr"><summary>Prompts grátis para a sua IA de imagem (3 fotos que viram o vídeo)</summary><div class="mp"><span>3 fotos do mesmo ângulo (ex.: terreno → obra → casa pronta)</span><p>${esc(F.gen.seqPrompt(E.site))}</p><button type="button" class="btn-s" data-cpseqimg>${I('copy')}Copiar</button></div><div class="mp"><span>Se usar uma IA de vídeo (plano contínuo, sem cortes)</span><p>${esc(pr)}</p><button type="button" class="btn-s" data-cpseq>${I('copy')}Copiar</button></div></details>
+<button type="button" class="btn-gen btn-wide" data-gpopen="scroll" style="justify-content:center">${I('wand')}Abrir o gerador de prompts</button>
+<details class="pgc-pr"><summary>Prompts prontos (em português)</summary><div class="mp"><span>3 fotos do mesmo ângulo (ex.: terreno → obra → casa pronta)</span><p>${esc(F.prompts.fotos(E.site))}</p><button type="button" class="btn-s" data-cpseqimg>${I('copy')}Copiar</button></div><div class="mp"><span>Se usar uma IA de vídeo (plano contínuo, sem cortes)</span><p>${esc(pr)}</p><button type="button" class="btn-s" data-cpseq>${I('copy')}Copiar</button></div></details>
 <div class="sep"></div>`;
     } else if (heroS) {
       const hv = (heroS.data.videos || []).filter(Boolean);
@@ -437,8 +433,8 @@ ${strip(pg.images || [], i)}
       return `<span class="mth empty">${I(sl.vidPath ? 'film' : 'image')}</span>`;
     };
     const card = (sl, i) => `<div class="mslot" data-mi="${i}"><div class="mslot-h">${thumb(sl)}<div><b>${esc(sl.label)}</b><small>${sl.vid ? 'Vídeo enviado ✓' : sl.img ? (/^data:/.test(sl.img) ? 'Imagem enviada ✓' : 'Imagem do banco') : 'Vazio'}</small></div></div>
-${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt)}</p><button type="button" class="btn-s" data-copy="v">${I('copy')}Copiar</button></div>` : ''}
-<div class="mp"><span>Prompt de imagem</span><p>${esc(sl.iprompt)}</p><button type="button" class="btn-s" data-copy="i">${I('copy')}Copiar</button></div>
+${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.slot(E.site, sl).v)}</p><button type="button" class="btn-s" data-copy="v">${I('copy')}Copiar</button></div>` : ''}
+<div class="mp"><span>Prompt de imagem</span><p>${esc(F.prompts.slot(E.site, sl).i)}</p><button type="button" class="btn-s" data-copy="i">${I('copy')}Copiar</button></div>
 <button type="button" class="btn-s primary btn-wide" data-mopen>${I('upload')}${sl.vidPath ? 'Enviar vídeo ou imagem' : 'Enviar imagem'}</button></div>`;
     const web = F.images.canWeb();
     const auto = web
@@ -817,8 +813,9 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
           h.data.seq = '';
           h.data.video = '';
         }, '', true);
-      if (t.hasAttribute('data-cpseq')) return copyText(F.gen.scrollPrompt(E.site));
-      if (t.hasAttribute('data-cpseqimg')) return copyText(F.gen.seqPrompt(E.site));
+      if (t.hasAttribute('data-cpseq')) return copyText(F.prompts.scroll(E.site));
+      if (t.hasAttribute('data-cpseqimg')) return copyText(F.prompts.fotos(E.site));
+      if (t.dataset.gpopen) return F.prompts.open(t.dataset.gpopen);
       if (t.hasAttribute('data-seqpick')) {
         if (!F.images.hasVideoSource()) {
           u.toast('Cole a chave grátis do Pixabay em Ajustes primeiro.', 'warn', 4000);
@@ -986,14 +983,14 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         return;
       }
       if (t.hasAttribute('data-copyall')) {
-        const all = F.gen.mediaSlots(E.site).map((sl) => `# ${sl.label}\n${sl.vprompt ? 'VÍDEO: ' + sl.vprompt + '\n' : ''}IMAGEM: ${sl.iprompt}`).join('\n\n');
+        const all = F.gen.mediaSlots(E.site).map((sl) => { const pp = F.prompts.slot(E.site, sl); return `# ${sl.label}\n${sl.vprompt ? 'VÍDEO: ' + pp.v + '\n' : ''}IMAGEM: ${pp.i}`; }).join('\n\n');
         return copyText(all);
       }
       const ms = t.closest('.mslot');
       if (ms) {
         const sl = F.gen.mediaSlots(E.site)[+ms.dataset.mi];
         if (!sl) return;
-        if (t.dataset.copy) return copyText(t.dataset.copy === 'v' ? sl.vprompt : sl.iprompt);
+        if (t.dataset.copy) return copyText(t.dataset.copy === 'v' ? F.prompts.slot(E.site, sl).v : F.prompts.slot(E.site, sl).i);
         if (t.hasAttribute('data-mopen')) return openImage(sl.sid, sl.imgPath);
       }
       if (t.dataset.vary) return F.app.vary(t.dataset.vary);
@@ -1142,7 +1139,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       const slot = F.gen.mediaSlots(E.site).find((x) => x.sid === sid && x.imgPath === path);
       $('#vid-state').textContent = curV ? 'Este lugar já tem um vídeo. Enviar outro substitui.' : 'Nenhum vídeo ainda. Sem vídeo, aparece a imagem.';
       $('#vid-remove').hidden = !curV;
-      $('#vid-prompt').textContent = slot ? slot.vprompt : '';
+      $('#vid-prompt').textContent = slot ? F.prompts.slot(E.site, slot).v : '';
       $('#vid-url').value = curV && !F.media.isRef(curV) ? curV : '';
       $('#vid-q').value = u.getPath(s.data, path.replace(/image$/, 'q')) || E.site.meta.q || '';
       $('#vid-grid').innerHTML = '';
@@ -1458,6 +1455,8 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         body.scrollTop = 0;
       } else if (act === 'publish') {
         F.publish.open();
+      } else if (act === 'prompts') {
+        F.prompts.open();
       } else if (act === 'system') {
         F.sysui.openSys();
       } else if (act === 'db') {
@@ -1471,5 +1470,5 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     bindImageDlg();
   }
 
-  Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage, runCommands, undo, fileToBlob, post, fieldHTML });
+  Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage, runCommands, undo, fileToBlob, post, fieldHTML, seqFor, seqFromImages });
 })();

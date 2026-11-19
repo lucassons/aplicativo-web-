@@ -155,6 +155,10 @@ Como funciona: o Forja transforma o vídeo numa sequência de quadros (WebP) den
 
 O editor também mostra o **prompt pronto** para criar o vídeo perfeito na sua IA de vídeo (Kling, Veo, Higgsfield…).
 
+### Gerador de prompts (em português)
+
+Botão **Gerador de prompts** no estúdio. Você escolhe o que vai criar — **vídeo do scroll**, **3 fotos que viram vídeo**, **vídeos da capa cinema**, **fotos das páginas**, **fotos de produtos** ou **foto de capa** — e ajusta estilo, movimento da câmera, luz, formato, duração e detalhes. O Forja escreve o pedido completo, no nível das referências: cena do nicho, câmera, luz, estilo, espaço livre para o texto do site, qualidade de cinema e o "prompt negativo" (o que a IA deve evitar). Depois de gerar na sua IA, o botão **"Já gerei: enviar"** coloca o resultado direto no site (o vídeo vira quadros; as fotos viram o vídeo do scroll).
+
 ### Personalizado escolhe a referência certa para cada nicho
 
 | Tipo de negócio | Capa | Estilo |
@@ -228,6 +232,7 @@ js/systems2.js        loja, calculadora, formulários e atendimento automático
 js/sysruntime.js      código dos sistemas, compartilhar e demonstração dentro do site
 js/sysui.js           botões "Adicionar sistema" e "Banco de dados" (Google Planilhas)
 js/publish.js         publicar: demonstração/oficial, GitHub Pages, Netlify e .zip
+js/prompts.js         gerador de prompts em português (vídeos e fotos para IA)
 vendor/qrcode.min.js  gerador de QR code (qrcode-generator, licença MIT)
 js/commands.js        comandos de texto sem IA (criar e editar)
 js/ai.js              integração com a Claude (SDK oficial)
