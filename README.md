@@ -22,7 +22,7 @@ O Chrome só mostra **Instalar app** quando o Forja está num endereço de inter
 
 ## Como usar
 
-**Por comando de texto (sem IA):** escreva tudo numa frase na caixa "Criar por comando de texto" e clique em **Criar site com este comando**. Exemplo:
+**Por prompt (sem IA):** na caixa "Criar por prompt", **1.** toque na categoria (**Básico**, **Intermediário**, **Avançado** ou **Personalizado**), **2.** toque em **Gerador de prompt** e depois em **Usar este prompt** (o prompt vai para a caixa), **3.** toque em **Criar site**. Trocar a categoria depois troca o nível no prompt. Também dá para escrever ou colar o seu prompt. Exemplo:
 
 > Site avançado para barbearia Navalha de Ouro em São Paulo, estilo escuro, cor dourada, WhatsApp (11) 99999-8888, com planos e galeria
 
@@ -167,7 +167,7 @@ Na tela **Criar** (vale para o comando de texto e para o modo manual) e na aba *
 
 ### Gerador de prompt da Forja
 
-Na tela **Criar**, o botão **Gerador de prompt** monta o pedido completo para a própria Forja: nicho, nome, cidade, nível, capa (automática, vídeo no scroll, cinema ou normal), estilo, cor, seções extras, sistemas, número de páginas, idioma, WhatsApp, Instagram e endereço. Tem **ideias prontas** (academia, construtora, hotel, restaurante, barbearia, loja de roupas, clínica, pet shop) e o botão **"Deixar incrível para este nicho"**, que escolhe o melhor que a Forja sabe fazer. Embaixo ele mostra o que a Forja entendeu, e **Criar site agora** cria o site na hora.
+Na tela **Criar**, o botão **Gerador de prompt** monta o pedido completo para a própria Forja: nicho, nome, cidade, nível, capa (automática, vídeo no scroll, cinema ou normal), estilo, cor, seções extras, sistemas, número de páginas, idioma, WhatsApp, Instagram e endereço. Tem **ideias prontas** (academia, construtora, hotel, restaurante, barbearia, loja de roupas, clínica, pet shop) e o botão **"Deixar incrível para este nicho"**, que escolhe o melhor que a Forja sabe fazer. A categoria tocada na tela de criar já vem marcada, e as ideias prontas respeitam essa categoria. Embaixo ele mostra o que a Forja entendeu. **Usar este prompt** coloca o prompt na caixa da tela de criar; **Criar site agora** cria na hora.
 
 ### Prompts para fotos e vídeos (em português)
 

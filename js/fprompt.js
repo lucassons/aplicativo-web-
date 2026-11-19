@@ -31,11 +31,20 @@
     const det = F.niches.detect(st.nicho || 'negócio');
     const pack = F.niches.packFor(det);
     const ex = pack.extras || [];
-    st.nivel = 'personalizado';
+    // respeita a categoria escolhida (Básico, Intermediário, Avançado ou Personalizado)
     st.capa = 'auto';
     st.estilo = 'auto';
-    st.secoes = ['galeria', 'depoimentos', 'perguntas frequentes', 'números'].concat(ex.includes('catalog') ? ['cardápio'] : [], ex.includes('pricing') ? ['planos'] : [], ex.includes('process') ? ['como funciona'] : [], ex.includes('selector') ? ['seletor interativo'] : []);
-    st.sis = F.sys.suggest(det.archetype).slice(0, 2).concat(['chat']);
+    const sug = F.sys.suggest(det.archetype);
+    if (st.nivel === 'basico') {
+      st.secoes = ['galeria'];
+      st.sis = sug.slice(0, 1);
+    } else if (st.nivel === 'intermediario') {
+      st.secoes = ['galeria', 'depoimentos', 'perguntas frequentes'].concat(ex.includes('catalog') ? ['cardápio'] : [], ex.includes('pricing') ? ['planos'] : []);
+      st.sis = sug.slice(0, 1).concat(['chat']);
+    } else {
+      st.secoes = ['galeria', 'depoimentos', 'perguntas frequentes', 'números'].concat(ex.includes('catalog') ? ['cardápio'] : [], ex.includes('pricing') ? ['planos'] : [], ex.includes('process') ? ['como funciona'] : [], ex.includes('selector') ? ['seletor interativo'] : []);
+      st.sis = sug.slice(0, 2).concat(['chat']);
+    }
     st.paginas = 5;
   }
   function texto() {
@@ -74,7 +83,7 @@
     const per = st.nivel === 'personalizado';
     d.innerHTML = `<div class="dlg-in">
 <header><h2>${I('wand')}Gerador de prompt da Forja</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
-<p class="hint">Escolha tudo aqui e o gerador escreve o pedido completo para a Forja. Toque em <b>Criar site agora</b> e o site sai pronto. Quanto mais detalhes, mais incrível ele fica.</p>
+<p class="hint">Escolha tudo aqui e o gerador escreve o pedido completo para a Forja. Toque em <b>Usar este prompt</b>: ele vai para a caixa da tela de criar, e aí é só tocar em <b>Criar site</b>. Quanto mais detalhes, mais incrível ele fica.</p>
 <div class="fld">Ideias prontas<div class="gp-seg">${IDEIAS.map((x, i) => `<button type="button" data-idea="${i}">${esc(u.cap(x[0]))}</button>`).join('')}</div></div>
 <section class="gp-opts">
 <div class="row2"><label class="fld">Nicho (o que é o negócio) *<input id="fp-nicho" class="inp" value="${esc(st.nicho)}" placeholder="ex.: academia, pizzaria, advogado"></label><label class="fld">Nome do negócio<input id="fp-nome" class="inp" value="${esc(st.nome)}" placeholder="ex.: Titan"></label></div>
@@ -91,7 +100,7 @@ ${per ? `<label class="fld">Páginas do scroll-telling<input id="fp-paginas" cla
 <label class="fld">Endereço<input id="fp-end" class="inp" value="${esc(st.end)}" placeholder="Rua, número, bairro"></label>
 </section>
 <div class="gp-card"><div class="gp-h"><b>Seu prompt para a Forja</b><button type="button" class="btn-s" data-fpcopy>${I('copy')}Copiar</button></div><textarea id="fp-out" class="inp" rows="4" readonly></textarea><small class="gp-onde" id="fp-check"></small></div>
-<div class="row-btns"><button type="button" class="btn-gen" data-fpgo>${I('sparkles')}Criar site agora</button><button type="button" class="btn-s" data-fpfill>${I('edit')}Só colocar no campo de comando</button></div>
+<div class="row-btns"><button type="button" class="btn-gen" data-fpfill>${I('check')}Usar este prompt</button><button type="button" class="btn-s" data-fpgo>${I('sparkles')}Criar site agora</button></div>
 </div>`;
     upd();
   }
@@ -130,6 +139,10 @@ ${per ? `<label class="fld">Páginas do scroll-telling<input id="fp-paginas" cla
     else {
       $('#quick-fill').click();
       q.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const g = $('#quick-go');
+      g.classList.add('pulse');
+      setTimeout(() => g.classList.remove('pulse'), 2400);
+      u.toast('Prompt na caixa ✓ Agora toque em Criar site.', 'ok', 3500);
     }
   }
   async function onClick(e) {
@@ -171,11 +184,20 @@ ${per ? `<label class="fld">Páginas do scroll-telling<input id="fp-paginas" cla
   function open() {
     const niche = ($('#in-niche') && $('#in-niche').value.trim()) || '';
     if (niche && !st.nicho) st.nicho = niche;
+    // a categoria tocada na tela de criar já vem marcada
+    const lv = document.querySelector('#quick-lv .on');
+    if (lv && NIVEIS[lv.dataset.qlv]) st.nivel = lv.dataset.qlv;
     render();
     dialog().showModal();
   }
   // botão na tela de criar
   function mount() {
+    const own = document.getElementById('quick-gp');
+    if (own) {
+      if (!own._fp) own.addEventListener('click', open);
+      own._fp = true;
+      return;
+    }
     const box = document.querySelector('#st-quick .quick-btns');
     if (!box || box.querySelector('[data-fpopen]')) return;
     const b = document.createElement('button');

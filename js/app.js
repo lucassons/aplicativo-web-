@@ -45,6 +45,22 @@
       .map(([k, v]) => `<button type="button" class="lv${state.level === k ? ' on' : ''}" data-level="${k}"><span class="tag">${esc(v.tag)}</span><b>${esc(v.name)}</b><div class="meter">${[1, 2, 3, 4].map((i) => `<i class="${i <= meter[k] ? 'f' : ''}"></i>`).join('')}</div><p>${esc(v.desc)}</p><ul>${v.features.map((f) => `<li>${I('check')}${esc(f)}</li>`).join('')}</ul></button>`)
       .join('');
     $('#st-custom').hidden = state.level !== 'personalizado';
+    renderQuickLv();
+  }
+  // categorias da criação por prompt (o mesmo nível do modo manual)
+  function renderQuickLv() {
+    const box = $('#quick-lv');
+    if (!box) return;
+    box.innerHTML = Object.entries(F.gen.LEVELS)
+      .map(([k, v]) => `<button type="button" role="radio" aria-checked="${state.level === k}" class="${state.level === k ? 'on' : ''}" data-qlv="${k}"><b>${esc(v.name)}</b><small>${esc(v.tag)}</small></button>`)
+      .join('');
+  }
+  // troca a palavra do nível no prompt ("Site avançado para…" → "Site personalizado para…")
+  const LV_WORD = { basico: 'básico', intermediario: 'intermediário', avancado: 'avançado', personalizado: 'personalizado' };
+  function setPromptLevel(txt, k) {
+    const re = /^(\s*site\s+)(b[aá]sico|intermedi[aá]rio|avan[cç]ado|personalizado)(?![\wÀ-ÿ])/i;
+    if (re.test(txt)) return txt.replace(re, (m, a) => a + LV_WORD[k]);
+    return txt.replace(/^\s*site(?![\wÀ-ÿ])/i, 'Site ' + LV_WORD[k]);
   }
   function renderStyles() {
     const S = F.styles.STYLES;
@@ -581,10 +597,11 @@
     const txt = $('#quick-cmd').value.trim();
     if (!txt) {
       $('#quick-cmd').focus();
-      u.toast('Escreva o comando. Ex.: “Site avançado para barbearia em São Paulo, cor dourada”.', 'warn', 4000);
+      u.toast('Toque em Gerador de prompt para criar o prompt (ou escreva o seu).', 'warn', 4000);
       return null;
     }
-    const r = F.cmd.parseCreate(txt);
+    // sem nível escrito no prompt, vale a categoria escolhida nos botões
+    const r = F.cmd.parseCreate(F.cmd.parseCreate(txt).input.level ? txt : setPromptLevel(txt, state.level));
     const f = $('#wizard');
     const I0 = r.input;
     ['niche', 'name', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address'].forEach((k) => {
@@ -812,13 +829,17 @@
       state.uploads.splice(+b.dataset.wdel, 1);
       renderWizThumbs();
     });
-    const LVL = { básico: 'Básico', intermediário: 'Intermediário', avançado: 'Avançado', personalizado: 'Personalizado' };
-    $('#quick-ex').innerHTML = F.cmd.EXAMPLES_CREATE.map((x) => { const k = Object.keys(LVL).find((w) => x.toLowerCase().includes(w)); return `<button type="button" data-quick="${esc(x)}">${k ? `<em class="lv-tag">${LVL[k]}</em>` : ''}${esc(x)}</button>`; }).join('');
-    $('#quick-ex').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-quick]');
+    renderQuickLv();
+    $('#quick-lv').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-qlv]');
       if (!b) return;
-      $('#quick-cmd').value = b.dataset.quick;
-      quickParse();
+      state.level = b.dataset.qlv;
+      renderLevels();
+      const q = $('#quick-cmd');
+      if (q.value.trim()) {
+        q.value = setPromptLevel(q.value, state.level);
+        quickParse();
+      } else u.toast(`${LV_NAME(state.level)} escolhido. Agora toque em Gerador de prompt.`, 'ok', 3000);
     });
     $('#quick-fill').addEventListener('click', () => {
       if (quickParse()) $('#st-niche').scrollIntoView({ behavior: 'smooth', block: 'start' });

@@ -39,11 +39,12 @@
   <form id="wizard" class="wizard" autocomplete="off">
     <!-- 0. comando de texto -->
     <section class="step quick" id="st-quick">
-      <header><span class="n"><span data-icon="message"></span></span><div><h2>Criar por comando de texto <small>(sem IA, grátis)</small></h2><p>Escreva tudo numa frase: nicho, nome, cidade, nível, estilo, cor, WhatsApp, seções… O app entende e monta o site. Ou preencha os campos abaixo manualmente.</p></div></header>
-      <textarea id="quick-cmd" class="quick-in" rows="3" maxlength="1500" placeholder="Ex.: Site avançado para barbearia Navalha de Ouro em São Paulo, estilo escuro, cor dourada, WhatsApp (11) 99999-8888, com planos e galeria"></textarea>
-      <div class="chips quick-ex" id="quick-ex"></div>
+      <header><span class="n"><span data-icon="message"></span></span><div><h2>Criar por prompt <small>(sem IA, grátis)</small></h2><p><b>1.</b> Toque na categoria. <b>2.</b> Abra o <b>Gerador de prompt</b>: ele escreve o prompt e coloca na caixa. <b>3.</b> Toque em <b>Criar site</b>.</p></div></header>
+      <div class="qlv" id="quick-lv" role="radiogroup" aria-label="Categoria do site"></div>
+      <button type="button" class="btn-s btn-wide qgp" id="quick-gp" data-fpopen="1"><span data-icon="wand"></span>Gerador de prompt</button>
+      <textarea id="quick-cmd" class="quick-in" rows="3" maxlength="1500" placeholder="O prompt do Gerador de prompt aparece aqui. Se quiser, escreva ou cole o seu."></textarea>
       <div class="quick-out" id="quick-out"></div>
-      <div class="row-btns quick-btns"><button type="button" class="btn-s" id="quick-fill"><span data-icon="edit"></span>Só preencher os campos</button><button type="button" class="btn-gen" id="quick-go"><span data-icon="sparkles"></span>Criar site com este comando</button></div>
+      <div class="row-btns quick-btns"><button type="button" class="btn-s" id="quick-fill"><span data-icon="edit"></span>Só preencher os campos</button><button type="button" class="btn-gen" id="quick-go"><span data-icon="sparkles"></span>Criar site</button></div>
     </section>
 
     <!-- 1. nicho -->
