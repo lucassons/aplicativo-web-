@@ -95,7 +95,10 @@
       if (db) await tx(db, 'media', 'readwrite', (st) => st.put(blob, id));
       else {
         mem[id] = blob;
-        u.toast('Este navegador não guarda vídeos depois de fechar. Baixe o site antes de sair.', 'warn', 6000);
+        if (!F.media._warned) {
+          F.media._warned = true;
+          u.toast('Este navegador não guarda fotos e vídeos depois de fechar. Baixe o site antes de sair.', 'warn', 6000);
+        }
       }
       urls[id] = URL.createObjectURL(blob);
       types[id] = blob.type || 'video/mp4';
