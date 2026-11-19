@@ -16,7 +16,9 @@ As técnicas visuais foram tiradas dos 9 vídeos de referência (sites premiados
 
 ### Ícone na tela do celular
 
-O Chrome só mostra **Instalar app** quando o Forja está num endereço de internet (https); abrindo o arquivo forja.html ou o link do Claude, não aparece. Em **Baixar app → App de verdade, grátis, no seu GitHub**, escolha o arquivo forja.html: a Forja publica o app em `seu-usuario.github.io/forja-app` com manifesto, ícones e service worker. Abrindo esse endereço no Chrome, aparece **Instalar** (ícone na tela inicial, tela cheia e funciona sem internet). Para atualizar, é só fazer de novo com o forja.html novo.
+O Chrome só mostra **Instalar app** quando o Forja está num endereço de internet (https); abrindo o arquivo forja.html ou o link do Claude, não aparece. Em **Baixar app → App de verdade, grátis, no seu GitHub**, escolha o arquivo forja.html: a Forja publica o app em `seu-usuario.github.io/forja-app` com manifesto, ícones e service worker. Abrindo esse endereço no Chrome, aparece **Instalar** (ícone na tela inicial, tela cheia e funciona sem internet). Para atualizar, é só fazer de novo com o forja.html novo. Sem GitHub: **Sem GitHub: baixar o app em .zip (Netlify Drop)** gera o pacote do app; arraste o .zip em `app.netlify.com/drop` e abra o link no Chrome. No app instalado aparece o botão **Instalar** no topo assim que o Chrome libera a instalação.
+
+**Cores:** o Forja e os sites gerados usam fundos neutros (preto, grafite ou off-white). Nada de roxo ou marrom, a não ser que você peça a cor no comando ("cor roxa", "tons de marrom"). Palavras do produto não viram cor: "loja de chocolate" ou "adega de vinho" não deixam o site marrom/vinho.
 
 ## Como usar
 

@@ -21,7 +21,8 @@
   <nav class="top-nav">
     <button data-go="create" class="on">Criar</button>
     <button data-go="sites"><span class="lbl-long">Meus sites</span><span class="lbl-short">Sites</span> <span class="count" id="sites-count"></span></button>
-    <button data-open="app" class="get-app" title="Baixar ou instalar o app"><span data-icon="download"></span><span>Baixar app</span></button>
+    <button type="button" id="nav-install" class="get-app" hidden title="Instalar o Forja com ícone"><span data-icon="download"></span><span>Instalar</span></button>
+    <button data-open="app" class="get-app" title="Baixar ou instalar o app"><span data-icon="download"></span><span class="ga-sm">App</span><span>Baixar app</span></button>
     <button data-open="settings" class="ghost-ico" title="Configurações: chave do Pixabay, IA e imagens"><span data-icon="sliders"></span><span class="lbl-long">Configurações</span><span class="lbl-short">Ajustes</span></button>
   </nav>
 </header>
@@ -88,10 +89,10 @@
           <h3>Cores e fontes <small>(opcional)</small></h3>
           <label class="tog"><input type="checkbox" id="custom-colors-on"><span></span>Usar minhas cores</label>
           <div class="colors" id="custom-colors">
-            <label>Fundo<input type="color" name="c_bg" value="#0b0d12"></label>
-            <label>Texto<input type="color" name="c_text" value="#f4f4f5"></label>
-            <label>Principal<input type="color" name="c_primary" value="#a78bfa"></label>
-            <label>Destaque<input type="color" name="c_accent" value="#22d3ee"></label>
+            <label>Fundo<input type="color" name="c_bg" value="#0a0a0a"></label>
+            <label>Texto<input type="color" name="c_text" value="#f4f2ee"></label>
+            <label>Principal<input type="color" name="c_primary" value="#ffffff"></label>
+            <label>Destaque<input type="color" name="c_accent" value="#e9c48a"></label>
           </div>
           <label class="fld">Quantas páginas de scroll-telling? <small>(dá para adicionar mais depois no botão +)</small><input type="number" name="pages" min="1" max="30" value="5" inputmode="numeric"></label>
           <div class="row2">
@@ -335,6 +336,8 @@
       <label class="fld">Token do GitHub (o mesmo de publicar os sites)<input id="app-gh-token" class="inp" type="password" placeholder="ghp_…" autocomplete="off"></label>
       <p class="hint">Não tem? Crie grátis em <a href="https://github.com/settings/tokens/new?scopes=repo&description=Forja%20app" target="_blank" rel="noopener"><b>github.com/settings/tokens/new</b></a> (deixe marcado <b>repo</b>).</p>
       <label class="btn-gen btn-wide" style="justify-content:center;cursor:pointer"><span data-icon="upload"></span>Escolher o arquivo forja.html e publicar<input type="file" accept=".html,text/html" id="app-gh-file" class="vh-file"></label>
+      <label class="btn-s btn-wide" style="justify-content:center;cursor:pointer"><span data-icon="download"></span>Sem GitHub: baixar o app em .zip (Netlify Drop)<input type="file" accept=".html,text/html" id="app-zip-file" class="vh-file"></label>
+      <p class="hint">No computador: abra <b>app.netlify.com/drop</b>, entre na conta grátis e arraste o .zip. Abra o link que aparecer no Chrome e toque em <b>Instalar</b>.</p>
       <div class="pb-log" id="app-gh-log" hidden></div>
       <div id="app-gh-out"></div>
       <p class="hint">Os sites que você já criou ficam salvos em cada lugar. Para levar para o app instalado: <b>Meus sites → Exportar projeto (.json)</b> e depois <b>Importar</b> no app.</p>

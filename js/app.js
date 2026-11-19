@@ -505,6 +505,7 @@
         this.list = [];
       }
       renderChatTray();
+      if (F.ref && F.ref.renderWizard) F.ref.renderWizard();
       if (E.site && E.tab === 'pages') E.renderPanel();
       return this.list;
     },
@@ -618,6 +619,9 @@
     if (window.FORJA_SINGLE) a.href = web ? location.href.split('#')[0] : '#';
     a.dataset.local = window.FORJA_SINGLE && !web ? '1' : '';
     $('#app-install').hidden = !installEvt;
+    // já está num endereço https (o app publicado): não precisa publicar de novo
+    const gh = $('#app-gh-box');
+    if (gh) gh.hidden = web && !window.FORJA_ARTIFACT;
     if (window.FORJA_ARTIFACT) {
       $('#app-install-hint').textContent = 'Para ter o Forja como app no celular, abra este link no navegador do celular e adicione à tela inicial. Ele ganha um ícone e abre direto no Forja.';
       $('#dlg-app').showModal();
@@ -635,6 +639,7 @@
       e.preventDefault();
       installEvt = e;
       $('#app-install').hidden = false;
+      $('#nav-install').hidden = false;
     });
     window.addEventListener('appinstalled', () => {
       installEvt = null;
@@ -845,6 +850,7 @@
         $('#app-dl-note').textContent = 'Você já está usando o arquivo do app (forja.html). Para levar a outro aparelho, envie esse mesmo arquivo por WhatsApp, e-mail ou Google Drive.';
       }
     });
+    $('#nav-install').addEventListener('click', () => $('#app-install').click());
     $('#app-install').addEventListener('click', async () => {
       if (!installEvt) return;
       installEvt.prompt();

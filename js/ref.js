@@ -11,12 +11,12 @@
 
   // referências que a Forja já conhece (os sites dos vídeos que você mandou)
   const PRESETS = [
-    { id: 'hotel', name: 'Hotel: a porta que abre (Amelia, Chesney)', style: 'luxo', hero: 'scroll', bg: '#120e0a', primary: '#d8a85b', accent: '#f1e3c8' },
+    { id: 'hotel', name: 'Hotel: a porta que abre (Amelia, Chesney)', style: 'luxo', hero: 'scroll', bg: '#0b0b0b', primary: '#d8a85b', accent: '#f1e3c8' },
     { id: 'obra', name: 'Construtora: a casa sendo construída', style: 'editorial', hero: 'scroll', bg: '#0f1011', primary: '#e8e1d4', accent: '#c89b5f' },
     { id: 'neve', name: 'Resort na neve (Altana)', style: 'cinematico', hero: 'scroll', bg: '#0a1220', primary: '#cfe0f5', accent: '#e8b36a' },
     { id: 'horai', name: 'Restaurante escuro elegante (hōrai)', style: 'luxo', hero: 'film', bg: '#0b0a09', primary: '#cdb18a', accent: '#f3e9da' },
-    { id: 'giorgio', name: 'Italiano clássico vinho (Giorgio)', style: 'luxo', hero: 'film', bg: '#2a0d11', primary: '#ead9bd', accent: '#c9a227' },
-    { id: 'brace', name: 'Pizza no fogo, escuro e laranja (BRACE)', style: 'vibrante', hero: 'scroll', bg: '#120c09', primary: '#f26b1d', accent: '#ffd29a' },
+    { id: 'giorgio', name: 'Italiano clássico vinho (Giorgio)', style: 'luxo', hero: 'film', bg: '#0c0a0a', primary: '#ead9bd', accent: '#c9a227' },
+    { id: 'brace', name: 'Pizza no fogo, escuro e laranja (BRACE)', style: 'vibrante', hero: 'scroll', bg: '#0b0a09', primary: '#f26b1d', accent: '#ffd29a' },
     { id: 'ecrin', name: 'Fachada à noite, luxo francês (L’Écrin)', style: 'luxo', hero: 'film', bg: '#0d0b0a', primary: '#f0c36a', accent: '#ffffff' },
     { id: 'tech', name: 'Produto tech girando (fones azuis)', style: 'tech', hero: 'scroll', bg: '#05070f', primary: '#2f6bff', accent: '#8fb2ff' },
     { id: 'fibras', name: 'Criativo claro: rosto que vira fibras', style: 'minimal', hero: 'scroll', bg: '#f3f1ed', primary: '#ff6a1a', accent: '#222222' },
@@ -182,8 +182,19 @@
       for (let k = 0; k < 6 && Math.abs(u.luminance(c) - lb) < 0.3; k++) c = u.mix(c, dark ? '#ffffff' : '#000000', 0.25);
       return c;
     };
-    const sat = cl.filter((c) => c.l > 0.15 && c.l < 0.9 && c.s > 0.2).sort((a, b) => b.s * Math.sqrt(b.n) - a.s * Math.sqrt(a.n));
-    const primary = visible(sat[0] ? sat[0].hex : dark ? '#e8dcc6' : '#151515');
+    const hue = (h) => {
+      const [r, g, b] = u.hexToRgb(h).map((v) => v / 255);
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+      if (!d) return 0;
+      const x = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return (x * 60 + 360) % 360;
+    };
+    const ugly = (c) => {
+      const h = hue(c.hex);
+      return (h >= 12 && h <= 52 && c.s < 0.55 && c.l < 0.62) || (h >= 255 && h <= 320);
+    };
+    const sat = cl.filter((c) => c.l > 0.15 && c.l < 0.9 && c.s > 0.28 && !ugly(c)).sort((a, b) => b.s * Math.sqrt(b.n) - a.s * Math.sqrt(a.n));
+    const primary = visible(sat[0] ? sat[0].hex : dark ? '#f2efe8' : '#151515');
     const accent = visible(sat[1] ? sat[1].hex : u.mix(primary, dark ? '#ffffff' : '#000000', 0.3));
     const hero = fr.kind === 'video' ? (cuts >= 3 ? 'film' : 'scroll') : '';
     return { style, hero, bg: bgC, primary, accent, palette: cl.slice(0, 5).map((c) => c.hex), dark, warm: warm > 0.04, light: L, sat: S, motion: mot, cuts, kind: fr.kind, thumb: fr.thumb, dur: fr.dur };
@@ -248,9 +259,19 @@
       done.push('estilo');
     }
     if (what.colors && r.bg) {
-      F.cmd.tintTheme(site.theme, r.bg, 'bg');
-      if (r.primary) F.cmd.tintTheme(site.theme, r.primary, 'primary');
-      if (r.accent && Math.abs(u.luminance(r.accent) - u.luminance(site.theme.colors.bg)) > 0.25) site.theme.colors.accent = r.accent;
+      const C = site.theme.colors;
+      const dark = u.isDark(r.bg);
+      // fundo limpo como nas referências: quase preto ou off-white (nada de marrom/roxo)
+      const bg = r.keepBg ? r.bg : dark ? u.mix('#0a0a0a', r.bg, 0.2) : u.mix('#f6f5f2', r.bg, 0.12);
+      C.bg = bg;
+      C.text = dark ? '#f4f2ee' : '#141414';
+      C.surface = u.mix(bg, C.text, 0.06);
+      C.border = u.mix(bg, C.text, 0.13);
+      C.muted = u.mix(C.text, bg, 0.42);
+      const okC = (h) => h && Math.abs(u.luminance(h) - u.luminance(bg)) > 0.28;
+      C.primary = okC(r.primary) ? r.primary : C.text;
+      C.accent = okC(r.accent) ? r.accent : C.primary;
+      if (C.shift) C.shift = [C.primary, C.accent];
       done.push('cores');
     }
     if (what.hero && r.hero && site.meta.level === 'personalizado') {
@@ -286,7 +307,7 @@ ${r.kind !== 'link' ? `<div class="ref-tg"><label class="tog"><input type="check
       : '';
     return `${cur}
 <div class="ref-in"><label class="btn-s primary">${I('upload')}Enviar vídeo ou print<input type="file" accept="video/*,image/*" data-reffile="${where}" class="vh-file"></label><div class="ref-link"><input class="inp" data-refurl="${where}" placeholder="ou cole um link (TikTok, Instagram, site ou vídeo .mp4)"><button type="button" class="btn-s" data-reflink="${where}">${I('link')}Usar link</button></div></div>
-${chat.length ? `<div class="fld">Ou use algo que você mandou no chat<div class="gp-seg">${chat.slice(0, 8).map((a, i) => `<button type="button" data-refchat="${i}" data-where="${where}">${/^video/.test(a.contentType) ? 'Vídeo' : 'Foto'} ${i + 1}</button>`).join('')}</div></div>` : ''}
+${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no chat do Claude${chat.length ? `<div class="gp-seg">${chat.slice(0, 10).map((a, i) => `<button type="button" data-refchat="${i}" data-where="${where}">${/^video/.test(a.contentType) ? 'Vídeo' : 'Foto'} ${i + 1}</button>`).join('')}</div>` : '<p class="hint">No app do Claude, o botão de enviar arquivo pode não abrir a galeria. Mande o vídeo ou o print aqui no chat, peça para eu colocar no Forja e toque em Atualizar.</p>'}<button type="button" class="btn-s" data-refchatup="${where}">${I('redo')}Atualizar</button></div>` : ''}
 <div class="fld">Ou escolha uma referência que a Forja já conhece<div class="gp-seg">${PRESETS.map((p) => `<button type="button" data-refpre="${p.id}" data-where="${where}" class="${r && r.preset && r.id === p.id ? 'on' : ''}">${esc(p.name)}</button>`).join('')}</div></div>`;
   }
 
@@ -350,8 +371,12 @@ ${chat.length ? `<div class="fld">Ou use algo que você mandou no chat<div class
     if (el.dataset && el.dataset.refopt) opts[el.dataset.refopt] = el.checked;
   });
   document.addEventListener('click', async (e) => {
-    const t = e.target.closest && e.target.closest('[data-reflink],[data-refpre],[data-refclear],[data-refapply],[data-refchat]');
+    const t = e.target.closest && e.target.closest('[data-reflink],[data-refpre],[data-refclear],[data-refapply],[data-refchat],[data-refchatup]');
     if (!t) return;
+    if (t.dataset.refchatup) {
+      await F.chat.refresh().catch(() => {});
+      return t.dataset.refchatup === 'wiz' ? renderWizard() : F.editor.renderPanel();
+    }
     if (t.dataset.reflink) {
       const inp = document.querySelector(`[data-refurl="${t.dataset.reflink}"]`);
       return run(t.dataset.reflink, () => fromLink(inp && inp.value));
@@ -402,5 +427,5 @@ ${chat.length ? `<div class="fld">Ou use algo que você mandou no chat<div class
     applyTo(site, r, { style: false, colors: opts.colors, hero: false });
     if (opts.video) await useVideo(site, r);
   };
-  Object.assign(F.ref, { fromBlob, fromLink, preset, applyTo, analyze, PRESETS, opts });
+  Object.assign(F.ref, { fromBlob, fromLink, preset, applyTo, analyze, PRESETS, opts, renderWizard });
 })();

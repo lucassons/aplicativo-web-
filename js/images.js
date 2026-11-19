@@ -28,7 +28,7 @@
     product: ['1523275335684-37898b6baf30', '1542291026-7eec264c27ff', '1505740420928-5e560c06d30e', '1526170375885-4d8ecf77b99f', '1572635196237-14b3f281503f', '1491553895911-0055eca6402d'],
     cosmetics: ['1596462502278-27bfdc403348', '1556228578-8c89e6adf883', '1522337360788-8b13dee7a37e', '1570172619644-dfd03ed5d881'],
     fashion: ['1441986300917-64674bd600d8', '1490481651871-ab68de25d43d', '1483985988355-763728e1935b', '1445205170230-053b83016050', '1469334031218-e382a71b716b', '1515562141207-7a88fb7ce338'],
-    creative: ['1492691527719-9d1e07e534b4', '1513364776144-60967b0f800f', '1460661419201-fd4cecdf8a8b', '1558591710-4b4a1ae0f04d', '1618005182384-a83a8bd57fbe', '1550684376-efcbd6e3f031'],
+    creative: ['1492691527719-9d1e07e534b4', '1513364776144-60967b0f800f', '1460661419201-fd4cecdf8a8b'],
     music: ['1511379938547-c1f69419868d', '1470225620780-dba8ba36b745', '1493225457124-a3eb161ffa5f', '1478737270239-2f02b77fc618', '1492684223066-81342ee5ff30'],
     education: ['1522202176988-66273c2fd55f', '1523050854058-8df90110c9f1', '1509062522246-3755977927d7', '1503676260728-1c00da094a0b', '1524178232363-1fb2b075b655', '1427504494785-3a9ca7044f45'],
     events: ['1519741497674-611481863552', '1511795409834-ef04bbd61622', '1492684223066-81342ee5ff30', '1464366400600-7168b8af9bc3', '1530103862676-de8c9debad1d', '1505236858219-8359eb29e329'],
@@ -42,7 +42,8 @@
     agro: ['1500937386664-56d1dfef3854', '1625246333195-78d9c38ad449', '1500382017468-9049fed747ef', '1464226184884-fa280b87c399', '1574943320219-553eb213f72d', '1506377247377-2a5b3b417ebb'],
     solar: ['1508514177221-188b1cf16e9d', '1509391366360-2e959784a276', '1497440001374-f26997328c1b', '1466611653911-95081537e5b7'],
     gaming: ['1542751371-adc38448a05e', '1538481199705-c710c4e965fc', '1511512578047-dfb367046420', '1478737270239-2f02b77fc618'],
-    abstract: ['1557683316-973673baf926', '1550684376-efcbd6e3f031', '1618005182384-a83a8bd57fbe', '1579546929518-9e396f3cc809', '1557682250-33bd709cbe85', '1558591710-4b4a1ae0f04d'],
+    // fundo neutro (arquitetura, escritório, cidade): nada de gradiente roxo/rosa
+    abstract: ['1486406146926-c627a92ad1ab', '1497366216548-37526070297c', '1477959858617-67f85cf4f1df', '1600607687939-ce8a6c25118c', '1497215728101-856f4ea42174', '1480714378408-67cf0d13bc1b'],
     portraits: ['1438761681033-6461ffad8d80', '1500648767791-00dcc994a43e', '1494790108377-be9c29b29330', '1507003211169-0a1dd7228f2d', '1534528741775-53994a69daeb', '1506794778202-cad84cf45f1d', '1544005313-94ddf0286df2', '1472099645785-5658abf4ff4e', '1580489944761-15a19d654956', '1531123897727-8f129e1688ce'],
   };
 
@@ -52,9 +53,10 @@
   function art(seed, colors, label) {
     const r = u.rng(seed || 'x');
     const c = colors || { bg: '#0b0d12', primary: '#7fb2ff', accent: '#ffb86b' };
-    const a = c.primary,
-      b = c.accent,
-      bg = c.bg;
+    // luz neutra (a cor do texto) + um toque leve do destaque: nunca mancha roxa/marrom
+    const bg = c.bg,
+      a = u.mix(bg, u.onColor(bg), 0.5),
+      b = u.mix(bg, c.accent || c.primary || u.onColor(bg), 0.45);
     const cx1 = Math.round(r() * 100),
       cy1 = Math.round(r() * 100),
       cx2 = Math.round(r() * 100),
@@ -64,7 +66,7 @@
       const y = 20 + i * 11 + r() * 6;
       return `<path d="M-10 ${y} C 30 ${y - 18 * r()}, 70 ${y + 18 * r()}, 110 ${y - 6}" stroke="${i % 2 ? a : b}" stroke-opacity="${0.08 + r() * 0.14}" stroke-width="${0.3 + r() * 0.6}" fill="none"/>`;
     }).join('');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 62" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g1" cx="${cx1}%" cy="${cy1}%" r="70%"><stop offset="0" stop-color="${a}" stop-opacity=".85"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="${cx2}%" cy="${cy2}%" r="60%"><stop offset="0" stop-color="${b}" stop-opacity=".7"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient><linearGradient id="g0" gradientTransform="rotate(${rot} .5 .5)"><stop offset="0" stop-color="${bg}"/><stop offset="1" stop-color="${u.mix(bg, a, 0.35)}"/></linearGradient></defs><rect width="100" height="62" fill="url(#g0)"/><rect width="100" height="62" fill="url(#g1)"/><rect width="100" height="62" fill="url(#g2)"/>${lines}${label ? `<text x="50" y="33" text-anchor="middle" font-family="Georgia,serif" font-size="4" fill="${u.onColor(bg)}" fill-opacity=".55" letter-spacing=".6">${u.esc(label).slice(0, 40)}</text>` : ''}</svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 62" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g1" cx="${cx1}%" cy="${cy1}%" r="70%"><stop offset="0" stop-color="${a}" stop-opacity=".5"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient><radialGradient id="g2" cx="${cx2}%" cy="${cy2}%" r="60%"><stop offset="0" stop-color="${b}" stop-opacity=".35"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient><linearGradient id="g0" gradientTransform="rotate(${rot} .5 .5)"><stop offset="0" stop-color="${bg}"/><stop offset="1" stop-color="${u.mix(bg, a, 0.18)}"/></linearGradient></defs><rect width="100" height="62" fill="url(#g0)"/><rect width="100" height="62" fill="url(#g1)"/><rect width="100" height="62" fill="url(#g2)"/>${lines}${label ? `<text x="50" y="33" text-anchor="middle" font-family="Georgia,serif" font-size="4" fill="${u.onColor(bg)}" fill-opacity=".55" letter-spacing=".6">${u.esc(label).slice(0, 40)}</text>` : ''}</svg>`;
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
   }
 

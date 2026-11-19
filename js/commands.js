@@ -119,7 +119,14 @@
       if (h.length === 4) h = '#' + h.slice(1).split('').map((c) => c + c).join('');
       return { hex: h.toLowerCase(), name: h };
     }
-    for (const k of COLOR_KEYS) if (has(t, k)) return { hex: COLORS[k], name: k };
+    for (const k of COLOR_KEYS) {
+      if (!has(t, k)) continue;
+      // "loja de chocolate", "adega de vinho", "joalheria de ouro": é o produto, não a cor do site
+      const ke = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const asProduct = new RegExp('(?:^|\\s)(?:de|do|da|dos|das|com|e)\\s+' + ke + '\\b').test(t) && !new RegExp('\\b(?:cor|cores|tom|tons|fundo|paleta|estilo|detalhes?|site)\\s+(?:\\w+\\s+){0,2}(?:de|do|da|dos|das|com|e)?\\s*' + ke + '\\b').test(t) && !new RegExp('\\b(?:cor|cores|tons?|fundo|paleta)\\b[^,.;]*\\b' + ke + '\\b').test(t);
+      if (asProduct) continue;
+      return { hex: COLORS[k], name: k };
+    }
     return null;
   }
   const clean = (s) => String(s || '').trim().replace(/^["“'«]+|["”'»]+$/g, '').replace(/[.;]+$/, '').trim();

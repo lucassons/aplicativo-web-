@@ -1144,7 +1144,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       $('#vid-q').value = u.getPath(s.data, path.replace(/image$/, 'q')) || E.site.meta.q || '';
       $('#vid-grid').innerHTML = '';
     }
-    $('#img-cur').style.backgroundImage = cur ? `url('${cur}')` : 'linear-gradient(135deg,#a78bfa,#22d3ee)';
+    $('#img-cur').style.backgroundImage = cur ? `url('${cur}')` : 'linear-gradient(135deg,#2a2a2d,#d9d8d3)';
     $('#img-url').value = /^data:/.test(cur) ? '' : cur;
     $('#img-q').value = q;
     const st = u.store.get('settings', {}) || {};

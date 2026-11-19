@@ -644,7 +644,27 @@ self.addEventListener('fetch', (e) => {
       }
     });
   }
-  document.addEventListener('click', (e) => e.target.closest && e.target.closest('[data-open=app]') && setTimeout(bindApp, 50));
+  // sem GitHub: .zip do app para arrastar no Netlify Drop
+  function bindZip() {
+    const inp = document.getElementById('app-zip-file');
+    if (!inp || inp._bound) return;
+    inp._bound = true;
+    inp.addEventListener('change', async () => {
+      const f = inp.files && inp.files[0];
+      inp.value = '';
+      if (!f) return;
+      try {
+        const icons = window.FORJA_ICONS || {};
+        const files = [{ name: 'index.html', data: appHtml(await f.text()) }, { name: 'manifest.webmanifest', data: APP_MANIFEST }, { name: 'sw.js', data: APP_SW }];
+        if (icons.i192) files.push({ name: 'icon-192.png', data: dataBytes(icons.i192) });
+        if (icons.i512) files.push({ name: 'icon-512.png', data: dataBytes(icons.i512) });
+        if ((await u.saveFile('forja-app.zip', zip(files), 'application/zip')) === 'saved') u.toast('forja-app.zip baixado ✓ Arraste no app.netlify.com/drop.', 'ok', 6000);
+      } catch (err) {
+        u.toast('Não consegui: ' + err.message, 'err', 6000);
+      }
+    });
+  }
+  document.addEventListener('click', (e) => e.target.closest && e.target.closest('[data-open=app]') && setTimeout(() => (bindApp(), bindZip()), 50));
   if (document.readyState !== 'loading') bindApp();
   else document.addEventListener('DOMContentLoaded', bindApp);
 

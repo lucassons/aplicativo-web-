@@ -557,7 +557,9 @@
     const label = F.i18n.label(det.label || 'Negócio', lang);
     const ctx = { name, niche: label.toLowerCase(), Niche: label, city, em_city: city ? F.i18n.t(lang, 'in') + city : '', q: pack.q || label, lang };
 
-    const theme = F.styles.themeFromStyle(style, input.palette != null ? input.palette : Math.floor(r() * 2));
+    // comida no estilo vibrante: fogo (preto + laranja), nunca verde/rosa neon
+    const autoPal = style === 'vibrante' && det.archetype === 'food' ? 2 : Math.floor(r() * 2);
+    const theme = F.styles.themeFromStyle(style, input.palette != null ? input.palette : autoPal);
     if (level === 'personalizado' && input.custom) {
       const c = input.custom;
       if (c.colors) Object.assign(theme.colors, c.colors);
