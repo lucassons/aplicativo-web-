@@ -242,6 +242,20 @@
         state._pxWarned = true;
         u.toast('Neste link do Claude o Pixabay é bloqueado. Para vídeos e fotos automáticos use o forja.html no Chrome — ou mande suas fotos no chat.', 'warn', 8000);
       }
+      // capa "vídeo no scroll" ainda sem vídeo: forja o vídeo com as fotos (grátis)
+      const hs2 = site.sections.find((s) => s.type === 'hero');
+      if (hs2 && hs2.variant === 'scroll' && !hs2.data.seq) {
+        const up = state.uploads.filter((x) => !x.video).map((x) => x.ref);
+        const bdo = site.backdrop || {};
+        const refs = (up.length >= 2 ? up : [hs2.data.image].concat(bdo.images || [], ...site.sections.map((s) => ((s.data.pages || [])[0] || {}).images || []))).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 4);
+        if (refs.length >= 2 && (up.length >= 2 || !window.FORJA_ARTIFACT)) {
+          try {
+            await F.seq.attachImages(site, hs2, refs, (x) => ov(true, 3, 'Forjando o vídeo do scroll com fotos… ' + Math.round(x * 100) + '%'));
+          } catch (err) {
+            console.warn(err);
+          }
+        }
+      }
       ov(true, 4);
       await wait(250);
       await F.db.put(site);

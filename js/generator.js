@@ -449,6 +449,25 @@
     const subj = sc ? sc.q : (site.meta.q || site.meta.nicheLabel) + ', slow continuous camera move forward through the space';
     return `Cinematic 8–10 second video: ${subj}. One single continuous shot, no cuts, steady forward progression from the first to the last frame (a website plays it with the scroll). ${tone}. Smooth stabilized camera, realistic, 4K, 16:9, no text, no logos.`;
   }
+  const SEQP = {
+    construction: ['an empty plot of land at golden hour', 'the same plot with the concrete structure and scaffolding of a modern house under construction', 'the same view with the finished modern house, warm lights on at dusk'],
+    realestate: ['a luxury residential tower seen from far away at sunset', 'a closer view of the same tower facade with glass balconies', 'inside the penthouse living room looking at the city view'],
+    hospitality: ['a closed wooden door of a luxury hotel suite in a warm corridor', 'the same door half open revealing a bright suite', 'inside the suite facing a panoramic sea view at sunset'],
+    travel: ['a winding road through mountains at sunrise', 'the same landscape closer, a lake appears', 'a breathtaking viewpoint over the lake and mountains'],
+    fitness: ['a dark gym, an athlete chalking their hands', 'the athlete lifting a heavy barbell, chalk dust in the air', 'the athlete standing strong after the lift, dramatic rim light'],
+    food: ['fresh raw ingredients on a dark wooden table', 'a chef cooking the same ingredients with flames', 'the final gourmet plate on the same table'],
+    beauty: ['a client sitting in a beauty salon chair, natural look', 'the stylist working on the hair', 'the finished glamorous look, soft studio light'],
+    barber: ['a client in a vintage barber chair, messy hair', 'the barber fading the haircut with clippers', 'the finished sharp haircut, warm moody light'],
+    tech: ['a sleek device floating in a dark space', 'the same device opening into glowing components', 'the device fully assembled with blue rim light'],
+    product: ['the product on a dark pedestal', 'the product rotating, components separating', 'the product reassembled under a spotlight'],
+    auto: ['a car covered in the dark studio', 'the cover sliding off the car', 'the car fully revealed with dramatic light'],
+    energy: ['a house roof without panels at sunrise', 'workers installing solar panels on the same roof', 'the same house fully covered with solar panels at sunset'],
+  };
+  function seqPrompt(site) {
+    const steps = SEQP[site.meta.archetype] || [`${site.meta.q || site.meta.nicheLabel}, wide establishing shot`, `${site.meta.q || site.meta.nicheLabel}, closer view of the same scene`, `${site.meta.q || site.meta.nicheLabel}, the final result in the same scene`];
+    const tone = TONE[site.theme.style] || TONE.cinematico;
+    return `Create 3 photos with the EXACT same camera position, lens and framing (only the scene changes), photorealistic, 16:9, ${tone}, no text, no logos: (1) ${steps[0]}; (2) ${steps[1]}; (3) ${steps[2]}.`;
+  }
   // plano de fundo em vídeo real (Pixabay/Pexels) quando o usuário não mandou nada
   async function autoBackdrop(site, onStep) {
     if (!F.images.hasVideoSource()) return false;
@@ -647,5 +666,5 @@
     return site;
   }
 
-  F.gen = { autoFilm, autoScroll, scrollPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
+  F.gen = { autoFilm, autoScroll, scrollPrompt, seqPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
 })();

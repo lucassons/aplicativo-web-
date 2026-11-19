@@ -97,6 +97,85 @@
     return { seq: 'media:' + id, poster: 'media:' + pid, n, w: W, h: H };
   }
 
+  // fotos -> "vídeo" quadro a quadro: a câmera avança devagar em cada foto e uma se dissolve na outra
+  // (com fotos do mesmo ângulo — terreno, obra, casa pronta — fica como um time-lapse)
+  async function fromImages(refs, opts = {}) {
+    const bitmaps = [];
+    for (const r of refs) {
+      try {
+        let blob;
+        if (/^media:/.test(r)) blob = await F.media.get(r.slice(6));
+        else blob = await (await fetch(r, { mode: 'cors' })).blob();
+        if (blob) bitmaps.push(await createImageBitmap(blob));
+      } catch (e) {
+        console.warn('[Forja] foto ignorada no vídeo:', e.message);
+      }
+    }
+    if (!bitmaps.length) throw new Error('nenhuma foto pôde ser usada');
+    const W = opts.width || 1280,
+      H = Math.round(W * 9 / 16);
+    const cv = document.createElement('canvas');
+    cv.width = W;
+    cv.height = H;
+    const ctx = cv.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    const m = bitmaps.length;
+    const hold = Math.max(14, Math.round(96 / m));
+    const tr = m > 1 ? 14 : 0;
+    const life = hold + tr * 2;
+    const draw = (i, local, alpha) => {
+      const im = bitmaps[i];
+      const z = 1.04 + 0.2 * local;
+      const dir = i % 2 ? -1 : 1;
+      const s = Math.max(W / im.width, H / im.height) * z;
+      const dw = im.width * s,
+        dh = im.height * s;
+      const ox = dir * (local - 0.5) * W * 0.05,
+        oy = -(local - 0.5) * H * 0.03;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(im, (W - dw) / 2 + ox, (H - dh) / 2 + oy, dw, dh);
+      ctx.globalAlpha = 1;
+    };
+    const type = canWebp ? 'image/webp' : 'image/jpeg';
+    const frames = [];
+    const total = m * hold + (m - 1) * tr;
+    const push = async () => {
+      const b = await new Promise((res) => cv.toBlob(res, type, 0.78));
+      frames.push(new Uint8Array(await b.arrayBuffer()));
+      if (opts.onProgress) opts.onProgress(frames.length / total);
+    };
+    for (let i = 0; i < m; i++) {
+      for (let f = 0; f < hold; f++) {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, W, H);
+        draw(i, (tr + f) / life, 1);
+        await push();
+      }
+      if (i < m - 1)
+        for (let f = 0; f < tr; f++) {
+          const a = (f + 1) / (tr + 1);
+          const ease = a * a * (3 - 2 * a);
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, W, H);
+          draw(i, (tr + hold + f) / life, 1);
+          draw(i + 1, f / life, ease);
+          await push();
+        }
+    }
+    bitmaps.forEach((b) => b.close && b.close());
+    const id = await F.media.put(pack(frames, W, H, type));
+    const pid = await F.media.put(new Blob([frames[0]], { type }));
+    await prepare(id);
+    return { seq: 'media:' + id, poster: 'media:' + pid, n: frames.length, w: W, h: H };
+  }
+  async function attachImages(site, sec, refs, onProgress) {
+    const r = await fromImages(refs, { onProgress });
+    sec.data.seq = r.seq;
+    sec.data.seqFrom = 'fotos';
+    if (!sec.data.image || !/^media:/.test(sec.data.image)) sec.data.image = r.poster;
+    return r;
+  }
+
   // prepara os quadros para a pré-visualização do editor (links blob: de cada quadro)
   async function prepare(id) {
     if (cache[id]) return cache[id];
@@ -127,5 +206,5 @@
     return r;
   }
 
-  F.seq = { extract, prepare, prepareSite, attach, unpack, pack, cache, refs, canWebp };
+  F.seq = { extract, fromImages, attachImages, prepare, prepareSite, attach, unpack, pack, cache, refs, canWebp };
 })();

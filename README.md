@@ -150,7 +150,8 @@ Como funciona: o Forja transforma o vídeo numa sequência de quadros (WebP) den
 
 - o vídeo que você enviar (**Páginas e fundo → Enviar o vídeo do scroll**: um plano contínuo de 6 a 12 s, sem cortes);
 - um vídeo contínuo do **Pixabay** (com a chave);
-- sem vídeo, as fotos viram o "vídeo" ao rolar.
+- **forjado com fotos (grátis)**: 2 a 6 fotos viram um vídeo quadro a quadro, com a câmera avançando e uma foto se dissolvendo na outra. Com fotos do mesmo ângulo (terreno → obra → casa pronta) fica como um time-lapse. O editor traz o prompt para criar essas 3 fotos numa IA de imagem grátis;
+- sem nada disso, as fotos do site viram o "vídeo" ao rolar.
 
 O editor também mostra o **prompt pronto** para criar o vídeo perfeito na sua IA de vídeo (Kling, Veo, Higgsfield…).
 

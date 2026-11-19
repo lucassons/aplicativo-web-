@@ -219,7 +219,7 @@
   function fieldHTML(key, val, path, parent) {
     const lbl = LBL[key] || (F.sys && F.sys.LBL[key]) || u.cap(key);
     if (key === 'q' && parent && !('a' in parent)) return '';
-    if (key === 'seq' || key === 'videos') return '';
+    if (key === 'seq' || key === 'videos' || key === 'seqFrom') return '';
     if (key === 'video')
       return `<div class="fld">Vídeo de fundo<div class="img-f"><span class="th">${val ? I('play') : ''}</span><button type="button" class="btn-s" data-act="pick-image" data-path="${path.replace(/video$/, 'image')}">${I('film')}${val ? 'Trocar vídeo' : 'Enviar vídeo'}</button></div></div>`;
     if (key === 'image')
@@ -316,9 +316,12 @@
 <p class="hint">Como nos sites das referências: a pessoa rola e o vídeo anda <b>quadro a quadro</b> (a casa vai sendo construída, a porta abre, o produto gira), com os textos aparecendo no caminho. No fim, o vídeo encolhe para um quadro com o fundo desfocado. Use <b>um vídeo contínuo de 6 a 12 segundos, sem cortes</b>.</p>
 <div class="seg" style="margin-bottom:4px"><button type="button" class="on">Vídeo no scroll</button><button type="button" data-herovar="film">Cinema (sequência)</button><button type="button" data-herovar="cinematic">Normal</button></div>
 ${heroS.data.seq ? `<div class="strip"><div class="thumb vthumb" style="background-image:url('${esc(heroS.data.image && /^media:/.test(heroS.data.image) ? F.media.url(heroS.data.image.slice(6)) : heroS.data.image || '')}');background-size:cover"><span class="tn">vídeo no scroll ✓</span><div class="th-acts"><button type="button" data-seqdel title="Tirar o vídeo">${I('x')}</button></div></div></div>` : `<p class="hint">Ainda sem vídeo: por enquanto as fotos viram o “vídeo” ao rolar.</p>`}
+<p class="hint"><b>Grátis:</b> escolha um vídeo do Pixabay, envie um vídeo seu, ou <b>forje o vídeo com fotos</b> (2 a 6 fotos: a câmera avança e uma foto se dissolve na outra, quadro a quadro).</p>
 <label class="btn-s primary btn-wide">${I('upload')}Enviar o vídeo do scroll<input type="file" accept="video/*" data-upseq="hero" class="vh-file"></label>
-${F.images.canWeb() ? `<button type="button" class="btn-s btn-wide" data-seqpx>${I('film')}Buscar vídeo contínuo no Pixabay</button>` : ''}
-<details class="pgc-pr"><summary>Prompt para criar o vídeo perfeito na sua IA (Kling, Veo, Higgsfield…)</summary><div class="mp"><span>Um plano contínuo, sem cortes</span><p>${esc(pr)}</p><button type="button" class="btn-s" data-cpseq>${I('copy')}Copiar</button></div></details>
+${F.images.canWeb() ? `<button type="button" class="btn-s btn-wide" data-seqpick>${I('search')}Escolher vídeo grátis do Pixabay</button>` : ''}
+<label class="btn-s btn-wide">${I('image')}Forjar o vídeo com fotos (grátis)<input type="file" accept="image/*" multiple data-seqimgs="hero" class="vh-file"></label>
+<button type="button" class="btn-s btn-wide" data-seqsite>${I('sparkles')}Forjar com as fotos que já estão no site</button>
+<details class="pgc-pr"><summary>Prompts grátis para a sua IA de imagem (3 fotos que viram o vídeo)</summary><div class="mp"><span>3 fotos do mesmo ângulo (ex.: terreno → obra → casa pronta)</span><p>${esc(F.gen.seqPrompt(E.site))}</p><button type="button" class="btn-s" data-cpseqimg>${I('copy')}Copiar</button></div><div class="mp"><span>Se usar uma IA de vídeo (plano contínuo, sem cortes)</span><p>${esc(pr)}</p><button type="button" class="btn-s" data-cpseq>${I('copy')}Copiar</button></div></details>
 <div class="sep"></div>`;
     } else if (heroS) {
       const hv = (heroS.data.videos || []).filter(Boolean);
@@ -686,6 +689,17 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         uploadTo(el.dataset.up, files).finally(() => (el.value = ''));
         return;
       }
+      if (el.hasAttribute('data-seqimgs') && el.files) {
+        const files = Array.from(el.files).filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|avif)$/i.test(f.name)).slice(0, 8);
+        el.value = '';
+        if (files.length < 2) return u.toast('Escolha de 2 a 6 fotos (do mesmo ângulo fica ainda melhor).', 'warn', 4500);
+        (async () => {
+          const refs = [];
+          for (const f of files) refs.push('media:' + (await F.media.put(await fileToBlob(f, 1600))));
+          await seqFromImages(E.site.sections.find((s) => s.type === 'hero'), refs);
+        })().catch((err) => u.toast('Não consegui forjar: ' + err.message, 'err', 6000));
+        return;
+      }
       if (el.hasAttribute('data-upseq') && el.files) {
         const f = el.files[0];
         el.value = '';
@@ -804,6 +818,25 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
           h.data.video = '';
         }, '', true);
       if (t.hasAttribute('data-cpseq')) return copyText(F.gen.scrollPrompt(E.site));
+      if (t.hasAttribute('data-cpseqimg')) return copyText(F.gen.seqPrompt(E.site));
+      if (t.hasAttribute('data-seqpick')) {
+        if (!F.images.hasVideoSource()) {
+          u.toast('Cole a chave grátis do Pixabay em Ajustes primeiro.', 'warn', 4000);
+          return F.app.openSettings();
+        }
+        const h = E.site.sections.find((s) => s.type === 'hero');
+        openImage(h.id, 'image');
+        $('#vid-q').value = (F.gen.recipeOf(E.site.meta.archetype) || {}).q || E.site.meta.q || '';
+        setTimeout(() => $('#vid-search').click(), 150);
+        return;
+      }
+      if (t.hasAttribute('data-seqsite')) {
+        const h = E.site.sections.find((s) => s.type === 'hero');
+        const bdo = E.site.backdrop || {};
+        const refs = [h.data.image].concat(bdo.images || [], ...E.site.sections.map((s) => [].concat(((s.data.pages || [])[0] || {}).images || [], s.type === 'gallery' || s.type === 'gallery3d' ? (s.data.items || []).map((x) => x.image) : []))).filter((x, i, a) => x && a.indexOf(x) === i && !/sf-poster/.test(x)).slice(0, 5);
+        if (refs.length < 2) return u.toast('Preciso de pelo menos 2 fotos no site (plano de fundo, páginas ou galeria).', 'warn', 5000);
+        return seqFromImages(h, refs).catch((err) => u.toast('Não consegui forjar: ' + err.message + (window.FORJA_ARTIFACT ? ' (fotos da internet são bloqueadas no link do Claude; use fotos enviadas)' : ''), 'err', 6000));
+      }
       if (t.hasAttribute('data-seqpx')) {
         if (!F.images.hasVideoSource()) {
           u.toast('Cole a chave do Pixabay em Ajustes primeiro.', 'warn', 4000);
@@ -1155,6 +1188,17 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     change(() => u.setPath(s.data, tgt.vPath, val), '', true);
     $('#dlg-image').close();
     if (tgt.vPath === 'video' && (s.type === 'scrub' || (s.type === 'hero' && s.variant === 'scroll'))) seqFor(s, val).catch((err) => u.toast('Não consegui preparar o vídeo do scroll: ' + err.message, 'warn', 6000));
+  }
+  // fotos -> vídeo do scroll (grátis)
+  async function seqFromImages(s, refs) {
+    const tt = u.toast('Forjando o vídeo com ' + refs.length + ' fotos…', 'ok', 60000);
+    const before = JSON.stringify(E.site);
+    await F.seq.attachImages(E.site, s, refs, (x) => tt && (tt.textContent = 'Forjando o vídeo… ' + Math.round(x * 100) + '%'));
+    E.hist.push(before);
+    E.fut = [];
+    if (tt && tt.remove) tt.remove();
+    u.toast('Vídeo do scroll forjado ✓ Role a pré-visualização para ver.');
+    after(true);
   }
   // transforma o vídeo em quadros (para andar liso com o scroll)
   async function seqFor(s, ref) {
