@@ -443,7 +443,7 @@
           if (/^sys-/.test(ac.type)) {
             let k = ac.type.slice(4);
             if (k === 'reserva') k = ['hospitality', 'travel'].includes(site.meta.archetype) ? 'estadia' : 'mesa';
-            const had = L().find((x) => ['booking', 'order', 'quote'].includes(x.type) && F.sys.kindOf(x) === k);
+            const had = L().find((x) => F.sys.TYPES.includes(x.type) && F.sys.kindOf(x) === k);
             if (had) {
               had.hidden = false;
               ac.sid = had.id;

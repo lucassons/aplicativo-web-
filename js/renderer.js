@@ -206,6 +206,28 @@ body.has-bd{background:transparent!important}
 .menu-open .burger span:nth-child(1){transform:translateY(3.75px) rotate(45deg)}
 .menu-open .burger span:nth-child(2){transform:translateY(-3.75px) rotate(-45deg)}
 /* HERO cinematográfico */
+.hero-film{position:relative;height:100svh;min-height:560px;display:block;color:#fff;overflow:hidden;isolation:isolate;background:#050506}
+.film-media{position:absolute;inset:0;z-index:-2}
+.film-clip{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+.film-clip.on{opacity:1}
+.film-clip .media{position:absolute;inset:0;background:#050506}
+.film-clip .media img,.film-clip .media .vid{filter:none}
+.film-clip.kb .media img{animation:filmkb 9s linear both}
+@keyframes filmkb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.16) translate(-1.5%,-1%)}}
+.film-shade{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.12) 26%,rgba(0,0,0,.18) 60%,rgba(0,0,0,.72) 100%),radial-gradient(120% 90% at 50% 45%,transparent 45%,rgba(0,0,0,.45) 100%)}
+.film-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;will-change:transform,opacity}
+.film-eyebrow,.film-tag{font-family:var(--fl);font-size:clamp(10px,.95vw,12.5px);letter-spacing:.42em;text-transform:uppercase;opacity:.92;font-weight:500}
+.film-brand{font-family:var(--fd);font-weight:var(--film-w,400);font-style:var(--film-i,normal);font-size:clamp(58px,12.5vw,220px);line-height:.92;letter-spacing:-.02em;margin:clamp(14px,2vw,26px) 0;text-shadow:0 6px 40px rgba(0,0,0,.35);text-transform:none}
+.film-bottom{position:absolute;left:0;right:0;bottom:clamp(22px,4vh,44px);display:flex;flex-direction:column;align-items:center;gap:16px}
+.film-cta{border:1px solid rgba(255,255,255,.7);color:#fff;background:rgba(0,0,0,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:13px 26px;font-size:12px;letter-spacing:.24em}
+.film-cta:hover{background:#fff;color:#0b0b0f}
+.film-scroll{display:flex;flex-direction:column;align-items:center;gap:8px;font-family:var(--fl);font-size:10px;letter-spacing:.3em;text-transform:uppercase;opacity:.8}
+.film-scroll i{width:1px;height:38px;background:linear-gradient(#fff,transparent);animation:filmline 2.2s ease-in-out infinite;transform-origin:top}
+@keyframes filmline{0%{transform:scaleY(0);opacity:0}40%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1) translateY(30px);opacity:0}}
+.film-dots{position:absolute;right:clamp(16px,3vw,40px);top:50%;transform:translateY(-50%);display:grid;gap:10px;z-index:2}
+.film-dots i{width:2px;height:18px;background:rgba(255,255,255,.35);display:block;transition:background .4s,height .4s}
+.film-dots i.on{background:#fff;height:30px}
+@media(max-width:640px){.film-brand{font-size:clamp(46px,17vw,96px)}.film-eyebrow,.film-tag{letter-spacing:.28em}.film-dots{display:none}}
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;color:#fff;isolation:isolate}
 .hero-bg{position:absolute;inset:0;z-index:-2}
 .hero-bg .media{position:absolute;inset:-2%;transform-origin:50% 60%}
@@ -585,6 +607,28 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
 <div class="hp-orb" data-r="scale" style="--d:1">${hud()}${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true)}</div>
 </div></section>`;
     }
+    if (v === 'film') {
+      // vídeos da capa: os da própria capa, senão o vídeo/imagens do plano de fundo, senão a foto
+      const bdo = site.backdrop && site.backdrop.on ? site.backdrop : {};
+      let clips = (d.videos || []).filter(Boolean).map((x) => ({ v: x }));
+      if (d.video && !clips.some((x) => x.v === d.video)) clips.unshift({ v: d.video });
+      if (!clips.length && bdo.video) clips.push({ v: bdo.video });
+      if (!clips.length && (bdo.images || []).length) clips = bdo.images.filter(Boolean).map((x) => ({ i: x }));
+      if (!clips.length) clips = [d.image].concat((d.images || []).filter(Boolean)).filter(Boolean).map((x) => ({ i: x }));
+      const media = clips
+        .map((cl, i) => {
+          const inner = cl.v ? MEDIA(c, 'image', i === 0 ? d.image : '', 'video', cl.v, '', site.meta.name, i === 0) : `<div class="media">${imgTag(c, cl.i, site.meta.name, i === 0)}</div>`;
+          return `<div class="film-clip${i === 0 ? ' on' : ''}${cl.v ? '' : ' kb'}" data-clip="${i}">${inner}</div>`;
+        })
+        .join('');
+      const edit = c.edit ? ` data-ei="${c.sid}|image"` : '';
+      const dots = clips.length > 1 ? `<div class="film-dots" aria-hidden="true">${clips.map((x, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</div>` : '';
+      const wa = waLink(site.meta);
+      const h1 = wa || '#' + (c.anchor.contact || 'contato');
+      return `<section class="hero hero-film" id="top" data-sid="${s.id}" data-film><div class="film-media"${edit}>${media || '<div class="film-clip on"><div class="media anim"></div></div>'}${c.edit ? '<span class="ei-badge">Trocar vídeo/imagem</span>' : ''}</div><div class="film-shade"></div>${dots}
+<div class="film-c" data-hfade><div class="film-eyebrow" data-r="fade">${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'brand', d.brand || site.meta.name, 'h1', 'film-brand', ' data-r style="--d:1"')}${T(c, 'title', d.title, 'p', 'film-tag', ' data-r="fade" style="--d:3"')}</div>
+<div class="film-bottom" data-hfade><a class="btn film-cta" data-r="fade" style="--d:5" href="${esc(h1)}"${wa ? ' target="_blank" rel="noopener noreferrer"' : ''}>${T(c, 'cta1', d.cta1)}</a><span class="film-scroll">${T(c, 'hint', d.hint || L(c, 'scrollHint'))}<i></i></span></div></section>`;
+    }
     // cinematográfico (padrão)
     return `<section class="hero" id="top" data-sid="${s.id}">${c.bd && !d.video ? '' : `<div class="hero-bg">${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true, c.fx.heroZoom ? ' data-hzoom' : '')}</div>`}${fib}
 <div class="wrap hero-c"><div class="label" data-r>${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'title', d.title, 'h1', 'h1', split(c))}${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r style="--d:2"')}${heroCtas(s, site, c, true)}
@@ -798,7 +842,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const lang = F.i18n.code(site.meta.lang);
     if (anchor.contact) navLinks.push({ id: anchor.contact, label: F.i18n.nav(lang, 'contact') });
     const hero = visible.find((s) => s.type === 'hero');
-    const heroOver = hero && (!hero.variant || hero.variant === 'cinematic');
+    const heroOver = hero && (!hero.variant || hero.variant === 'cinematic' || hero.variant === 'film');
     const firstAnchor = (visible.find((s) => s._anchor) || {})._anchor;
     const stats = visible.find((s) => s.type === 'stats') || site.sections.find((s) => s.type === 'stats');
     const st0 = stats && stats.data.items && stats.data.items[0];
@@ -851,7 +895,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     if (pubUrl) ld.url = pubUrl;
     if (m.instagram) ld.sameAs = ['https://instagram.com/' + m.instagram];
     // sistemas, compartilhar, banco de dados e faixa de demonstração
-    const hasSys = visible.some((s) => ['booking', 'order', 'quote'].includes(s.type));
+    const hasSys = visible.some((s) => F.sys.TYPES.includes(s.type));
     const share = site.share !== false && !edit;
     const dbUrl = (site.db && site.db.url) || '';
     const demo = opts.demo || null;

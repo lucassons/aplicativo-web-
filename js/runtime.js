@@ -227,7 +227,7 @@
     }
 
     /* ---------- laço de animação ligado ao scroll ---------- */
-    var hz = $$('[data-hzoom]'), hx = $$('[data-hx]'), px = $$('[data-px]'), pxin = $$('[data-pxin]');
+    var hz = $$('[data-hzoom]'), hx = $$('[data-hx]'), px = $$('[data-px]'), pxin = $$('[data-pxin]'), hf = $$('[data-hfade]'), fm = $$('.hero-film .film-media');
     var stories = $$('[data-story]').map(function (s) { return { el: s, zoom: s.hasAttribute('data-zoom'), imgs: $$('[data-scene]', s), txt: $$('[data-scene-t]', s), bars: $$('.story-prog b', s), n: $('[data-story-n]', s), p: 0 }; });
     // linha do tempo: cada imagem ocupa um trecho; a próxima entra com fusão, zoom e desfoque
     function xfade(layers, P) {
@@ -333,6 +333,11 @@
           else el.style.transform = 'scale(' + (1.04 + k * 0.22) + ') translateY(' + (k * 7) + '%)';
         });
         hx.forEach(function (el) { el.style.transform = 'translateX(' + (+el.dataset.hx * clamp(sy / vh, 0, 1.2) * 22) + 'vw)'; });
+        if (sy < vh * 1.3) {
+          var kf = clamp(sy / vh, 0, 1);
+          hf.forEach(function (el) { el.style.opacity = String(1 - kf * 1.5); el.style.transform = 'translateY(' + (-kf * 70) + 'px)'; });
+          fm.forEach(function (el) { el.style.transform = 'scale(' + (1 + kf * 0.14) + ') translateY(' + (kf * 12) + '%)'; });
+        }
         px.forEach(function (el) {
           var r = el.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return;
           el.style.transform = 'translateY(' + ((r.top + r.height / 2 - vh / 2) * -(+el.dataset.px)) + 'px)';
@@ -456,6 +461,43 @@
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
+
+    /* ---------- capa "cinema": vários vídeos em sequência (como um filme) ---------- */
+    $$('[data-film]').forEach(function (h) {
+      var clips = $$('.film-clip', h), dots = $$('.film-dots i', h), i = 0, z = 1, timer = null, live = true;
+      var vidOf = function (cl) { return cl && cl.querySelector('video'); };
+      var play = function (v) { if (!v) return; try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} };
+      if (clips.length < 2) { var v1 = vidOf(clips[0]); if (v1) { v1.loop = true; play(v1); } return; }
+      clips.forEach(function (cl) { var v = vidOf(cl); if (v) { v.loop = false; v.removeAttribute('loop'); v.autoplay = false; } });
+      function next() { show(i + 1); }
+      function arm(cl) {
+        clearTimeout(timer);
+        var v = vidOf(cl);
+        if (v) {
+          var go = function () { var ms = isFinite(v.duration) && v.duration > 2 ? Math.min(9000, Math.max(3500, v.duration * 1000 - 1200)) : 7000; clearTimeout(timer); timer = setTimeout(next, ms); };
+          if (v.readyState >= 1) go(); else { v.addEventListener('loadedmetadata', go, { once: true }); timer = setTimeout(next, 8000); }
+        } else timer = setTimeout(next, 6500);
+      }
+      function show(n) {
+        var prev = clips[i];
+        i = (n + clips.length) % clips.length;
+        var cur = clips[i];
+        cur.style.zIndex = ++z;
+        var v = vidOf(cur);
+        if (v) { try { v.currentTime = 0; } catch (e) {} play(v); }
+        else { cur.classList.remove('kb'); void cur.offsetWidth; cur.classList.add('kb'); }
+        cur.classList.add('on');
+        dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+        if (prev !== cur) setTimeout(function () { if (clips[i] !== prev) { prev.classList.remove('on'); var pv = vidOf(prev); if (pv) pv.pause(); } }, 1500);
+        // deixa o próximo vídeo pronto
+        var nx = vidOf(clips[(i + 1) % clips.length]); if (nx && nx.preload !== 'auto') nx.preload = 'auto';
+        if (live) arm(cur);
+      }
+      if ('IntersectionObserver' in w) new IntersectionObserver(function (es) {
+        es.forEach(function (e) { live = e.isIntersecting; var v = vidOf(clips[i]); if (live) { play(v); arm(clips[i]); } else { clearTimeout(timer); if (v) v.pause(); } });
+      }).observe(h);
+      show(0);
+    });
 
     /* ---------- formulário -> WhatsApp ou e-mail ---------- */
     $$('[data-form]').forEach(function (f) {

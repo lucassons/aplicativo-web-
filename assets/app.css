@@ -604,3 +604,33 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
 .pb-cfg summary small{font-weight:400;color:var(--muted)}
 .pb-cfg-in{display:grid;gap:10px;padding:0 16px 16px}
 .pb-cfg a{color:#c4b5ff}
+
+.sys-cat{display:grid;gap:10px}
+.sys-cat[hidden],.sys-k[hidden]{display:none}
+.sys-cat-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.sys-cat-h svg{width:15px;height:15px;color:#b8a6ff}
+.sys-more{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;border:1px dashed #7c5cf6;background:color-mix(in srgb,#7c5cf6 8%,transparent)}
+.sys-more>svg{width:22px;height:22px;color:#c4b5ff;flex:none;margin-top:2px}
+.sys-more div{display:grid;gap:4px}
+.sys-more small{color:var(--muted);font-size:13px;line-height:1.5}
+.sp-more{grid-column:1/-1}
+.sp-more summary{cursor:pointer;font-size:13.5px;font-weight:600;color:#c4b5ff;padding:6px 2px}
+.sp-more .sys-pick{margin-top:8px}
+.pm{display:grid;gap:10px}
+.pm-add{justify-content:center;cursor:pointer}
+.pm-list{display:grid;gap:10px}
+.pm-it{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:10px;border-radius:14px;border:1px solid var(--line2);background:var(--bg)}
+.pm-it.out{opacity:.65}
+.pm-th{width:86px;height:108px;border-radius:10px;border:1px dashed var(--line2);background:var(--card) center/cover no-repeat;display:grid;place-items:center;color:var(--muted);cursor:pointer}
+.pm-th svg{width:20px;height:20px}
+.pm-f{display:grid;gap:7px;min-width:0}
+.pm-f input{width:100%;background:var(--card);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;font-size:13.5px;color:var(--text);outline:0}
+.pm-f input:focus{border-color:#7c6cf6}
+.pm-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pm-row label,.pm-l{display:grid;gap:3px;font-size:11px;color:var(--muted)}
+.pm-tg{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pm-tg .tog{font-size:12.5px}
+.pm-tg .tog span{width:34px;height:20px}
+.pm-tg .tog span::after{width:14px;height:14px}
+.pm-tg .tog input:checked+span::after{transform:translateX(14px)}
+.pm-tg .acts{margin-left:auto;display:flex}

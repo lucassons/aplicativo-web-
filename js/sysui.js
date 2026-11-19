@@ -249,6 +249,12 @@ function doGet(e) {
     d.id = 'dlg-sys';
     d.className = 'dlg';
     document.body.appendChild(d);
+    d.addEventListener('input', (e) => {
+      if (e.target.id !== 'sys-find') return;
+      const q = u.norm(e.target.value);
+      d.querySelectorAll('.sys-k').forEach((b) => (b.hidden = q && !u.norm(b.dataset.find).includes(q)));
+      d.querySelectorAll('[data-cat]').forEach((c) => (c.hidden = !c.querySelector('.sys-k:not([hidden])')));
+    });
     d.addEventListener('click', (e) => {
       if (e.target.closest('[data-close]') || e.target === d) return d.close();
       const b = e.target.closest('[data-kind]');
@@ -262,12 +268,20 @@ function doGet(e) {
     const d = sysDialog();
     const site = E().site;
     const rec = F.sys.suggest(site.meta.archetype);
-    const has = site.sections.filter((s) => ['booking', 'order', 'quote'].includes(s.type)).map((s) => F.sys.kind(F.sys.kindOf(s)).name);
-    const kinds = F.sys.KINDS.slice().sort((a, b) => (rec.includes(b.id) ? 1 : 0) - (rec.includes(a.id) ? 1 : 0));
+    const has = site.sections.filter((s) => F.sys.TYPES.includes(s.type)).map((s) => F.sys.kind(F.sys.kindOf(s)).name);
+    const card = (k) => `<button type="button" class="sys-k${rec.includes(k.id) ? ' rec' : ''}" data-kind="${k.id}" data-find="${esc((k.name + ' ' + k.desc).toLowerCase())}"><span class="sk-ic">${I(k.icon)}</span><span class="sk-tx"><b>${esc(k.name)}${rec.includes(k.id) ? '<em>Recomendado</em>' : ''}</b><small>${esc(k.desc)}</small></span></button>`;
+    const recs = F.sys.KINDS.filter((k) => rec.includes(k.id));
+    const cats = (F.sys2 ? F.sys2.CATS : [['agenda', 'Sistemas', 'calendar']]).map(([id, name, ic]) => {
+      const list = F.sys.KINDS.filter((k) => (k.cat || 'agenda') === id);
+      return list.length ? `<div class="sys-cat" data-cat><div class="sys-cat-h">${I(ic)}${esc(name)}</div><div class="sys-kinds">${list.map(card).join('')}</div></div>` : '';
+    });
     d.innerHTML = `<div class="dlg-in">
 <header><h2>${I('calendar')}Adicionar sistema</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
-<p class="hint">O sistema funciona dentro do site publicado: o cliente agenda, reserva, pede ou pede orçamento, e tudo chega pronto no <b>WhatsApp</b> do negócio. Ligando o <b>Banco de dados</b>, também fica salvo numa planilha.</p>
-<div class="sys-kinds">${kinds.map((k) => `<button type="button" class="sys-k${rec.includes(k.id) ? ' rec' : ''}" data-kind="${k.id}"><span class="sk-ic">${I(k.icon)}</span><span class="sk-tx"><b>${esc(k.name)}${rec.includes(k.id) ? '<em>Recomendado</em>' : ''}</b><small>${esc(k.desc)}</small></span></button>`).join('')}</div>
+<p class="hint">O sistema funciona dentro do site publicado: o cliente agenda, compra, pede orçamento ou se inscreve, e tudo chega pronto no <b>WhatsApp</b> do negócio. Ligando o <b>Banco de dados</b>, também fica salvo numa planilha.</p>
+<input class="inp" id="sys-find" placeholder="Procurar sistema (ex.: loja, agenda, inscrição)…" autocomplete="off">
+${recs.length ? `<div class="sys-cat" data-cat><div class="sys-cat-h">${I('star')}Recomendados para ${esc(site.meta.nicheLabel)}</div><div class="sys-kinds">${recs.map(card).join('')}</div></div>` : ''}
+${cats.join('')}
+<div class="sys-more">${I('message')}<div><b>Precisa de outro sistema?</b><small>Peça aqui no chat do Claude (ex.: “quero um sistema de rifa”, “controle de estoque”, “área de membros”) que eu crio e coloco nesta lista. Enquanto isso, o <b>Formulário personalizado</b> resolve quase tudo.</small></div></div>
 ${has.length ? `<p class="hint">Já no site: <b>${esc(has.join(', '))}</b>.</p>` : ''}
 ${!site.meta.whatsapp ? `<p class="hint warn">${I('whatsapp')}Coloque o WhatsApp do negócio na aba <b>Dados</b> para os pedidos chegarem nele.</p>` : ''}
 </div>`;
@@ -285,7 +299,58 @@ ${!site.meta.whatsapp ? `<p class="hint warn">${I('whatsapp')}Coloque o WhatsApp
     u.toast(`“${F.sys.kind(id).name}” adicionado. Ajuste os serviços, horários e preços no painel.`, 'ok', 5000);
   }
 
-  F.sysui = { openDb, openSys, script, keyFor, validUrl, ping };
+  const thumb = (v) => (!v ? '' : /^media:/.test(v) ? F.media.url(v.slice(6)) : v);
+  function shopPanel(s) {
+    const d = s.data;
+    const top = ['title', 'subtitle', 'categories', 'sizesDefault', 'currency'].map((k) => F.editor.fieldHTML(k, d[k], k, d)).join('');
+    const items = (d.items || [])
+      .map((p, i) => {
+        const P = `items.${i}`;
+        return `<div class="pm-it${p.soldOut ? ' out' : ''}"><button type="button" class="pm-th" data-act="pick-image" data-path="${P}.image" title="Trocar foto" style="background-image:url('${esc(thumb(p.image))}')">${p.image ? '' : I('image')}</button><div class="pm-f"><input data-path="${P}.name" value="${esc(p.name)}" placeholder="Nome do produto"><div class="pm-row"><label>Preço<input type="number" step="any" data-kind="num" data-path="${P}.price" value="${esc(p.price || 0)}"></label><label>Antes (promo)<input type="number" step="any" data-kind="num" data-path="${P}.oldPrice" value="${esc(p.oldPrice || 0)}"></label></div><div class="pm-row"><label>Categoria<input data-path="${P}.category" value="${esc(p.category || '')}"></label><label>Tamanhos<input data-path="${P}.sizes" value="${esc(p.sizes || '')}"></label></div><label class="pm-l">Cores<input data-path="${P}.colors" value="${esc(p.colors || '')}"></label><div class="pm-tg"><label class="tog"><input type="checkbox" data-kind="bool" data-path="${P}.isNew"${p.isNew ? ' checked' : ''}><span></span>Novo</label><label class="tog"><input type="checkbox" data-kind="bool" data-path="${P}.soldOut"${p.soldOut ? ' checked' : ''}><span></span>Esgotado</label><span class="acts"><button type="button" class="ib" data-act="up-item" data-path="${P}" title="Subir">${I('chevron-up')}</button><button type="button" class="ib" data-act="down-item" data-path="${P}" title="Descer">${I('chevron-down')}</button><button type="button" class="ib" data-act="del-item" data-path="${P}" title="Excluir produto">${I('trash')}</button></span></div></div></div>`;
+      })
+      .join('');
+    const rest = ['delivery', 'pickup', 'fee', 'minimum', 'payment', 'button', 'nav', 'label'].map((k) => (k in d ? F.editor.fieldHTML(k, d[k], k, d) : '')).join('');
+    return `<div class="pm">${top}<div class="sep"></div><div class="ph">Produtos (${(d.items || []).length})</div>
+<label class="btn-gen btn-wide pm-add">${I('upload')}Chegou novidade? Envie as fotos<input type="file" accept="image/*" multiple data-shopadd="${s.id}" class="vh-file"></label>
+<p class="hint">Cada foto vira um produto novo, no começo da loja e com a etiqueta “Novo”. Depois é só colocar o nome e o preço. Para pôr no ar, toque em <b>Atualizar site</b>.</p>
+<div class="row2"><button type="button" class="btn-s" data-act="add-item" data-path="items">${I('plus')}Produto sem foto</button><button type="button" class="btn-s" data-shopold="${s.id}">${I('x')}Tirar “Novo” de todos</button></div>
+<div class="pm-list">${items}</div><div class="sep"></div><div class="ph">Entrega e pagamento</div>${rest}</div>`;
+  }
+  document.addEventListener('change', async (e) => {
+    const el = e.target;
+    if (!el.hasAttribute || !el.hasAttribute('data-shopadd') || !el.files) return;
+    const ed = F.editor;
+    const s = ed.site.sections.find((x) => x.id === el.dataset.shopadd);
+    const files = Array.from(el.files).filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|avif)$/i.test(f.name));
+    el.value = '';
+    if (!s || !files.length) return;
+    u.toast(`Guardando ${files.length} ${files.length > 1 ? 'fotos' : 'foto'}…`, 'ok', 1500);
+    const refs = [];
+    for (const f of files) {
+      try {
+        refs.push('media:' + (await F.media.put(await ed.fileToBlob(f, 1400))));
+      } catch (err) {
+        u.toast('Não consegui usar “' + f.name + '”', 'err', 3000);
+      }
+    }
+    const d = s.data;
+    const cat = String(d.categories || '').split(',').map((x) => x.trim()).filter(Boolean)[0] || '';
+    ed.change(() => {
+      const n0 = (d.items || []).length;
+      const fresh = refs.map((ref, i) => ({ name: (F.i18n.code(ed.site.meta.lang) === 'en' ? 'New item ' : F.i18n.code(ed.site.meta.lang) === 'es' ? 'Novedad ' : 'Novidade ') + (n0 + i + 1), price: 0, oldPrice: 0, category: cat, sizes: d.sizesDefault || '', colors: '', image: ref, q: '', desc: '', isNew: true, soldOut: false }));
+      d.items = fresh.concat(d.items || []);
+    }, '', true);
+    u.toast(`${refs.length} ${refs.length > 1 ? 'produtos novos' : 'produto novo'} na loja ✓ Agora coloque nome e preço.`, 'ok', 5000);
+  });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-shopold]');
+    if (!b) return;
+    const ed = F.editor;
+    const s = ed.site.sections.find((x) => x.id === b.dataset.shopold);
+    if (s) ed.change(() => (s.data.items || []).forEach((p) => (p.isNew = false)), '', true);
+  });
+
+  F.sysui = { openDb, openSys, script, keyFor, validUrl, ping, shopPanel };
 })();
 
 // atalhos que aparecem dentro do painel (aba Dados)

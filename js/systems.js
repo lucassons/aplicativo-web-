@@ -62,12 +62,18 @@
   // em qual sistema uma seção existente se encaixa
   function kindOf(s) {
     if (s.type === 'booking') return s.variant || 'agenda';
+    if (s.type === 'form') return 'form-' + (s.variant || 'livre');
     return s.type;
   }
+  // tipos de seção que são sistemas, e a montagem dos sistemas novos (js/systems2.js)
+  const TYPES = ['booking', 'order', 'quote', 'shop', 'calc', 'form', 'chat'];
+  const EXT = {};
+  const defaultKind = (type) => ({ booking: 'agenda', form: 'form-livre' }[type] || type);
 
   // monta a seção de um sistema com conteúdo do nicho do site
   function build(site, id) {
     const K = kind(id);
+    if (EXT[K.type]) return EXT[K.type](site, K);
     const lang = F.i18n.code(site.meta.lang);
     const li = { 'pt-BR': 0, en: 1, es: 2 }[lang];
     const tx = (k) => TX[K.id][k][li];
@@ -301,6 +307,6 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
 @media(max-width:560px){.ord-it{padding:12px}.ord-img{width:64px;height:64px}.ord-bar{border-radius:var(--r);flex-wrap:wrap}.ord-bar .btn{width:100%}}
 `;
 
-  F.sys = { KINDS, kind, kindOf, suggest, build, addTo, price, LBL, ITEM, CSS, register, DAYS, TX };
+  F.sys = { KINDS, kind, kindOf, suggest, build, addTo, price, LBL, ITEM, CSS, register, DAYS, TX, TYPES, EXT, defaultKind, SUGGEST };
   register();
 })();

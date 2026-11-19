@@ -285,7 +285,8 @@
     st.host = st.host || c.host;
     const pub = site.publish || {};
     const pers = site.meta.level === 'personalizado';
-    const done = (k, label) => (pub[k] && pub[k].url ? `<div class="pb-done"><span>${label}</span><a href="${esc(pub[k].url)}" target="_blank" rel="noopener">${esc(pub[k].url)}</a><button type="button" class="btn-s" data-copyurl="${esc(pub[k].url)}">${I('copy')}Copiar</button></div>` : '');
+    const auto = (k) => pub[k] && ['github', 'netlify'].includes(pub[k].host);
+    const done = (k, label) => (pub[k] && pub[k].url ? `<div class="pb-done"><span>${label}</span><a href="${esc(pub[k].url)}" target="_blank" rel="noopener">${esc(pub[k].url)}</a><button type="button" class="btn-s" data-copyurl="${esc(pub[k].url)}">${I('copy')}Copiar</button>${auto(k) ? `<button type="button" class="btn-s primary" data-update="${k}">${I('upload')}Atualizar agora</button>` : ''}</div>` : '');
     d.innerHTML = `<div class="dlg-in">
 <header><h2>${I('rocket')}Publicar site</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
 ${done('demo', 'Demonstração:') + done('live', 'Site oficial:')}
@@ -380,6 +381,11 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
       return render();
     }
     if (e.target.closest('#pb-test')) return testTokens();
+    const up = e.target.closest('[data-update]');
+    if (up) {
+      d.close();
+      return update(up.dataset.update);
+    }
     if (e.target.closest('#pb-go')) return go();
     if (e.target.closest('[data-sharewa]')) return window.open(e.target.closest('[data-sharewa]').dataset.sharewa, '_blank');
   }
@@ -493,5 +499,31 @@ ${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}</div>`;
     dialog().showModal();
   }
 
-  F.publish = { open, zip, b64, crc32, siteFiles, cfg, publishGitHub, publishNetlify };
+  // "Atualizar site": manda a versão nova para o mesmo endereço, num clique
+  async function update(kind) {
+    const site = E().site;
+    const prev = ((site && site.publish) || {})[kind];
+    const c = cfg();
+    if (!prev || !['github', 'netlify'].includes(prev.host) || (prev.host === 'github' && !c.ghToken) || (prev.host === 'netlify' && !c.nfToken)) return open();
+    const o = { kind, demo: kind === 'demo', name: prev.repo || prev.siteName, domain: prev.domain || '', agency: c.agency, agencyWa: c.agencyWa, ghToken: c.ghToken, nfToken: c.nfToken };
+    u.toast('Atualizando o site no ar…', 'ok', 3000);
+    try {
+      const r = prev.host === 'github' ? await publishGitHub(site, o, () => {}) : await publishNetlify(site, o, () => {});
+      E().change(() => (site.publish = Object.assign({}, site.publish, { [kind]: r })), '', false);
+      u.toast(`Site atualizado ✓ ${r.wait ? 'Em 1 ou 2 minutos a versão nova aparece em ' : 'Já está em '}${r.url}`, 'ok', 7000);
+    } catch (err) {
+      u.toast('Não consegui atualizar: ' + (err.status ? err.message : 'sem conexão' + (window.FORJA_ARTIFACT ? ' (o link do Claude bloqueia a internet; use o forja.html)' : '')), 'err', 7000);
+    }
+  }
+  // o botão do estúdio vira "Atualizar site" quando o site já está no ar
+  function refreshBtn() {
+    const site = E() && E().site;
+    const live = site && site.publish && (site.publish.live || site.publish.demo);
+    const b = document.getElementById('btn-publish');
+    if (b) b.querySelector('span:last-child').textContent = live ? 'Atualizar site' : 'Publicar';
+    const q = document.querySelector('[data-quick-act=publish]');
+    if (q) q.lastChild.textContent = live ? 'Atualizar site' : 'Pronto? Publicar';
+  }
+
+  F.publish = { open, update, refreshBtn, zip, b64, crc32, siteFiles, cfg, publishGitHub, publishNetlify };
 })();

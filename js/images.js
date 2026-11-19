@@ -164,7 +164,7 @@
     }
   }
   async function pixabayVideos(query, n) {
-    const res = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(pixabayKey())}&q=${encodeURIComponent(String(query).slice(0, 90))}&per_page=${Math.max(3, Math.min(50, n))}&safesearch=true`);
+    const res = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(pixabayKey())}&q=${encodeURIComponent(String(query).slice(0, 90))}&per_page=${Math.max(3, Math.min(50, n))}&safesearch=true&video_type=film&min_width=1280`);
     if (!res.ok) throw new Error('Pixabay ' + res.status);
     const j = await res.json();
     return (j.hits || [])
@@ -172,10 +172,13 @@
         const v = h.videos || {};
         const f = [v.medium, v.small, v.large].find((x) => x && x.url);
         if (!f) return null;
+        const hd = [v.large, v.medium].find((x) => x && x.url && x.width <= 1920) || f;
         const thumb = f.thumbnail || (h.picture_id ? `https://i.vimeocdn.com/video/${h.picture_id}_640x360.jpg` : '');
-        return { url: f.url, thumb, w: f.width, h: f.height, dur: h.duration, credit: h.user || '', source: 'Pixabay' };
+        return { url: f.url, hd: hd.url, thumb, w: f.width, h: f.height, dur: h.duration, credit: h.user || '', source: 'Pixabay' };
       })
-      .filter(Boolean);
+      .filter(Boolean)
+      // deitados e com duração boa primeiro (como os vídeos de capa das referências)
+      .sort((a, b) => (b.w >= b.h) - (a.w >= a.h) || (b.dur >= 5 && b.dur <= 40) - (a.dur >= 5 && a.dur <= 40));
   }
 
   // vídeos reais da internet (Pexels, chave grátis). Escolhe o arquivo mais perto de 1280 px.

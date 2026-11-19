@@ -108,7 +108,9 @@
     const on = new Set(Array.from(box.querySelectorAll('input:checked')).map((x) => x.value));
     box.dataset.arch = det.archetype;
     const rec = F.sys.suggest(det.archetype);
-    box.innerHTML = F.sys.KINDS.map((k) => `<label class="sp-it${rec.includes(k.id) ? ' rec' : ''}"><input type="checkbox" name="sys" value="${k.id}"${on.has(k.id) ? ' checked' : ''}><span>${F.icon(k.icon, 'class="ic"')}<b>${esc(k.name)}</b>${rec.includes(k.id) ? '<em>Recomendado</em>' : ''}</span></label>`).join('');
+    const chip = (k) => `<label class="sp-it${rec.includes(k.id) ? ' rec' : ''}"><input type="checkbox" name="sys" value="${k.id}"${on.has(k.id) ? ' checked' : ''}><span>${F.icon(k.icon, 'class="ic"')}<b>${esc(k.name)}</b>${rec.includes(k.id) ? '<em>Recomendado</em>' : ''}</span></label>`;
+    const others = F.sys.KINDS.filter((k) => !rec.includes(k.id));
+    box.innerHTML = F.sys.KINDS.filter((k) => rec.includes(k.id)).map(chip).join('') + `<details class="sp-more"${others.some((k) => on.has(k.id)) ? ' open' : ''}><summary>Mais sistemas (${others.length})</summary><div class="sys-pick">${others.map(chip).join('')}</div></details>`;
   }
   function summary() {
     renderSysPick();
@@ -210,6 +212,8 @@
       if (site.meta.level === 'personalizado' && F.images.hasVideoSource()) {
         ov(true, 3, 'Buscando vídeos reais na internet…');
         try {
+          const nf = await F.gen.autoFilm(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…'));
+          if (nf) u.toast(`Capa cinema com ${nf} vídeos reais ✓`, 'ok', 3500);
           const okBd = await F.gen.autoBackdrop(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…'));
           const nv = await F.gen.autoVideos(site, (lab) => ov(true, 3, 'Buscando vídeo: ' + lab));
           if (nv || okBd) u.toast((okBd ? 'Plano de fundo em vídeo real ✓ ' : '') + (nv ? nv + ' vídeos reais nas seções.' : ''), 'ok', 4000);
@@ -509,9 +513,16 @@
     const bd = state.uploads.filter((x) => x.dest === 'bd' && !x.video).map((x) => x.ref);
     const bdv = state.uploads.find((x) => x.dest === 'bd' && x.video);
     if (bd.length || bdv) site.backdrop = { on: true, mode: 'video', particles: true, images: bd, video: bdv ? bdv.ref : '' };
-    const hero = state.uploads.find((x) => x.dest === 'hero');
+    const hero = state.uploads.find((x) => x.dest === 'hero' && !x.video);
     const heroS = site.sections.find((s) => s.type === 'hero');
     if (hero && heroS) heroS.data.image = hero.ref;
+    // vídeos enviados viram a capa cinema (um depois do outro, como um filme)
+    const vids = state.uploads.filter((x) => x.video && (x.dest === 'bd' || x.dest === 'hero')).map((x) => x.ref);
+    if (vids.length && heroS) {
+      heroS.data.videos = vids;
+      heroS.data.video = vids[0];
+      if (site.meta.level !== 'avancado') heroS.variant = 'film';
+    }
     const byPage = {};
     state.uploads.filter((x) => /^\d+$/.test(x.dest)).forEach((x) => (byPage[x.dest] = byPage[x.dest] || []).push(x.ref));
     const keys = Object.keys(byPage).map(Number);

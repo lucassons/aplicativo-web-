@@ -356,6 +356,46 @@
     }
     return n;
   }
+  // cenas para a capa cinema (3 vídeos diferentes, como um filme curto)
+  const FILMQ = {
+    food: ['chef cooking kitchen fire', 'gourmet food plating', 'restaurant dinner table'], cafe: ['barista coffee latte art', 'coffee beans roasting', 'cozy cafe interior'], bar: ['bartender cocktail', 'bar night drinks', 'whiskey glass ice'],
+    hospitality: ['luxury hotel room', 'resort swimming pool', 'hotel lobby'], barber: ['barber haircut', 'barber shaving razor', 'barbershop interior'], beauty: ['hair salon styling', 'makeup artist', 'skincare spa'],
+    health: ['doctor clinic patient', 'medical laboratory', 'healthy lifestyle'], fitness: ['gym workout', 'weightlifting athlete', 'running training'], wellness: ['yoga meditation', 'spa massage', 'calm nature water'],
+    realestate: ['luxury house interior', 'modern architecture house', 'city skyline aerial'], construction: ['construction site building', 'architect blueprint', 'modern house exterior'], professional: ['business meeting office', 'office teamwork', 'city skyline night'],
+    tech: ['technology abstract', 'programmer coding', 'data center'], product: ['product studio light', 'design detail', 'hands unboxing'], fashion: ['fashion model walking', 'clothing store', 'fabric textile'],
+    creative: ['artist painting', 'photographer camera', 'design studio'], music: ['concert crowd lights', 'musician guitar', 'dj party'], education: ['students classroom', 'university campus', 'books library'],
+    events: ['wedding celebration', 'party lights', 'event decoration'], travel: ['beach aerial', 'mountains travel', 'tropical island'], auto: ['car driving road', 'sports car', 'car wash detailing'],
+    pets: ['dog running', 'cute cat', 'dog grooming'], community: ['volunteers helping', 'people together', 'hands together'], retail: ['shopping store', 'boutique shop', 'shopping bags'],
+    homeservices: ['electrician working', 'plumber repair', 'house cleaning'], agro: ['farm field aerial', 'harvest farm', 'tractor field'], energy: ['solar panels', 'wind turbines', 'sunrise landscape'],
+    personal: ['portrait person', 'city walking', 'laptop work'], gaming: ['gaming setup neon', 'esports gamer', 'video game controller'],
+  };
+  async function autoFilm(site, onStep, used) {
+    if (!F.images.hasVideoSource()) return 0;
+    const hero = site.sections.find((s) => s.type === 'hero');
+    if (!hero || (hero.data.videos || []).length || hero.data.video) return 0;
+    const first = String(site.meta.q || site.meta.nicheLabel).split(/[,.;]/)[0].split(/\s+/).slice(0, 4).join(' ');
+    const qs = [first].concat(FILMQ[site.meta.archetype] || [first + ' people', first + ' detail']).slice(0, 4);
+    used = used || new Set();
+    const refs = [];
+    for (const q of qs) {
+      if (refs.length >= 3) break;
+      onStep && onStep('vídeo da capa ' + (refs.length + 1) + ' de 3');
+      const list = await F.images.searchVideos(q, 8);
+      const pick = list.find((v) => !used.has(v.url));
+      if (!pick) continue;
+      used.add(pick.url);
+      try {
+        refs.push(await F.images.keepLocal(refs.length === 0 && pick.hd ? pick.hd : pick.url));
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+    if (!refs.length) return 0;
+    hero.data.videos = refs;
+    hero.data.video = refs[0];
+    hero.variant = 'film';
+    return refs.length;
+  }
   // plano de fundo em vídeo real (Pixabay/Pexels) quando o usuário não mandou nada
   async function autoBackdrop(site, onStep) {
     if (!F.images.hasVideoSource()) return false;
@@ -363,9 +403,11 @@
     if (bd.on && ((bd.images || []).length || bd.video)) return false;
     const q = String(site.meta.q || site.meta.nicheLabel).split(/[,.;]/)[0].split(/\s+/).slice(0, 4).join(' ');
     onStep && onStep('vídeo do plano de fundo');
-    const list = await F.images.searchVideos(q, 6);
-    if (!list.length) return false;
-    const pick = list[0];
+    const list = await F.images.searchVideos(q, 8);
+    const hero = site.sections.find((s) => s.type === 'hero');
+    const taken = new Set(((hero && hero.data.videos) || []).map(String));
+    const pick = list.find((v) => !taken.has(v.url)) || list[0];
+    if (!pick) return false;
     site.backdrop = { on: true, mode: 'video', particles: true, images: [], video: await F.images.keepLocal(pick.url) };
     return true;
   }
@@ -449,7 +491,7 @@
       if (c.fontDisplay) theme.fonts.display = c.fontDisplay;
       if (c.fontBody) theme.fonts.body = c.fontBody;
     }
-    const heroVariant = level === 'personalizado' ? 'cinematic' : level === 'basico' ? (F.styles.STYLES[style].heroVariant === 'cinematic' ? 'cinematic' : 'split') : F.styles.STYLES[style].heroVariant;
+    const heroVariant = level === 'personalizado' ? 'film' : level === 'basico' ? (F.styles.STYLES[style].heroVariant === 'cinematic' ? 'cinematic' : 'split') : F.styles.STYLES[style].heroVariant;
 
     const types = resolveSections(level, pack, input.custom);
     const sections = [buildSection('nav', pack, ctx, r)];
@@ -504,7 +546,7 @@
 
   // cria uma seção nova (biblioteca do editor) usando o nicho do site
   function newSection(site, type) {
-    if (['booking', 'order', 'quote'].includes(type)) return F.sys.build(site, type === 'booking' ? 'agenda' : type);
+    if (F.sys.TYPES.includes(type)) return F.sys.build(site, F.sys.defaultKind(type));
     const det = F.niches.detect(site.meta.niche);
     const pack = F.niches.packFor(det, site.meta.lang);
     const ctx = ctxOf(site);
@@ -520,7 +562,7 @@
     const r = u.rng(seed);
     const ctx = ctxOf(site);
     site.sections.forEach((s) => {
-      if (['nav', 'footer', 'booking', 'order', 'quote'].includes(s.type)) return;
+      if (['nav', 'footer'].includes(s.type) || F.sys.TYPES.includes(s.type)) return;
       const fresh = buildSection(s.type, pack, ctx, r, { pages: (s.data.pages || []).length || 5 }).data;
       // preserva imagens existentes
       const keepImg = (from, to) => {
@@ -548,5 +590,5 @@
     return site;
   }
 
-  F.gen = { EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
+  F.gen = { autoFilm, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
 })();

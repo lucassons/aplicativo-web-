@@ -15,7 +15,7 @@
   const ITEM = { items: 'Item', scenes: 'Cena', options: 'Opção', features: 'Recurso', plans: 'Plano', steps: 'Etapa' };
   const LONG = ['text', 'subtitle', 'a', 'desc'];
   const CAT = { hospitality: 'Hotelaria', ski: 'Neve & esqui', nature: 'Natureza', food: 'Comida', coffee: 'Café', drinks: 'Bebidas', health: 'Saúde', beauty: 'Beleza', barber: 'Barbearia', fitness: 'Fitness', yoga: 'Yoga', realestate: 'Imóveis', tower: 'Cidade & torres', construction: 'Construção', office: 'Escritório', law: 'Direito', finance: 'Finanças', tech: 'Tecnologia', product: 'Produtos', cosmetics: 'Cosméticos', fashion: 'Moda', creative: 'Arte & design', music: 'Música', education: 'Educação', events: 'Eventos', travel: 'Viagem', auto: 'Carros', pets: 'Pets', community: 'Comunidade', retail: 'Lojas', flowers: 'Flores', services: 'Serviços', agro: 'Campo', solar: 'Energia', gaming: 'Games', abstract: 'Abstrato', portraits: 'Pessoas' };
-  const VARIANTS = { booking: [['agenda', 'Horários'], ['mesa', 'Mesa'], ['estadia', 'Estadia']], hero: [['cinematic', 'Cinemático'], ['split', 'Dividido'], ['centered', 'Central'], ['product', 'Produto']], gallery: [['grid', 'Grade'], ['horizontal', 'Rolagem lateral']] };
+  const VARIANTS = { booking: [['agenda', 'Horários'], ['mesa', 'Mesa'], ['estadia', 'Estadia']], hero: [['film', 'Cinema (vídeo)'], ['cinematic', 'Cinemático'], ['split', 'Dividido'], ['centered', 'Central'], ['product', 'Produto']], gallery: [['grid', 'Grade'], ['horizontal', 'Rolagem lateral']] };
   const secName = (s) => (F.gen.SECTIONS[s.type] || { name: s.type === 'nav' ? 'Menu' : s.type === 'footer' ? 'Rodapé' : s.type }).name;
   const secIcon = (s) => (F.gen.SECTIONS[s.type] || { icon: s.type === 'nav' ? 'menu' : 'layers' }).icon;
   const sec = (sid) => E.site.sections.find((s) => s.id === sid);
@@ -251,7 +251,7 @@
         const fixed = ['nav', 'footer'].includes(s.type);
         const vs = VARIANTS[s.type === 'gallery3d' ? 'x' : s.type];
         const variant = vs ? `<div class="fld">Layout<div class="seg">${vs.map(([v, n]) => `<button type="button" data-act="variant" data-v="${v}" class="${(s.variant || vs[0][0]) === v ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '';
-        const fields = open ? `<div class="sec-f" data-sid="${s.id}">${variant}${s.type === 'pages' ? `<p class="hint">As páginas, os textos e as imagens desta seção ficam na aba Páginas.</p><button type="button" class="btn-s primary" data-tabgo="pages">${I('film')}Abrir aba Páginas</button>` : Object.keys(s.data).map((k) => fieldHTML(k, s.data[k], k, s.data)).join('')}${fixed ? '' : `<div class="row2"><button type="button" class="btn-s" data-act="dup">${I('copy')}Duplicar</button><button type="button" class="btn-s danger" data-act="del">${I('trash')}Excluir</button></div>`}</div>` : '';
+        const fields = open ? `<div class="sec-f" data-sid="${s.id}">${variant}${s.type === 'shop' && F.sysui ? F.sysui.shopPanel(s) : s.type === 'pages' ? `<p class="hint">As páginas, os textos e as imagens desta seção ficam na aba Páginas.</p><button type="button" class="btn-s primary" data-tabgo="pages">${I('film')}Abrir aba Páginas</button>` : Object.keys(s.data).map((k) => fieldHTML(k, s.data[k], k, s.data)).join('')}${fixed ? '' : `<div class="row2"><button type="button" class="btn-s" data-act="dup">${I('copy')}Duplicar</button><button type="button" class="btn-s danger" data-act="del">${I('trash')}Excluir</button></div>`}</div>` : '';
         return `<div class="sec-i${open ? ' open' : ''}${s.hidden ? ' off' : ''}" data-sid="${s.id}"${fixed ? '' : ' draggable="true"'}><div class="sec-row"><span class="grip">${fixed ? '' : I('grip')}</span><button type="button" class="nm" data-act="open">${I(secIcon(s))}<span>${esc(secName(s))}</span></button>${fixed ? '' : `<button type="button" class="ib" data-act="up" title="Subir">${I('chevron-up')}</button><button type="button" class="ib" data-act="down" title="Descer">${I('chevron-down')}</button>`}<button type="button" class="ib" data-act="hide" title="${s.hidden ? 'Mostrar' : 'Ocultar'}">${I(s.hidden ? 'eye-off' : 'eye')}</button></div>${fields}</div>`;
       })
       .join('');
@@ -305,9 +305,20 @@
     if (chat)
       html += `<div class="ph">Fotos que você mandou no chat</div>${
         chat.length
-          ? `<div class="strip">${chat.map((a, i) => `<div class="thumb${/^video/.test(a.contentType) ? ' vthumb' : ''}" style="${/^video/.test(a.contentType) ? '' : `background-image:url('${esc(a.url)}')`}">${/^video/.test(a.contentType) ? `<span class="tn">vídeo</span>` : ''}<select data-chatuse="${i}" aria-label="Usar esta foto">${/^video/.test(a.contentType) ? '<option value="">Usar em…</option><option value="bdv">Vídeo de fundo</option>' : destOpts}</select></div>`).join('')}</div>`
+          ? `<div class="strip">${chat.map((a, i) => `<div class="thumb${/^video/.test(a.contentType) ? ' vthumb' : ''}" style="${/^video/.test(a.contentType) ? '' : `background-image:url('${esc(a.url)}')`}">${/^video/.test(a.contentType) ? `<span class="tn">vídeo</span>` : ''}<select data-chatuse="${i}" aria-label="Usar esta foto">${/^video/.test(a.contentType) ? '<option value="">Usar em…</option><option value="herov">Capa cinema (vídeo)</option><option value="bdv">Fundo do site inteiro</option>' : destOpts}</select></div>`).join('')}</div>`
           : `<p class="hint">Nenhuma ainda. Mande as fotos no chat do Claude e peça para colocar no Forja.</p>`
       }<button type="button" class="btn-s btn-wide" data-chatrefresh>${I('shuffle')}Atualizar fotos do chat</button><div class="sep"></div>`;
+    const heroS = E.site.sections.find((s) => s.type === 'hero');
+    if (heroS) {
+      const hv = (heroS.data.videos || []).filter(Boolean);
+      html += `<div class="ph">Capa em vídeo · cinema</div>
+<p class="hint">Como os sites das referências: <b>vídeos reais na tela inteira</b>, um depois do outro, com o nome do negócio grande no meio. Mande de 2 a 4 vídeos curtos (5 a 10 segundos), por exemplo: o chef cortando → o fogo → o prato pronto. Sem vídeo, ela usa as imagens do plano de fundo como um vídeo.</p>
+<label class="tog"><input type="checkbox" data-filmon${heroS.variant === 'film' ? ' checked' : ''}><span></span>Usar a capa cinema</label>
+${hv.length ? `<div class="strip">${hv.map((v, i) => `<div class="thumb vthumb"><span class="tn">vídeo ${i + 1}</span><div class="th-acts"><button type="button" data-hvdel="${i}" title="Tirar este vídeo">${I('x')}</button></div></div>`).join('')}</div>` : ''}
+<label class="btn-s primary btn-wide">${I('upload')}Enviar vídeos para a capa<input type="file" accept="video/*" multiple data-upv="hero" class="vh-file"></label>
+${F.images.canWeb() ? `<button type="button" class="btn-s btn-wide" data-hvpx>${I('film')}Buscar 3 vídeos reais no Pixabay</button>` : ''}
+<div class="sep"></div>`;
+    }
     html += `<div class="ph">Plano de fundo fixo · site inteiro</div>
 <p class="hint">Fica atrás de todas as seções, do começo ao fim, enquanto a pessoa rola. Com várias imagens, o Forja faz a passagem de uma para outra ao longo do site.</p>
 <label class="tog"><input type="checkbox" data-bdopt="on"${bd.on ? ' checked' : ''}><span></span>Usar plano de fundo fixo</label>
@@ -659,6 +670,29 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         uploadTo(el.dataset.up, files).finally(() => (el.value = ''));
         return;
       }
+      if (el.hasAttribute('data-upv') && el.files) {
+        const files = Array.from(el.files).filter((f) => /^video\//.test(f.type) || /\.(mp4|webm|mov|m4v)$/i.test(f.name));
+        el.value = '';
+        if (!files.length) return u.toast('Escolha arquivos de vídeo.', 'warn');
+        if (files.some((f) => f.size > 60e6)) u.toast('Vídeo grande: o site fica pesado. Prefira vídeos curtos (até ~20 MB).', 'warn', 5000);
+        (async () => {
+          const refs = [];
+          for (const f of files) refs.push('media:' + (await F.media.put(f)));
+          change(() => {
+            const h = E.site.sections.find((s) => s.type === 'hero');
+            h.data.videos = (h.data.videos || []).concat(refs);
+            h.data.video = h.data.videos[0];
+            h.variant = 'film';
+          }, '', true);
+          u.toast(`${refs.length} ${refs.length > 1 ? 'vídeos' : 'vídeo'} na capa cinema ✓`);
+        })().catch((err) => u.toast('Não consegui guardar o vídeo: ' + err.message, 'err', 5000));
+        return;
+      }
+      if (el.hasAttribute('data-filmon')) {
+        const h = E.site.sections.find((s) => s.type === 'hero');
+        change(() => (h.variant = el.checked ? 'film' : F.styles.STYLES[E.site.theme.style].heroVariant || 'cinematic'), '', true);
+        return;
+      }
       if (el.dataset.chatuse != null && el.value !== '') {
         const a = F.chat.list[+el.dataset.chatuse];
         const dest = el.value;
@@ -673,6 +707,13 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
                 E.site.backdrop.on = true;
                 return;
               }
+              if (dest === 'herov') {
+                const h = E.site.sections.find((s) => s.type === 'hero');
+                h.data.videos = (h.data.videos || []).concat(tk.ref);
+                if (!h.data.video) h.data.video = tk.ref;
+                h.variant = 'film';
+                return;
+              }
               const L = listOf(dest);
               if (!L) return;
               if (!L.some(isMine)) L.splice(0, L.length);
@@ -682,7 +723,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
                 if (!E.site.backdrop.mode) E.site.backdrop.mode = 'video';
               }
             }, '', true);
-            u.toast(dest === 'bd' || dest === 'bdv' ? 'No plano de fundo ✓' : `Na página ${+dest + 1} ✓`);
+            u.toast(dest === 'herov' ? 'Na capa cinema ✓' : dest === 'bd' || dest === 'bdv' ? 'No plano de fundo ✓' : `Na página ${+dest + 1} ✓`);
           })
           .catch((err) => u.toast('Não consegui usar essa foto: ' + err.message, 'err', 4000));
         return;
@@ -725,6 +766,37 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
       if (t.dataset.open === 'settings') return F.app.openSettings();
       if (t.dataset.tabgo) return setTab(t.dataset.tabgo);
       if (t.hasAttribute('data-chatrefresh')) return F.chat.refresh().then((l) => u.toast(l.length ? l.length + ' fotos no álbum' : 'Nenhuma foto ainda', 'ok', 2000));
+      if (t.dataset.hvdel != null)
+        return change(() => {
+          const h = E.site.sections.find((s) => s.type === 'hero');
+          h.data.videos.splice(+t.dataset.hvdel, 1);
+          h.data.video = h.data.videos[0] || '';
+        }, '', true);
+      if (t.hasAttribute('data-hvpx')) {
+        if (!F.images.hasVideoSource()) {
+          u.toast('Cole a chave do Pixabay em Ajustes primeiro.', 'warn', 4000);
+          return F.app.openSettings();
+        }
+        t.disabled = true;
+        t.textContent = 'Buscando vídeos…';
+        const before = JSON.stringify(E.site);
+        const h = E.site.sections.find((s) => s.type === 'hero');
+        const old = { videos: h.data.videos, video: h.data.video };
+        h.data.videos = [];
+        h.data.video = '';
+        F.gen.autoFilm(E.site, (lab) => (t.textContent = 'Buscando ' + lab + '…')).then((n) => {
+          if (!n) {
+            Object.assign(h.data, old);
+            u.toast('Não achei vídeos agora. Confira a chave em Ajustes → Testar chave.', 'warn', 5000);
+          } else {
+            E.hist.push(before);
+            E.fut = [];
+            u.toast(`Capa cinema com ${n} vídeos reais ✓`);
+          }
+          after(true);
+        });
+        return;
+      }
       if (t.hasAttribute('data-bdvdel'))
         return change(() => {
           E.site.backdrop.video = '';
@@ -1152,6 +1224,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     if (!E.site) return;
     $('#st-name').textContent = E.site.meta.name;
     $('#st-meta').textContent = `${E.site.meta.nicheLabel} · ${F.gen.LEVELS[E.site.meta.level].name} · ${(F.styles.STYLES[E.site.theme.style] || {}).name || ''}`;
+    if (F.publish && F.publish.refreshBtn) F.publish.refreshBtn();
   }
 
   async function open(site, opts = {}) {
@@ -1271,5 +1344,5 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     bindImageDlg();
   }
 
-  Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage, runCommands, undo, fileToBlob, post });
+  Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage, runCommands, undo, fileToBlob, post, fieldHTML });
 })();

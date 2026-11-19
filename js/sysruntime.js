@@ -42,9 +42,23 @@
       return '*' + title + '* — ' + S.name + '\n' + rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') + (total ? '\n*' + L.total + ': ' + total + '*' : '');
     }
     // envia: planilha (se houver) + WhatsApp; mostra a tela de sucesso
+    var T0 = Date.now();
+    function spam(f) {
+      if (f.elements.website && f.elements.website.value) return 'bot';
+      if (Date.now() - T0 < 2500) return 'bot';
+      var k = 'forja-rl', now = Date.now(), list = [];
+      try { list = JSON.parse(localStorage.getItem(k) || '[]').filter(function (t) { return now - t < 6e5; }); } catch (e) {}
+      if (list.length >= 6) return 'many';
+      list.push(now);
+      try { localStorage.setItem(k, JSON.stringify(list)); } catch (e) {}
+      return '';
+    }
     function finish(f, type, title, rows, total, data, okTitle, okTxt, ics) {
       var go = $('.sys-go', f);
       if (S.edit) { err(f, ''); showDone(); return; }
+      var sp = spam(f);
+      if (sp === 'many') { err(f, L.tooMany); return; }
+      if (sp === 'bot') { showDone(); return; }
       if (go) { go.disabled = true; go.setAttribute('data-t', go.innerHTML); go.textContent = L.sending; }
       var msg = msgOf(title, rows, total);
       // abre o WhatsApp já (precisa ser no clique para não ser bloqueado)
@@ -251,6 +265,184 @@
         var data = { servicos: opts.join(', '), prazo: f.elements.urg ? f.elements.urg.value : '', descricao: f.elements.desc.value.trim(), nome: f.elements.nome.value.trim(), contato: f.elements.tel.value.trim(), resumo: msgOf(L.newQuote, rows, '') };
         finish(f, 'orcamento', L.newQuote, rows, '', data, L.quoted, L.quotedTxt, '');
       });
+    });
+
+    /* ---------- loja: filtros, ver produto, tamanho/cor, sacola ---------- */
+    $$('[data-shop]').forEach(function (f) {
+      var c = cfgOf(f), bag = [], grid = $('.shop-grid', f), cards = $$('.shop-it', f);
+      var bar = $('[data-bar]', f), co = $('[data-co]', f), qv = $('[data-qv]', f);
+      var mode = function () { var r = $('input[name=mode]:checked', f); return r ? r.value : 'pickup'; };
+      var imgOf = function (i) { var im = $('.shop-it[data-i="' + i + '"] img', f); return im ? im.currentSrc || im.src : ''; };
+      function upd() {
+        var count = 0, sub = 0;
+        bag.forEach(function (b) { count += b.n; sub += b.n * c.items[b.i].p; });
+        var fee = mode() === 'delivery' ? c.fee : 0;
+        bar.hidden = !count;
+        $('[data-count]', f).textContent = count + ' ' + (count === 1 ? L.item1 : L.items);
+        $('[data-total]', f).textContent = money(sub + fee, c.cur);
+        $('[data-cart]', f).innerHTML = bag.length ? bag.map(function (b, k) { var it = c.items[b.i]; return '<div class="ord-line"><span>' + esc(it.name + (b.size ? ' · ' + b.size : '') + (b.color ? ' · ' + b.color : '')) + '</span><span class="ord-q"><button type="button" data-bdec="' + k + '">−</button><span>' + b.n + '</span><button type="button" data-binc="' + k + '">+</button></span></div>'; }).join('') : '<p class="sys-hint">' + esc(L.emptyCart) + '</p>';
+        var rows = [[L.subtotal, money(sub, c.cur)]];
+        if (fee) rows.push([L.deliveryFee, money(fee, c.cur)]);
+        $('[data-sum]', f).innerHTML = count ? sumHTML(rows, money(sub + fee, c.cur)) : '';
+        var addr = $('[data-addr]', f); if (addr) addr.hidden = mode() !== 'delivery';
+        if (!count) co.hidden = true;
+        return { count: count, sub: sub, fee: fee, total: sub + fee };
+      }
+      function open(i) {
+        var it = c.items[i];
+        var chips = function (name, list) { return list.length ? '<div class="sys-chips">' + list.map(function (x, k) { return '<label class="sys-chip"><input type="radio" name="' + name + '" value="' + esc(x) + '"' + (name === 'qcolor' && k === 0 ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'; }).join('') + '</div>' : ''; };
+        qv.innerHTML = '<div class="qv-in"><button type="button" class="qv-x" aria-label="' + esc(L.close) + '">' + icon.x + '</button><div class="qv-img">' + (imgOf(i) ? '<img alt="" src="' + esc(imgOf(i)) + '">' : '') + '</div><div class="qv-tx"><h3>' + esc(it.name) + '</h3><div class="shop-pr">' + (it.old ? '<s>' + esc(money(it.old, c.cur)) + '</s>' : '') + esc(it.p ? money(it.p, c.cur) : L.onRequest) + '</div>' + (it.desc ? '<p>' + esc(it.desc) + '</p>' : '') +
+          (it.sizes.length ? '<div class="sys-st">' + esc(L.size) + '</div>' + chips('qsize', it.sizes) : '') + (it.colors.length ? '<div class="sys-st">' + esc(L.color) + '</div>' + chips('qcolor', it.colors) : '') +
+          '<div class="qv-q"><span class="sys-st" style="margin:0">' + esc(L.qty) + '</span><span class="ord-q"><button type="button" data-qn="-1">−</button><span data-qnv>1</span><button type="button" data-qn="1">+</button></span></div><p class="sys-err" data-qerr></p>' +
+          (it.out ? '<button type="button" class="btn btn-ghost" disabled>' + esc(L.soldOutTag) + '</button>' : '<button type="button" class="btn btn-primary" data-qadd="' + i + '">' + esc(L.addBag) + '</button>') + '</div></div>';
+        qv.hidden = false;
+      }
+      f.addEventListener('click', function (e) {
+        var t = e.target;
+        var cat = t.closest('[data-cat-btn]');
+        if (cat) {
+          $$('[data-cat-btn]', f).forEach(function (b) { b.classList.toggle('on', b === cat); });
+          var v = cat.getAttribute('data-cat-btn');
+          cards.forEach(function (el) { var it = c.items[+el.getAttribute('data-i')]; el.hidden = !(v === '*' || (v === '#new' ? it.isNew : it.cat === v)); });
+          return;
+        }
+        var vw = t.closest('[data-view]'); if (vw) { open(+vw.getAttribute('data-view')); return; }
+        if (t === qv || t.closest('.qv-x')) { qv.hidden = true; return; }
+        var qn = t.closest('[data-qn]'); if (qn) { var el = $('[data-qnv]', qv); el.textContent = Math.max(1, Math.min(20, +el.textContent + +qn.getAttribute('data-qn'))); return; }
+        var qa = t.closest('[data-qadd]');
+        if (qa) {
+          var i = +qa.getAttribute('data-qadd'), it = c.items[i];
+          var sz = $('input[name=qsize]:checked', qv), cl = $('input[name=qcolor]:checked', qv);
+          if (it.sizes.length && !sz) { $('[data-qerr]', qv).textContent = L.pickSize; return; }
+          var key = i + '|' + (sz ? sz.value : '') + '|' + (cl ? cl.value : ''), n = +$('[data-qnv]', qv).textContent;
+          var ex = bag.filter(function (b) { return b.key === key; })[0];
+          if (ex) ex.n += n; else bag.push({ key: key, i: i, size: sz ? sz.value : '', color: cl ? cl.value : '', n: n });
+          qa.textContent = L.added; upd();
+          setTimeout(function () { qv.hidden = true; }, 600);
+          return;
+        }
+        var bd = t.closest('[data-bdec]'), bi = t.closest('[data-binc]');
+        if (bd) { var k = +bd.getAttribute('data-bdec'); bag[k].n--; if (bag[k].n <= 0) bag.splice(k, 1); upd(); }
+        if (bi) { bag[+bi.getAttribute('data-binc')].n++; upd(); }
+        if (t.closest('[data-open-co]')) { co.hidden = false; co.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      });
+      f.addEventListener('change', function (e) {
+        if (e.target.hasAttribute('data-sort')) {
+          var m = +e.target.value;
+          cards.slice().sort(function (a, b) { var A = +a.getAttribute('data-i'), B = +b.getAttribute('data-i'); return m === 0 ? A - B : m === 1 ? c.items[A].p - c.items[B].p : c.items[B].p - c.items[A].p; }).forEach(function (el) { grid.appendChild(el); });
+          return;
+        }
+        if (!qv.contains(e.target)) upd();
+      });
+      f.addEventListener('forja:reset', function () { bag = []; upd(); });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); err(f, '');
+        var k = upd();
+        if (!k.count) { err(f, L.emptyCart); return; }
+        if (c.min && k.sub < c.min) { err(f, L.minOrder + ': ' + money(c.min, c.cur)); return; }
+        var req = [['nome', L.name], ['tel', L.phoneWa]];
+        if (mode() === 'delivery') req.push(['addr', L.address]);
+        if (!need(f, req)) return;
+        var rows = bag.map(function (b) { var it = c.items[b.i]; return [b.n + '× ' + it.name + (b.size ? ' (' + b.size + (b.color ? ', ' + b.color : '') + ')' : b.color ? ' (' + b.color + ')' : ''), it.p ? money(b.n * it.p, c.cur) : L.onRequest]; });
+        rows.push([mode() === 'delivery' ? L.delivery : L.pickup, mode() === 'delivery' ? f.elements.addr.value.trim() : S.addr || '✓']);
+        if (k.fee) rows.push([L.deliveryFee, money(k.fee, c.cur)]);
+        if (f.elements.pay) rows.push([L.payment, f.elements.pay.value]);
+        rows.push([L.name, f.elements.nome.value.trim()], [L.phone, f.elements.tel.value.trim()]);
+        if (f.elements.obs.value.trim()) rows.push([L.notes, f.elements.obs.value.trim()]);
+        var total = money(k.total, c.cur);
+        var data = { itens: rows.slice(0, bag.length).map(function (r) { return r[0] + ' = ' + r[1]; }).join('; '), entrega: mode(), endereco: f.elements.addr ? f.elements.addr.value.trim() : '', pagamento: f.elements.pay ? f.elements.pay.value : '', nome: f.elements.nome.value.trim(), contato: f.elements.tel.value.trim(), obs: f.elements.obs.value.trim(), total: total, resumo: msgOf(L.newOrder, rows, total) };
+        finish(f, 'pedido', L.newOrder, rows, total, data, L.ordered, L.orderedTxt, '');
+      });
+      upd();
+    });
+
+    /* ---------- calculadora de preço ---------- */
+    $$('[data-calc]').forEach(function (f) {
+      var c = cfgOf(f);
+      function calc() {
+        var r = $('input[name=opt]:checked', f), o = c.options[r ? +r.value : 0] || { name: '', p: 0 };
+        var q = +f.elements.qty.value || 0;
+        var ex = $$('input[name=ex]:checked', f).map(function (x) { return c.extras[+x.value]; });
+        var per = o.p + ex.reduce(function (a, x) { return a + x.p; }, 0);
+        var tot = c.base + q * per;
+        $('[data-qty]', f).textContent = q + ' ' + c.unit;
+        $('[data-total]', f).textContent = money(tot, c.cur);
+        return { o: o, q: q, ex: ex, tot: tot };
+      }
+      f.addEventListener('input', calc); f.addEventListener('change', calc);
+      f.addEventListener('forja:reset', calc);
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); err(f, '');
+        if (!need(f, [['nome', L.name], ['tel', L.phoneWa]])) return;
+        var k = calc(), total = money(k.tot, c.cur);
+        var rows = [[L.option, k.o.name], [c.what || L.qty, k.q + ' ' + c.unit]];
+        if (k.ex.length) rows.push([L.extrasLbl, k.ex.map(function (x) { return x.name; }).join(', ')]);
+        rows.push([L.name, f.elements.nome.value.trim()], [L.phone, f.elements.tel.value.trim()]);
+        if (f.elements.obs && f.elements.obs.value.trim()) rows.push([L.notes, f.elements.obs.value.trim()]);
+        var data = { servico: k.o.name, pessoas: k.q + ' ' + c.unit, total: total, nome: f.elements.nome.value.trim(), contato: f.elements.tel.value.trim(), obs: (k.ex.map(function (x) { return x.name; }).join(', ') + ' ' + (f.elements.obs ? f.elements.obs.value.trim() : '')).trim(), resumo: msgOf(L.newCalc, rows, total) };
+        finish(f, 'orcamento', L.newCalc, rows, total, data, L.calcDone, L.calcDoneTxt, '');
+      });
+      calc();
+    });
+
+    /* ---------- formulários (inscrição, lista VIP, pesquisa, vagas, livre) ---------- */
+    $$('[data-fform]').forEach(function (f) {
+      var c = cfgOf(f);
+      f.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-star]'); if (!b) return;
+        var box = b.parentNode, n = +b.getAttribute('data-star');
+        f.elements[box.getAttribute('data-stars')].value = n + '/5';
+        $$('[data-star]', box).forEach(function (x) { x.classList.toggle('on', +x.getAttribute('data-star') <= n); });
+      });
+      f.addEventListener('forja:reset', function () { $$('[data-star]', f).forEach(function (x) { x.classList.remove('on'); }); });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); err(f, '');
+        var rows = [], miss = [], nome = '', contato = '';
+        c.fields.forEach(function (fd, i) {
+          var el = f.elements['f' + i]; if (!el) return;
+          var v = el.type === 'checkbox' ? (el.checked ? '✓' : '') : String(el.value || '').trim();
+          if (fd.req && !v) miss.push(fd.label);
+          if (v) rows.push([fd.label, v]);
+          if (!nome && /^(texto|text)/.test(fd.type) && v) nome = v;
+          if (!contato && /tel|mail/.test(fd.type) && v) contato = v;
+        });
+        if (miss.length) { err(f, L.missing + miss.join(', ')); return; }
+        var data = { nome: nome, contato: contato, servico: c.title, obs: rows.map(function (r) { return r[0] + ': ' + r[1]; }).join(' | '), resumo: msgOf(c.title || L.newForm, rows, '') };
+        finish(f, 'formulario', c.title || L.newForm, rows, '', data, L.formDone, c.success || L.formDoneTxt, '');
+      });
+    });
+
+    /* ---------- atendimento automático (responde sozinho) ---------- */
+    $$('[data-chatw]').forEach(function (box) {
+      var c = cfgOf(box), btn = $('.cw-btn', box), p = $('.cw-p', box), log = $('.cw-log', box), chipsEl = $('.cw-chips', box), inp = $('.cw-f input', box);
+      var started = false;
+      var norm = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' '); };
+      function say(t, who, html) { var m = d.createElement('div'); m.className = 'cw-m ' + who; if (html) m.innerHTML = html; else m.textContent = t; log.appendChild(m); log.scrollTop = log.scrollHeight; }
+      function answer(q) {
+        var w = norm(q).split(/\s+/).filter(function (x) { return x.length > 2; }), best = null, bs = 0;
+        c.qa.forEach(function (it) { var hay = ' ' + norm(it.q + ' ' + it.keys) + ' ', s = 0; w.forEach(function (x) { if (hay.indexOf(x) >= 0) s += x.length > 4 ? 2 : 1; }); if (s > bs) { bs = s; best = it; } });
+        return bs >= 2 || (bs >= 1 && w.length <= 2) ? best : null;
+      }
+      function ask(q) {
+        if (!q) return;
+        say(q, 'me');
+        var a = answer(q);
+        setTimeout(function () {
+          if (a) say(a.a, 'bot');
+          else say('', 'bot', esc(c.fallback) + (S.wa ? '<br><a target="_blank" rel="noopener noreferrer" href="' + esc(waUrl(q)) + '">' + esc(L.talkHuman) + '</a>' : ''));
+        }, 450);
+      }
+      function start() {
+        if (started) return; started = true;
+        say(c.greeting, 'bot');
+        chipsEl.innerHTML = c.qa.slice(0, 6).map(function (it, i) { return '<button type="button" data-cq="' + i + '">' + esc(it.q) + '</button>'; }).join('');
+      }
+      btn.addEventListener('click', function () { p.hidden = !p.hidden; if (!p.hidden) { start(); setTimeout(function () { inp.focus(); }, 50); } });
+      $('.cw-x', box).addEventListener('click', function () { p.hidden = true; });
+      chipsEl.addEventListener('click', function (e) { var b = e.target.closest('[data-cq]'); if (b) ask(c.qa[+b.getAttribute('data-cq')].q); });
+      var send = function () { var v = inp.value.trim().slice(0, 300); inp.value = ''; ask(v); };
+      $('.cw-f button', box).addEventListener('click', send);
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
     });
 
     /* ---------- formulário de contato também vai para a planilha ---------- */
