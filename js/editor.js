@@ -306,7 +306,7 @@
     if (chat)
       html += `<div class="ph">Fotos que você mandou no chat</div>${
         chat.length
-          ? `<div class="strip">${chat.map((a, i) => `<div class="thumb${/^video/.test(a.contentType) ? ' vthumb' : ''}" style="${/^video/.test(a.contentType) ? '' : `background-image:url('${esc(a.url)}')`}">${/^video/.test(a.contentType) ? `<span class="tn">vídeo</span>` : ''}<select data-chatuse="${i}" aria-label="Usar esta foto">${/^video/.test(a.contentType) ? '<option value="">Usar em…</option><option value="herov">Capa cinema (vídeo)</option><option value="bdv">Fundo do site inteiro</option>' : destOpts}</select></div>`).join('')}</div>`
+          ? `<div class="strip">${chat.map((a, i) => `<div class="thumb${/^video/.test(a.contentType) ? ' vthumb' : ''}" style="${/^video/.test(a.contentType) ? '' : `background-image:url('${esc(a.url)}')`}">${/^video/.test(a.contentType) ? `<span class="tn">vídeo</span>` : ''}<select data-chatuse="${i}" aria-label="Usar esta foto">${/^video/.test(a.contentType) ? `<option value="">Usar em…</option><option value="herov">${(E.site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Vídeo do scroll (capa)' : 'Capa cinema (vídeo)'}</option><option value="bdv">Fundo do site inteiro</option>` : destOpts}</select></div>`).join('')}</div>`
           : `<p class="hint">Nenhuma ainda. Mande as fotos no chat do Claude e peça para colocar no Forja.</p>`
       }<button type="button" class="btn-s btn-wide" data-chatrefresh>${I('shuffle')}Atualizar fotos do chat</button><div class="sep"></div>`;
     const heroS = E.site.sections.find((s) => s.type === 'hero');
@@ -727,6 +727,8 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         F.chat
           .take(a)
           .then((tk) => {
+            const hs = E.site.sections.find((s) => s.type === 'hero');
+            if (dest === 'herov' && hs && hs.variant === 'scroll') return seqFor(hs, tk.ref);
             change(() => {
               E.site.backdrop = E.site.backdrop || { on: false, images: [], particles: true };
               if (dest === 'bdv') {
