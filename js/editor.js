@@ -15,7 +15,7 @@
   const ITEM = { items: 'Item', scenes: 'Cena', options: 'Opção', features: 'Recurso', plans: 'Plano', steps: 'Etapa' };
   const LONG = ['text', 'subtitle', 'a', 'desc'];
   const CAT = { hospitality: 'Hotelaria', ski: 'Neve & esqui', nature: 'Natureza', food: 'Comida', coffee: 'Café', drinks: 'Bebidas', health: 'Saúde', beauty: 'Beleza', barber: 'Barbearia', fitness: 'Fitness', yoga: 'Yoga', realestate: 'Imóveis', tower: 'Cidade & torres', construction: 'Construção', office: 'Escritório', law: 'Direito', finance: 'Finanças', tech: 'Tecnologia', product: 'Produtos', cosmetics: 'Cosméticos', fashion: 'Moda', creative: 'Arte & design', music: 'Música', education: 'Educação', events: 'Eventos', travel: 'Viagem', auto: 'Carros', pets: 'Pets', community: 'Comunidade', retail: 'Lojas', flowers: 'Flores', services: 'Serviços', agro: 'Campo', solar: 'Energia', gaming: 'Games', abstract: 'Abstrato', portraits: 'Pessoas' };
-  const VARIANTS = { hero: [['cinematic', 'Cinemático'], ['split', 'Dividido'], ['centered', 'Central'], ['product', 'Produto']], gallery: [['grid', 'Grade'], ['horizontal', 'Rolagem lateral']] };
+  const VARIANTS = { booking: [['agenda', 'Horários'], ['mesa', 'Mesa'], ['estadia', 'Estadia']], hero: [['cinematic', 'Cinemático'], ['split', 'Dividido'], ['centered', 'Central'], ['product', 'Produto']], gallery: [['grid', 'Grade'], ['horizontal', 'Rolagem lateral']] };
   const secName = (s) => (F.gen.SECTIONS[s.type] || { name: s.type === 'nav' ? 'Menu' : s.type === 'footer' ? 'Rodapé' : s.type }).name;
   const secIcon = (s) => (F.gen.SECTIONS[s.type] || { icon: s.type === 'nav' ? 'menu' : 'layers' }).icon;
   const sec = (sid) => E.site.sections.find((s) => s.id === sid);
@@ -217,7 +217,7 @@
   }
 
   function fieldHTML(key, val, path, parent) {
-    const lbl = LBL[key] || u.cap(key);
+    const lbl = LBL[key] || (F.sys && F.sys.LBL[key]) || u.cap(key);
     if (key === 'q' && parent && !('a' in parent)) return '';
     if (key === 'video')
       return `<div class="fld">Vídeo de fundo<div class="img-f"><span class="th">${val ? I('play') : ''}</span><button type="button" class="btn-s" data-act="pick-image" data-path="${path.replace(/video$/, 'image')}">${I('film')}${val ? 'Trocar vídeo' : 'Enviar vídeo'}</button></div></div>`;
@@ -233,7 +233,7 @@
         .map((it, i) => {
           const p = path + '.' + i;
           const acts = `<span class="acts"><button type="button" class="ib" data-act="up-item" data-path="${p}" title="Subir">${I('chevron-up')}</button><button type="button" class="ib" data-act="down-item" data-path="${p}" title="Descer">${I('chevron-down')}</button><button type="button" class="ib" data-act="del-item" data-path="${p}" title="Remover">${I('trash')}</button></span>`;
-          if (isObj) return `<div class="grp"><div class="grp-h"><span>${ITEM[key] || 'Item'} ${i + 1}</span>${acts}</div>${Object.keys(it).map((k) => fieldHTML(k, it[k], p + '.' + k, it)).join('')}</div>`;
+          if (isObj) return `<div class="grp"><div class="grp-h"><span>${ITEM[key] || (F.sys && F.sys.ITEM[key]) || 'Item'} ${i + 1}</span>${acts}</div>${Object.keys(it).map((k) => fieldHTML(k, it[k], p + '.' + k, it)).join('')}</div>`;
           return `<div class="grp" style="padding:6px 8px"><div class="grp-h"><input data-path="${p}" value="${esc(it)}" style="flex:1;background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:7px 9px;font-size:13px;color:var(--text)">${acts}</div></div>`;
         })
         .join('');
@@ -457,7 +457,11 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
   function panelBiz() {
     const m = E.site.meta;
     const f = (k, n, ph, type) => `<label class="fld">${n}<input data-meta="${k}" value="${esc(m[k] || '')}" placeholder="${esc(ph || '')}"${type ? ` type="${type}"` : ''}></label>`;
-    return `<p class="hint">Esses dados alimentam os botões de WhatsApp, o formulário, o mapa e o rodapé.</p>${f('name', 'Nome do negócio')}${f('nicheLabel', 'Nicho (como aparece no site)')}${f('city', 'Cidade / região')}${f('whatsapp', 'WhatsApp', '(11) 99999-8888 ou +351 …')}${f('phone', 'Telefone')}${f('email', 'E-mail', '', 'email')}${f('instagram', 'Instagram', 'seuperfil')}${f('address', 'Endereço (mostra o mapa)')}`;
+    const langs = Object.entries({ 'pt-BR': 'Português (Brasil)', en: 'English (inglês)', es: 'Español (espanhol)', 'pt-PT': 'Português (Portugal)', fr: 'Français', it: 'Italiano', de: 'Deutsch' });
+    const cur = m.lang || 'pt-BR';
+    const lang = `<label class="fld">Idioma do site<select data-lang>${langs.map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${v}</option>`).join('')}</select></label><p class="hint">Troca menus, botões, formulários e sistemas na hora. Para trocar também os textos prontos (títulos, serviços, perguntas…), use o botão abaixo — com IA, peça “traduza o site para inglês” na aba Comandos.</p><button type="button" class="btn-s" data-retext>${I('languages')}Reescrever os textos prontos neste idioma</button>`;
+    const extra = `<div class="sep"></div><div class="ph">Link e compartilhar</div>${f('url', 'Endereço do site (o link publicado)', 'https://…')}<label class="tog" style="font-size:13px"><input type="checkbox" data-share${E.site.share !== false ? ' checked' : ''}><span></span>Botão “Compartilhar” no site (link, WhatsApp e QR code)</label><div class="sep"></div><div class="ph">Sistemas e banco de dados</div><div class="row2"><button type="button" class="btn-s" data-quick-sys>${I('calendar')}Adicionar sistema</button><button type="button" class="btn-s" data-quick-db>${I('database')}Banco de dados${E.site.db ? ' ✓' : ''}</button></div>`;
+    return `<p class="hint">Esses dados alimentam os botões de WhatsApp, o formulário, o mapa e o rodapé.</p>${lang}${f('name', 'Nome do negócio')}${f('nicheLabel', 'Nicho (como aparece no site)')}${f('city', 'Cidade / região')}${f('whatsapp', 'WhatsApp', '(11) 99999-8888 ou +351 …')}${f('phone', 'Telefone')}${f('email', 'E-mail', '', 'email')}${f('instagram', 'Instagram', 'seuperfil')}${f('address', 'Endereço (mostra o mapa)')}${extra}`;
   }
 
   function panelAI() {
@@ -616,6 +620,19 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         E.site.theme[el.dataset.num] = parseFloat(el.value);
         const lb = el.parentElement.querySelector('b');
         if (lb) lb.textContent = el.dataset.num === 'overlay' ? Math.round(el.value * 100) + '%' : el.value + 'px';
+        return after(false);
+      }
+      if (el.hasAttribute('data-lang')) {
+        snap('lang');
+        const from = E.site.meta.lang || 'pt-BR';
+        E.site.meta.lang = el.value;
+        F.i18n.relabel(E.site, from, el.value);
+        u.toast('Idioma do site: ' + el.options[el.selectedIndex].text);
+        return after(true);
+      }
+      if (el.hasAttribute('data-share')) {
+        snap('share');
+        E.site.share = el.checked;
         return after(false);
       }
       if (el.dataset.meta) {
@@ -1239,6 +1256,12 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
         setTab('sections');
         E._libOpen = false;
         body.scrollTop = 0;
+      } else if (act === 'publish') {
+        F.publish.open();
+      } else if (act === 'system') {
+        F.sysui.openSys();
+      } else if (act === 'db') {
+        F.sysui.openDb();
       } else if (act === 'cmd') {
         setTab('ai');
         body.scrollTop = 0;
@@ -1248,5 +1271,5 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(sl.vprompt
     bindImageDlg();
   }
 
-  Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage, runCommands, undo, fileToBlob });
+  Object.assign(E, { init, open, preview, fit, renderPanel, toggleEdit, change, snap, after, setTab, openImage, runCommands, undo, fileToBlob, post });
 })();

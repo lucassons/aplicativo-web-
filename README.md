@@ -131,13 +131,37 @@ Em **Configurações → Imagens**:
 
 Se uma foto não carregar, o site mostra um degradê bonito com as cores do tema, nunca uma imagem quebrada.
 
-## Exportar e publicar
+## Publicar (botão "Pronto? Publicar")
 
-- **Baixar site (.html)**: um arquivo único e completo, com SEO (título, descrição, Open Graph, dados estruturados), responsivo e acessível (respeita "reduzir movimento").
-- **Exportar projeto (.json)**: para continuar editando em outro navegador (use **Meus sites → Importar projeto**).
-- **Como publicar**: arraste o arquivo para o **Netlify Drop** (app.netlify.com/drop), ou use GitHub Pages, Vercel ou Cloudflare Pages, com domínio próprio se quiser.
+- **Link de demonstração** (o "domínio falso"): para mandar ao cliente antes de fechar, por exemplo um negócio que você achou no Google Maps. O site sai com uma faixa "Demonstração" (com o seu nome e o botão "Quero este site", que abre o **seu** WhatsApp) e com `noindex`, para não aparecer no Google nem ser confundido com o site oficial.
+- **Site oficial** (o "domínio real"): sem faixa, com título, descrição, Open Graph, dados estruturados, `canonical`, `robots.txt` e `sitemap.xml`.
+  - **Personalizado** → domínio próprio do cliente (ex.: `navalhadeouro.com.br`). Depois de publicar, o Forja mostra os registros de DNS.
+  - **Básico, Intermediário e Avançado** → `nome.seudominio.site`, usando um domínio base `.site` seu (comprado uma vez; um registro CNAME `*` no DNS). Sem domínio base, usa o endereço grátis do serviço.
+- **Onde**: **GitHub Pages** (automático, grátis, sem créditos; precisa de um token com permissão `repo`), **Netlify** (automático; o plano grátis tem limite mensal de créditos) ou **.zip** para Netlify Drop, Cloudflare Pages, Hostinger, HostGator, Locaweb ou qualquer hospedagem.
+- Depois de publicar: copiar link, mandar pelo WhatsApp e QR code.
 
-O formulário de contato do site abre o WhatsApp (ou o e-mail) com a mensagem já preenchida.
+Também continuam: **Baixar site (.html)**, **Exportar projeto (.json)** e **Copiar código**.
+
+## Sistemas (botão "Adicionar sistema")
+
+Funcionam dentro do site publicado e mandam tudo pronto para o WhatsApp do negócio:
+
+- **Agendamento de horários**: serviço → dia → horário livre (dias, horário de funcionamento, intervalo, duração e quantos atendimentos ao mesmo tempo), com "Salvar na agenda" (.ics).
+- **Reserva de mesa**: dia, horário e número de pessoas.
+- **Reserva de estadia**: entrada, saída, hóspedes e acomodação, com total por noites.
+- **Pedidos online**: cardápio/produtos com carrinho, entrega ou retirada, taxa, pedido mínimo e forma de pagamento.
+- **Pedido de orçamento**: o cliente marca o que precisa, o prazo e descreve.
+
+Também por comando: "adicione agendamento", "coloque reserva de mesa", "adicione pedidos online", "remova o orçamento".
+
+## Banco de dados (botão "Banco de dados")
+
+Uma planilha do Google com um Apps Script gerado pelo Forja (grátis, sem limite de sites). Guarda agendamentos, reservas, pedidos, orçamentos e mensagens do formulário de contato; bloqueia horários já marcados (inclusive dois clientes tentando o mesmo horário ao mesmo tempo); e mostra os registros dentro do Forja. A senha do painel fica só no Forja e no script, nunca no site publicado.
+
+## Idiomas e compartilhar
+
+- **Idioma do site**: português, inglês ou espanhol, inclusive sem IA (menus, botões, formulários, sistemas e textos prontos). Com IA, os textos ficam sob medida e dá para usar outros idiomas.
+- **Compartilhar**: todo site ganha um botão com link, WhatsApp, Facebook, Telegram, X, LinkedIn, e-mail e **QR code** (gerado sem internet).
 
 ---
 
@@ -147,6 +171,8 @@ O formulário de contato do site abre o WhatsApp (ou o e-mail) com a mensagem j�
 index.html            app (assistente, estúdio, meus sites, diálogos)
 assets/app.css        visual do app
 js/util.js            utilitários (aleatório com semente, cores, armazenamento)
+js/i18n.js            textos fixos dos sites em português, inglês e espanhol
+js/i18n-content.js    textos prontos e nomes de nichos em inglês e espanhol
 js/icons.js           112 ícones SVG
 js/styles.js          9 estilos visuais, paletas e fontes
 js/images.js          banco de fotos, busca Unsplash/Pexels, imagens por IA
@@ -154,6 +180,11 @@ js/niches.js          30 arquétipos + 94 nichos, detecção de nicho
 js/generator.js       níveis, seções, efeitos e montagem do modelo do site
 js/renderer.js        modelo → HTML/CSS completo de cada seção
 js/runtime.js         efeitos que rodam dentro do site gerado + ponte de edição
+js/systems.js         sistemas: agendamento, reservas, pedidos e orçamento
+js/sysruntime.js      código dos sistemas, compartilhar e demonstração dentro do site
+js/sysui.js           botões "Adicionar sistema" e "Banco de dados" (Google Planilhas)
+js/publish.js         publicar: demonstração/oficial, GitHub Pages, Netlify e .zip
+vendor/qrcode.min.js  gerador de QR code (qrcode-generator, licença MIT)
 js/commands.js        comandos de texto sem IA (criar e editar)
 js/ai.js              integração com a Claude (SDK oficial)
 js/storage.js         projetos salvos (IndexedDB)

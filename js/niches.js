@@ -633,7 +633,7 @@
   }
 
   /* Retorna o "pacote" completo de conteúdo para o nicho detectado. */
-  function packFor(det) {
+  function packFor(det, lang) {
     const base = A[det.archetype] || A.generic;
     let pack = merge(A.generic, base); // garante todos os campos
     if (det.niche) pack = merge(pack, det.niche.over || {});
@@ -643,6 +643,15 @@
     pack.q = (det.niche && det.niche.q) || base.q || det.label;
     pack.archetype = det.archetype;
     pack.archetypeLabel = base.label;
+    // site em inglês ou espanhol: textos prontos traduzidos (mesmas fotos, estilo e seções do nicho)
+    const L = F.i18n ? F.i18n.code(lang) : 'pt-BR';
+    if (L !== 'pt-BR' && F.i18n.GENERIC && F.i18n.GENERIC[L]) {
+      const tr = merge(A.generic, F.i18n.GENERIC[L]);
+      ['images', 'style', 'q', 'archetype', 'archetypeLabel', 'extras', 'kw', 'label'].forEach((k) => (tr[k] = pack[k]));
+      delete tr.catalog;
+      tr.lang = L;
+      return tr;
+    }
     return pack;
   }
 

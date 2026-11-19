@@ -107,6 +107,10 @@
       <header><span class="n">4</span><div><h2>Sobre o negócio <small>(tudo opcional)</small></h2><p>Esses dados aparecem no site: botões de WhatsApp, mapa, contato e redes.</p></div></header>
       <div class="fields">
         <label class="fld">Nome do negócio<input name="name" placeholder="Ex.: Altana Chalets" maxlength="60"></label>
+        <label class="fld">Idioma do site <small>(para clientes de fora do Brasil)</small>
+          <select name="lang" id="in-lang">
+            <option value="pt-BR">Português (Brasil)</option><option value="en">English (inglês)</option><option value="es">Español (espanhol)</option><option value="pt-PT">Português (Portugal)</option><option value="fr">Français (com IA)</option><option value="it">Italiano (com IA)</option><option value="de">Deutsch (com IA)</option>
+          </select></label>
         <label class="fld">Slogan<input name="tagline" placeholder="Ex.: A montanha é sua." maxlength="120"></label>
         <label class="fld">Cidade / região<input name="city" placeholder="Ex.: Gramado, RS" maxlength="60"></label>
         <label class="fld">WhatsApp<input name="whatsapp" inputmode="tel" placeholder="Ex.: (11) 99999-8888 ou +351 912 345 678"></label>
@@ -118,15 +122,17 @@
       </div>
     </section>
 
+    <!-- sistemas -->
+    <section class="step" id="st-sys">
+      <header><span class="n"><span data-icon="calendar"></span></span><div><h2>Sistemas <small>(opcional)</small></h2><p>Coloque um sistema dentro do site: o cliente agenda, reserva, faz o pedido ou pede orçamento, e tudo chega no WhatsApp. Dá para adicionar depois também.</p></div></header>
+      <div class="sys-pick" id="sys-pick"></div>
+    </section>
+
     <!-- 6. IA -->
     <section class="step ai-step" id="st-ai">
       <header><span class="n"><span data-icon="wand"></span></span><div><h2>Inteligência artificial <small>(opcional — não é necessária)</small></h2><p id="ai-status">O site é criado mesmo sem IA, com os textos prontos do nicho. Se quiser, com a sua chave da Claude (Anthropic) cada texto é escrito sob medida — em qualquer idioma.</p></div></header>
       <div class="ai-row">
         <label class="tog"><input type="checkbox" id="use-ai" name="useAi"><span></span>Escrever com IA (Claude)</label>
-        <label class="fld inline">Idioma do site
-          <select name="lang" id="in-lang">
-            <option value="pt-BR">Português (Brasil)</option><option value="pt-PT">Português (Portugal)</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="it">Italiano</option><option value="de">Deutsch</option><option value="ja">日本語</option><option value="zh">中文</option><option value="ar">العربية</option>
-          </select></label>
         <button type="button" class="btn-sm" data-open="settings" id="ai-step-key"><span data-icon="key"></span>Configurar chave</button>
       </div>
     </section>
@@ -165,6 +171,7 @@
         </div>
       </div>
       <button class="btn-edit" id="btn-edit"><span data-icon="edit"></span><span>Editar site</span></button>
+      <button class="btn-s pub-b" id="btn-publish" title="Pronto? Publicar na internet"><span data-icon="rocket"></span><span>Publicar</span></button>
       <div class="menu-w">
         <button class="btn-s primary" id="btn-export"><span data-icon="download"></span><span class="hide-md">Exportar</span></button>
         <div class="menu right" id="menu-export">
@@ -172,13 +179,16 @@
           <button data-exp="open"><span data-icon="external"></span>Abrir em nova aba</button>
           <button data-exp="copy"><span data-icon="copy"></span>Copiar código HTML</button>
           <button data-exp="json"><span data-icon="save"></span>Exportar projeto (.json)</button>
-          <button data-exp="publish"><span data-icon="globe"></span>Como publicar na internet</button>
+          <button data-exp="publish"><span data-icon="rocket"></span>Publicar na internet</button>
         </div>
       </div>
     </div>
   </div>
   <div class="quickbar" role="toolbar" aria-label="Atalhos">
     <label class="qb main"><input type="file" accept="image/*" multiple id="qb-imgs" class="vh-file"><span data-icon="image"></span>Adicionar imagens</label>
+    <button type="button" class="qb special pubq" data-quick-act="publish"><span data-icon="rocket"></span>Pronto? Publicar</button>
+    <button type="button" class="qb special" data-quick-act="system"><span data-icon="calendar"></span>Adicionar sistema</button>
+    <button type="button" class="qb special" data-quick-act="db"><span data-icon="database"></span>Banco de dados</button>
     <button type="button" class="qb" data-quick-act="images"><span data-icon="film"></span>Páginas e fundo</button>
     <button type="button" class="qb" data-quick-act="page"><span data-icon="plus"></span>Adicionar página</button>
     <button type="button" class="qb" data-quick-act="section"><span data-icon="layers"></span>Adicionar seção</button>
@@ -345,6 +355,8 @@
 </div>
 
 <script src="js/util.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n-content.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/styles.js"></script>
 <script src="js/images.js"></script>
@@ -352,10 +364,15 @@
 <script src="js/generator.js"></script>
 <script src="js/runtime.js"></script>
 <script src="js/renderer.js"></script>
+<script src="vendor/qrcode.min.js"></script>
+<script src="js/systems.js"></script>
+<script src="js/sysruntime.js"></script>
 <script src="js/commands.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/editor.js"></script>
+<script src="js/sysui.js"></script>
+<script src="js/publish.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -42,6 +42,9 @@
     faq: { name: 'Perguntas frequentes', icon: 'book' },
     cta: { name: 'Chamada final', icon: 'zap' },
     contact: { name: 'Contato', icon: 'phone', fixed: true },
+    booking: { name: 'Sistema: agendamento / reserva', icon: 'calendar', sys: true },
+    order: { name: 'Sistema: pedidos online (carrinho)', icon: 'bag', sys: true },
+    quote: { name: 'Sistema: pedido de orçamento', icon: 'edit', sys: true },
   };
 
   const LEVELS = {
@@ -164,7 +167,9 @@
   // gera o conteúdo de uma seção a partir do pacote do nicho
   function buildSection(type, pack, ctx, r, opts) {
     const f = (v) => u.fill(v, ctx);
-    const nav = NAV[type];
+    const lang = ctx.lang || 'pt-BR';
+    const g = (k) => F.i18n.g(lang, k);
+    const nav = F.i18n.nav(lang, type) || NAV[type];
     const d = {};
     switch (type) {
       case 'hero': {
@@ -177,26 +182,26 @@
           image: '',
           video: '',
           q: pack.q || ctx.q,
-          hint: 'Role para explorar',
+          hint: g('scrollHint'),
         });
         break;
       }
       case 'pages': {
         const n = Math.max(1, Math.min(30, (opts && opts.pages) || 5));
-        Object.assign(d, { label: 'A experiência', pages: Array.from({ length: n }, (_, i) => pageContent(pack, f, i)) });
+        Object.assign(d, { label: g('experience'), pages: Array.from({ length: n }, (_, i) => pageContent(pack, f, i)) });
         break;
       }
       case 'manifesto':
-        Object.assign(d, { label: 'Manifesto', text: f(pack.about.text) });
+        Object.assign(d, { label: g('manifesto'), text: f(pack.about.text) });
         break;
       case 'scrub': {
         const sc = SCRUB[pack.archetype] || null;
-        const caps = sc ? sc.caps : pack.story.map((s) => [s[0], s[1]]);
-        Object.assign(d, { label: 'Do começo ao fim', video: '', image: '', q: sc ? sc.q : f(pack.story[1] ? pack.story[1][2] : ctx.q) + ', continuous cinematic sequence', captions: caps.map((c) => ({ title: f(c[0]), text: f(c[1]) })) });
+        const caps = sc && lang === 'pt-BR' ? sc.caps : pack.story.map((s) => [s[0], s[1]]);
+        Object.assign(d, { label: g('startEnd'), video: '', image: '', q: sc ? sc.q : f(pack.story[1] ? pack.story[1][2] : ctx.q) + ', continuous cinematic sequence', captions: caps.map((c) => ({ title: f(c[0]), text: f(c[1]) })) });
         break;
       }
       case 'about':
-        Object.assign(d, { label: 'Sobre', title: f(pack.about.title), text: f(pack.about.text), highlights: f(pack.about.hl), image: '', q: (pack.q || ctx.q) + ' team people' });
+        Object.assign(d, { label: g('about'), title: f(pack.about.title), text: f(pack.about.text), highlights: f(pack.about.hl), image: '', q: (pack.q || ctx.q) + ' team people' });
         break;
       case 'services':
         Object.assign(d, { label: pack.services.title, title: f(pack.services.title), subtitle: f(pack.services.sub), items: pack.services.items.map((it) => ({ icon: it[0], title: f(it[1]), text: f(it[2]) })) });
@@ -205,16 +210,16 @@
         Object.assign(d, { items: pack.stats.map((s) => ({ value: s[0], suffix: s[1], label: f(s[2]) })) });
         break;
       case 'story':
-        Object.assign(d, { label: 'A experiência', scenes: pack.story.map((s) => ({ title: f(s[0]), text: f(s[1]), image: '', video: '', q: f(s[2]) })) });
+        Object.assign(d, { label: g('experience'), scenes: pack.story.map((s) => ({ title: f(s[0]), text: f(s[1]), image: '', video: '', q: f(s[2]) })) });
         break;
       case 'selector': {
         const s = pack.selector;
-        Object.assign(d, { label: 'Explore', title: f(s.title), subtitle: f(s.sub), unit: s.unit, numeric: !!s.numeric, options: s.options.map((o) => ({ label: f(o[0]), title: f(o[1]), text: f(o[2]), image: '', q: f(o[3]) })) });
+        Object.assign(d, { label: g('explore'), title: f(s.title), subtitle: f(s.sub), unit: s.unit, numeric: !!s.numeric, options: s.options.map((o) => ({ label: f(o[0]), title: f(o[1]), text: f(o[2]), image: '', q: f(o[3]) })) });
         break;
       }
       case 'product': {
         const p = pack.product;
-        Object.assign(d, { label: 'Destaque', title: f(p.title), subtitle: f(p.sub), image: '', q: (pack.q || ctx.q) + ' product', features: p.features.map((x) => ({ title: f(x[0]), text: f(x[1]) })) });
+        Object.assign(d, { label: g('featured'), title: f(p.title), subtitle: f(p.sub), image: '', q: (pack.q || ctx.q) + ' product', features: p.features.map((x) => ({ title: f(x[0]), text: f(x[1]) })) });
         break;
       }
       case 'marquee':
@@ -223,39 +228,39 @@
       case 'gallery':
       case 'gallery3d': {
         const caps = pack.services.items.map((it) => f(it[1]));
-        Object.assign(d, { label: 'Galeria', title: f((pack.gallery && pack.gallery.title) || 'Galeria'), items: u.shuffle(r, caps).slice(0, type === 'gallery3d' ? 8 : 6).concat(caps).slice(0, type === 'gallery3d' ? 8 : 6).map((c, i) => ({ caption: c, image: '', q: (pack.q || ctx.q) + ' ' + (i % 2 ? 'detail' : 'ambience') })) });
+        Object.assign(d, { label: g('gallery'), title: f((pack.gallery && pack.gallery.title) || g('gallery')), items: u.shuffle(r, caps).slice(0, type === 'gallery3d' ? 8 : 6).concat(caps).slice(0, type === 'gallery3d' ? 8 : 6).map((c, i) => ({ caption: c, image: '', q: (pack.q || ctx.q) + ' ' + (i % 2 ? 'detail' : 'ambience') })) });
         break;
       }
       case 'catalog': {
         const c = pack.catalog || A().generic.catalog || { title: 'Preços', sub: '', items: [] };
         const items = c.items && c.items.length ? c.items : pack.pricing.plans.map((p) => [p[0], p[3].join(' · '), p[1]]);
-        Object.assign(d, { label: f(c.title || 'Preços'), title: f(c.title || 'Preços'), subtitle: f(c.sub || ''), items: items.map((it) => ({ name: f(it[0]), desc: f(it[1]), price: f(it[2]) })) });
+        Object.assign(d, { label: f(c.title || g('prices')), title: f(c.title || g('prices')), subtitle: f(c.sub || ''), items: items.map((it) => ({ name: f(it[0]), desc: f(it[1]), price: f(it[2]) })) });
         break;
       }
       case 'pricing':
-        Object.assign(d, { label: 'Planos', title: f(pack.pricing.title), subtitle: 'Escolha o plano ideal para você.', plans: pack.pricing.plans.map((p) => ({ name: f(p[0]), price: f(p[1]), period: f(p[2]), features: f(p[3]), highlight: !!p[4] })) });
+        Object.assign(d, { label: g('plans'), title: f(pack.pricing.title), subtitle: g('choosePlan'), plans: pack.pricing.plans.map((p) => ({ name: f(p[0]), price: f(p[1]), period: f(p[2]), features: f(p[3]), highlight: !!p[4] })) });
         break;
       case 'process':
-        Object.assign(d, { label: 'Processo', title: f(pack.process.title), steps: pack.process.steps.map((s) => ({ title: f(s[0]), text: f(s[1]) })) });
+        Object.assign(d, { label: g('process'), title: f(pack.process.title), steps: pack.process.steps.map((s) => ({ title: f(s[0]), text: f(s[1]) })) });
         break;
       case 'testimonials': {
         const names = u.shuffle(r, F.niches.NAMES);
-        Object.assign(d, { label: 'Depoimentos', title: 'Quem conhece, recomenda', items: pack.testimonials.map((t, i) => ({ text: f(t[0]), name: names[i], role: f(t[1]), image: '' })) });
+        Object.assign(d, { label: g('testimonials'), title: g('testiTitle'), items: pack.testimonials.map((t, i) => ({ text: f(t[0]), name: names[i], role: f(t[1]), image: '' })) });
         break;
       }
       case 'team': {
         const names = u.shuffle(r, F.niches.NAMES);
-        Object.assign(d, { label: 'Equipe', title: 'Quem faz acontecer', items: F.niches.ROLES.slice(0, 4).map((role, i) => ({ name: names[i], role, image: '' })) });
+        Object.assign(d, { label: g('team'), title: g('teamTitle'), items: F.i18n.roles(lang).slice(0, 4).map((role, i) => ({ name: names[i], role, image: '' })) });
         break;
       }
       case 'faq':
-        Object.assign(d, { label: 'Dúvidas', title: 'Perguntas frequentes', items: f(pack.faq).concat(f(A().generic.faq).slice(2)).slice(0, 5).map((x) => ({ q: x[0], a: x[1] })) });
+        Object.assign(d, { label: g('faq'), title: g('faqTitle'), items: f(pack.faq).concat(f(A().generic.faq).slice(2)).slice(0, 5).map((x) => ({ q: x[0], a: x[1] })) });
         break;
       case 'cta':
         Object.assign(d, { title: f(pack.cta.title), text: f(pack.cta.text), button: f(pack.cta.button), image: '', video: '', q: pack.q || ctx.q });
         break;
       case 'contact':
-        Object.assign(d, { label: 'Contato', title: 'Vamos conversar?', text: 'Fale com a gente pelo canal que preferir. Respondemos rápido.', hours: 'Seg a sex, 9h–18h · Sáb, 9h–13h' });
+        Object.assign(d, { label: g('contact'), title: g('ctTitle'), text: g('ctText'), hours: g('ctHours') });
         break;
     }
     if (nav) d.nav = nav;
@@ -428,13 +433,14 @@
     const seed = input.seed || Math.floor(Math.random() * 1e9);
     const r = u.rng(seed);
     const det = F.niches.detect(input.niche || 'negócio');
-    const pack = F.niches.packFor(det);
+    const lang = F.i18n.code(input.lang || 'pt-BR');
+    const pack = F.niches.packFor(det, input.lang);
     const level = LEVELS[input.level] ? input.level : 'intermediario';
     const style = input.style && input.style !== 'auto' && F.styles.STYLES[input.style] ? input.style : pack.style;
     const name = (input.name || '').trim() || F.niches.suggestName(det, seed);
     const city = (input.city || '').trim();
-    const label = det.label || 'Negócio';
-    const ctx = { name, niche: label.toLowerCase(), Niche: label, city, em_city: city ? ' em ' + city : '', q: pack.q || label };
+    const label = F.i18n.label(det.label || 'Negócio', lang);
+    const ctx = { name, niche: label.toLowerCase(), Niche: label, city, em_city: city ? F.i18n.t(lang, 'in') + city : '', q: pack.q || label, lang };
 
     const theme = F.styles.themeFromStyle(style, input.palette != null ? input.palette : Math.floor(r() * 2));
     if (level === 'personalizado' && input.custom) {
@@ -489,15 +495,19 @@
       backdrop: { on: false, images: [], particles: true },
       sections,
     };
+    // sistemas pedidos na criação (agendamento, pedidos, orçamento…)
+    (input.systems || []).forEach((k) => F.sys && F.sys.addTo(site, k));
     if (!input.skipImages) await fillImages(site, { pack, seed });
     return site;
   }
+  const ctxOf = (site) => ({ name: site.meta.name, niche: site.meta.nicheLabel.toLowerCase(), Niche: site.meta.nicheLabel, city: site.meta.city, em_city: site.meta.city ? F.i18n.t(site.meta.lang, 'in') + site.meta.city : '', q: site.meta.q, lang: F.i18n.code(site.meta.lang) });
 
   // cria uma seção nova (biblioteca do editor) usando o nicho do site
   function newSection(site, type) {
+    if (['booking', 'order', 'quote'].includes(type)) return F.sys.build(site, type === 'booking' ? 'agenda' : type);
     const det = F.niches.detect(site.meta.niche);
-    const pack = F.niches.packFor(det);
-    const ctx = { name: site.meta.name, niche: site.meta.nicheLabel.toLowerCase(), Niche: site.meta.nicheLabel, city: site.meta.city, em_city: site.meta.city ? ' em ' + site.meta.city : '', q: site.meta.q };
+    const pack = F.niches.packFor(det, site.meta.lang);
+    const ctx = ctxOf(site);
     const s = buildSection(type, pack, ctx, u.rng(Date.now()));
     if (type === 'gallery') s.variant = 'grid';
     return s;
@@ -506,17 +516,24 @@
   // regenera apenas os textos com outra semente (mantém imagens e estrutura)
   function rewriteTexts(site, seed) {
     const det = F.niches.detect(site.meta.niche);
-    const pack = F.niches.packFor(det);
+    const pack = F.niches.packFor(det, site.meta.lang);
     const r = u.rng(seed);
-    const ctx = { name: site.meta.name, niche: site.meta.nicheLabel.toLowerCase(), Niche: site.meta.nicheLabel, city: site.meta.city, em_city: site.meta.city ? ' em ' + site.meta.city : '', q: site.meta.q };
+    const ctx = ctxOf(site);
     site.sections.forEach((s) => {
-      if (['nav', 'footer'].includes(s.type)) return;
-      const fresh = buildSection(s.type, pack, ctx, r).data;
+      if (['nav', 'footer', 'booking', 'order', 'quote'].includes(s.type)) return;
+      const fresh = buildSection(s.type, pack, ctx, r, { pages: (s.data.pages || []).length || 5 }).data;
       // preserva imagens existentes
       const keepImg = (from, to) => {
         if (!from || !to) return;
         if ('image' in from && from.image) to.image = from.image;
         if (from.video) to.video = from.video;
+        if (Array.isArray(from.pages) && Array.isArray(to.pages))
+          to.pages.forEach((pg, i) => {
+            const old = from.pages[i];
+            if (!old) return;
+            if (old.images && old.images.length) pg.images = old.images;
+            if (old.video) pg.video = old.video;
+          });
         ['scenes', 'options', 'items'].forEach((k) => {
           if (Array.isArray(from[k]) && Array.isArray(to[k]))
             to[k].forEach((it, i) => {

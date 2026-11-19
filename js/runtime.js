@@ -462,9 +462,9 @@
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         if (C.edit) return;
-        var fd = new FormData(f), msg = 'Olá! Meu nome é ' + (fd.get('nome') || '') + '.\n' + (fd.get('msg') || '') + '\nContato: ' + (fd.get('contato') || '');
+        var fd = new FormData(f), msg = (f.dataset.hello || 'Olá! Meu nome é ') + (fd.get('nome') || '') + '.\n' + (fd.get('msg') || '') + '\n' + (f.dataset.ct || 'Contato: ') + (fd.get('contato') || '');
         if (f.dataset.wa) { var wurl = f.dataset.wa + '?text=' + encodeURIComponent(msg); if (!w.open(wurl, '_blank')) location.href = wurl; }
-        else if (f.dataset.mail) location.href = 'mailto:' + f.dataset.mail + '?subject=' + encodeURIComponent('Contato pelo site') + '&body=' + encodeURIComponent(msg);
+        else if (f.dataset.mail) location.href = 'mailto:' + f.dataset.mail + '?subject=' + encodeURIComponent(f.dataset.subj || 'Contato pelo site') + '&body=' + encodeURIComponent(msg);
         var ok = $('.ok', f); if (ok) ok.style.display = 'block';
         f.reset();
       });

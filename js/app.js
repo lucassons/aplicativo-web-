@@ -99,7 +99,19 @@
     summary();
   }
 
+  // sistemas sugeridos para o nicho digitado
+  function renderSysPick() {
+    const box = $('#sys-pick');
+    if (!box || !F.sys) return;
+    const det = F.niches.detect($('#in-niche').value || '');
+    if (box.dataset.arch === det.archetype && box.children.length) return;
+    const on = new Set(Array.from(box.querySelectorAll('input:checked')).map((x) => x.value));
+    box.dataset.arch = det.archetype;
+    const rec = F.sys.suggest(det.archetype);
+    box.innerHTML = F.sys.KINDS.map((k) => `<label class="sp-it${rec.includes(k.id) ? ' rec' : ''}"><input type="checkbox" name="sys" value="${k.id}"${on.has(k.id) ? ' checked' : ''}><span>${F.icon(k.icon, 'class="ic"')}<b>${esc(k.name)}</b>${rec.includes(k.id) ? '<em>Recomendado</em>' : ''}</span></label>`).join('');
+  }
   function summary() {
+    renderSysPick();
     const v = $('#in-niche').value.trim();
     const lv = F.gen.LEVELS[state.level].name;
     const st = state.style === 'auto' ? 'estilo automático' : F.styles.STYLES[state.style].name;
@@ -132,6 +144,7 @@
     ['niche', 'name', 'tagline', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address', 'description', 'lang'].forEach((k) => (input[k] = (fd.get(k) || '').toString().trim()));
     input.level = state.level;
     input.style = state.style;
+    input.systems = fd.getAll('sys');
     if (state.level === 'personalizado') input.pages = Math.max(1, Math.min(30, +fd.get('pages') || 5));
     if (state.level === 'personalizado') {
       input.custom = {
@@ -177,6 +190,8 @@
       await wait(350);
       ov(true, 1);
       let site = await F.gen.generate(Object.assign({}, input, { skipImages: true }));
+      const dbd = u.store.get('dbDefault', null);
+      if (dbd && dbd.url) site.db = { url: dbd.url, key: dbd.key };
       await wait(300);
       ov(true, 2, useAi ? 'A IA está escrevendo… isso leva de 20 a 60 segundos.' : '');
       if (useAi) {
@@ -298,7 +313,7 @@
       const copy = Object.assign({}, site, { _media: await F.media.pack(site) });
       u.saveFile(name + '.forja.json', JSON.stringify(copy), 'application/json');
     }
-    else if (kind === 'publish') $('#dlg-publish').showModal();
+    else if (kind === 'publish') F.publish.open();
   }
 
   // ---------------- meus sites ----------------
@@ -530,6 +545,7 @@
     });
     if (I0.level) state.level = I0.level;
     if (I0.style) state.style = I0.style;
+    if (I0.lang && f.lang) f.lang.value = I0.lang;
     renderLevels();
     renderStyles();
     onNiche();
@@ -537,6 +553,7 @@
     const lab = { niche: 'Nicho', name: 'Nome', city: 'Cidade', whatsapp: 'WhatsApp', phone: 'Telefone', email: 'E-mail', instagram: 'Instagram', address: 'Endereço' };
     const chips = Object.keys(lab).filter((k) => I0[k]).map((k) => `<span class="k"><b>${lab[k]}:</b>${esc(k === 'instagram' ? '@' + I0[k] : I0[k])}</span>`);
     chips.push(`<span class="k"><b>Nível:</b>${esc(LV_NAME(state.level))}</span>`);
+    if (I0.lang) chips.push(`<span class="k"><b>Idioma:</b>${I0.lang === 'en' ? 'inglês' : 'espanhol'}</span>`);
     chips.push(`<span class="k"><b>Estilo:</b>${esc(state.style === 'auto' ? 'automático' : F.styles.STYLES[state.style].name)}</span>`);
     r.actions.forEach((a) => chips.push(`<span class="k">${esc(a.desc)}</span>`));
     $('#quick-out').innerHTML = `<span class="lb">Entendi assim (corrija nos campos abaixo se precisar):</span>${chips.join('')}`;
@@ -794,6 +811,7 @@
       if (E.site && E.tab === 'ai') E.renderPanel();
     });
     $('#pub-dl').addEventListener('click', () => exp('html'));
+    $('#btn-publish').addEventListener('click', () => F.publish.open());
     $('#import-json').addEventListener('change', async (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;

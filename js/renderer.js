@@ -41,12 +41,17 @@
   const I = (n, cls = '') => F.icon(n, cls ? `class="${cls}"` : 'class="ic"');
   const split = (c) => (c.fx.splitText ? ' data-split' : '');
 
-  function waLink(meta, text) {
-    const raw = String(meta.whatsapp || '').trim();
+  const L = (c, k) => F.i18n.t(c.lang, k);
+  function waNum(raw) {
+    raw = String(raw || '').trim();
     if (!raw) return '';
     const dig = raw.replace(/\D/g, '');
-    const num = /^\+/.test(raw) || dig.length > 11 ? dig : '55' + dig;
-    return `https://wa.me/${num}?text=${encodeURIComponent(text || 'Olá! Vim pelo site e gostaria de mais informações.')}`;
+    return /^\+/.test(raw) || dig.length > 11 ? dig : '55' + dig;
+  }
+  function waLink(meta, text) {
+    const num = waNum(meta.whatsapp);
+    if (!num) return '';
+    return `https://wa.me/${num}?text=${encodeURIComponent(text || F.i18n.t(meta.lang, 'waHello'))}`;
   }
 
   // ---------- CSS ----------
@@ -529,9 +534,9 @@ ${site.customCss || ''}`;
     const href = wa || '#' + (c.anchor.contact || 'contato');
     return `<header class="nav${c.heroOver ? ' over' : ''}" data-sid="${s.id}"><div class="wrap nav-in">
 <a href="#top" class="brand">${T(c, 'brand', s.data.brand || site.meta.name)}</a>
-<nav aria-label="Principal"><ul class="links">${links}</ul></nav>
-<div style="display:flex;align-items:center;gap:8px"><a class="btn btn-primary" href="${esc(href)}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta', s.data.cta || 'Contato')}</a>
-<button class="burger" aria-label="Abrir menu"><span></span><span></span></button></div></div></header>
+<nav aria-label="${esc(L(c, 'mainNav'))}"><ul class="links">${links}</ul></nav>
+<div style="display:flex;align-items:center;gap:8px"><a class="btn btn-primary" href="${esc(href)}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta', s.data.cta || L(c, 'contact'))}</a>
+<button class="burger" aria-label="${esc(L(c, 'openMenu'))}"><span></span><span></span></button></div></div></header>
 <div class="mnav">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}</div>`;
   };
 
@@ -658,12 +663,12 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
     const bgs = opts.map((o, i) => IMG(c, `options.${i}.image`, o.image, i === 0 ? 'on' : '', o.title, false, ` data-opt-bg="${i}"`)).join('');
     const info = opts.map((o, i) => `<div class="sel-opt${i === 0 ? ' on' : ''}" data-opt="${i}">${T(c, `options.${i}.title`, o.title, 'h3', 'h3')}${T(c, `options.${i}.text`, o.text, 'p')}</div>`).join('');
     const dots = opts.map((o, i) => `<button type="button" class="${i === 0 ? 'on' : ''}" data-opt-dot="${i}">${esc(o.label)}</button>`).join('');
-    const wa = waLink(site.meta, 'Olá! Tenho interesse em: ');
+    const wa = waLink(site.meta, L(c, 'waInterest'));
     return `<section class="selector" id="${c.id}" data-sid="${s.id}" data-selector data-numeric="${d.numeric ? 1 : 0}"><div class="sel-bg">${bgs}</div><div class="wrap sel-in"><div class="sel-card" data-r>
 ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
-<div class="sel-ctrl"><div><small>${T(c, 'unit', d.unit || 'Opção')}</small><div class="sel-val" data-sel-val>${esc(opts[0] ? opts[0].label : '')}</div></div><div class="sel-btns"><button type="button" data-sel="-1" aria-label="Anterior">${I('minus')}</button><button type="button" data-sel="1" aria-label="Próximo">${I('plus')}</button></div></div>
+<div class="sel-ctrl"><div><small>${T(c, 'unit', d.unit || L(c, 'option'))}</small><div class="sel-val" data-sel-val>${esc(opts[0] ? opts[0].label : '')}</div></div><div class="sel-btns"><button type="button" data-sel="-1" aria-label="${esc(L(c, 'prev'))}">${I('minus')}</button><button type="button" data-sel="1" aria-label="${esc(L(c, 'next'))}">${I('plus')}</button></div></div>
 <div class="sel-info">${info}</div><div class="sel-dots">${dots}</div>
-<a class="btn btn-light" style="width:100%" data-sel-cta href="${esc(wa || '#' + (c.anchor.contact || 'contato'))}"${wa ? ' target="_blank" rel="noopener"' : ''}>Quero saber mais ${I('arrow-up-right')}</a></div></div></section>`;
+<a class="btn btn-light" style="width:100%" data-sel-cta href="${esc(wa || '#' + (c.anchor.contact || 'contato'))}"${wa ? ' target="_blank" rel="noopener"' : ''}>${esc(L(c, 'wantMore'))} ${I('arrow-up-right')}</a></div></div></section>`;
   };
 
   R.product = (s, site, c) => {
@@ -692,7 +697,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const d = s.data;
     const items = d.items || [];
     return `<section class="sec g3d" id="${c.id}" data-sid="${s.id}" data-tone="1"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Galeria')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div></div></div>
-<div class="g3d-stage" data-g3d><div class="g3d-ring" data-g3d-ring>${galItems(s, c, items).replace(/ data-r style="--d:\d+"/g, '')}</div></div><p class="g3d-hint">Arraste para girar</p></section>`;
+<div class="g3d-stage" data-g3d><div class="g3d-ring" data-g3d-ring>${galItems(s, c, items).replace(/ data-r style="--d:\d+"/g, '')}</div></div><p class="g3d-hint">${esc(L(c, 'dragRotate'))}</p></section>`;
   };
 
   R.catalog = (s, site, c) => {
@@ -704,7 +709,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
   R.pricing = (s, site, c) => {
     const d = s.data;
     const wa = waLink(site.meta, 'Olá! Tenho interesse no plano: ');
-    const plans = (d.plans || []).map((p, i) => `<article class="plan${p.highlight ? ' hi' : ''}" data-r style="--d:${i}">${p.highlight ? '<span class="badge">Mais escolhido</span>' : ''}${T(c, `plans.${i}.name`, p.name, 'h3', 'h3')}<div class="price">${T(c, `plans.${i}.price`, p.price)}<small>${T(c, `plans.${i}.period`, p.period || '')}</small></div><ul>${(p.features || []).map((f, j) => `<li>${I('check')}${T(c, `plans.${i}.features.${j}`, f)}</li>`).join('')}</ul><a class="btn ${p.highlight ? 'btn-primary' : 'btn-ghost'}" href="${esc(wa ? wa + encodeURIComponent(p.name) : '#' + (c.anchor.contact || 'contato'))}"${wa ? ' target="_blank" rel="noopener"' : ''}>Escolher ${I('arrow-right')}</a></article>`).join('');
+    const plans = (d.plans || []).map((p, i) => `<article class="plan${p.highlight ? ' hi' : ''}" data-r style="--d:${i}">${p.highlight ? `<span class="badge">${esc(L(c, 'popular'))}</span>` : ''}${T(c, `plans.${i}.name`, p.name, 'h3', 'h3')}<div class="price">${T(c, `plans.${i}.price`, p.price)}<small>${T(c, `plans.${i}.period`, p.period || '')}</small></div><ul>${(p.features || []).map((f, j) => `<li>${I('check')}${T(c, `plans.${i}.features.${j}`, f)}</li>`).join('')}</ul><a class="btn ${p.highlight ? 'btn-primary' : 'btn-ghost'}" href="${esc(wa ? wa + encodeURIComponent(p.name) : '#' + (c.anchor.contact || 'contato'))}"${wa ? ' target="_blank" rel="noopener"' : ''}>${esc(L(c, 'choose'))} ${I('arrow-right')}</a></article>`).join('');
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Planos')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div>${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r')}</div><div class="grid plans">${plans}</div></div></section>`;
   };
 
@@ -746,15 +751,15 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const row = (href, icon, small, val, ext) => `<a href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''} data-r>${I(icon)}<span><small>${small}</small>${esc(val)}</span></a>`;
     let list = '';
     if (m.whatsapp) list += row(wa, 'whatsapp', 'WhatsApp', m.whatsapp, true);
-    if (m.phone) list += row('tel:' + m.phone.replace(/[^\d+]/g, ''), 'phone', 'Telefone', m.phone);
-    if (m.email) list += row('mailto:' + m.email, 'mail', 'E-mail', m.email);
+    if (m.phone) list += row('tel:' + m.phone.replace(/[^\d+]/g, ''), 'phone', L(c, 'phone'), m.phone);
+    if (m.email) list += row('mailto:' + m.email, 'mail', L(c, 'email'), m.email);
     if (m.instagram) list += row('https://instagram.com/' + m.instagram, 'instagram', 'Instagram', '@' + m.instagram, true);
-    if (m.address) list += row('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.address), 'map-pin', 'Endereço', m.address, true);
-    if (d.hours) list += `<div data-r>${I('clock')}<span><small>Horário</small>${T(c, 'hours', d.hours)}</span></div>`;
-    if (!list) list = `<div data-r>${I('message')}<span><small>Contato</small>Preencha o formulário ao lado</span></div>`;
-    const map = m.address ? `<div class="map" data-r><iframe loading="lazy" title="Mapa" src="https://www.google.com/maps?q=${encodeURIComponent(m.address)}&output=embed"></iframe></div>` : '';
-    return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="ct-grid"><div><div class="label" data-r>${T(c, 'label', d.label || 'Contato')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', 'lead', ' data-r style="margin-top:22px"')}<div class="ct-list">${list}</div></div>
-<form class="form" data-form data-wa="${esc(wa ? wa.split('?')[0] : '')}" data-mail="${esc(m.email || '')}" data-r="scale"><label>Seu nome<input name="nome" required autocomplete="name" placeholder="Como podemos te chamar?"></label><label>WhatsApp ou e-mail<input name="contato" required placeholder="Para retornarmos"></label><label>Mensagem<textarea name="msg" placeholder="Conte o que você precisa"></textarea></label><button class="btn btn-primary" type="submit">Enviar mensagem ${I('arrow-right')}</button><p class="ok">Obrigado! Abrimos seu app de mensagens para concluir o envio.</p></form></div>${map}</div></section>`;
+    if (m.address) list += row('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.address), 'map-pin', L(c, 'address'), m.address, true);
+    if (d.hours) list += `<div data-r>${I('clock')}<span><small>${esc(L(c, 'hours'))}</small>${T(c, 'hours', d.hours)}</span></div>`;
+    if (!list) list = `<div data-r>${I('message')}<span><small>${esc(L(c, 'contact'))}</small>${esc(L(c, 'fillForm'))}</span></div>`;
+    const map = m.address ? `<div class="map" data-r><iframe loading="lazy" title="${esc(L(c, 'map'))}" src="https://www.google.com/maps?q=${encodeURIComponent(m.address)}&output=embed"></iframe></div>` : '';
+    return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="ct-grid"><div><div class="label" data-r>${T(c, 'label', d.label || L(c, 'contact'))}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', 'lead', ' data-r style="margin-top:22px"')}<div class="ct-list">${list}</div></div>
+<form class="form" data-form data-wa="${esc(wa ? wa.split('?')[0] : '')}" data-mail="${esc(m.email || '')}" data-hello="${esc(L(c, 'formHello'))}" data-ct="${esc(L(c, 'formContact'))}" data-subj="${esc(L(c, 'formSubject'))}" data-r="scale"><label>${esc(L(c, 'yourName'))}<input name="nome" required autocomplete="name" placeholder="${esc(L(c, 'namePh'))}"></label><label>${esc(L(c, 'contactField'))}<input name="contato" required placeholder="${esc(L(c, 'contactPh'))}"></label><label>${esc(L(c, 'message'))}<textarea name="msg" placeholder="${esc(L(c, 'messagePh'))}"></textarea></label><button class="btn btn-primary" type="submit">${esc(L(c, 'sendMsg'))} ${I('arrow-right')}</button><p class="ok">${esc(L(c, wa || m.email ? 'thanks' : 'thanksDb'))}</p></form></div>${map}</div></section>`;
   };
 
   R.footer = (s, site, c) => {
@@ -764,7 +769,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     if (m.whatsapp) soc.push(`<a href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="WhatsApp">${I('whatsapp')}</a>`);
     if (m.email) soc.push(`<a href="mailto:${esc(m.email)}" aria-label="E-mail">${I('mail')}</a>`);
     return `<footer class="foot" data-sid="${s.id}"><div class="wrap"><div class="foot-top"><div><a href="#top" class="brand">${esc(m.name)}</a>${T(c, 'text', s.data.text || '', 'p', '', ' style="margin-top:16px"')}</div><div class="foot-links">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}</div></div>
-<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. Todos os direitos reservados.</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
+<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. ${esc(L(c, 'rights'))}</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
   };
 
   // ---------- documento ----------
@@ -790,13 +795,14 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
       if (!anchor[s.type]) anchor[s.type] = id;
       if (s.data.nav && navLinks.length < 5 && s.type !== 'contact') navLinks.push({ id, label: s.data.nav });
     });
-    if (anchor.contact) navLinks.push({ id: anchor.contact, label: 'Contato' });
+    const lang = F.i18n.code(site.meta.lang);
+    if (anchor.contact) navLinks.push({ id: anchor.contact, label: F.i18n.nav(lang, 'contact') });
     const hero = visible.find((s) => s.type === 'hero');
     const heroOver = hero && (!hero.variant || hero.variant === 'cinematic');
     const firstAnchor = (visible.find((s) => s._anchor) || {})._anchor;
     const stats = visible.find((s) => s.type === 'stats') || site.sections.find((s) => s.type === 'stats');
     const st0 = stats && stats.data.items && stats.data.items[0];
-    const badge = st0 ? { value: st0.value + (st0.suffix || ''), label: st0.label } : { value: '5★', label: 'avaliação dos clientes' };
+    const badge = st0 ? { value: st0.value + (st0.suffix || ''), label: st0.label } : { value: '5★', label: F.i18n.t(lang, 'rating') };
     const svc = site.sections.find((s) => s.type === 'services');
     const chips = svc ? svc.data.items.slice(0, 3).map((x) => x.title) : [];
     // mídias enviadas ("media:<id>"): link blob na prévia, embutidas no site baixado
@@ -816,7 +822,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const bdVid = site.backdrop && site.backdrop.on && site.backdrop.video ? site.backdrop.video : '';
     const bd = bdImgs.length > 0 || !!bdVid;
     if (bd) fx.colorShift = false;
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd };
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang };
 
     const tones = (site.theme.colors.shift || [site.theme.colors.primary, site.theme.colors.accent]).slice();
     let toneI = 0;
@@ -834,13 +840,24 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
 
     const m = site.meta;
     const heroS = hero ? hero.data : {};
-    const title = `${m.name} — ${m.nicheLabel}${m.city ? ' em ' + m.city : ''}`;
+    const title = `${m.name} — ${m.nicheLabel}${m.city ? F.i18n.t(lang, 'in') + m.city : ''}`;
     const desc = String(heroS.subtitle || m.description || '').slice(0, 160);
     const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: m.name, description: desc };
     if (m.phone || m.whatsapp) ld.telephone = m.phone || m.whatsapp;
     if (m.email) ld.email = m.email;
     if (m.address) ld.address = m.address;
-    if (heroS.image && !/^data:/.test(heroS.image)) ld.image = heroS.image;
+    if (heroS.image && /^https?:/.test(heroS.image)) ld.image = heroS.image;
+    const pubUrl = opts.url || m.url || '';
+    if (pubUrl) ld.url = pubUrl;
+    if (m.instagram) ld.sameAs = ['https://instagram.com/' + m.instagram];
+    // sistemas, compartilhar, banco de dados e faixa de demonstração
+    const hasSys = visible.some((s) => ['booking', 'order', 'quote'].includes(s.type));
+    const share = site.share !== false && !edit;
+    const dbUrl = (site.db && site.db.url) || '';
+    const demo = opts.demo || null;
+    const needRt = hasSys || share || !!demo || !!dbUrl;
+    const info = F.i18n.info(lang);
+    const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
 
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
     const extras = [
@@ -848,12 +865,12 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
       bd ? `<div class="backdrop${site.backdrop.mode === 'scroll' ? '' : ' video'}" data-mode="${site.backdrop.mode === 'scroll' ? 'scroll' : 'video'}" aria-hidden="true">${bdVid ? (() => { const r = mres(bdVid); return `<div class="bd-l bd-v"><video class="vid" autoplay muted loop playsinline preload="auto"${r.src ? ` src="${esc(r.src)}"` : ''}${r.attr || ''}></video></div>`; })() : ''}${bdImgs.map((im, i) => `<div class="bd-l" data-bd="${i}">${imgTag(base, im, '', i === 0 && !bdVid)}</div>`).join('')}${site.backdrop.particles !== false ? '<canvas class="dust"></canvas>' : ''}</div>` : '',
       fx.grain ? '<div class="grain" aria-hidden="true"></div>' : '',
       fx.cursor ? '<div class="cur" aria-hidden="true"></div><div class="cur-r" aria-hidden="true"></div>' : '',
-      fx.whatsappFloat && m.whatsapp ? `<a class="wa" href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp">${I('whatsapp')}</a>` : '',
+      fx.whatsappFloat && m.whatsapp ? `<a class="wa" href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="${esc(F.i18n.t(lang, 'chatWa'))}">${I('whatsapp')}</a>` : '',
     ].join('');
 
     const fontsUrl = F.styles.fontsUrl(site.theme.fonts);
     return `<!doctype html>
-<html lang="${esc(m.lang || 'pt-BR')}">
+<html lang="${esc(m.lang || lang)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -861,20 +878,26 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
 <meta name="description" content="${esc(desc)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-${heroS.image && !/^data:/.test(heroS.image) ? `<meta property="og:image" content="${esc(heroS.image)}">` : ''}
+<meta property="og:type" content="website">
+<meta property="og:locale" content="${esc(info.locale.replace('-', '_'))}">
+${heroS.image && /^https?:/.test(heroS.image) ? `<meta property="og:image" content="${esc(heroS.image)}">` : ''}
+${pubUrl ? `<link rel="canonical" href="${esc(pubUrl)}"><meta property="og:url" content="${esc(pubUrl)}">` : ''}
+${demo || opts.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <meta name="theme-color" content="${esc(site.theme.colors.bg)}">
 <meta name="generator" content="Forja — gerador de sites">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${fontsUrl}">
 <script>addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'){t.classList.add('fail')}},true)</script>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
-<style>${css(site)}${edit ? EDIT_CSS : ''}</style>
+<style>${css(site)}${hasSys ? F.sys.CSS : ''}${needRt ? F.sysRuntimeCss : ''}${edit ? EDIT_CSS : ''}</style>
 </head>
 <body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}">
 ${extras}
 ${body}
 ${Array.from(usedMedia).map((id) => `<script type="text/plain" id="media-${id}" data-type="${esc(opts.exportMedia[id].type)}">${opts.exportMedia[id].b64}</script>`).join('\n')}
 <script>(${F.runtime.toString()})(${JSON.stringify(cfg)});</script>
+${share && F.QR_SRC ? `<script>${F.QR_SRC}</script>` : ''}
+${needRt ? `<script>(${F.sysRuntime.toString()})(${JSON.stringify(sysCfg).replace(/</g, '\\u003c')});</script>` : ''}
 ${edit ? `<script>(${F.editBridge.toString()})();</script>` : ''}
 </body>
 </html>`;
@@ -900,4 +923,7 @@ ${edit ? `<script>(${F.editBridge.toString()})();</script>` : ''}
   F.render = render;
   F.renderCss = css;
   F.waLink = waLink;
+  F.waNum = waNum;
+  // peças usadas pelos sistemas (js/systems.js) para desenhar as seções deles
+  F.rx = { R, T, I, esc, IMG, split, waLink };
 })();

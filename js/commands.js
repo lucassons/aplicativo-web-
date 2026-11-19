@@ -37,6 +37,12 @@
   const COLOR_KEYS = Object.keys(COLORS).sort((a, b) => b.length - a.length);
 
   const SECTION_WORDS = [
+    ['sistema de agendamento', 'sys-agenda'], ['agendamento online', 'sys-agenda'], ['agendamentos', 'sys-agenda'], ['agendamento', 'sys-agenda'], ['agenda online', 'sys-agenda'], ['marcar horario', 'sys-agenda'], ['horarios livres', 'sys-agenda'],
+    ['reserva de mesa', 'sys-mesa'], ['reservas de mesa', 'sys-mesa'], ['reservar mesa', 'sys-mesa'],
+    ['reserva de quarto', 'sys-estadia'], ['reserva de estadia', 'sys-estadia'], ['reserva de hospedagem', 'sys-estadia'], ['reservas de hotel', 'sys-estadia'], ['check-in', 'sys-estadia'],
+    ['sistema de reservas', 'sys-reserva'], ['reservas', 'sys-reserva'], ['reserva', 'sys-reserva'],
+    ['pedidos online', 'sys-order'], ['pedido online', 'sys-order'], ['carrinho', 'sys-order'], ['loja online', 'sys-order'], ['delivery', 'sys-order'], ['sistema de pedidos', 'sys-order'],
+    ['pedido de orcamento', 'sys-quote'], ['orcamentos', 'sys-quote'], ['orcamento', 'sys-quote'],
     ['galeria 3d', 'gallery3d'], ['galeria curva', 'gallery3d'], ['carrossel 3d', 'gallery3d'], ['carrossel', 'gallery3d'],
     ['tabela de precos', 'catalog'], ['tabela de preco', 'catalog'], ['cardapio', 'catalog'], ['catalogo', 'catalog'], ['agenda de shows', 'catalog'], ['lista de precos', 'catalog'], ['precos', 'catalog'], ['preco', 'catalog'], ['servicos e precos', 'catalog'],
     ['planos', 'pricing'], ['plano', 'pricing'], ['assinatura', 'pricing'], ['pacotes', 'pricing'],
@@ -187,6 +193,8 @@
   // ---------- comandos de edição ----------
   const FIELD = { titulo: 'title', subtitulo: 'subtitle', frase: 'subtitle', slogan: 'subtitle', descricao: 'text', texto: 'text', botao: 'button', chamada: 'button' };
   const SEC_PT = Object.fromEntries(Object.entries(F.gen.SECTIONS).map(([k, v]) => [k, v.name]));
+  Object.assign(SEC_PT, { 'sys-agenda': 'Agendamento de horários', 'sys-mesa': 'Reserva de mesa', 'sys-estadia': 'Reserva de estadia', 'sys-reserva': 'Sistema de reservas', 'sys-order': 'Pedidos online', 'sys-quote': 'Pedido de orçamento' });
+  const SYS_TYPE = { agenda: 'booking', mesa: 'booking', estadia: 'booking', reserva: 'booking', order: 'order', quote: 'quote' };
   SEC_PT.nav = 'Menu';
   SEC_PT.footer = 'Rodapé';
 
@@ -351,7 +359,10 @@
       if (PAIR.includes(type)) return PAIR.find((t) => site.sections.some((s) => s.type === t)) || type;
       return type;
     };
-    actions.forEach((ac) => ['delSec', 'hideSec', 'moveSec'].includes(ac.a) && (ac.type = typeIn(ac.type)));
+    actions.forEach((ac) => {
+      if (/^sys-/.test(ac.type || '') && ac.a !== 'addSec') ac.type = SYS_TYPE[ac.type.slice(4)];
+      if (['delSec', 'hideSec', 'moveSec'].includes(ac.a)) ac.type = typeIn(ac.type);
+    });
     const L = () => site.sections;
     const firstOf = (type) => L().find((s) => s.type === type);
     const done = [];
@@ -429,6 +440,19 @@
           tintTheme(site.theme, ac.hex, ac.target);
           break;
         case 'addSec': {
+          if (/^sys-/.test(ac.type)) {
+            let k = ac.type.slice(4);
+            if (k === 'reserva') k = ['hospitality', 'travel'].includes(site.meta.archetype) ? 'estadia' : 'mesa';
+            const had = L().find((x) => ['booking', 'order', 'quote'].includes(x.type) && F.sys.kindOf(x) === k);
+            if (had) {
+              had.hidden = false;
+              ac.sid = had.id;
+              ac.desc = (ac.desc || '') + ' (já existia — mantido)';
+              break;
+            }
+            ac.sid = F.sys.addTo(site, k).id;
+            break;
+          }
           const same = (x) => x.type === ac.type || (['gallery', 'gallery3d'].includes(ac.type) && ['gallery', 'gallery3d'].includes(x.type));
           const exist = L().find(same);
           if (exist && !ac.dup) {
@@ -523,6 +547,12 @@
     let rest = ' ' + raw + ' ';
     const cut = (s) => s && (rest = rest.replace(s, ' '));
 
+    // idioma do site: "em inglês", "em espanhol", "in english"
+    const lg = t.match(/\b(?:em|in|en|idioma)\s+(ingles|english|espanhol|espanol|spanish)\b/);
+    if (lg) {
+      input.lang = /^(ingles|english)$/.test(lg[1]) ? 'en' : 'es';
+      rest = rest.replace(/\b(em|in|en|idioma)\s+(ingl[eê]s|english|espanhol|español|espanol|spanish)\b/i, ' ');
+    }
     const email = raw.match(/[\w.+-]+@[\w-]+\.[\w.]+/);
     if (email) {
       input.email = email[0];
