@@ -46,11 +46,11 @@
     ['loja com sacola', 'sys-shop'], ['sacola', 'sys-shop'], ['vitrine de produtos', 'sys-shop'],
     ['calculadora', 'sys-calc'], ['simulador de preco', 'sys-calc'],
     ['atendimento automatico', 'sys-chat'], ['chat automatico', 'sys-chat'], ['chatbot', 'sys-chat'],
-    ['inscricao', 'sys-form-inscricao'], ['inscricoes', 'sys-form-inscricao'], ['matricula', 'sys-form-inscricao'],
+    ['inscricao', 'sys-form-inscricao'], ['inscricoes', 'sys-form-inscricao'], ['matricula', 'sys-form-matricula'], ['matriculas', 'sys-form-matricula'], ['pre-matricula', 'sys-form-matricula'], ['pre matricula', 'sys-form-matricula'],
     ['lista vip', 'sys-form-vip'], ['pesquisa de satisfacao', 'sys-form-pesquisa'], ['trabalhe conosco', 'sys-form-vagas'], ['formulario personalizado', 'sys-form-livre'],
     ['galeria 3d', 'gallery3d'], ['galeria curva', 'gallery3d'], ['carrossel 3d', 'gallery3d'], ['carrossel', 'gallery3d'],
     ['tabela de precos', 'catalog'], ['tabela de preco', 'catalog'], ['cardapio', 'catalog'], ['catalogo', 'catalog'], ['agenda de shows', 'catalog'], ['lista de precos', 'catalog'], ['precos', 'catalog'], ['preco', 'catalog'], ['servicos e precos', 'catalog'],
-    ['planos', 'pricing'], ['plano', 'pricing'], ['assinatura', 'pricing'], ['pacotes', 'pricing'],
+    ['planos', 'pricing'], ['plano', 'pricing'], ['assinatura', 'pricing'], ['pacotes', 'pricing'], ['valores', 'pricing'], ['mensalidade', 'pricing'], ['mensalidades', 'pricing'],
     ['galeria', 'gallery'], ['fotos', 'gallery'], ['portfolio', 'gallery'], ['trabalhos', 'gallery'],
     ['depoimentos', 'testimonials'], ['depoimento', 'testimonials'], ['avaliacoes', 'testimonials'], ['avaliacao', 'testimonials'], ['clientes falam', 'testimonials'],
     ['perguntas frequentes', 'faq'], ['perguntas', 'faq'], ['duvidas', 'faq'], ['faq', 'faq'],
@@ -205,8 +205,8 @@
   // ---------- comandos de edição ----------
   const FIELD = { titulo: 'title', subtitulo: 'subtitle', frase: 'subtitle', slogan: 'subtitle', descricao: 'text', texto: 'text', botao: 'button', chamada: 'button' };
   const SEC_PT = Object.fromEntries(Object.entries(F.gen.SECTIONS).map(([k, v]) => [k, v.name]));
-  Object.assign(SEC_PT, { 'sys-agenda': 'Agendamento de horários', 'sys-mesa': 'Reserva de mesa', 'sys-estadia': 'Reserva de estadia', 'sys-reserva': 'Sistema de reservas', 'sys-order': 'Pedidos online', 'sys-quote': 'Pedido de orçamento', 'sys-shop': 'Loja com sacola', 'sys-calc': 'Calculadora de preço', 'sys-chat': 'Atendimento automático', 'sys-form-inscricao': 'Inscrição / matrícula', 'sys-form-vip': 'Lista VIP', 'sys-form-pesquisa': 'Pesquisa de satisfação', 'sys-form-vagas': 'Trabalhe conosco', 'sys-form-livre': 'Formulário personalizado' });
-  const SYS_TYPE = { agenda: 'booking', mesa: 'booking', estadia: 'booking', reserva: 'booking', order: 'order', quote: 'quote', shop: 'shop', calc: 'calc', chat: 'chat', 'form-inscricao': 'form', 'form-vip': 'form', 'form-pesquisa': 'form', 'form-vagas': 'form', 'form-livre': 'form' };
+  Object.assign(SEC_PT, { 'sys-agenda': 'Agendamento de horários', 'sys-mesa': 'Reserva de mesa', 'sys-estadia': 'Reserva de estadia', 'sys-reserva': 'Sistema de reservas', 'sys-order': 'Pedidos online', 'sys-quote': 'Pedido de orçamento', 'sys-shop': 'Loja com sacola', 'sys-calc': 'Calculadora de preço', 'sys-chat': 'Atendimento automático', 'sys-form-matricula': 'Pré-matrícula escolar', 'sys-form-inscricao': 'Inscrição / matrícula', 'sys-form-vip': 'Lista VIP', 'sys-form-pesquisa': 'Pesquisa de satisfação', 'sys-form-vagas': 'Trabalhe conosco', 'sys-form-livre': 'Formulário personalizado' });
+  const SYS_TYPE = { agenda: 'booking', mesa: 'booking', estadia: 'booking', reserva: 'booking', order: 'order', quote: 'quote', shop: 'shop', calc: 'calc', chat: 'chat', 'form-matricula': 'form', 'form-inscricao': 'form', 'form-vip': 'form', 'form-pesquisa': 'form', 'form-vagas': 'form', 'form-livre': 'form' };
   SEC_PT.nav = 'Menu';
   SEC_PT.footer = 'Rodapé';
 
@@ -478,8 +478,12 @@
             s.variant = F.styles.STYLES[site.theme.style].heroVariant;
             L().splice(1, 0, s);
           } else {
-            const ci = L().findIndex((x) => x.type === 'contact');
-            L().splice(ci > 0 ? ci : L().length - 1, 0, s);
+            // entra no lugar natural da página (ex.: "como funciona" antes dos depoimentos), senão antes do contato
+            const ORD = ['hero', 'pages', 'manifesto', 'about', 'story', 'services', 'scrub', 'selector', 'product', 'stats', 'gallery', 'gallery3d', 'marquee', 'process', 'catalog', 'pricing', 'testimonials', 'team', 'faq', 'cta', 'contact'];
+            const my = ORD.indexOf(ac.type);
+            let at = my >= 0 ? L().findIndex((x, i) => i > 0 && ORD.indexOf(x.type) > my) : -1;
+            if (at < 0) at = L().findIndex((x) => x.type === 'contact');
+            L().splice(at > 0 ? at : L().length - 1, 0, s);
           }
           ac.sid = s.id;
           site._needImages = true;
@@ -644,6 +648,8 @@
       findAll(chunk, EFFECT_WORDS).forEach((f) => fxOff.push(f));
     });
     if (actions.some((a) => a.type === 'sys-mesa' || a.type === 'sys-estadia')) for (let k = actions.length - 1; k >= 0; k--) if (actions[k].type === 'sys-reserva') actions.splice(k, 1);
+    // "sem preços / sem valores / sem mensalidade": tira a tabela de preços E os planos
+    if (actions.some((a) => a.a === 'delSec' && (a.type === 'catalog' || a.type === 'pricing'))) ['catalog', 'pricing'].forEach((ty) => actions.some((a) => a.a === 'delSec' && a.type === ty) || actions.push({ a: 'delSec', type: ty, desc: `Sem “${SEC_PT[ty]}”` }));
     fxOn.forEach((f) => actions.push({ a: 'fx', key: f, on: true, desc: `Efeito “${F.gen.EFFECTS[f].name}”` }));
     fxOff.forEach((f) => actions.push({ a: 'fx', key: f, on: false, desc: f === '*' ? 'Sem efeitos' : `Sem “${F.gen.EFFECTS[f].name}”` }));
 
@@ -676,6 +682,19 @@
       if (dm && F.niches.detect(dm[1]).known) {
         input.name = niche;
         niche = dm[1];
+      }
+    }
+    // "Escola Municipal Horizonte", "Colégio Santa Clara": nome próprio inteiro vira o nome; o nicho é a parte comum
+    if (!input.name && /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(niche) && niche.split(/\s+/).length >= 2) {
+      const caps = niche.split(/\s+/).filter((w) => /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(w)).length;
+      const low = niche.toLowerCase();
+      const det = F.niches.detect(low);
+      if (caps >= 2 && det.niche) {
+        const kw = det.niche._kw.filter((k) => u.norm(low).startsWith(k)).sort((a, b) => b.length - a.length)[0];
+        if (kw && u.norm(low) !== kw) {
+          input.name = niche;
+          niche = low.split(/\s+/).slice(0, kw.split(' ').length).join(' ');
+        }
       }
     }
     niche = niche.replace(/\s+(?:de|do|da|para|pra|em|e)$/i, '').trim();

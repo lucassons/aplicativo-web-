@@ -18,11 +18,11 @@
   const CORES = ['', 'dourado', 'preto', 'branco', 'vermelho', 'azul', 'verde', 'rosa', 'roxo', 'laranja', 'amarelo', 'bege', 'marrom', 'cinza'];
   const SECOES = [['planos', 'Planos'], ['cardápio', 'Cardápio / preços'], ['galeria', 'Galeria'], ['galeria 3D', 'Galeria 3D'], ['depoimentos', 'Depoimentos'], ['perguntas frequentes', 'Perguntas frequentes'], ['equipe', 'Equipe'], ['como funciona', 'Como funciona'], ['números', 'Números'], ['seletor interativo', 'Seletor interativo'], ['texto gigante', 'Faixa de texto gigante'], ['manifesto', 'Manifesto']];
   // frase que a Forja entende para cada sistema
-  const SIS = { agenda: 'agendamento online', mesa: 'reserva de mesa', estadia: 'reserva de estadia', order: 'pedidos online', quote: 'pedido de orçamento', shop: 'loja com sacola', calc: 'calculadora online', chat: 'atendimento automático', 'form-inscricao': 'inscrição online', 'form-vip': 'lista VIP', 'form-pesquisa': 'pesquisa de satisfação', 'form-vagas': 'trabalhe conosco', 'form-livre': 'formulário personalizado' };
+  const SIS = { agenda: 'agendamento online', mesa: 'reserva de mesa', estadia: 'reserva de estadia', order: 'pedidos online', quote: 'pedido de orçamento', shop: 'loja com sacola', calc: 'calculadora online', chat: 'atendimento automático', 'form-matricula': 'pré-matrícula online', 'form-inscricao': 'inscrição online', 'form-vip': 'lista VIP', 'form-pesquisa': 'pesquisa de satisfação', 'form-vagas': 'trabalhe conosco', 'form-livre': 'formulário personalizado' };
   const IDIOMAS = { pt: 'Português', en: 'Inglês', es: 'Espanhol' };
   const IDEIAS = [
     ['academia', 'Titan', 'Recife'], ['construtora', 'Norte Engenharia', 'Curitiba'], ['hotel boutique', 'Amélia', 'Salvador'], ['restaurante italiano', 'Giorgio', 'São Paulo'],
-    ['barbearia', 'Navalha de Ouro', 'Belo Horizonte'], ['loja de roupas', 'Bella Moda', 'Fortaleza'], ['clínica odontológica', 'Sorriso Prime', 'Goiânia'], ['pet shop', 'Patas Felizes', 'Porto Alegre'],
+    ['barbearia', 'Navalha de Ouro', 'Belo Horizonte'], ['loja de roupas', 'Bella Moda', 'Fortaleza'], ['clínica odontológica', 'Sorriso Prime', 'Goiânia'], ['pet shop', 'Patas Felizes', 'Porto Alegre'], ['escola', 'Colégio Horizonte', 'Recife'],
   ];
   const st = { nicho: '', nome: '', cidade: '', nivel: 'personalizado', capa: 'auto', estilo: 'auto', cor: '', secoes: [], sis: [], paginas: 5, idioma: 'pt', wa: '', ig: '', end: '' };
 
@@ -34,7 +34,8 @@
     // respeita a categoria escolhida (Básico, Intermediário, Avançado ou Personalizado)
     st.capa = 'auto';
     st.estilo = 'auto';
-    const sug = F.sys.suggest(det.archetype);
+    // nicho com sistema próprio (escola → pré-matrícula): só ele; senão, os sugeridos do tipo de negócio
+    const sug = det.niche && det.niche.autoSys ? det.niche.autoSys.slice() : F.sys.suggest(det.archetype);
     if (st.nivel === 'basico') {
       st.secoes = ['galeria'];
       st.sis = sug.slice(0, 1);

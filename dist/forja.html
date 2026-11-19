@@ -2836,7 +2836,28 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
     { label: 'Banda / músico', a: 'music', kw: ['banda', 'musico', 'cantor', 'cantora', 'artista musical'] },
     { label: 'DJ', a: 'music', kw: ['dj', 'djs', 'produtor musical'], style: 'tech' },
     { label: 'Podcast', a: 'music', kw: ['podcast', 'videocast'], style: 'editorial' },
-    { label: 'Escola', a: 'education', kw: ['escola', 'colegio', 'educacao infantil', 'creche'], style: 'organico' },
+    // escola: site da coordenação para trazer matrículas (sem preços, sem "planos")
+    {
+      label: 'Escola', a: 'education', style: 'organico', images: ['education'], q: 'school students classroom', autoSys: ['form-matricula'],
+      kw: ['escola', 'colegio', 'educacao infantil', 'creche', 'professores', 'coordenacao', 'coordenacao pedagogica', 'escola publica', 'escola estadual', 'escola municipal', 'escola particular', 'ensino fundamental', 'ensino medio', 'matriculas', 'secretaria escolar'],
+      over: {
+        hero: { titles: ['Matrículas abertas.', 'Onde seu filho aprende e é feliz.', 'Educação que acompanha de perto.'], subs: ['Da Educação Infantil ao Ensino Médio, com professores que conhecem cada aluno pelo nome.', 'Ensino de qualidade, valores e uma escola perto da família. Venha conhecer a {name}.'], cta1: 'Fazer pré-matrícula', cta2: 'Agendar visita', eyebrow: 'Escola' },
+        about: { title: 'Nossa proposta pedagógica', text: 'Na {name}, cada aluno é visto por inteiro. Unimos ensino de qualidade, valores e acolhimento para formar crianças e jovens preparados para o futuro{em_city}.', hl: ['Professores qualificados', 'Coordenação presente', 'Família perto da escola'] },
+        services: { title: 'Etapas de ensino', sub: 'Uma jornada completa, do primeiro dia à formatura.', items: [['heart', 'Educação Infantil', 'Rotina acolhedora para brincar, descobrir e conviver.'], ['book', 'Ensino Fundamental I', '1º ao 5º ano: alfabetização sólida e leitura todos os dias.'], ['graduation', 'Ensino Fundamental II', '6º ao 9º ano: professores especialistas e projetos.'], ['star', 'Ensino Médio', 'Preparação para o ENEM, vestibulares e para a vida.'], ['sun', 'Integral e contraturno', 'Tarefa orientada, esportes, artes e idiomas.'], ['users', 'Acompanhamento', 'Coordenação e família caminhando juntas.']] },
+        stats: [[30, '', 'anos educando'], [800, '+', 'alunos'], [60, '', 'professores'], [98, '%', 'das famílias recomendam']],
+        story: [['O primeiro dia.', 'Acolhimento desde a chegada: cada aluno é recebido pelo nome.', 'school entrance students arriving morning'], ['A sala de aula.', 'Turmas acompanhadas de perto por professores dedicados.', 'teacher and students in classroom'], ['O recreio.', 'Esporte, arte e amizade também ensinam.', 'children playing school courtyard'], ['As conquistas.', 'Feiras, olimpíadas e projetos que mostram do que eles são capazes.', 'students science fair project'], ['A formatura.', 'Prontos para a próxima etapa e para a vida.', 'graduation students celebrating']],
+        selector: { title: 'Encontre a etapa do seu filho', sub: 'Toque e veja como é cada fase na {name}.', unit: 'Etapa', options: [['Infantil', 'Educação Infantil', 'Brincar, descobrir e conviver. Rotina acolhedora, desenvolvimento integral e muito carinho.', 'kindergarten children playing classroom'], ['Fundamental I', 'Ensino Fundamental I', '1º ao 5º ano. Alfabetização sólida, leitura, matemática e curiosidade científica.', 'elementary school children reading'], ['Fundamental II', 'Ensino Fundamental II', '6º ao 9º ano. Autonomia, projetos e professores especialistas por disciplina.', 'middle school students classroom project'], ['Médio', 'Ensino Médio', 'Preparação para o ENEM e vestibulares, com orientação para a escolha da profissão.', 'high school students studying']] },
+        gallery: { title: 'Nossa estrutura', items: ['Salas de aula', 'Biblioteca', 'Laboratório', 'Quadra', 'Pátio', 'Refeitório', 'Sala de informática', 'Parquinho'] },
+        process: { title: 'Como fazer a matrícula', steps: [['Venha nos conhecer', 'Agende uma visita com a coordenação e conheça a escola.'], ['Faça a pré-matrícula', 'Preencha o formulário aqui no site. Leva 2 minutos.'], ['Entregue os documentos', 'A secretaria confirma a vaga e diz o que levar.'], ['Bem-vindo!', 'Matrícula confirmada: agora ele faz parte da {name}.']] },
+        faq: [['As matrículas estão abertas?', 'Sim! Faça a pré-matrícula pelo site e a secretaria entra em contato para confirmar a vaga.'], ['Quais documentos preciso levar?', 'Certidão de nascimento do aluno, RG e CPF do responsável, comprovante de residência, cartão de vacina e histórico ou declaração escolar.'], ['Posso visitar a escola antes?', 'Claro. Agende uma visita com a coordenação pelo WhatsApp.'], ['Quais são os turnos?', 'Manhã, tarde e integral, conforme a etapa de ensino.'], ['Como a escola acompanha meu filho?', 'Com reuniões de pais, boletins e contato direto com a coordenação.']],
+        testimonials: [['Meu filho chega em casa feliz, contando tudo o que aprendeu.', 'Família do 2º ano'], ['A coordenação sempre nos ouve. A escola é perto da família.', 'Família do 6º ano'], ['Estudei aqui do infantil ao médio e saí preparado para a faculdade.', 'Ex-aluno(a)']],
+        cta: { title: 'Matrículas abertas.', text: 'Garanta a vaga do seu filho para o próximo ano letivo. As vagas por turma são limitadas.', button: 'Fazer pré-matrícula' },
+        contact: { title: 'Fale com a secretaria', text: 'Tire dúvidas sobre matrículas, visitas e documentos. Respondemos rápido.', hours: 'Seg a sex, 7h–17h' },
+        marquee: ['Aprender', 'Conviver', 'Descobrir', 'Crescer'],
+        extras: ['process', 'selector'],
+        noPrices: true,
+      },
+    },
     { label: 'Escola de idiomas', a: 'education', kw: ['idiomas', 'ingles', 'espanhol', 'curso de ingles'] },
     { label: 'Curso online', a: 'education', kw: ['curso online', 'infoproduto', 'ead', 'mentoria online', 'treinamento online'], style: 'tech' },
     { label: 'Autoescola', a: 'education', kw: ['autoescola', 'cfc', 'habilitacao'], images: ['auto', 'education'] },
@@ -3170,7 +3191,7 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
     switch (type) {
       case 'hero': {
         Object.assign(d, {
-          eyebrow: f(ctx.city ? '{Niche} · {city}' : '{Niche}'),
+          eyebrow: f((pack.hero.eyebrow && !(opts && opts.exact) ? pack.hero.eyebrow : '{Niche}') + (ctx.city ? ' · {city}' : '')),
           title: f(u.pick(r, pack.hero.titles)),
           subtitle: f(u.pick(r, pack.hero.subs)),
           cta1: pack.hero.cta1,
@@ -3224,7 +3245,7 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
         break;
       case 'gallery':
       case 'gallery3d': {
-        const caps = pack.services.items.map((it) => f(it[1]));
+        const caps = pack.gallery && pack.gallery.items ? pack.gallery.items.map(f) : pack.services.items.map((it) => f(it[1]));
         Object.assign(d, { label: g('gallery'), title: f((pack.gallery && pack.gallery.title) || g('gallery')), items: u.shuffle(r, caps).slice(0, type === 'gallery3d' ? 8 : 6).concat(caps).slice(0, type === 'gallery3d' ? 8 : 6).map((c, i) => ({ caption: c, image: '', q: (pack.q || ctx.q) + ' ' + (i % 2 ? 'detail' : 'ambience') })) });
         break;
       }
@@ -3257,7 +3278,8 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
         Object.assign(d, { title: f(pack.cta.title), text: f(pack.cta.text), button: f(pack.cta.button), image: '', video: '', q: pack.q || ctx.q });
         break;
       case 'contact':
-        Object.assign(d, { label: g('contact'), title: g('ctTitle'), text: g('ctText'), hours: g('ctHours') });
+        const pc = lang === 'pt-BR' && pack.contact;
+        Object.assign(d, { label: g('contact'), title: pc ? f(pc.title) : g('ctTitle'), text: pc ? f(pc.text) : g('ctText'), hours: pc ? pc.hours : g('ctHours') });
         break;
     }
     if (nav) d.nav = nav;
@@ -3543,7 +3565,7 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
     if (level === 'personalizado' && heroVariant === 'scroll' && !chose) types = types.filter((t) => t !== 'scrub');
     const sections = [buildSection('nav', pack, ctx, r)];
     sections[0].data = { brand: name, cta: pack.hero.cta1 };
-    types.forEach((t) => sections.push(buildSection(t, pack, ctx, r, { pages: input.pages })));
+    types.forEach((t) => sections.push(buildSection(t, pack, ctx, r, { pages: input.pages, exact: det.exact })));
     sections.push({ id: u.uid('s'), type: 'footer', hidden: false, data: { text: input.tagline || u.fill(u.pick(r, pack.hero.titles), ctx) } });
     const hero = sections.find((s) => s.type === 'hero');
     if (hero) {
@@ -3585,7 +3607,11 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
       sections,
     };
     // sistemas pedidos na criação (agendamento, pedidos, orçamento…)
-    (input.systems || []).forEach((k) => F.sys && F.sys.addTo(site, k));
+    // sistemas que o nicho sempre leva (ex.: escola → pré-matrícula), sem repetir
+    const autoSys = (det.niche && det.niche.autoSys) || [];
+    (input.systems || []).concat(autoSys.filter((k) => !(input.systems || []).includes(k))).forEach((k) => F.sys && F.sys.addTo(site, k));
+    // nicho sem preços (escola): nada de planos nem tabela de preços, a não ser que peçam
+    if (pack.noPrices && !(input.custom && input.custom.sections && input.custom.sections.length && !input.custom.sectionsDefault)) site.sections = site.sections.filter((s) => !['pricing', 'catalog'].includes(s.type));
     if (!input.skipImages) await fillImages(site, { pack, seed });
     return site;
   }
@@ -4900,21 +4926,21 @@ ${site.customCss || ''}`;
   R.nav = (s, site, c) => {
     const links = c.navLinks.map((l) => `<li><a href="#${l.id}">${esc(l.label)}</a></li>`).join('');
     const wa = waLink(site.meta);
-    const href = wa || '#' + (c.anchor.contact || 'contato');
+    const href = c.goal ? '#' + c.goal : wa || '#' + (c.anchor.contact || 'contato');
     return `<header class="nav${c.heroOver ? ' over' : ''}" data-sid="${s.id}"><div class="wrap nav-in">
 <a href="#top" class="brand">${T(c, 'brand', s.data.brand || site.meta.name)}</a>
 <nav aria-label="${esc(L(c, 'mainNav'))}"><ul class="links">${links}</ul></nav>
-<div style="display:flex;align-items:center;gap:8px"><a class="btn btn-primary" href="${esc(href)}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta', s.data.cta || L(c, 'contact'))}</a>
+<div style="display:flex;align-items:center;gap:8px"><a class="btn btn-primary" href="${esc(href)}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta', s.data.cta || L(c, 'contact'))}</a>
 <button class="burger" aria-label="${esc(L(c, 'openMenu'))}"><span></span><span></span></button></div></div></header>
 <div class="mnav">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}</div>`;
   };
 
   function heroCtas(s, site, c, light) {
     const wa = waLink(site.meta);
-    const h1 = wa || '#' + (c.anchor.contact || 'contato');
+    const h1 = c.goal ? '#' + c.goal : wa || '#' + (c.anchor.contact || 'contato');
     const h2 = '#' + (c.firstAnchor || 'sobre');
     const ic = I('arrow-right');
-    return `<div class="hero-ctas" data-r style="--d:4"><a class="btn ${light ? 'btn-light' : 'btn-primary'}" data-mag href="${esc(h1)}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta1', s.data.cta1)}${ic}</a><a class="btn ${light ? 'btn-outline-light' : 'btn-ghost'}" data-mag href="${h2}">${T(c, 'cta2', s.data.cta2)}</a></div>`;
+    return `<div class="hero-ctas" data-r style="--d:4"><a class="btn ${light ? 'btn-light' : 'btn-primary'}" data-mag href="${esc(h1)}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta1', s.data.cta1)}${ic}</a><a class="btn ${light ? 'btn-outline-light' : 'btn-ghost'}" data-mag href="${h2}">${T(c, 'cta2', s.data.cta2)}</a></div>`;
   }
 
   function hud() {
@@ -4956,8 +4982,8 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
     }
     if (v === 'scroll') {
       const wa = waLink(site.meta);
-      const h1 = wa || '#' + (c.anchor.contact || 'contato');
-      const first = `<span class="eb">${T(c, 'eyebrow', d.eyebrow)}</span>${T(c, 'title', d.title, 'h1', '')}${T(c, 'subtitle', d.subtitle, 'p')}<div class="sf-ctas"><a class="btn btn-light" data-mag href="${esc(h1)}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta1', d.cta1)}${I('arrow-right')}</a><a class="btn btn-outline-light" href="#${c.firstAnchor || 'sobre'}">${T(c, 'cta2', d.cta2)}</a></div>`;
+      const h1 = c.goal ? '#' + c.goal : wa || '#' + (c.anchor.contact || 'contato');
+      const first = `<span class="eb">${T(c, 'eyebrow', d.eyebrow)}</span>${T(c, 'title', d.title, 'h1', '')}${T(c, 'subtitle', d.subtitle, 'p')}<div class="sf-ctas"><a class="btn btn-light" data-mag href="${esc(h1)}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta1', d.cta1)}${I('arrow-right')}</a><a class="btn btn-outline-light" href="#${c.firstAnchor || 'sobre'}">${T(c, 'cta2', d.cta2)}</a></div>`;
       const caps = [{ first: true, html: first }].concat((d.captions || []).map((x, i) => ({ html: `${T(c, `captions.${i}.title`, x.title, 'h2', '')}${x.text ? T(c, `captions.${i}.text`, x.text, 'p') : ''}` })));
       return sfilm(s, site, c, { hero: true, caps, stills: c.stills, hint: T(c, 'hint', d.hint || L(c, 'scrollHint')) });
     }
@@ -4978,10 +5004,10 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
       const edit = c.edit ? ` data-ei="${c.sid}|image"` : '';
       const dots = clips.length > 1 ? `<div class="film-dots" aria-hidden="true">${clips.map((x, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</div>` : '';
       const wa = waLink(site.meta);
-      const h1 = wa || '#' + (c.anchor.contact || 'contato');
+      const h1 = c.goal ? '#' + c.goal : wa || '#' + (c.anchor.contact || 'contato');
       return `<section class="hero hero-film" id="top" data-sid="${s.id}" data-film><div class="film-media"${edit}>${media || '<div class="film-clip on"><div class="media anim"></div></div>'}${c.edit ? '<span class="ei-badge">Trocar vídeo/imagem</span>' : ''}</div><div class="film-shade"></div>${dots}
 <div class="film-c" data-hfade><div class="film-eyebrow" data-r="fade">${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'brand', d.brand || site.meta.name, 'h1', 'film-brand', ' data-r style="--d:1"')}${T(c, 'title', d.title, 'p', 'film-tag', ' data-r="fade" style="--d:3"')}</div>
-<div class="film-bottom" data-hfade><a class="btn film-cta" data-r="fade" style="--d:5" href="${esc(h1)}"${wa ? ' target="_blank" rel="noopener noreferrer"' : ''}>${T(c, 'cta1', d.cta1)}</a><span class="film-scroll">${T(c, 'hint', d.hint || L(c, 'scrollHint'))}<i></i></span></div></section>`;
+<div class="film-bottom" data-hfade><a class="btn film-cta" data-r="fade" style="--d:5" href="${esc(h1)}"${wa && !c.goal ? ' target="_blank" rel="noopener noreferrer"' : ''}>${T(c, 'cta1', d.cta1)}</a><span class="film-scroll">${T(c, 'hint', d.hint || L(c, 'scrollHint'))}<i></i></span></div></section>`;
     }
     // cinematográfico (padrão)
     return `<section class="hero" id="top" data-sid="${s.id}">${c.bd && !d.video ? '' : `<div class="hero-bg">${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true, c.fx.heroZoom ? ' data-hzoom' : '')}</div>`}${fib}
@@ -5156,7 +5182,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
   R.cta = (s, site, c) => {
     const d = s.data;
     const wa = waLink(site.meta);
-    return `<section class="cta" data-sid="${s.id}">${MEDIA(c, 'image', d.image, 'video', d.video, '', d.title, false, c.fx.parallax && !d.video ? ' data-pxin=".15"' : '')}<div class="wrap">${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', '', ' data-r style="--d:2"')}<a class="btn btn-light" data-mag data-r style="--d:3" href="${esc(wa || '#' + (c.anchor.contact || 'contato'))}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'button', d.button)}${I('arrow-right')}</a></div></section>`;
+    return `<section class="cta" data-sid="${s.id}">${MEDIA(c, 'image', d.image, 'video', d.video, '', d.title, false, c.fx.parallax && !d.video ? ' data-pxin=".15"' : '')}<div class="wrap">${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', '', ' data-r style="--d:2"')}<a class="btn btn-light" data-mag data-r style="--d:3" href="${esc(c.goal ? '#' + c.goal : wa || '#' + (c.anchor.contact || 'contato'))}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'button', d.button)}${I('arrow-right')}</a></div></section>`;
   };
 
   R.contact = (s, site, c) => {
@@ -5249,7 +5275,10 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const bdVid = site.backdrop && site.backdrop.on && site.backdrop.video ? site.backdrop.video : '';
     const bd = bdImgs.length > 0 || !!bdVid;
     if (bd) fx.colorShift = false;
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, stills: [] };
+    // botões principais vão para a pré-matrícula quando o site tem (escolas)
+    const goalSec = visible.find((s) => s.type === 'form' && s.variant === 'matricula');
+    const goal = goalSec && goalSec._anchor;
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, stills: [] };
     // imagens que viram "vídeo" quando a capa scroll não tem vídeo
     base.stills = [hero && hero.data.image].concat(bdImgs, ...visible.map((s) => [s.data.image].concat(((s.data.pages || [])[0] || {}).images || []))).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 5);
 
@@ -5718,6 +5747,7 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
     { id: 'shop', type: 'shop', icon: 'bag', cat: 'vendas', name: 'Loja / catálogo com sacola', desc: 'Produtos com foto, preço, tamanhos e cores, filtros por categoria, “Novo” e “Esgotado”. Chegou peça nova? Envie as fotos e cada uma vira um produto.' },
     { id: 'calc', type: 'calc', icon: 'chart', cat: 'vendas', name: 'Calculadora de preço', desc: 'O cliente simula o valor (por m², por convidado, por unidade…) e manda a simulação pelo WhatsApp. Obras, pintura, buffet, limpeza.' },
     { id: 'chat', type: 'chat', icon: 'message', cat: 'atendimento', name: 'Atendimento automático (chat)', desc: 'Um chat no canto do site que responde sozinho as perguntas comuns (horário, preço, endereço, entrega), 24 horas, e passa para o WhatsApp quando precisa.' },
+    { id: 'form-matricula', type: 'form', mode: 'matricula', icon: 'graduation', cat: 'cadastros', name: 'Pré-matrícula escolar', desc: 'Escolas: dados do aluno, série/ano, turno e responsável. Tudo chega no WhatsApp da secretaria.' },
     { id: 'form-inscricao', type: 'form', mode: 'inscricao', icon: 'graduation', cat: 'cadastros', name: 'Inscrição / matrícula', desc: 'Escolas, cursos, eventos, campeonatos e aulas experimentais.' },
     { id: 'form-vip', type: 'form', mode: 'vip', icon: 'star', cat: 'cadastros', name: 'Lista VIP / novidades', desc: 'O cliente deixa nome e WhatsApp para receber promoções e lançamentos.' },
     { id: 'form-pesquisa', type: 'form', mode: 'pesquisa', icon: 'heart', cat: 'cadastros', name: 'Pesquisa de satisfação', desc: 'Nota de 1 a 5 estrelas, o que gostou e o que melhorar.' },
@@ -5739,6 +5769,7 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
   };
   // modelos de formulário: [rótulo pt, en, es], tipo, obrigatória, opções
   const FORMS = {
+    matricula: { wa: ['Nova pré-matrícula', 'New pre-enrollment', 'Nueva pre-matrícula'], label: ['Matrículas', 'Enrollment', 'Matrículas'], title: ['Faça a pré-matrícula', 'Pre-enrollment', 'Haz la pre-matrícula'], subtitle: ['Leva 2 minutos. A secretaria confirma a vaga pelo WhatsApp e explica os próximos passos.', 'It takes 2 minutes. The office confirms the spot on WhatsApp and explains the next steps.', 'Toma 2 minutos. La secretaría confirma la vacante por WhatsApp y explica los próximos pasos.'], button: ['Enviar pré-matrícula', 'Send pre-enrollment', 'Enviar pre-matrícula'], fields: [[['Nome do aluno', 'Student name', 'Nombre del alumno'], 'texto', 1], [['Data de nascimento', 'Date of birth', 'Fecha de nacimiento'], 'data', 1], [['Série / ano pretendido', 'Grade', 'Grado / año'], 'opções', 1, ['Educação Infantil, 1º ano, 2º ano, 3º ano, 4º ano, 5º ano, 6º ano, 7º ano, 8º ano, 9º ano, 1ª série do Médio, 2ª série do Médio, 3ª série do Médio', 'Preschool, 1st grade, 2nd grade, 3rd grade, 4th grade, 5th grade, 6th grade, 7th grade, 8th grade, 9th grade, 10th grade, 11th grade, 12th grade', 'Educación Infantil, 1º, 2º, 3º, 4º, 5º, 6º, 7º, 8º, 9º, 1º de Secundaria, 2º de Secundaria, 3º de Secundaria']], [['Turno', 'Shift', 'Turno'], 'opções', 1, ['Manhã, Tarde, Integral', 'Morning, Afternoon, Full day', 'Mañana, Tarde, Jornada completa']], [['Escola de origem', 'Previous school', 'Escuela de origen'], 'texto', 0], [['Nome do responsável', 'Parent / guardian name', 'Nombre del responsable'], 'texto', 1], [['WhatsApp do responsável', 'Parent WhatsApp', 'WhatsApp del responsable'], 'telefone', 1], [['E-mail', 'Email', 'Correo'], 'e-mail', 0], [['Observações', 'Notes', 'Observaciones'], 'texto longo', 0]] },
     inscricao: { label: ['Inscrições', 'Enrollment', 'Inscripciones'], title: ['Faça sua inscrição', 'Sign up', 'Inscríbete'], subtitle: ['Preencha em menos de um minuto. A gente confirma pelo WhatsApp.', 'It takes less than a minute. We confirm on WhatsApp.', 'Toma menos de un minuto. Confirmamos por WhatsApp.'], button: ['Enviar inscrição', 'Send', 'Enviar inscripción'], fields: [[['Nome completo', 'Full name', 'Nombre completo'], 'texto', 1], [['WhatsApp', 'WhatsApp', 'WhatsApp'], 'telefone', 1], [['E-mail', 'Email', 'Correo'], 'e-mail', 0], [['Data de nascimento', 'Date of birth', 'Fecha de nacimiento'], 'data', 0], [['Curso / turma', 'Course / class', 'Curso / grupo'], 'opções', 1, 'svc'], [['Observações', 'Notes', 'Observaciones'], 'texto longo', 0]] },
     vip: { label: ['Lista VIP', 'VIP list', 'Lista VIP'], title: ['Entre para a lista VIP', 'Join the VIP list', 'Únete a la lista VIP'], subtitle: ['Receba promoções, lançamentos e convites antes de todo mundo.', 'Get deals, launches and invites before everyone else.', 'Recibe promociones, lanzamientos e invitaciones antes que nadie.'], button: ['Quero entrar', 'Join now', 'Quiero entrar'], fields: [[['Nome', 'Name', 'Nombre'], 'texto', 1], [['WhatsApp', 'WhatsApp', 'WhatsApp'], 'telefone', 1], [['Aniversário', 'Birthday', 'Cumpleaños'], 'data', 0], [['Quero receber', 'I want to receive', 'Quiero recibir'], 'opções', 0, ['Promoções, Lançamentos, Eventos', 'Deals, Launches, Events', 'Promociones, Lanzamientos, Eventos']]] },
     pesquisa: { label: ['Sua opinião', 'Feedback', 'Tu opinión'], title: ['Como foi a sua experiência?', 'How was your experience?', '¿Cómo fue tu experiencia?'], subtitle: ['Leva 30 segundos e ajuda muito a gente a melhorar.', 'It takes 30 seconds and helps us a lot.', 'Toma 30 segundos y nos ayuda mucho.'], button: ['Enviar avaliação', 'Send feedback', 'Enviar opinión'], fields: [[['Sua nota', 'Your rating', 'Tu nota'], 'nota', 1], [['O que você mais gostou?', 'What did you like most?', '¿Qué te gustó más?'], 'texto longo', 0], [['O que podemos melhorar?', 'What can we improve?', '¿Qué podemos mejorar?'], 'texto longo', 0], [['Você nos indicaria?', 'Would you recommend us?', '¿Nos recomendarías?'], 'opções', 0, ['Sim, Talvez, Não', 'Yes, Maybe, No', 'Sí, Tal vez, No']], [['Nome (opcional)', 'Name (optional)', 'Nombre (opcional)'], 'texto', 0]] },
@@ -5788,7 +5819,7 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
     const P = FORMS[K.mode] || FORMS.livre;
     const L = li(site);
     const fields = P.fields.map((f) => ({ label: f[0][L], type: f[1], options: f[3] === 'svc' ? x.titles.slice(0, 6).join(', ') : Array.isArray(f[3]) ? f[3][L] : '', required: !!f[2] }));
-    return { id: u.uid('s'), type: 'form', variant: K.mode || 'livre', hidden: false, data: { label: P.label[L], title: P.title[L], subtitle: P.subtitle[L], fields, button: P.button[L], success: F.i18n.t(site.meta.lang, 'formDoneTxt'), nav: P.label[L] } };
+    return { id: u.uid('s'), type: 'form', variant: K.mode || 'livre', hidden: false, data: { label: P.label[L], title: P.title[L], subtitle: P.subtitle[L], waTitle: P.wa ? P.wa[L] : '', fields, button: P.button[L], success: F.i18n.t(site.meta.lang, 'formDoneTxt'), nav: P.label[L] } };
   };
   S.EXT.chat = (site, K) => {
     const L = li(site);
@@ -5819,6 +5850,7 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
   };
 
   Object.assign(S.LBL, {
+    waTitle: 'Título da mensagem no WhatsApp',
     categories: 'Categorias (separe por vírgula)', sizesDefault: 'Tamanhos que aparecem nos produtos novos', oldPrice: 'Preço antigo (promoção)', sizes: 'Tamanhos (separe por vírgula)', colors: 'Cores (separe por vírgula)', isNew: 'Etiqueta “Novo”', soldOut: 'Esgotado',
     question: 'O que o cliente escolhe (ex.: Tamanho da obra)', measure: 'Unidade (ex.: m², convidados)', min: 'Mínimo', max: 'Máximo', jump: 'De quanto em quanto', startAt: 'Valor inicial', extras: 'Adicionais (somam por unidade)', base: 'Valor fixo (soma uma vez)', note: 'Aviso',
     fields: 'Perguntas do formulário', type: 'Tipo: texto, telefone, e-mail, número, data, opções, texto longo, caixinha ou nota', required: 'Obrigatória', success: 'Mensagem depois de enviar',
@@ -5899,7 +5931,7 @@ ${who(c, n++)}${tail(c, d.button)}${done}</form></div></section>`;
           return `<label>${lab}<input name="f${i}" type="${FT[t] || 'text'}" maxlength="200"${req}></label>`;
         })
         .join('');
-      const conf = { fields: (d.fields || []).map((f) => ({ label: f.label, type: String(f.type || 'texto').toLowerCase(), req: !!f.required })), title: d.title, success: d.success || '' };
+      const conf = { fields: (d.fields || []).map((f) => ({ label: f.label, type: String(f.type || 'texto').toLowerCase(), req: !!f.required })), title: d.waTitle || d.title, success: d.success || '' };
       return `<section class="sec sys" id="${c.id}" data-sid="${s.id}"><div class="wrap sys-wrap">${head(s, c)}<form class="sys-card ff" data-fform novalidate${cfg(conf)} data-r="scale">${hp}<div class="ff-fields">${fields}</div>${tail(c, d.button)}${done}</form></div></section>`;
     };
 
@@ -6579,11 +6611,11 @@ body.has-demo{padding-bottom:64px}
     ['loja com sacola', 'sys-shop'], ['sacola', 'sys-shop'], ['vitrine de produtos', 'sys-shop'],
     ['calculadora', 'sys-calc'], ['simulador de preco', 'sys-calc'],
     ['atendimento automatico', 'sys-chat'], ['chat automatico', 'sys-chat'], ['chatbot', 'sys-chat'],
-    ['inscricao', 'sys-form-inscricao'], ['inscricoes', 'sys-form-inscricao'], ['matricula', 'sys-form-inscricao'],
+    ['inscricao', 'sys-form-inscricao'], ['inscricoes', 'sys-form-inscricao'], ['matricula', 'sys-form-matricula'], ['matriculas', 'sys-form-matricula'], ['pre-matricula', 'sys-form-matricula'], ['pre matricula', 'sys-form-matricula'],
     ['lista vip', 'sys-form-vip'], ['pesquisa de satisfacao', 'sys-form-pesquisa'], ['trabalhe conosco', 'sys-form-vagas'], ['formulario personalizado', 'sys-form-livre'],
     ['galeria 3d', 'gallery3d'], ['galeria curva', 'gallery3d'], ['carrossel 3d', 'gallery3d'], ['carrossel', 'gallery3d'],
     ['tabela de precos', 'catalog'], ['tabela de preco', 'catalog'], ['cardapio', 'catalog'], ['catalogo', 'catalog'], ['agenda de shows', 'catalog'], ['lista de precos', 'catalog'], ['precos', 'catalog'], ['preco', 'catalog'], ['servicos e precos', 'catalog'],
-    ['planos', 'pricing'], ['plano', 'pricing'], ['assinatura', 'pricing'], ['pacotes', 'pricing'],
+    ['planos', 'pricing'], ['plano', 'pricing'], ['assinatura', 'pricing'], ['pacotes', 'pricing'], ['valores', 'pricing'], ['mensalidade', 'pricing'], ['mensalidades', 'pricing'],
     ['galeria', 'gallery'], ['fotos', 'gallery'], ['portfolio', 'gallery'], ['trabalhos', 'gallery'],
     ['depoimentos', 'testimonials'], ['depoimento', 'testimonials'], ['avaliacoes', 'testimonials'], ['avaliacao', 'testimonials'], ['clientes falam', 'testimonials'],
     ['perguntas frequentes', 'faq'], ['perguntas', 'faq'], ['duvidas', 'faq'], ['faq', 'faq'],
@@ -6738,8 +6770,8 @@ body.has-demo{padding-bottom:64px}
   // ---------- comandos de edição ----------
   const FIELD = { titulo: 'title', subtitulo: 'subtitle', frase: 'subtitle', slogan: 'subtitle', descricao: 'text', texto: 'text', botao: 'button', chamada: 'button' };
   const SEC_PT = Object.fromEntries(Object.entries(F.gen.SECTIONS).map(([k, v]) => [k, v.name]));
-  Object.assign(SEC_PT, { 'sys-agenda': 'Agendamento de horários', 'sys-mesa': 'Reserva de mesa', 'sys-estadia': 'Reserva de estadia', 'sys-reserva': 'Sistema de reservas', 'sys-order': 'Pedidos online', 'sys-quote': 'Pedido de orçamento', 'sys-shop': 'Loja com sacola', 'sys-calc': 'Calculadora de preço', 'sys-chat': 'Atendimento automático', 'sys-form-inscricao': 'Inscrição / matrícula', 'sys-form-vip': 'Lista VIP', 'sys-form-pesquisa': 'Pesquisa de satisfação', 'sys-form-vagas': 'Trabalhe conosco', 'sys-form-livre': 'Formulário personalizado' });
-  const SYS_TYPE = { agenda: 'booking', mesa: 'booking', estadia: 'booking', reserva: 'booking', order: 'order', quote: 'quote', shop: 'shop', calc: 'calc', chat: 'chat', 'form-inscricao': 'form', 'form-vip': 'form', 'form-pesquisa': 'form', 'form-vagas': 'form', 'form-livre': 'form' };
+  Object.assign(SEC_PT, { 'sys-agenda': 'Agendamento de horários', 'sys-mesa': 'Reserva de mesa', 'sys-estadia': 'Reserva de estadia', 'sys-reserva': 'Sistema de reservas', 'sys-order': 'Pedidos online', 'sys-quote': 'Pedido de orçamento', 'sys-shop': 'Loja com sacola', 'sys-calc': 'Calculadora de preço', 'sys-chat': 'Atendimento automático', 'sys-form-matricula': 'Pré-matrícula escolar', 'sys-form-inscricao': 'Inscrição / matrícula', 'sys-form-vip': 'Lista VIP', 'sys-form-pesquisa': 'Pesquisa de satisfação', 'sys-form-vagas': 'Trabalhe conosco', 'sys-form-livre': 'Formulário personalizado' });
+  const SYS_TYPE = { agenda: 'booking', mesa: 'booking', estadia: 'booking', reserva: 'booking', order: 'order', quote: 'quote', shop: 'shop', calc: 'calc', chat: 'chat', 'form-matricula': 'form', 'form-inscricao': 'form', 'form-vip': 'form', 'form-pesquisa': 'form', 'form-vagas': 'form', 'form-livre': 'form' };
   SEC_PT.nav = 'Menu';
   SEC_PT.footer = 'Rodapé';
 
@@ -7011,8 +7043,12 @@ body.has-demo{padding-bottom:64px}
             s.variant = F.styles.STYLES[site.theme.style].heroVariant;
             L().splice(1, 0, s);
           } else {
-            const ci = L().findIndex((x) => x.type === 'contact');
-            L().splice(ci > 0 ? ci : L().length - 1, 0, s);
+            // entra no lugar natural da página (ex.: "como funciona" antes dos depoimentos), senão antes do contato
+            const ORD = ['hero', 'pages', 'manifesto', 'about', 'story', 'services', 'scrub', 'selector', 'product', 'stats', 'gallery', 'gallery3d', 'marquee', 'process', 'catalog', 'pricing', 'testimonials', 'team', 'faq', 'cta', 'contact'];
+            const my = ORD.indexOf(ac.type);
+            let at = my >= 0 ? L().findIndex((x, i) => i > 0 && ORD.indexOf(x.type) > my) : -1;
+            if (at < 0) at = L().findIndex((x) => x.type === 'contact');
+            L().splice(at > 0 ? at : L().length - 1, 0, s);
           }
           ac.sid = s.id;
           site._needImages = true;
@@ -7177,6 +7213,8 @@ body.has-demo{padding-bottom:64px}
       findAll(chunk, EFFECT_WORDS).forEach((f) => fxOff.push(f));
     });
     if (actions.some((a) => a.type === 'sys-mesa' || a.type === 'sys-estadia')) for (let k = actions.length - 1; k >= 0; k--) if (actions[k].type === 'sys-reserva') actions.splice(k, 1);
+    // "sem preços / sem valores / sem mensalidade": tira a tabela de preços E os planos
+    if (actions.some((a) => a.a === 'delSec' && (a.type === 'catalog' || a.type === 'pricing'))) ['catalog', 'pricing'].forEach((ty) => actions.some((a) => a.a === 'delSec' && a.type === ty) || actions.push({ a: 'delSec', type: ty, desc: `Sem “${SEC_PT[ty]}”` }));
     fxOn.forEach((f) => actions.push({ a: 'fx', key: f, on: true, desc: `Efeito “${F.gen.EFFECTS[f].name}”` }));
     fxOff.forEach((f) => actions.push({ a: 'fx', key: f, on: false, desc: f === '*' ? 'Sem efeitos' : `Sem “${F.gen.EFFECTS[f].name}”` }));
 
@@ -7209,6 +7247,19 @@ body.has-demo{padding-bottom:64px}
       if (dm && F.niches.detect(dm[1]).known) {
         input.name = niche;
         niche = dm[1];
+      }
+    }
+    // "Escola Municipal Horizonte", "Colégio Santa Clara": nome próprio inteiro vira o nome; o nicho é a parte comum
+    if (!input.name && /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(niche) && niche.split(/\s+/).length >= 2) {
+      const caps = niche.split(/\s+/).filter((w) => /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(w)).length;
+      const low = niche.toLowerCase();
+      const det = F.niches.detect(low);
+      if (caps >= 2 && det.niche) {
+        const kw = det.niche._kw.filter((k) => u.norm(low).startsWith(k)).sort((a, b) => b.length - a.length)[0];
+        if (kw && u.norm(low) !== kw) {
+          input.name = niche;
+          niche = low.split(/\s+/).slice(0, kw.split(' ').length).join(' ');
+        }
       }
     }
     niche = niche.replace(/\s+(?:de|do|da|para|pra|em|e)$/i, '').trim();
@@ -10905,11 +10956,11 @@ ${st.tipo === 'scroll' ? `<div class="fld">Duração${seg('dur', { '5 a 6': '5 a
   const CORES = ['', 'dourado', 'preto', 'branco', 'vermelho', 'azul', 'verde', 'rosa', 'roxo', 'laranja', 'amarelo', 'bege', 'marrom', 'cinza'];
   const SECOES = [['planos', 'Planos'], ['cardápio', 'Cardápio / preços'], ['galeria', 'Galeria'], ['galeria 3D', 'Galeria 3D'], ['depoimentos', 'Depoimentos'], ['perguntas frequentes', 'Perguntas frequentes'], ['equipe', 'Equipe'], ['como funciona', 'Como funciona'], ['números', 'Números'], ['seletor interativo', 'Seletor interativo'], ['texto gigante', 'Faixa de texto gigante'], ['manifesto', 'Manifesto']];
   // frase que a Forja entende para cada sistema
-  const SIS = { agenda: 'agendamento online', mesa: 'reserva de mesa', estadia: 'reserva de estadia', order: 'pedidos online', quote: 'pedido de orçamento', shop: 'loja com sacola', calc: 'calculadora online', chat: 'atendimento automático', 'form-inscricao': 'inscrição online', 'form-vip': 'lista VIP', 'form-pesquisa': 'pesquisa de satisfação', 'form-vagas': 'trabalhe conosco', 'form-livre': 'formulário personalizado' };
+  const SIS = { agenda: 'agendamento online', mesa: 'reserva de mesa', estadia: 'reserva de estadia', order: 'pedidos online', quote: 'pedido de orçamento', shop: 'loja com sacola', calc: 'calculadora online', chat: 'atendimento automático', 'form-matricula': 'pré-matrícula online', 'form-inscricao': 'inscrição online', 'form-vip': 'lista VIP', 'form-pesquisa': 'pesquisa de satisfação', 'form-vagas': 'trabalhe conosco', 'form-livre': 'formulário personalizado' };
   const IDIOMAS = { pt: 'Português', en: 'Inglês', es: 'Espanhol' };
   const IDEIAS = [
     ['academia', 'Titan', 'Recife'], ['construtora', 'Norte Engenharia', 'Curitiba'], ['hotel boutique', 'Amélia', 'Salvador'], ['restaurante italiano', 'Giorgio', 'São Paulo'],
-    ['barbearia', 'Navalha de Ouro', 'Belo Horizonte'], ['loja de roupas', 'Bella Moda', 'Fortaleza'], ['clínica odontológica', 'Sorriso Prime', 'Goiânia'], ['pet shop', 'Patas Felizes', 'Porto Alegre'],
+    ['barbearia', 'Navalha de Ouro', 'Belo Horizonte'], ['loja de roupas', 'Bella Moda', 'Fortaleza'], ['clínica odontológica', 'Sorriso Prime', 'Goiânia'], ['pet shop', 'Patas Felizes', 'Porto Alegre'], ['escola', 'Colégio Horizonte', 'Recife'],
   ];
   const st = { nicho: '', nome: '', cidade: '', nivel: 'personalizado', capa: 'auto', estilo: 'auto', cor: '', secoes: [], sis: [], paginas: 5, idioma: 'pt', wa: '', ig: '', end: '' };
 
@@ -10921,7 +10972,8 @@ ${st.tipo === 'scroll' ? `<div class="fld">Duração${seg('dur', { '5 a 6': '5 a
     // respeita a categoria escolhida (Básico, Intermediário, Avançado ou Personalizado)
     st.capa = 'auto';
     st.estilo = 'auto';
-    const sug = F.sys.suggest(det.archetype);
+    // nicho com sistema próprio (escola → pré-matrícula): só ele; senão, os sugeridos do tipo de negócio
+    const sug = det.niche && det.niche.autoSys ? det.niche.autoSys.slice() : F.sys.suggest(det.archetype);
     if (st.nivel === 'basico') {
       st.secoes = ['galeria'];
       st.sis = sug.slice(0, 1);
@@ -11662,10 +11714,11 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const box = $('#sys-pick');
     if (!box || !F.sys) return;
     const det = F.niches.detect($('#in-niche').value || '');
-    if (box.dataset.arch === det.archetype && box.children.length) return;
+    const key = det.archetype + '|' + (det.niche ? det.niche.label : '');
+    if (box.dataset.arch === key && box.children.length) return;
     const on = new Set(Array.from(box.querySelectorAll('input:checked')).map((x) => x.value));
-    box.dataset.arch = det.archetype;
-    const rec = F.sys.suggest(det.archetype);
+    box.dataset.arch = key;
+    const rec = det.niche && det.niche.autoSys ? det.niche.autoSys.concat(['chat']) : F.sys.suggest(det.archetype);
     const chip = (k) => `<label class="sp-it${rec.includes(k.id) ? ' rec' : ''}"><input type="checkbox" name="sys" value="${k.id}"${on.has(k.id) ? ' checked' : ''}><span>${F.icon(k.icon, 'class="ic"')}<b>${esc(k.name)}</b>${rec.includes(k.id) ? '<em>Recomendado</em>' : ''}</span></label>`;
     const others = F.sys.KINDS.filter((k) => !rec.includes(k.id));
     box.innerHTML = F.sys.KINDS.filter((k) => rec.includes(k.id)).map(chip).join('') + `<details class="sp-more"${others.some((k) => on.has(k.id)) ? ' open' : ''}><summary>Mais sistemas (${others.length})</summary><div class="sys-pick">${others.map(chip).join('')}</div></details>`;

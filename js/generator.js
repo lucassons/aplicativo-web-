@@ -201,7 +201,7 @@
     switch (type) {
       case 'hero': {
         Object.assign(d, {
-          eyebrow: f(ctx.city ? '{Niche} · {city}' : '{Niche}'),
+          eyebrow: f((pack.hero.eyebrow && !(opts && opts.exact) ? pack.hero.eyebrow : '{Niche}') + (ctx.city ? ' · {city}' : '')),
           title: f(u.pick(r, pack.hero.titles)),
           subtitle: f(u.pick(r, pack.hero.subs)),
           cta1: pack.hero.cta1,
@@ -255,7 +255,7 @@
         break;
       case 'gallery':
       case 'gallery3d': {
-        const caps = pack.services.items.map((it) => f(it[1]));
+        const caps = pack.gallery && pack.gallery.items ? pack.gallery.items.map(f) : pack.services.items.map((it) => f(it[1]));
         Object.assign(d, { label: g('gallery'), title: f((pack.gallery && pack.gallery.title) || g('gallery')), items: u.shuffle(r, caps).slice(0, type === 'gallery3d' ? 8 : 6).concat(caps).slice(0, type === 'gallery3d' ? 8 : 6).map((c, i) => ({ caption: c, image: '', q: (pack.q || ctx.q) + ' ' + (i % 2 ? 'detail' : 'ambience') })) });
         break;
       }
@@ -288,7 +288,8 @@
         Object.assign(d, { title: f(pack.cta.title), text: f(pack.cta.text), button: f(pack.cta.button), image: '', video: '', q: pack.q || ctx.q });
         break;
       case 'contact':
-        Object.assign(d, { label: g('contact'), title: g('ctTitle'), text: g('ctText'), hours: g('ctHours') });
+        const pc = lang === 'pt-BR' && pack.contact;
+        Object.assign(d, { label: g('contact'), title: pc ? f(pc.title) : g('ctTitle'), text: pc ? f(pc.text) : g('ctText'), hours: pc ? pc.hours : g('ctHours') });
         break;
     }
     if (nav) d.nav = nav;
@@ -574,7 +575,7 @@
     if (level === 'personalizado' && heroVariant === 'scroll' && !chose) types = types.filter((t) => t !== 'scrub');
     const sections = [buildSection('nav', pack, ctx, r)];
     sections[0].data = { brand: name, cta: pack.hero.cta1 };
-    types.forEach((t) => sections.push(buildSection(t, pack, ctx, r, { pages: input.pages })));
+    types.forEach((t) => sections.push(buildSection(t, pack, ctx, r, { pages: input.pages, exact: det.exact })));
     sections.push({ id: u.uid('s'), type: 'footer', hidden: false, data: { text: input.tagline || u.fill(u.pick(r, pack.hero.titles), ctx) } });
     const hero = sections.find((s) => s.type === 'hero');
     if (hero) {
@@ -616,7 +617,11 @@
       sections,
     };
     // sistemas pedidos na criação (agendamento, pedidos, orçamento…)
-    (input.systems || []).forEach((k) => F.sys && F.sys.addTo(site, k));
+    // sistemas que o nicho sempre leva (ex.: escola → pré-matrícula), sem repetir
+    const autoSys = (det.niche && det.niche.autoSys) || [];
+    (input.systems || []).concat(autoSys.filter((k) => !(input.systems || []).includes(k))).forEach((k) => F.sys && F.sys.addTo(site, k));
+    // nicho sem preços (escola): nada de planos nem tabela de preços, a não ser que peçam
+    if (pack.noPrices && !(input.custom && input.custom.sections && input.custom.sections.length && !input.custom.sectionsDefault)) site.sections = site.sections.filter((s) => !['pricing', 'catalog'].includes(s.type));
     if (!input.skipImages) await fillImages(site, { pack, seed });
     return site;
   }

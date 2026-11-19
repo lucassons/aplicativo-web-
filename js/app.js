@@ -121,10 +121,11 @@
     const box = $('#sys-pick');
     if (!box || !F.sys) return;
     const det = F.niches.detect($('#in-niche').value || '');
-    if (box.dataset.arch === det.archetype && box.children.length) return;
+    const key = det.archetype + '|' + (det.niche ? det.niche.label : '');
+    if (box.dataset.arch === key && box.children.length) return;
     const on = new Set(Array.from(box.querySelectorAll('input:checked')).map((x) => x.value));
-    box.dataset.arch = det.archetype;
-    const rec = F.sys.suggest(det.archetype);
+    box.dataset.arch = key;
+    const rec = det.niche && det.niche.autoSys ? det.niche.autoSys.concat(['chat']) : F.sys.suggest(det.archetype);
     const chip = (k) => `<label class="sp-it${rec.includes(k.id) ? ' rec' : ''}"><input type="checkbox" name="sys" value="${k.id}"${on.has(k.id) ? ' checked' : ''}><span>${F.icon(k.icon, 'class="ic"')}<b>${esc(k.name)}</b>${rec.includes(k.id) ? '<em>Recomendado</em>' : ''}</span></label>`;
     const others = F.sys.KINDS.filter((k) => !rec.includes(k.id));
     box.innerHTML = F.sys.KINDS.filter((k) => rec.includes(k.id)).map(chip).join('') + `<details class="sp-more"${others.some((k) => on.has(k.id)) ? ' open' : ''}><summary>Mais sistemas (${others.length})</summary><div class="sys-pick">${others.map(chip).join('')}</div></details>`;

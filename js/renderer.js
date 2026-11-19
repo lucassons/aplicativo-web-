@@ -577,21 +577,21 @@ ${site.customCss || ''}`;
   R.nav = (s, site, c) => {
     const links = c.navLinks.map((l) => `<li><a href="#${l.id}">${esc(l.label)}</a></li>`).join('');
     const wa = waLink(site.meta);
-    const href = wa || '#' + (c.anchor.contact || 'contato');
+    const href = c.goal ? '#' + c.goal : wa || '#' + (c.anchor.contact || 'contato');
     return `<header class="nav${c.heroOver ? ' over' : ''}" data-sid="${s.id}"><div class="wrap nav-in">
 <a href="#top" class="brand">${T(c, 'brand', s.data.brand || site.meta.name)}</a>
 <nav aria-label="${esc(L(c, 'mainNav'))}"><ul class="links">${links}</ul></nav>
-<div style="display:flex;align-items:center;gap:8px"><a class="btn btn-primary" href="${esc(href)}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta', s.data.cta || L(c, 'contact'))}</a>
+<div style="display:flex;align-items:center;gap:8px"><a class="btn btn-primary" href="${esc(href)}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta', s.data.cta || L(c, 'contact'))}</a>
 <button class="burger" aria-label="${esc(L(c, 'openMenu'))}"><span></span><span></span></button></div></div></header>
 <div class="mnav">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}</div>`;
   };
 
   function heroCtas(s, site, c, light) {
     const wa = waLink(site.meta);
-    const h1 = wa || '#' + (c.anchor.contact || 'contato');
+    const h1 = c.goal ? '#' + c.goal : wa || '#' + (c.anchor.contact || 'contato');
     const h2 = '#' + (c.firstAnchor || 'sobre');
     const ic = I('arrow-right');
-    return `<div class="hero-ctas" data-r style="--d:4"><a class="btn ${light ? 'btn-light' : 'btn-primary'}" data-mag href="${esc(h1)}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta1', s.data.cta1)}${ic}</a><a class="btn ${light ? 'btn-outline-light' : 'btn-ghost'}" data-mag href="${h2}">${T(c, 'cta2', s.data.cta2)}</a></div>`;
+    return `<div class="hero-ctas" data-r style="--d:4"><a class="btn ${light ? 'btn-light' : 'btn-primary'}" data-mag href="${esc(h1)}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta1', s.data.cta1)}${ic}</a><a class="btn ${light ? 'btn-outline-light' : 'btn-ghost'}" data-mag href="${h2}">${T(c, 'cta2', s.data.cta2)}</a></div>`;
   }
 
   function hud() {
@@ -633,8 +633,8 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
     }
     if (v === 'scroll') {
       const wa = waLink(site.meta);
-      const h1 = wa || '#' + (c.anchor.contact || 'contato');
-      const first = `<span class="eb">${T(c, 'eyebrow', d.eyebrow)}</span>${T(c, 'title', d.title, 'h1', '')}${T(c, 'subtitle', d.subtitle, 'p')}<div class="sf-ctas"><a class="btn btn-light" data-mag href="${esc(h1)}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta1', d.cta1)}${I('arrow-right')}</a><a class="btn btn-outline-light" href="#${c.firstAnchor || 'sobre'}">${T(c, 'cta2', d.cta2)}</a></div>`;
+      const h1 = c.goal ? '#' + c.goal : wa || '#' + (c.anchor.contact || 'contato');
+      const first = `<span class="eb">${T(c, 'eyebrow', d.eyebrow)}</span>${T(c, 'title', d.title, 'h1', '')}${T(c, 'subtitle', d.subtitle, 'p')}<div class="sf-ctas"><a class="btn btn-light" data-mag href="${esc(h1)}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta1', d.cta1)}${I('arrow-right')}</a><a class="btn btn-outline-light" href="#${c.firstAnchor || 'sobre'}">${T(c, 'cta2', d.cta2)}</a></div>`;
       const caps = [{ first: true, html: first }].concat((d.captions || []).map((x, i) => ({ html: `${T(c, `captions.${i}.title`, x.title, 'h2', '')}${x.text ? T(c, `captions.${i}.text`, x.text, 'p') : ''}` })));
       return sfilm(s, site, c, { hero: true, caps, stills: c.stills, hint: T(c, 'hint', d.hint || L(c, 'scrollHint')) });
     }
@@ -655,10 +655,10 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
       const edit = c.edit ? ` data-ei="${c.sid}|image"` : '';
       const dots = clips.length > 1 ? `<div class="film-dots" aria-hidden="true">${clips.map((x, i) => `<i${i === 0 ? ' class="on"' : ''}></i>`).join('')}</div>` : '';
       const wa = waLink(site.meta);
-      const h1 = wa || '#' + (c.anchor.contact || 'contato');
+      const h1 = c.goal ? '#' + c.goal : wa || '#' + (c.anchor.contact || 'contato');
       return `<section class="hero hero-film" id="top" data-sid="${s.id}" data-film><div class="film-media"${edit}>${media || '<div class="film-clip on"><div class="media anim"></div></div>'}${c.edit ? '<span class="ei-badge">Trocar vídeo/imagem</span>' : ''}</div><div class="film-shade"></div>${dots}
 <div class="film-c" data-hfade><div class="film-eyebrow" data-r="fade">${T(c, 'eyebrow', d.eyebrow)}</div>${T(c, 'brand', d.brand || site.meta.name, 'h1', 'film-brand', ' data-r style="--d:1"')}${T(c, 'title', d.title, 'p', 'film-tag', ' data-r="fade" style="--d:3"')}</div>
-<div class="film-bottom" data-hfade><a class="btn film-cta" data-r="fade" style="--d:5" href="${esc(h1)}"${wa ? ' target="_blank" rel="noopener noreferrer"' : ''}>${T(c, 'cta1', d.cta1)}</a><span class="film-scroll">${T(c, 'hint', d.hint || L(c, 'scrollHint'))}<i></i></span></div></section>`;
+<div class="film-bottom" data-hfade><a class="btn film-cta" data-r="fade" style="--d:5" href="${esc(h1)}"${wa && !c.goal ? ' target="_blank" rel="noopener noreferrer"' : ''}>${T(c, 'cta1', d.cta1)}</a><span class="film-scroll">${T(c, 'hint', d.hint || L(c, 'scrollHint'))}<i></i></span></div></section>`;
     }
     // cinematográfico (padrão)
     return `<section class="hero" id="top" data-sid="${s.id}">${c.bd && !d.video ? '' : `<div class="hero-bg">${MEDIA(c, 'image', d.image, 'video', d.video, '', site.meta.name, true, c.fx.heroZoom ? ' data-hzoom' : '')}</div>`}${fib}
@@ -833,7 +833,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
   R.cta = (s, site, c) => {
     const d = s.data;
     const wa = waLink(site.meta);
-    return `<section class="cta" data-sid="${s.id}">${MEDIA(c, 'image', d.image, 'video', d.video, '', d.title, false, c.fx.parallax && !d.video ? ' data-pxin=".15"' : '')}<div class="wrap">${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', '', ' data-r style="--d:2"')}<a class="btn btn-light" data-mag data-r style="--d:3" href="${esc(wa || '#' + (c.anchor.contact || 'contato'))}"${wa ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'button', d.button)}${I('arrow-right')}</a></div></section>`;
+    return `<section class="cta" data-sid="${s.id}">${MEDIA(c, 'image', d.image, 'video', d.video, '', d.title, false, c.fx.parallax && !d.video ? ' data-pxin=".15"' : '')}<div class="wrap">${T(c, 'title', d.title, 'h2', 'h2', split(c))}${T(c, 'text', d.text, 'p', '', ' data-r style="--d:2"')}<a class="btn btn-light" data-mag data-r style="--d:3" href="${esc(c.goal ? '#' + c.goal : wa || '#' + (c.anchor.contact || 'contato'))}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'button', d.button)}${I('arrow-right')}</a></div></section>`;
   };
 
   R.contact = (s, site, c) => {
@@ -926,7 +926,10 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const bdVid = site.backdrop && site.backdrop.on && site.backdrop.video ? site.backdrop.video : '';
     const bd = bdImgs.length > 0 || !!bdVid;
     if (bd) fx.colorShift = false;
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, stills: [] };
+    // botões principais vão para a pré-matrícula quando o site tem (escolas)
+    const goalSec = visible.find((s) => s.type === 'form' && s.variant === 'matricula');
+    const goal = goalSec && goalSec._anchor;
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, stills: [] };
     // imagens que viram "vídeo" quando a capa scroll não tem vídeo
     base.stills = [hero && hero.data.image].concat(bdImgs, ...visible.map((s) => [s.data.image].concat(((s.data.pages || [])[0] || {}).images || []))).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 5);
 
