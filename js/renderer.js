@@ -117,6 +117,10 @@ body.has-tabs .app-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .foot-app svg{width:14px;height:14px}
 .app-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9500;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 24px 60px -16px rgba(0,0,0,.55);transform:translateY(140%);transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .app-bar.on{transform:none}
+.net-off{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));z-index:9600;transform:translate(-50%,-160%);padding:9px 16px;border-radius:999px;background:#1f1f22;color:#fff;font:600 13px/1.3 system-ui,-apple-system,sans-serif;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);transition:transform .4s cubic-bezier(.16,1,.3,1);max-width:calc(100vw - 24px);text-align:center}
+.net-off.on{transform:translate(-50%,0)}
+.app-tabs button{position:relative}
+.tab-b{position:absolute;top:2px;left:calc(50% + 6px);right:auto;min-width:18px;height:18px;font-size:10.5px;line-height:18px;padding:0 5px;border-radius:999px;background:#e5484d;color:#fff;font-style:normal;font-weight:700}
 .app-bar .ab-ic{width:44px;height:44px;border-radius:12px;flex:none;background-size:cover;background-position:center}
 .app-bar .ab-t{flex:1;min-width:0;font-size:14px;line-height:1.35}
 .app-bar .ab-t small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -635,9 +639,9 @@ ${site.customCss || ''}`;
     return `<header class="nav${c.heroOver ? ' over' : ''}" data-sid="${s.id}"><div class="wrap nav-in">
 <a href="#top" class="brand">${T(c, 'brand', s.data.brand || site.meta.name)}</a>
 <nav aria-label="${esc(L(c, 'mainNav'))}"><ul class="links">${links}</ul></nav>
-<div style="display:flex;align-items:center;gap:8px">${c.login ? `<button type="button" class="nav-acc" data-auth-open aria-label="${esc(F.i18n.t(c.lang, 'auEnter'))}">${I('user')}<span data-auth-lb>${esc(F.i18n.t(c.lang, 'auEnter'))}</span></button>` : ''}<a class="btn btn-primary" href="${esc(href)}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta', s.data.cta || L(c, 'contact'))}</a>
+<div style="display:flex;align-items:center;gap:8px">${c.login && !c.loginStaff ? `<button type="button" class="nav-acc" data-auth-open aria-label="${esc(F.i18n.t(c.lang, 'auEnter'))}">${I('user')}<span data-auth-lb>${esc(F.i18n.t(c.lang, 'auEnter'))}</span></button>` : ''}<a class="btn btn-primary" href="${esc(href)}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta', s.data.cta || L(c, 'contact'))}</a>
 <button class="burger" aria-label="${esc(L(c, 'openMenu'))}"><span></span><span></span></button></div></div></header>
-<div class="mnav">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}${c.login ? `<button type="button" class="mnav-acc" data-auth-open><span data-auth-lb>${esc(F.i18n.t(c.lang, 'auEnter'))}</span></button>` : ''}</div>`;
+<div class="mnav">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}${c.login && !c.loginStaff ? `<button type="button" class="mnav-acc" data-auth-open><span data-auth-lb>${esc(F.i18n.t(c.lang, 'auEnter'))}</span></button>` : ''}</div>`;
   };
 
   function heroCtas(s, site, c, light) {
@@ -929,7 +933,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     if (m.whatsapp) soc.push(`<a href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="WhatsApp">${I('whatsapp')}</a>`);
     if (m.email) soc.push(`<a href="mailto:${esc(m.email)}" aria-label="E-mail">${I('mail')}</a>`);
     return `<footer class="foot" data-sid="${s.id}"><div class="wrap"><div class="foot-top"><div><a href="#top" class="brand">${esc(m.name)}</a>${T(c, 'text', s.data.text || '', 'p', '', ' style="margin-top:16px"')}</div><div class="foot-links">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}</div></div>
-<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. ${esc(L(c, 'rights'))}${c.pwa ? ` <button type="button" class="foot-app" data-install>${I('download')} ${esc(L(c, 'appInstallFull'))}</button>` : ''}${site.sections.some((x) => !x.hidden && ['form', 'booking', 'order', 'quote', 'shop', 'calc', 'contact'].includes(x.type)) ? ` <span class="foot-priv">· ${esc(F.i18n.t(c.lang, 'privacyFoot'))}</span>` : ''}</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
+<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. ${esc(L(c, 'rights'))}${c.pwa ? ` <button type="button" class="foot-app" data-install>${I('download')} ${esc(L(c, 'appInstallFull'))}</button>` : ''}${c.login && c.loginStaff ? ` <button type="button" class="foot-app" data-auth-open>${I('lock')} <span data-auth-lb>${esc(F.i18n.t(c.lang, 'teamArea'))}</span></button>` : ''}${site.sections.some((x) => !x.hidden && ['form', 'booking', 'order', 'quote', 'shop', 'calc', 'contact'].includes(x.type)) ? ` <span class="foot-priv">· ${esc(F.i18n.t(c.lang, 'privacyFoot'))}</span>` : ''}</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
   };
 
   // ---------- documento ----------
@@ -997,7 +1001,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     // botões principais vão para a pré-matrícula quando o site tem (escolas)
     const goalSec = visible.find((s) => s.type === 'choice') || visible.find((s) => s.type === 'form' && s.variant === 'matricula');
     const goal = goalSec && goalSec._anchor;
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, pwa: !!opts.pwa && !edit, login: !!(site.meta.login && site.db && site.db.url), stills: [] };
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, pwa: !!opts.pwa && !edit, login: !!(site.meta.login && site.db && site.db.url), loginStaff: site.meta.loginMode === 'staff', stills: [] };
     // imagens que viram "vídeo" quando a capa scroll não tem vídeo
     base.stills = [hero && hero.data.image].concat(bdImgs, ...visible.map((s) => [s.data.image].concat(((s.data.pages || [])[0] || {}).images || []))).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 5);
 
@@ -1034,13 +1038,18 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const share = site.share !== false && !edit;
     const dbUrl = (site.db && site.db.url) || '';
     const demo = opts.demo || null;
-    const needRt = hasSys || share || !!demo || !!dbUrl;
+    const needRt = hasSys || share || !!demo || !!dbUrl || visible.some((s) => s.type === 'apphome');
     const info = F.i18n.info(lang);
     const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
     if (sysCfg && base.login) sysCfg.auth = authCfg(site, lang);
+    if (sysCfg) {
+      sysCfg.notify = !!(m.notify && dbUrl);
+      sysCfg.notices = !!(m.notices && dbUrl);
+      sysCfg.noticesTx = NOTICE_TX[lang === 'en' || lang === 'es' ? lang : 'pt-BR'];
+    }
 
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
-    if (opts.pwa && !edit) cfg.app = { t: F.i18n.t(lang, 'appBar', { name: m.name }), go: F.i18n.t(lang, 'appInstall'), ios: F.i18n.t(lang, 'appIos'), other: F.i18n.t(lang, 'appOther'), x: F.i18n.t(lang, 'close') };
+    if (opts.pwa && !edit) cfg.app = { t: F.i18n.t(lang, 'appBar', { name: m.appName || m.name }), go: F.i18n.t(lang, 'appInstall'), ios: F.i18n.t(lang, 'appIos'), other: F.i18n.t(lang, 'appOther'), x: F.i18n.t(lang, 'close'), off: F.i18n.t(lang, 'appOffline') };
     // proteção: só no site de verdade (não na pré-visualização do editor)
     const prod = !edit && !opts.preview;
     const protect = Object.assign({ images: true }, site.protect || {});
@@ -1079,7 +1088,7 @@ ${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self'
 <link rel="stylesheet" href="${fontsUrl}">
 <script>addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'){t.classList.add('fail')}},true)</script>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
-<style>${css(site)}${hasSys ? F.sys.CSS : ''}${needRt ? F.sysRuntimeCss : ''}${edit ? EDIT_CSS : ''}</style>
+<style>${css(site)}${hasSys || visible.some((s) => s.type === 'apphome') ? F.sys.CSS : ''}${needRt ? F.sysRuntimeCss : ''}${edit ? EDIT_CSS : ''}</style>
 </head>
 <body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}${m.appStyle ? ' has-tabs' : ''}">
 ${extras}
@@ -1101,6 +1110,16 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
     en: { enter: 'Sign in', myArea: 'My account', newAccount: 'Create account', create: 'Create account', name: 'Full name', email: 'Email', pass: 'Password', passHint: 'At least 6 characters.', forgot: 'Forgot your password? Ask the team for a new one.', forgotWa: 'Hi! I forgot my app password.', priv: 'Your data is protected and only used to serve you.', close: 'Close', hello: 'Hi', loading: 'Loading…', logout: 'Sign out', mine: 'My requests', news: 'Notices', all: 'Requests', users: 'Users', post: 'Publish', mineEmpty: 'Nothing yet. Requests you send while signed in show up here with their status.', newsEmpty: 'No notices yet.', allEmpty: 'Nothing found.', allStatus: 'All statuses', search: 'Search by name, phone…', total: 'in total', status: 'Status', details: 'See answers', internal: 'Team', blocked: 'blocked', newPass: 'New password', tempPass: 'New password:', block: 'Block', unblock: 'Unblock', title: 'Title', text: 'Text', to: 'To', toAll: 'Everyone', toTeam: 'Team only', publish: 'Publish notice', del: 'Delete', stNovo: 'Received', stAnalise: 'In review', stDoc: 'Waiting for documents', stOk: 'Approved', stNo: 'Declined', stDone: 'Done', stCancel: 'Cancelled', errGen: 'Something went wrong. Try again.', err: { senha: 'Wrong email or password.', existe: 'There is already an account with this email. Sign in.', email: 'Check the email.', nome: 'Type your name.', senha_curta: 'The password needs at least 6 characters.', limite: 'Too many attempts. Wait a few minutes.', rede: 'No connection. Try again.', acao: 'This app database needs an update. Tell the team.', permissao: 'You are not allowed to do this.', sessao: 'Your session ended. Sign in again.', dados: 'Check the data.', offline: 'Sign-in works on the published app.' } },
     es: { enter: 'Entrar', myArea: 'Mi cuenta', newAccount: 'Crear cuenta', create: 'Crear cuenta', name: 'Nombre completo', email: 'Correo', pass: 'Contraseña', passHint: 'Mínimo 6 caracteres.', forgot: '¿Olvidaste la contraseña? Pide una nueva a la administración.', forgotWa: '¡Hola! Olvidé la contraseña de la app.', priv: 'Tus datos están protegidos y solo se usan para atenderte.', close: 'Cerrar', hello: 'Hola', loading: 'Cargando…', logout: 'Cerrar sesión', mine: 'Mis solicitudes', news: 'Avisos', all: 'Solicitudes', users: 'Usuarios', post: 'Publicar', mineEmpty: 'Nada aún. Lo que envíes con la sesión abierta aparece aquí con su estado.', newsEmpty: 'Ningún aviso por ahora.', allEmpty: 'Nada encontrado.', allStatus: 'Todos los estados', search: 'Buscar por nombre, teléfono…', total: 'en total', status: 'Estado', details: 'Ver respuestas', internal: 'Equipo', blocked: 'bloqueada', newPass: 'Contraseña nueva', tempPass: 'Contraseña nueva:', block: 'Bloquear', unblock: 'Desbloquear', title: 'Título', text: 'Texto', to: 'Para', toAll: 'Todos', toTeam: 'Solo el equipo', publish: 'Publicar aviso', del: 'Borrar', stNovo: 'Recibida', stAnalise: 'En análisis', stDoc: 'Esperando documentos', stOk: 'Aprobada', stNo: 'Rechazada', stDone: 'Concluida', stCancel: 'Cancelada', errGen: 'No funcionó. Inténtalo de nuevo.', err: { senha: 'Correo o contraseña incorrectos.', existe: 'Ya existe una cuenta con ese correo. Entra.', email: 'Revisa el correo.', nome: 'Escribe tu nombre.', senha_curta: 'La contraseña necesita al menos 6 caracteres.', limite: 'Demasiados intentos. Espera unos minutos.', rede: 'Sin conexión. Inténtalo de nuevo.', acao: 'La base de datos de esta app necesita actualizarse.', permissao: 'No tienes permiso para esto.', sessao: 'Tu sesión terminó. Entra de nuevo.', dados: 'Revisa los datos.', offline: 'El acceso funciona en la app publicada.' } },
   };
+  const AUTH_TX2 = {
+    'pt-BR': { askAccess: 'Pedir acesso', staffUp: 'Peça o seu acesso. A administração libera e você entra com o mesmo e-mail e senha.', staffIn: 'Área da equipe. Entre com o e-mail e a senha da sua conta.', access: 'Acesso', waiting: 'Seu acesso está aguardando liberação da administração. Assim que for liberado, é só entrar de novo.', cad: 'Cadastros', newRec: 'Novo cadastro', editRec: 'Editar', save: 'Salvar', back: 'Voltar', updated: 'Atualizado', sure: 'Apagar este cadastro?', search2: 'Buscar…', cadEmpty: 'Nenhum cadastro ainda. Toque em “Novo cadastro”.', invite: 'Adicionar pessoa da equipe', role: 'Papel', invited: 'Conta criada. Envie para a pessoa a senha:', toPublic: 'Todo mundo que abre o app', myAreaStaff: 'Área da equipe', pendingRole: 'Aguardando liberação' },
+    en: { askAccess: 'Request access', staffUp: 'Request access. The admin approves it and you sign in with the same email and password.', staffIn: 'Team area. Sign in with your email and password.', access: 'Access', waiting: 'Your access is waiting for approval. Once approved, just sign in again.', cad: 'Records', newRec: 'New record', editRec: 'Edit', save: 'Save', back: 'Back', updated: 'Updated', sure: 'Delete this record?', search2: 'Search…', cadEmpty: 'No records yet. Tap “New record”.', invite: 'Add a team member', role: 'Role', invited: 'Account created. Send this password to the person:', toPublic: 'Everyone who opens the app', myAreaStaff: 'Team area', pendingRole: 'Waiting for approval' },
+    es: { askAccess: 'Pedir acceso', staffUp: 'Pide tu acceso. La administración lo aprueba y entras con el mismo correo y contraseña.', staffIn: 'Área del equipo. Entra con tu correo y contraseña.', access: 'Acceso', waiting: 'Tu acceso está esperando aprobación. Cuando sea aprobado, entra de nuevo.', cad: 'Registros', newRec: 'Nuevo registro', editRec: 'Editar', save: 'Guardar', back: 'Volver', updated: 'Actualizado', sure: '¿Borrar este registro?', search2: 'Buscar…', cadEmpty: 'Ningún registro aún. Toca “Nuevo registro”.', invite: 'Agregar persona del equipo', role: 'Rol', invited: 'Cuenta creada. Envía esta contraseña a la persona:', toPublic: 'Todos los que abren la app', myAreaStaff: 'Área del equipo', pendingRole: 'Esperando aprobación' },
+  };
+  const NOTICE_TX = {
+    'pt-BR': { title: 'Avisos', fresh: 'Novo', empty: 'Nenhum aviso por enquanto.', demo: 'Os avisos que a administração publicar aparecem aqui, para todo mundo que tem o app.', loginOff: 'A conta e a área da equipe funcionam no app publicado, com o banco de dados ligado.' },
+    en: { title: 'Notices', fresh: 'New', empty: 'No notices yet.', demo: 'Notices published by the team show up here for everyone with the app.', loginOff: 'Accounts and the team area work on the published app with the database connected.' },
+    es: { title: 'Avisos', fresh: 'Nuevo', empty: 'Ningún aviso por ahora.', demo: 'Los avisos que publique la administración aparecen aquí para todos los que tienen la app.', loginOff: 'La cuenta y el área del equipo funcionan en la app publicada, con la base de datos conectada.' },
+  };
   function authCfg(site, lang) {
     const L3 = lang === 'en' || lang === 'es' ? lang : 'pt-BR';
     const edu = site.meta.archetype === 'education';
@@ -1109,7 +1128,11 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
       en: { cliente: 'Customer', equipe: 'Team', admin: 'Admin' },
       es: { cliente: 'Cliente', equipe: 'Equipo', admin: 'Administración' },
     }[L3];
-    return { tx: AUTH_TX[L3], roles };
+    const staff = site.meta.loginMode === 'staff';
+    const tx = Object.assign({}, AUTH_TX[L3], AUTH_TX2[L3]);
+    if (staff) tx.myArea = tx.myAreaStaff;
+    const tables = (site.meta.tables || []).filter((t) => t && t.name && (t.fields || []).length).map((t) => ({ name: String(t.name).slice(0, 60), fields: t.fields.slice(0, 30).map((f) => ({ label: String(f.label || '').slice(0, 60), type: f.type || 'texto', options: f.options || '' })).filter((f) => f.label) }));
+    return { tx, roles, staff, tables };
   }
 
   // barra de navegação de app (celular): Início + seções principais + WhatsApp/Contato
@@ -1118,13 +1141,16 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
     const wa = waLink(site.meta);
     const goal = c.goal ? (c.navLinks.find((l) => l.id === c.goal) || { id: c.goal, label: (site.sections.find((s) => s._anchor === c.goal) || { data: {} }).data.nav || '' }) : null;
     let mid = c.navLinks.filter((l) => l.id !== (c.anchor.contact || 'contato') && (!goal || l.id !== goal.id));
-    mid = mid.slice(0, (goal && goal.label ? 2 : 3) - (c.login ? 1 : 0));
+    const accTab = c.login && !c.loginStaff;
+    const avTab = !!site.meta.notices;
+    mid = mid.slice(0, Math.max(0, (goal && goal.label ? 2 : 3) - (accTab ? 1 : 0) - (avTab ? 1 : 0)));
     if (goal && goal.label) mid.push(Object.assign({ type: 'choice' }, goal));
     const items = [{ href: '#top', icon: 'home', label: L(c, 'home') }]
       .concat(mid.map((l) => ({ href: '#' + l.id, icon: ICON[l.type] || 'layers', label: l.label })))
-      .concat(c.login ? [{ auth: true, icon: 'user', label: F.i18n.t(c.lang, 'auEnter') }] : [])
+      .concat(avTab ? [{ av: true, icon: 'bell', label: F.i18n.t(c.lang, 'notices') }] : [])
+      .concat(accTab ? [{ auth: true, icon: 'user', label: F.i18n.t(c.lang, 'auEnter') }] : [])
       .concat([wa ? { href: wa, icon: 'whatsapp', label: 'WhatsApp', ext: true } : { href: '#' + (c.anchor.contact || 'contato'), icon: 'phone', label: F.i18n.nav(c.lang, 'contact') }]);
-    return `<nav class="app-tabs" aria-label="${esc(L(c, 'mainNav'))}" style="grid-template-columns:repeat(${items.length},1fr)">${items.map((it) => (it.auth ? `<button type="button" data-auth-open>${I(it.icon)}<span data-auth-lb>${esc(it.label)}</span></button>` : `<a href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ''} data-tab-link>${I(it.icon)}<span>${esc(it.label)}</span></a>`)).join('')}</nav>`;
+    return `<nav class="app-tabs" aria-label="${esc(L(c, 'mainNav'))}" style="grid-template-columns:repeat(${items.length},1fr)">${items.map((it) => (it.av ? `<button type="button" data-av-open>${I(it.icon)}<span>${esc(it.label)}</span><i class="ah-b tab-b" data-av-badge hidden></i></button>` : it.auth ? `<button type="button" data-auth-open>${I(it.icon)}<span data-auth-lb>${esc(it.label)}</span></button>` : `<a href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ''} data-tab-link>${I(it.icon)}<span>${esc(it.label)}</span></a>`)).join('')}</nav>`;
   }
 
   // ícone da aba do navegador: a inicial do nome na cor do site (sem arquivo extra)

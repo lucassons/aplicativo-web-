@@ -44,18 +44,41 @@
   <form id="wizard" class="wizard" autocomplete="off">
     <!-- 0. comando de texto -->
     <section class="step quick" id="st-quick">
-      <header><span class="n"><span data-icon="message"></span></span><div><h2>Criar por prompt <small>(sem IA, grátis)</small></h2><p><b>1.</b> Toque na categoria. <b>2.</b> Abra o <b>Gerador de prompt</b>: ele escreve o prompt e coloca na caixa. <b>3.</b> Toque em <b>Criar site</b>.</p></div></header>
-      <div class="qlv" id="quick-lv" role="radiogroup" aria-label="Categoria do site"></div>
-      <div class="qopts">
-        <div class="qopt"><span>Criar</span><div class="seg" id="q-kind" role="radiogroup" aria-label="Site ou app"><button type="button" data-kind="site">Site</button><button type="button" data-kind="app">App</button></div></div>
-        <div class="qopt"><span>Banco de dados</span><div class="seg" id="q-db" role="radiogroup" aria-label="Banco de dados"><button type="button" data-db="0">Não</button><button type="button" data-db="1">Sim</button></div></div>
-        <div class="qopt" id="q-login-box" hidden><span>Login no app</span><div class="seg" id="q-login" role="radiogroup" aria-label="Login no app"><button type="button" data-login="0">Não</button><button type="button" data-login="1">Sim</button></div></div>
+      <header><span class="n"><span data-icon="message"></span></span><div><h2>Criar por prompt <small>(sem IA, grátis)</small></h2><p><b>1.</b> Marque o que você quer criar. <b>2.</b> Cole o prompt de cada parte (o <b>Gerador de prompt</b> escreve o do site). <b>3.</b> Toque em <b>Criar</b>.</p></div></header>
+      <div class="parts">
+        <div class="parts-h"><b>O que você quer criar?</b><small>Marque 1, 2, 3 ou os 4 juntos. Cada um tem o seu prompt.</small></div>
+        <div class="parts-g" id="q-parts" role="group" aria-label="O que criar">
+          <button type="button" class="part" data-part="site" aria-pressed="false"><span class="pi" data-icon="globe"></span><span class="pt"><b>Site</b><small>As páginas do negócio</small></span><i class="pck" data-icon="check"></i></button>
+          <button type="button" class="part" data-part="app" aria-pressed="false"><span class="pi" data-icon="smartphone"></span><span class="pt"><b>Aplicativo</b><small>Ícone no celular, atalhos e avisos</small></span><i class="pck" data-icon="check"></i></button>
+          <button type="button" class="part" data-part="sys" aria-pressed="false"><span class="pi" data-icon="calendar"></span><span class="pt"><b>Sistema</b><small>Agenda, pedidos, matrícula, formulários</small></span><i class="pck" data-icon="check"></i></button>
+          <button type="button" class="part" data-part="db" aria-pressed="false"><span class="pi" data-icon="database"></span><span class="pt"><b>Banco de dados</b><small>Planilha, cadastros e aviso por e-mail</small></span><i class="pck" data-icon="check"></i></button>
+        </div>
+      </div>
+      <div class="pbox pbox-main">
+        <div class="pbox-lb"><span data-icon="globe"></span><b id="q-main-lb">Prompt do site</b><small id="q-main-sub">o que o site vai ter</small></div>
+        <div class="qlv" id="quick-lv" role="radiogroup" aria-label="Categoria do site"></div>
+        <button type="button" class="btn-s btn-wide qgp" id="quick-gp" data-fpopen="1"><span data-icon="wand"></span>Gerador de prompt</button>
+        <textarea id="quick-cmd" class="quick-in" rows="3" maxlength="300000" placeholder="O prompt do Gerador de prompt aparece aqui. Se quiser, escreva ou cole o seu."></textarea>
+      </div>
+      <div class="pbox" data-pbox="app" hidden>
+        <div class="pbox-lb"><span data-icon="smartphone"></span><b>Prompt do aplicativo</b><small>o que o app vai fazer</small><button type="button" class="pbox-ex" data-pex="app">Ver exemplo</button></div>
+        <textarea id="q-p-app" class="quick-in" rows="3" maxlength="20000" placeholder="Cole aqui o prompt do aplicativo. Ex.: app para os clientes agendarem, acompanharem os pedidos e receberem avisos. Com login."></textarea>
+        <div class="qopts">
+          <div class="qopt"><span>Login no app</span><div class="seg" id="q-login" role="radiogroup" aria-label="Login no app"><button type="button" data-login="0">Não</button><button type="button" data-login="1">Sim</button></div></div>
+          <div class="qopt" id="q-who-box" hidden><span>Quem cria conta</span><div class="seg" id="q-who" role="radiogroup" aria-label="Quem cria conta"><button type="button" data-who="all">Clientes</button><button type="button" data-who="staff">Só a equipe</button></div></div>
+        </div>
+      </div>
+      <div class="pbox" data-pbox="sys" hidden>
+        <div class="pbox-lb"><span data-icon="calendar"></span><b>Prompt do sistema</b><small>o que o sistema vai fazer</small><button type="button" class="pbox-ex" data-pex="sys">Ver exemplo</button></div>
+        <textarea id="q-p-sys" class="quick-in" rows="3" maxlength="20000" placeholder="Cole aqui o prompt do sistema. Ex.: agendamento de segunda a sexta das 8h às 18h, a cada 30 minutos. Serviços: consulta (R$ 120), retorno. Em branco = o Forja escolhe pelo tipo de negócio."></textarea>
+      </div>
+      <div class="pbox" data-pbox="db" hidden>
+        <div class="pbox-lb"><span data-icon="database"></span><b>Prompt do banco de dados</b><small>o que ele vai guardar</small><button type="button" class="pbox-ex" data-pex="db">Ver exemplo</button></div>
+        <textarea id="q-p-db" class="quick-in" rows="3" maxlength="20000" placeholder="Cole aqui o prompt do banco de dados. Ex.: guardar os pedidos. Cadastro de clientes (nome, telefone, endereço). Avisar no meu e-mail quando chegar pedido."></textarea>
       </div>
       <p class="hint qopt-hint" id="q-hint"></p>
-      <button type="button" class="btn-s btn-wide qgp" id="quick-gp" data-fpopen="1"><span data-icon="wand"></span>Gerador de prompt</button>
-      <textarea id="quick-cmd" class="quick-in" rows="3" maxlength="300000" placeholder="O prompt do Gerador de prompt aparece aqui. Se quiser, escreva ou cole o seu."></textarea>
       <div class="quick-out" id="quick-out"></div>
-      <div class="row-btns quick-btns"><button type="button" class="btn-s" id="quick-fill"><span data-icon="edit"></span>Só preencher os campos</button><button type="button" class="btn-gen" id="quick-go"><span data-icon="sparkles"></span>Criar site</button></div>
+      <div class="row-btns quick-btns"><button type="button" class="btn-s" id="quick-fill"><span data-icon="edit"></span>Só preencher os campos</button><button type="button" class="btn-gen" id="quick-go"><span data-icon="sparkles"></span><span id="quick-go-lb">Criar site</span></button></div>
     </section>
 
     <!-- 1. nicho -->
@@ -152,7 +175,7 @@
 
     <div class="gen-bar">
       <div class="gen-sum" id="gen-summary">Escolha um nicho para começar</div>
-      <button class="btn-gen" type="submit" id="btn-generate"><span data-icon="sparkles"></span>Gerar site</button>
+      <button class="btn-gen" type="submit" id="btn-generate"><span data-icon="sparkles"></span><span id="btn-generate-lb">Gerar site</span></button>
     </div>
   </form>
 </main>
@@ -405,6 +428,7 @@
 <script src="js/systems.js"></script>
 <script src="js/systems2.js"></script>
 <script src="js/sysruntime.js"></script>
+<script src="js/parts.js"></script>
 <script src="js/commands.js"></script>
 <script src="js/ai.js"></script>
 <script src="js/storage.js"></script>

@@ -25,7 +25,7 @@
     function openUrl(u) { if (!u) return false; var x = w.open(u, '_blank'); if (!x) location.href = u; return true; }
     function db(type, data) {
       if (!S.db || S.edit) return Promise.resolve(null);
-      return fetch(S.db, { method: 'POST', body: JSON.stringify({ action: 'add', site: S.site, siteName: S.name, type: type, data: data, token: (sess && sess.token) || undefined }) })
+      return fetch(S.db, { method: 'POST', body: JSON.stringify({ action: 'add', site: S.site, siteName: S.name, type: type, data: data, aviso: S.notify ? 1 : undefined, token: (sess && sess.token) || undefined }) })
         .then(function (r) { return r.json(); }).catch(function () { return null; });
     }
     function busy(date) {
@@ -499,7 +499,7 @@
     var saveSess = function (v) { sess = v; try { if (v) localStorage.setItem(KEYA, JSON.stringify(v)); else localStorage.removeItem(KEYA); } catch (e) {} };
     var api = function (action, body) {
       if (!S.db || S.edit) return Promise.resolve({ ok: false, erro: 'offline' });
-      var b = { action: action, site: S.site };
+      var b = { action: action, site: S.site, siteName: S.name };
       if (sess && sess.token) b.token = sess.token;
       for (var k in body || {}) b[k] = body[k];
       return fetch(S.db, { method: 'POST', body: JSON.stringify(b) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, erro: 'rede' }; });
@@ -509,10 +509,10 @@
       var ROLE = AU.roles || {};
       var ST = { 'novo': T.stNovo || 'Recebida', 'em análise': T.stAnalise || 'Em análise', 'aguardando documentação': T.stDoc || 'Aguardando documentação', 'aprovado': T.stOk || 'Aprovada', 'recusado': T.stNo || 'Recusada', 'concluído': T.stDone || 'Concluída', 'cancelado': T.stCancel || 'Cancelada' };
       var ERR = function (e) { return (T.err || {})[e] || T.errGen || 'Não deu certo. Tente de novo.'; };
-      var box = null, view = 'in', tab = 'mine';
+      var box = null, view = 'in', tab = 'mine', tcur = 0;
       var pill = function (s) { return '<span class="au-pill au-' + (/aprov|conclu/.test(s) ? 'ok' : /recus|cancel/.test(s) ? 'no' : /novo/.test(s) ? 'new' : 'mid') + '">' + esc(ST[s] || s || '') + '</span>'; };
       var syncBtns = function () {
-        var t = sess ? (T.myArea || 'Minha área') : (T.enter || 'Entrar');
+        var t = AU.staff ? (T.myAreaStaff || 'Área da equipe') : sess ? (T.myArea || 'Minha área') : (T.enter || 'Entrar');
         $$('[data-auth-lb]').forEach(function (x) { x.textContent = t; });
       };
       var close = function () { if (box) { box.hidden = true; d.body.classList.remove('au-open'); } };
@@ -536,7 +536,8 @@
         if (!sess) {
           var up = view === 'up';
           box.innerHTML = '<div class="au-card">' + head(S.name, up ? (T.newAccount || 'Criar conta') : (T.enter || 'Entrar')) +
-            '<div class="au-tabs"><button type="button" data-au-v="in" class="' + (up ? '' : 'on') + '">' + esc(T.enter || 'Entrar') + '</button><button type="button" data-au-v="up" class="' + (up ? 'on' : '') + '">' + esc(T.newAccount || 'Criar conta') + '</button></div>' +
+            '<div class="au-tabs"><button type="button" data-au-v="in" class="' + (up ? '' : 'on') + '">' + esc(T.enter || 'Entrar') + '</button><button type="button" data-au-v="up" class="' + (up ? 'on' : '') + '">' + esc(AU.staff ? (T.askAccess || 'Pedir acesso') : (T.newAccount || 'Criar conta')) + '</button></div>' +
+            (AU.staff ? '<p class="au-hint">' + esc(up ? (T.staffUp || 'Peça o seu acesso. A administração libera e você entra com o mesmo e-mail e senha.') : (T.staffIn || 'Área da equipe. Entre com o e-mail e a senha da sua conta.')) + '</p>' : '') +
             '<form class="au-f" novalidate>' + (up ? '<label>' + esc(T.name || 'Nome completo') + '<input name="nome" autocomplete="name" maxlength="80" required></label>' : '') +
             '<label>' + esc(T.email || 'E-mail') + '<input name="email" type="email" autocomplete="email" maxlength="120" required></label>' +
             '<label>' + esc(T.pass || 'Senha') + '<input name="senha" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" minlength="6" maxlength="100" required></label>' +
@@ -559,19 +560,22 @@
               go.disabled = false;
               if (!r || !r.ok) { em.textContent = ERR(r && r.erro); return; }
               saveSess({ token: r.token, nome: r.nome, papel: r.papel, email: r.email });
-              tab = 'mine'; draw(); syncBtns();
+              tab = ''; draw(); syncBtns();
             });
           };
           setTimeout(function () { var i = $('input', box); if (i) i.focus(); }, 60);
           return;
         }
         var adm = sess.papel === 'admin', team = adm || sess.papel === 'equipe';
-        var tabs = [['mine', T.mine || 'Minhas solicitações'], ['news', T.news || 'Comunicados']];
+        var TB = AU.tables || [];
+        var tabs = AU.staff && !team ? [['wait', T.access || 'Acesso']] : AU.staff ? [] : [['mine', T.mine || 'Minhas solicitações'], ['news', T.news || 'Comunicados']];
+        if (team && TB.length) tabs.push(['cad', T.cad || 'Cadastros']);
         if (team) tabs.push(['all', T.all || 'Solicitações']);
+        if (team && AU.staff) tabs.push(['news', T.news || 'Comunicados']);
         if (adm) tabs.push(['users', T.users || 'Usuários'], ['post', T.post || 'Publicar']);
-        if (!tabs.some(function (t) { return t[0] === tab; })) tab = team ? 'all' : 'mine';
-        box.innerHTML = '<div class="au-card au-wide">' + head((T.hello || 'Olá') + ', ' + String(sess.nome || '').split(' ')[0], (ROLE[sess.papel] || sess.papel) + ' · ' + sess.email) +
-          '<div class="au-tabs au-scroll">' + tabs.map(function (t) { return '<button type="button" data-au-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>' +
+        if (!tabs.some(function (t) { return t[0] === tab; })) tab = team ? (TB.length ? 'cad' : 'all') : tabs[0][0];
+        box.innerHTML = '<div class="au-card au-wide">' + head((T.hello || 'Olá') + ', ' + String(sess.nome || '').split(' ')[0], (AU.staff && !team ? (T.pendingRole || 'Aguardando liberação') : (ROLE[sess.papel] || sess.papel)) + ' · ' + sess.email) +
+          (tabs.length > 1 ? '<div class="au-tabs au-scroll">' + tabs.map(function (t) { return '<button type="button" data-au-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>' : '') +
           '<div class="au-body" data-au-body><p class="au-hint">' + esc(T.loading || 'Carregando…') + '</p></div>' +
           '<button type="button" class="au-out" data-au-out>' + esc(T.logout || 'Sair da conta') + '</button></div>';
         $$('[data-au-t]', box).forEach(function (b) { b.onclick = function () { tab = b.getAttribute('data-au-t'); draw(); }; });
@@ -579,6 +583,59 @@
         var bd = $('[data-au-body]', box);
         var fail = function (r) { if (r && r.erro === 'sessao') { saveSess(null); view = 'in'; draw(); syncBtns(); return; } bd.innerHTML = '<p class="au-err">' + esc(ERR(r && r.erro)) + '</p>'; };
         var when = function (q) { return esc(String(q || '').slice(0, 16)); };
+        if (tab === 'wait') bd.innerHTML = '<p class="au-hint">' + esc(T.waiting || 'Seu acesso está aguardando liberação da administração. Assim que for liberado, é só entrar de novo.') + '</p>';
+        if (tab === 'cad') {
+          var tb = TB[tcur] || TB[0];
+          var labs = tb.fields.map(function (f) { return f.label; });
+          var input = function (f, v, i) {
+            var t = String(f.type || 'texto').toLowerCase(), nm = 'c' + i, val = esc(v == null ? '' : v);
+            var ops = String(f.options || '').split(',').map(function (x) { return x.replace(/^\s+|\s+$/g, ''); }).filter(Boolean);
+            if (/op[cç]/.test(t) && ops.length) { if (v && ops.indexOf(v) < 0) ops.push(v); return '<select name="' + nm + '"><option value="">—</option>' + ops.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'; }
+            if (/longo/.test(t)) return '<textarea name="' + nm + '" rows="3" maxlength="2000">' + val + '</textarea>';
+            var ty = /telefone/.test(t) ? 'tel' : /mail/.test(t) ? 'email' : /data/.test(t) ? 'date' : /n[uú]mero/.test(t) ? 'text" inputmode="decimal' : 'text';
+            return '<input name="' + nm + '" type="' + ty + '" maxlength="300" value="' + val + '">';
+          };
+          var form = function (row) {
+            bd.innerHTML = '<form class="au-f" data-au-tf><p class="au-hint"><b>' + esc(tb.name) + '</b> · ' + esc(row ? (T.editRec || 'Editar') : (T.newRec || 'Novo cadastro')) + '</p>' +
+              tb.fields.map(function (f, i) { return '<label>' + esc(f.label) + input(f, row ? row.v[f.label] : '', i) + '</label>'; }).join('') +
+              '<p class="au-err" data-au-err></p><button type="submit" class="btn btn-primary au-go">' + esc(T.save || 'Salvar') + '</button>' +
+              '<div class="au-row"><button type="button" data-au-back>' + esc(T.back || 'Voltar') + '</button>' + (row && adm ? '<button type="button" data-au-tdel>' + esc(T.del || 'Apagar') + '</button>' : '') + '</div>' +
+              (row ? '<small class="au-hint">' + esc((T.updated || 'Atualizado') + ': ' + String(row.atualizado || row.criado || '').slice(0, 16) + (row.por ? ' · ' + row.por : '')) + '</small>' : '') + '</form>';
+            var tf = $('[data-au-tf]', bd);
+            $('[data-au-back]', tf).onclick = function () { draw(); };
+            var del = $('[data-au-tdel]', tf);
+            if (del) del.onclick = function () { if (!w.confirm(T.sure || 'Apagar este cadastro?')) return; del.disabled = true; api('tdel', { tabela: tb.name, campos: labs, id: row.id }).then(function (q) { if (!q || !q.ok) return fail(q); draw(); }); };
+            tf.onsubmit = function (e) {
+              e.preventDefault();
+              var v = {}, any = false;
+              tb.fields.forEach(function (f, i) { var el = tf.elements['c' + i]; v[f.label] = el ? String(el.value).slice(0, 2000) : ''; if (v[f.label]) any = true; });
+              if (!any) { $('[data-au-err]', tf).textContent = ERR('dados'); return; }
+              var go = $('.au-go', tf); go.disabled = true;
+              api('tsave', { tabela: tb.name, campos: labs, id: row ? row.id : '', v: v }).then(function (q) { go.disabled = false; if (!q || !q.ok) { $('[data-au-err]', tf).textContent = ERR(q && q.erro); return; } draw(); });
+            };
+            setTimeout(function () { var i = $('input,select,textarea', tf); if (i && !row) i.focus(); }, 60);
+          };
+          bd.innerHTML = '<div class="au-filt">' + (TB.length > 1 ? '<select data-au-tb aria-label="' + esc(T.cad || 'Cadastros') + '">' + TB.map(function (t, i) { return '<option value="' + i + '"' + (t === tb ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select>' : '<b class="au-tbn">' + esc(tb.name) + '</b>') + '<input data-au-tq placeholder="' + esc(T.search2 || 'Buscar…') + '"></div><button type="button" class="btn btn-primary au-go" data-au-new>+ ' + esc(T.newRec || 'Novo cadastro') + '</button><p class="au-hint" data-au-tn></p><div data-au-list><p class="au-hint">' + esc(T.loading || 'Carregando…') + '</p></div>';
+          var sel = $('[data-au-tb]', bd);
+          if (sel) sel.onchange = function () { tcur = +sel.value; draw(); };
+          $('[data-au-new]', bd).onclick = function () { form(null); };
+          api('tlist', { tabela: tb.name, campos: labs }).then(function (r) {
+            if (!r || !r.ok) return fail(r);
+            var rows = r.rows || [];
+            var paintT = function () {
+              var q = String(($('[data-au-tq]', bd) || {}).value || '').toLowerCase();
+              var list = rows.filter(function (x) { if (!q) return true; var s = ''; for (var k in x.v) s += ' ' + x.v[k]; return s.toLowerCase().indexOf(q) >= 0; });
+              $('[data-au-tn]', bd).textContent = list.length + ' ' + (T.total || 'no total');
+              $('[data-au-list]', bd).innerHTML = list.length ? list.slice(0, 200).map(function (x, i) {
+                var vals = labs.map(function (k) { return x.v[k]; }).filter(Boolean);
+                return '<button type="button" class="au-it au-rec" data-au-rec="' + i + '"><b>' + esc(vals[0] || '—') + '</b><small>' + esc(vals.slice(1, 4).join(' · ')) + '</small></button>';
+              }).join('') : '<p class="au-hint">' + esc(rows.length ? (T.allEmpty || 'Nada encontrado.') : (T.cadEmpty || 'Nenhum cadastro ainda. Toque em “Novo cadastro”.')) + '</p>';
+              $$('[data-au-rec]', bd).forEach(function (b) { b.onclick = function () { form(list[+b.getAttribute('data-au-rec')]); }; });
+            };
+            $('[data-au-tq]', bd).oninput = paintT;
+            paintT();
+          });
+        }
         if (tab === 'mine') api('mine').then(function (r) {
           if (!r || !r.ok) return fail(r);
           bd.innerHTML = r.rows.length ? r.rows.map(function (x) { return '<div class="au-it"><div class="au-it-h"><b>' + esc(x.item || x.tipo) + '</b>' + pill(x.status) + '</div><small>' + when(x.quando) + (x.data ? ' · ' + esc(x.data) + (x.hora ? ' ' + esc(x.hora) : '') : '') + '</small></div>'; }).join('') : '<p class="au-hint">' + esc(T.mineEmpty || 'Nada ainda. Os pedidos e formulários que você enviar com a conta aberta aparecem aqui, com o andamento.') + '</p>';
@@ -613,18 +670,27 @@
         });
         if (tab === 'users') api('users').then(function (r) {
           if (!r || !r.ok) return fail(r);
-          bd.innerHTML = r.users.map(function (x) {
+          bd.innerHTML = '<details class="au-inv"><summary>+ ' + esc(T.invite || 'Adicionar pessoa da equipe') + '</summary><form class="au-f" data-au-inv><label>' + esc(T.name || 'Nome completo') + '<input name="nome" maxlength="80" required></label><label>' + esc(T.email || 'E-mail') + '<input name="email" type="email" maxlength="120" required></label><label>' + esc(T.role || 'Papel') + '<select name="papel"><option value="equipe">' + esc(ROLE.equipe || 'Equipe') + '</option><option value="cliente">' + esc(ROLE.cliente || 'Cliente') + '</option></select></label><p class="au-err" data-au-err></p><button type="submit" class="btn btn-primary au-go">' + esc(T.create || 'Criar conta') + '</button></form></details>' + r.users.map(function (x) {
             var roles = ['cliente', 'equipe', 'admin'];
             return '<div class="au-it"><div class="au-it-h"><b>' + esc(x.nome) + '</b>' + (x.dono ? '<span class="au-pill au-ok">' + esc(ROLE.admin || 'Administração') + '</span>' : '<select data-au-role="' + esc(x.email) + '">' + roles.map(function (p) { return '<option value="' + p + '"' + (p === x.papel ? ' selected' : '') + '>' + esc(ROLE[p] || p) + '</option>'; }).join('') + '</select>') + '</div><small>' + esc(x.email) + (x.ativo ? '' : ' · ' + esc(T.blocked || 'bloqueada')) + '</small>' + (x.dono ? '' : '<div class="au-row"><button type="button" data-au-reset="' + esc(x.email) + '">' + esc(T.newPass || 'Senha nova') + '</button><button type="button" data-au-act="' + esc(x.email) + '" data-on="' + (x.ativo ? '0' : '1') + '">' + esc(x.ativo ? (T.block || 'Bloquear') : (T.unblock || 'Desbloquear')) + '</button></div>') + '</div>';
           }).join('');
+          var inv = $('[data-au-inv]', bd);
+          inv.onsubmit = function (e) {
+            e.preventDefault();
+            var em = $('[data-au-err]', inv);
+            api('invite', { nome: inv.elements.nome.value.trim(), email: inv.elements.email.value.trim(), papel: inv.elements.papel.value }).then(function (q) {
+              if (!q || !q.ok) { em.textContent = ERR(q && q.erro); return; }
+              inv.outerHTML = '<p class="au-pass">' + esc(T.invited || 'Conta criada. Envie para a pessoa a senha:') + ' <b>' + esc(q.senha) + '</b></p>';
+            });
+          };
           $$('[data-au-role]', bd).forEach(function (s) { s.onchange = function () { api('role', { email: s.getAttribute('data-au-role'), papel: s.value }).then(function (q) { if (!q || !q.ok) fail(q); }); }; });
           $$('[data-au-reset]', bd).forEach(function (b) { b.onclick = function () { api('reset', { email: b.getAttribute('data-au-reset') }).then(function (q) { if (!q || !q.ok) return fail(q); b.outerHTML = '<span class="au-pass">' + esc(T.tempPass || 'Senha nova:') + ' <b>' + esc(q.senha) + '</b></span>'; }); }; });
           $$('[data-au-act]', bd).forEach(function (b) { b.onclick = function () { api('active', { email: b.getAttribute('data-au-act'), ativo: b.getAttribute('data-on') === '1' }).then(function (q) { if (!q || !q.ok) return fail(q); draw(); }); }; });
         });
         if (tab === 'post') {
-          bd.innerHTML = '<form class="au-f" data-au-post><label>' + esc(T.title || 'Título') + '<input name="titulo" maxlength="120" required></label><label>' + esc(T.text || 'Texto') + '<textarea name="texto" rows="4" maxlength="2000" required></textarea></label><label>' + esc(T.to || 'Para') + '<select name="para"><option value="todos">' + esc(T.toAll || 'Todos') + '</option><option value="equipe">' + esc(T.toTeam || 'Só a equipe') + '</option></select></label><p class="au-err" data-au-err></p><button type="submit" class="btn btn-primary au-go">' + esc(T.publish || 'Publicar comunicado') + '</button></form><div data-au-list></div>';
+          bd.innerHTML = '<form class="au-f" data-au-post><label>' + esc(T.title || 'Título') + '<input name="titulo" maxlength="120" required></label><label>' + esc(T.text || 'Texto') + '<textarea name="texto" rows="4" maxlength="2000" required></textarea></label><label>' + esc(T.to || 'Para') + '<select name="para">' + (S.notices ? '<option value="publico">' + esc(T.toPublic || 'Todo mundo que abre o app') + '</option>' : '') + '<option value="todos">' + esc(T.toAll || 'Todos') + '</option><option value="equipe">' + esc(T.toTeam || 'Só a equipe') + '</option></select></label><p class="au-err" data-au-err></p><button type="submit" class="btn btn-primary au-go">' + esc(T.publish || 'Publicar comunicado') + '</button></form><div data-au-list></div>';
           var pf = $('[data-au-post]', bd);
-          var listN = function () { api('notices').then(function (r) { if (!r || !r.ok) return; $('[data-au-list]', bd).innerHTML = r.rows.map(function (x) { return '<div class="au-it"><div class="au-it-h"><b>' + esc(x.titulo) + '</b><button type="button" data-au-del="' + x.linha + '">' + esc(T.del || 'Apagar') + '</button></div><small>' + when(x.quando) + ' · ' + esc(x.para === 'equipe' ? (T.toTeam || 'Só a equipe') : (T.toAll || 'Todos')) + '</small></div>'; }).join(''); $$('[data-au-del]', bd).forEach(function (b) { b.onclick = function () { api('unnotice', { linha: +b.getAttribute('data-au-del') }).then(listN); }; }); }); };
+          var listN = function () { api('notices').then(function (r) { if (!r || !r.ok) return; $('[data-au-list]', bd).innerHTML = r.rows.map(function (x) { return '<div class="au-it"><div class="au-it-h"><b>' + esc(x.titulo) + '</b><button type="button" data-au-del="' + x.linha + '">' + esc(T.del || 'Apagar') + '</button></div><small>' + when(x.quando) + ' · ' + esc(x.para === 'equipe' ? (T.toTeam || 'Só a equipe') : x.para === 'publico' ? (T.toPublic || 'Todo mundo que abre o app') : (T.toAll || 'Todos')) + '</small></div>'; }).join(''); $$('[data-au-del]', bd).forEach(function (b) { b.onclick = function () { api('unnotice', { linha: +b.getAttribute('data-au-del') }).then(listN); }; }); }); };
           pf.onsubmit = function (e) {
             e.preventDefault();
             var em = $('[data-au-err]', pf);
@@ -639,6 +705,52 @@
       syncBtns();
       // aberto pelo link "#conta"
       if (location.hash === '#conta') setTimeout(open, 300);
+    })();
+
+    /* ---------- avisos para todos (sem conta) e atalhos da tela inicial ---------- */
+    (function () {
+      var NT = S.noticesTx || {};
+      var KN = 'forja-av:' + S.site, rows = [], seen = [], nbox = null;
+      try { seen = JSON.parse(localStorage.getItem(KN) || '[]'); } catch (e) { seen = []; }
+      var keyOf = function (x) { return String(x.titulo) + '|' + String(x.quando); };
+      var badge = function () {
+        var n = rows.filter(function (x) { return seen.indexOf(keyOf(x)) < 0; }).length;
+        $$('[data-av-badge]').forEach(function (b) { b.textContent = n > 9 ? '9+' : String(n); b.hidden = !n; });
+      };
+      var nclose = function () { if (nbox) { nbox.hidden = true; d.body.classList.remove('au-open'); } };
+      var nopen = function (msg) {
+        if (!nbox) {
+          nbox = d.createElement('div');
+          nbox.className = 'au'; nbox.setAttribute('role', 'dialog'); nbox.setAttribute('aria-modal', 'true');
+          nbox.addEventListener('click', function (e) { if (e.target === nbox || e.target.closest('[data-av-x]')) nclose(); });
+          d.body.appendChild(nbox);
+        }
+        var list = msg ? '<p class="au-hint">' + esc(msg) + '</p>' : rows.length ? rows.map(function (x) { return '<div class="au-it"><div class="au-it-h"><b>' + esc(x.titulo) + '</b>' + (seen.indexOf(keyOf(x)) < 0 ? '<span class="au-pill au-new">' + esc(NT.fresh || 'Novo') + '</span>' : '') + '</div><p>' + esc(x.texto) + '</p><small>' + esc(String(x.quando || '').slice(0, 16)) + '</small></div>'; }).join('') : '<p class="au-hint">' + esc(S.edit || !S.db ? (NT.demo || 'Os avisos que a administração publicar aparecem aqui, para todo mundo que tem o app.') : (NT.empty || 'Nenhum aviso por enquanto.')) + '</p>';
+        nbox.innerHTML = '<div class="au-card au-wide"><div class="au-h"><div><b>' + esc(msg ? S.name : (NT.title || 'Avisos')) + '</b><small>' + esc(S.name) + '</small></div><button type="button" class="au-x" data-av-x aria-label="' + esc(L.close || 'Fechar') + '">×</button></div><div class="au-body">' + list + '</div></div>';
+        nbox.hidden = false; d.body.classList.add('au-open');
+        if (msg) return;
+        rows.forEach(function (x) { if (seen.indexOf(keyOf(x)) < 0) seen.push(keyOf(x)); });
+        seen = seen.slice(-200);
+        try { localStorage.setItem(KN, JSON.stringify(seen)); } catch (e) {}
+        badge();
+      };
+      d.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target : null;
+        if (!t) return;
+        if (t.closest('[data-av-open]')) { e.preventDefault(); nopen(); return; }
+        if (t.closest('[data-auth-open]') && !S.auth) { e.preventDefault(); nopen(NT.loginOff || 'A conta e a área da equipe funcionam no app publicado, com o banco de dados ligado.'); return; }
+        if (t.closest('[data-app-share]')) {
+          e.preventDefault();
+          var sb = $('.shr-b');
+          if (sb) sb.click();
+          else if (navigator.share) navigator.share({ title: S.name, url: location.href.split('#')[0] }).catch(function () {});
+        }
+      });
+      d.addEventListener('keydown', function (e) { if (e.key === 'Escape') nclose(); });
+      if (S.notices && S.db && !S.edit) {
+        var nu = S.db + (S.db.indexOf('?') < 0 ? '?' : '&') + 'action=avisos&site=' + encodeURIComponent(S.site);
+        fetch(nu).then(function (r) { return r.json(); }).then(function (j) { rows = (j && j.rows) || []; badge(); }).catch(function () {});
+      }
     })();
 
     /* ---------- faixa de demonstração (link de exemplo para o cliente) ---------- */
@@ -684,6 +796,11 @@
 .au-pill{flex:none;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--text) 10%,transparent)}
 .au-ok{background:rgba(31,143,78,.16);color:#1f8f4e}.au-no{background:rgba(229,72,77,.15);color:#e5484d}.au-new{background:color-mix(in srgb,var(--primary) 22%,transparent);color:var(--text)}
 .au-filt{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.au-tbn{align-self:center;font-size:15px}
+.au-rec{width:100%;text-align:left;font:inherit;color:var(--text);cursor:pointer}
+.au-rec:hover{border-color:color-mix(in srgb,var(--primary) 50%,var(--border))}
+.au-inv summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0 10px}
+.au-inv{border-bottom:1px solid var(--border);padding-bottom:6px}
 .au-row{display:flex;gap:8px;flex-wrap:wrap}
 .au-row button,.au-it-h button{padding:7px 12px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
 .au-out{justify-self:start;padding:6px 0;border:0;background:none;color:var(--muted);font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer}

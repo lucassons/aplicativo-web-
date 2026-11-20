@@ -70,11 +70,15 @@ node tools/build.mjs
 node tests/smoke.mjs
 node tests/clicar-tudo.cjs
 node tests/varredura.cjs
+node tests/partes.cjs
+node tests/app-completo.cjs
 ```
 
 - `smoke.mjs`: gera sites de vários nichos e níveis e procura erros.
 - `clicar-tudo.cjs`: clica em todos os botões do Forja (criar, editor, janelas) e mostra qualquer erro.
 - `varredura.cjs`: gera 100 sites, abre como publicados no computador e no celular e procura erros, textos quebrados ("undefined", "{nome}") e página mais larga que a tela.
+- `partes.cjs`: cria pela tela as combinações das 4 partes (só site, só app, só sistema, só banco de dados, as 4 juntas…) e confere cada resultado.
+- `app-completo.cjs` (rode depois do `partes.cjs`): o app com as 4 partes conversando com uma planilha simulada (`planilha-simulada.cjs`): cadastros, avisos, aviso no e-mail, equipe e “Pedir acesso”.
 
 Se aparecer **no errors** em tudo, pode usar.
 

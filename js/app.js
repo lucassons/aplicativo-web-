@@ -9,7 +9,7 @@
   const esc = u.esc;
   const E = F.editor;
 
-  const state = { level: 'avancado', style: 'auto', uploads: [], kind: 'site', db: false, login: false };
+  const state = { level: 'avancado', style: 'auto', uploads: [], parts: { site: true, app: false, sys: true, db: false }, login: false, who: 'all' };
 
   function icons(root = document) {
     $$('[data-icon]', root).forEach((el) => {
@@ -47,34 +47,58 @@
     $('#st-custom').hidden = state.level !== 'personalizado';
     renderQuickLv();
   }
-  // Site ou App · Banco de dados (sim/não)
+  // as 4 partes: Site, Aplicativo, Sistema e Banco de dados (cada uma com o seu prompt)
+  const PART_NAME = { site: 'site', app: 'app', sys: 'sistema', db: 'banco de dados' };
+  const ptxt = (k) => (($('#q-p-' + k) || {}).value || '').trim();
+  function partsPlan() {
+    const P = state.parts;
+    const A = F.parts.parseApp(P.app ? ptxt('app') : '');
+    const S = F.parts.parseSys(P.sys ? ptxt('sys') : '');
+    const D = F.parts.parseDb(P.db ? ptxt('db') : '');
+    return { parts: Object.assign({}, P), app: A, sys: S, db: D, login: P.app ? state.login : false, staff: state.who === 'staff' };
+  }
   function renderQopts() {
-    const k = $('#q-kind'),
-      d = $('#q-db');
-    if (!k || !d) return;
-    $$('#q-kind [data-kind]').forEach((b) => {
-      b.classList.toggle('on', b.dataset.kind === state.kind);
-      b.setAttribute('aria-checked', b.dataset.kind === state.kind);
-    });
-    if (state.kind !== 'app') state.login = false;
-    if (state.login) state.db = true;
-    $$('#q-db [data-db]').forEach((b) => {
-      const on = (b.dataset.db === '1') === !!state.db;
+    const g = $('#q-parts');
+    if (!g) return;
+    const P = state.parts;
+    if (!P.site && !P.app && !P.sys && !P.db) P.site = true;
+    $$('#q-parts [data-part]').forEach((b) => {
+      const on = !!P[b.dataset.part];
       b.classList.toggle('on', on);
-      b.setAttribute('aria-checked', on);
+      b.setAttribute('aria-pressed', on);
     });
-    $('#q-login-box').hidden = state.kind !== 'app';
+    $$('[data-pbox]').forEach((x) => (x.hidden = !P[x.dataset.pbox]));
+    if (!P.app) state.login = false;
+    if (state.login) P.db = true;
     $$('#q-login [data-login]').forEach((b) => {
       const on = (b.dataset.login === '1') === !!state.login;
       b.classList.toggle('on', on);
       b.setAttribute('aria-checked', on);
     });
+    $('#q-who-box').hidden = !state.login;
+    $$('#q-who [data-who]').forEach((b) => {
+      const on = b.dataset.who === state.who;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on);
+    });
+    // a caixa principal: prompt do site — ou, sem site, só os dados do negócio
+    $('#q-main-lb').textContent = P.site ? 'Prompt do site' : 'Sobre o negócio';
+    $('#q-main-sub').textContent = P.site ? 'o que o site vai ter' : 'nome, tipo, cidade e WhatsApp (pode deixar em branco se já estiver nos outros prompts)';
+    $('#quick-lv').hidden = !P.site;
+    const on = Object.keys(PART_NAME).filter((k) => P[k]);
+    const names = on.map((k) => PART_NAME[k]);
+    const lb = on.length === 4 ? 'Criar os 4 juntos' : 'Criar ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' e ' + names[names.length - 1] : names[0]);
+    $('#quick-go-lb').textContent = lb.replace('Criar banco de dados', 'Criar o banco de dados');
+    if ($('#btn-generate-lb')) $('#btn-generate-lb').textContent = on.length === 1 && P.site ? 'Gerar site' : $('#quick-go-lb').textContent;
     const has = !!(u.store.get('dbDefault', null) || {}).url;
-    $('#q-hint').innerHTML =
-      (state.kind === 'app' ? '<b>App:</b> o site vira aplicativo — ícone na tela do celular, barra de navegação embaixo e funciona sem internet. ' : '<b>Site:</b> site para abrir no navegador e no Google. ') +
-      (state.login ? '<b>Com login:</b> clientes criam conta e acompanham as próprias solicitações; a equipe muda o status; a administração publica comunicados e cuida das contas. O login precisa do banco de dados (ele guarda as contas). ' : '') +
-      (state.db ? `<b>Com banco de dados:</b> pedidos, agendamentos e formulários também vão para a sua planilha${has ? ' (já ligada)' : ' — depois de criar, a janela para ligar abre sozinha'}.` : '<b>Sem banco de dados:</b> tudo chega no WhatsApp.');
-    u.store.set('qopts', { kind: state.kind, db: state.db, login: state.login });
+    const needDb = P.db || state.login;
+    $('#q-hint').innerHTML = [
+      P.site ? '<b>Site:</b> as páginas do negócio, para o Google e o navegador.' : '<b>Sem site:</b> sai só uma página enxuta com o que você marcou.',
+      P.app ? `<b>Aplicativo:</b> ícone na tela do celular, tela inicial com atalhos, barra embaixo e abre sem internet${state.login ? (state.who === 'staff' ? '; <b>login só da equipe</b>' : '; <b>login</b> para os clientes acompanharem os pedidos') : ''}.` : '',
+      P.sys ? '<b>Sistema:</b> ' + (ptxt('sys') ? 'faz o que o prompt do sistema pedir.' : 'o Forja escolhe pelo tipo de negócio (ou escreva o prompt).') : '<b>Sem sistema:</b> nada de agenda nem formulários extras (a não ser o que o app precisar).',
+      needDb ? `<b>Banco de dados:</b> tudo vai também para a sua planilha${has ? ' (já ligada)' : ' — depois de criar, a janela para ligar abre sozinha'}.` : '<b>Sem banco de dados:</b> tudo chega no WhatsApp.',
+    ].filter(Boolean).join(' ');
+    u.store.set('qopts', { parts: P, login: state.login, who: state.who });
     if ($('#gen-summary')) summary();
   }
   // categorias da criação por prompt (o mesmo nível do modo manual)
@@ -166,7 +190,9 @@
     const lv = F.gen.LEVELS[state.level].name;
     const st = state.style === 'auto' ? 'estilo automático' : F.styles.STYLES[state.style].name;
     const ai = ($('#use-ai').checked ? ' · com IA' : '') + (state.uploads.length ? ` · ${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}` : '');
-    $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · ${state.kind === 'app' ? (state.login ? 'app com login' : 'app') : 'site'} · nível ${esc(lv)} · ${esc(st)}${state.db ? ' · com banco de dados' : ''}${ai}` : 'Escolha um nicho para começar';
+    const P = state.parts;
+    const what = Object.keys(PART_NAME).filter((k) => P[k]).map((k) => (k === 'app' && state.login ? 'app com login' : PART_NAME[k])).join(' + ');
+    $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · ${esc(what)} · nível ${esc(lv)} · ${esc(st)}${ai}` : 'Escolha um nicho para começar';
   }
 
   function updAIStatus() {
@@ -195,10 +221,14 @@
     input.level = state.level;
     if (state.videoQ) input.videoQ = state.videoQ;
     if (state.wantDb) input.wantDb = true;
-    input.kind = state.kind;
-    input.login = state.kind === 'app' && state.login;
-    input.db = state.db || input.login;
-    if (state.db) input.wantDb = true;
+    const plan = partsPlan();
+    input.plan = plan;
+    input.kind = plan.parts.app ? 'app' : 'site';
+    input.login = !!plan.login || plan.db.tables.length > 0 || !!plan.db.login || (plan.parts.app && plan.app.notices) || (!plan.parts.site && !plan.parts.app && !plan.parts.sys);
+    input.db = plan.parts.db || input.login;
+    if (input.db) input.wantDb = true;
+    // sem site e no Personalizado: nada de vídeos pesados (a página é enxuta)
+    if (!plan.parts.site && input.level === 'personalizado') input.level = 'avancado';
     if (state.brief) input.brief = state.brief;
     input.style = state.style;
     input.systems = fd.getAll('sys');
@@ -256,10 +286,8 @@
       let site = await F.gen.generate(Object.assign({}, input, { skipImages: true }));
       const dbd = u.store.get('dbDefault', null);
       if (input.db && dbd && dbd.url) site.db = Object.assign({ url: dbd.url, key: dbd.key }, dbd.admin ? { admin: dbd.admin } : {});
-      // site ou app: o app instala no celular e ganha a barra de navegação embaixo
-      site.meta.app = input.kind === 'app';
-      site.meta.appStyle = input.kind === 'app';
-      site.meta.login = !!input.login;
+      // sistemas que o Forja colocou sozinho (pelo tipo de negócio)
+      const autoIds = site.sections.filter((s) => F.sys.TYPES.includes(s.type) && !(input.systems || []).includes(F.sys.kindOf(s))).map((s) => s.id);
       await wait(300);
       ov(true, 2, useAi ? 'A IA está escrevendo… isso leva de 20 a 60 segundos.' : '');
       if (useAi) {
@@ -271,6 +299,9 @@
         }
       } else await wait(350);
       if (actions.length) F.cmd.apply(site, actions);
+      // as 4 partes: o que o prompt do app, do sistema e do banco de dados pediram
+      const keepKinds = actions.filter((a) => /^sys-/.test(a.type || '')).map((a) => a.type.slice(4));
+      F.parts.apply(site, Object.assign({ autoIds, keepKinds }, input.plan || partsPlan()));
       if (state.uploads.length) applyUploads(site);
       // mandou fotos? o site usa só elas (também nas seções que entrarem depois)
       const ownRefs = state.uploads.filter((x) => !x.video).map((x) => x.ref);
@@ -336,10 +367,10 @@
       go('studio');
       E.open(site);
       // pediu banco de dados: já liga com a planilha salva ou abre a janela para ligar
-      if (input.login && !(site.db && site.db.url && site.db.admin)) {
-        setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast('Login no app: coloque o e-mail do administrador, cole o código na planilha e ligue (uma vez só).', 'ok', 8000); }, 900);
+      if (site.meta.login && !(site.db && site.db.url && site.db.admin)) {
+        setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast((site.meta.tables || []).length ? 'Cadastros e login: coloque o e-mail do administrador, cole o código na planilha e ligue (uma vez só).' : 'Login no app: coloque o e-mail do administrador, cole o código na planilha e ligue (uma vez só).', 'ok', 8000); }, 900);
       } else if (input.wantDb) {
-        if (site.db && site.db.url) setTimeout(() => u.toast(input.login ? 'Banco de dados e login ligados ✓ Publique o app e crie a conta com o e-mail do administrador.' : 'Banco de dados ligado ✓ Cada pedido, agendamento e formulário também vai para a sua planilha.', 'ok', 5500), 1200);
+        if (site.db && site.db.url) setTimeout(() => u.toast(site.meta.login ? 'Banco de dados e login ligados ✓ Publique o app e crie a conta com o e-mail do administrador.' : 'Banco de dados ligado ✓ Cada pedido, agendamento e formulário também vai para a sua planilha.', 'ok', 5500), 1200);
         else setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast('Falta só ligar a planilha: siga os passos da janela (uma vez só, depois vale para todos os sites).', 'ok', 7000); }, 900);
       }
       if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: ferramenta Páginas.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: ferramenta Páginas.', 'ok', 7000);
@@ -653,14 +684,32 @@
   // ---------------- criar por comando de texto ----------------
   const LV_NAME = (k) => (F.gen.LEVELS[k] || {}).name;
   function quickParse() {
-    const txt = $('#quick-cmd').value.trim();
+    const main = $('#quick-cmd').value.trim();
+    const P = state.parts;
+    const side = ['app', 'sys', 'db'].filter((k) => P[k]).map(ptxt).filter(Boolean).join('\n');
+    // "App da pizzaria Forno Bom em Natal para…" → "pizzaria Forno Bom em Natal, para…" (acha o nome e o tipo)
+    const biz = (s) =>
+      s
+        .replace(/^\s*(?:o |um |uma )?(?:app|aplicativo|sistema|banco de dados|painel|plataforma)\s+(?:da|do|de|das|dos|pra|para(?: a| o| os| as)?)\s+/i, '')
+        .replace(/^([^.\n:]{3,80}?)\s*:\s*/, '$1, ')
+        .replace(/^([^.\n,]{3,80}?)\s+(para|com|que)\s+/i, '$1, $2 ');
+    const txt = main || biz(side);
     if (!txt) {
       $('#quick-cmd').focus();
-      u.toast('Toque em Gerador de prompt para criar o prompt (ou escreva o seu).', 'warn', 4000);
+      u.toast(P.site ? 'Toque em Gerador de prompt para criar o prompt (ou escreva o seu).' : 'Cole o prompt de pelo menos uma parte (ou escreva o nome e o tipo do negócio).', 'warn', 4500);
       return null;
     }
     // sem nível escrito no prompt, vale a categoria escolhida nos botões
     const r = F.cmd.parseCreate(F.cmd.parseCreate(txt).input.level ? txt : setPromptLevel(txt, state.level));
+    // sem prompt do site: os outros prompts só dão o nome, o tipo e o contato do negócio
+    if (!main) {
+      r.actions = [];
+      // o tipo de negócio pode estar no meio do texto ("…receber os avisos da escola")
+      if (!F.niches.detect(r.input.niche || '').niche) {
+        const d1 = F.niches.detect(side);
+        if (d1.niche) r.input.niche = d1.niche.label;
+      }
+    }
     const f = $('#wizard');
     const I0 = r.input;
     ['niche', 'name', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address'].forEach((k) => {
@@ -673,10 +722,17 @@
     state.videoQ = I0.videoQ || '';
     state.wantDb = !!I0.wantDb;
     state.brief = I0.brief || null;
-    if (I0.kind) state.kind = I0.kind;
-    if (I0.wantDb) state.db = true;
-    if (I0.noDb) state.db = false;
-    if (I0.login) Object.assign(state, { kind: 'app', login: true, db: true });
+    // o prompt do site também liga as partes que ele pede (app, banco, login, sistemas)
+    if (main) {
+      if (I0.kind === 'app') P.app = true;
+      if (I0.wantDb) P.db = true;
+      if (I0.noDb) P.db = false;
+      if (I0.login) Object.assign(state, { login: true }, { parts: Object.assign(P, { app: true, db: true }) });
+      if (r.actions.some((a) => /^sys-/.test(a.type || '')) || (I0.systems || []).length) P.sys = true;
+    }
+    const AP = F.parts.parseApp(P.app ? ptxt('app') : '');
+    if (P.app && AP.login != null) state.login = AP.login;
+    if (P.app && AP.staff) state.who = 'staff';
     renderQopts();
     if (I0.pages && f.pages) f.pages.value = I0.pages;
     renderLevels();
@@ -688,7 +744,24 @@
     chips.push(`<span class="k"><b>Nível:</b>${esc(LV_NAME(state.level))}</span>`);
     if (I0.lang) chips.push(`<span class="k"><b>Idioma:</b>${I0.lang === 'en' ? 'inglês' : 'espanhol'}</span>`);
     if (I0.videoQ) chips.push(`<span class="k"><b>Vídeo:</b>${esc(I0.videoQ)}</span>`);
-    if (I0.wantDb) chips.push(`<span class="k"><b>Banco de dados:</b>sim</span>`);
+    // o que cada parte vai fazer
+    const plan = partsPlan();
+    chips.push(`<span class="k"><b>Criar:</b>${esc(Object.keys(PART_NAME).filter((k) => P[k]).map((k) => PART_NAME[k]).join(' + '))}</span>`);
+    const SN = (k) => (F.sys.KINDS.find((x) => x.id === k) || { name: k }).name;
+    if (P.app) {
+      const a = plan.app;
+      const bits = [state.login ? (state.who === 'staff' ? 'login só da equipe' : 'login') : 'sem login', a.notices ? 'avisos' : '', a.sys.length ? a.sys.map(SN).join(', ') : ''].filter(Boolean);
+      chips.push(`<span class="k"><b>App:</b>${esc(bits.join(' · '))}</span>`);
+    }
+    if (P.sys && plan.sys.kinds.length) {
+      const c = plan.sys.cfg;
+      const days = c.days ? c.days.join(', ') : '';
+      chips.push(`<span class="k"><b>Sistema:</b>${esc(plan.sys.kinds.map(SN).join(', ') + (c.open ? ` · ${c.open}–${c.close}` : '') + (days ? ` · ${days}` : '') + (c.fields ? ` · ${c.fields.length} perguntas` : '') + (c.services ? ` · ${c.services.length} serviços` : ''))}</span>`);
+    }
+    if (P.db || I0.wantDb) {
+      const t = plan.db.tables;
+      chips.push(`<span class="k"><b>Banco de dados:</b>${esc(['sim', t.length ? 'cadastros: ' + t.map((x) => x.name).join(', ') : '', plan.db.notify ? 'aviso no e-mail' : ''].filter(Boolean).join(' · '))}</span>`);
+    }
     chips.push(`<span class="k"><b>Estilo:</b>${esc(state.style === 'auto' ? 'automático' : F.styles.STYLES[state.style].name)}</span>`);
     r.actions.forEach((a) => chips.push(`<span class="k">${esc(a.desc)}</span>`));
     $('#quick-out').innerHTML = `<span class="lb">Entendi assim (corrija nos campos abaixo se precisar):</span>${chips.join('')}`;
@@ -717,6 +790,7 @@
     // rascunho do prompt e da categoria: volta sozinho se o arquivo for reaberto
     const q = $('#quick-cmd');
     const d = u.store.get('draft', null);
+    if (d && Date.now() - d.at < 7 * 864e5) ['app', 'sys', 'db'].forEach((k) => d[k] && $('#q-p-' + k) && !$('#q-p-' + k).value && ($('#q-p-' + k).value = d[k]));
     if (d && d.t && Date.now() - d.at < 7 * 864e5 && !q.value) {
       q.value = d.t;
       if (d.level && F.gen.LEVELS[d.level]) {
@@ -724,8 +798,21 @@
         renderLevels();
       }
     }
-    const keep = u.debounce(() => u.store.set('draft', { t: q.value, level: state.level, at: Date.now() }), 400);
+    const keep = u.debounce(() => u.store.set('draft', { t: q.value, app: ptxt('app'), sys: ptxt('sys'), db: ptxt('db'), level: state.level, at: Date.now() }), 400);
     q.addEventListener('input', keep);
+    const readApp = u.debounce(() => {
+      const a = F.parts.parseApp(ptxt('app'));
+      if (a.login != null) state.login = a.login;
+      if (a.staff) state.who = 'staff';
+      renderQopts();
+    }, 350);
+    ['app', 'sys', 'db'].forEach((k) =>
+      $('#q-p-' + k).addEventListener('input', () => {
+        keep();
+        if (k === 'app') readApp();
+        if (k === 'sys') renderQopts();
+      })
+    );
     $('#quick-lv').addEventListener('click', () => setTimeout(keep, 50));
     // "continuar editando" o último site aberto
     const last = u.store.get('lastSite', null);
@@ -927,6 +1014,14 @@
       u.store.set('useAi', e.target.checked);
       summary();
     });
+    // a barra de baixo também entende os prompts (antes da checagem do campo "nicho")
+    $('#btn-generate').addEventListener('click', (e) => {
+      const hasPrompt = $('#quick-cmd').value.trim() || ['app', 'sys', 'db'].some((k) => state.parts[k] && ptxt(k));
+      if ($('#in-niche').value.trim() || !hasPrompt) return;
+      e.preventDefault();
+      const r = quickParse();
+      if (r) generate(null, r);
+    });
     $('#wizard').addEventListener('submit', generate);
     $('#chat-photos').addEventListener('click', (e) => {
       if (e.target.closest('#chat-refresh')) return F.chat.refresh().then((l) => u.toast(l.length ? l.length + ' fotos no álbum' : 'Nenhuma foto ainda', 'ok', 2000));
@@ -951,31 +1046,61 @@
       renderWizThumbs();
     });
     const qo = u.store.get('qopts', null);
-    if (qo) Object.assign(state, { kind: qo.kind === 'app' ? 'app' : 'site', db: !!qo.db, login: !!qo.login });
-    else state.db = !!(u.store.get('dbDefault', null) || {}).url;
+    if (qo && qo.parts) Object.assign(state, { parts: Object.assign({ site: true, app: false, sys: true, db: false }, qo.parts), login: !!qo.login, who: qo.who === 'staff' ? 'staff' : 'all' });
+    else if (qo) Object.assign(state, { parts: { site: true, app: qo.kind === 'app', sys: true, db: !!qo.db || !!qo.login }, login: !!qo.login });
+    else state.parts.db = !!(u.store.get('dbDefault', null) || {}).url;
     renderQopts();
-    $('#q-kind').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-kind]');
+    $('#q-parts').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-part]');
       if (!b) return;
-      state.kind = b.dataset.kind;
-      renderQopts();
-    });
-    $('#q-db').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-db]');
-      if (!b) return;
-      state.db = b.dataset.db === '1';
-      if (!state.db && state.login) {
+      const k = b.dataset.part;
+      const P = state.parts;
+      P[k] = !P[k];
+      if (!P.site && !P.app && !P.sys && !P.db) {
+        P[k] = true;
+        return u.toast('Marque pelo menos uma parte.', 'warn', 2500);
+      }
+      if (k === 'db' && !P.db && state.login) {
         state.login = false;
         u.toast('Login desligado: ele precisa do banco de dados para guardar as contas.', 'warn', 4000);
       }
       renderQopts();
+      // abriu uma parte: a caixa do prompt dela aparece logo abaixo
+      if (P[k] && k !== 'site') {
+        const ta = $('#q-p-' + k);
+        setTimeout(() => {
+          ta.closest('.pbox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          if (window.innerWidth > 760) ta.focus();
+        }, 60);
+      }
     });
     $('#q-login').addEventListener('click', (e) => {
       const b = e.target.closest('[data-login]');
       if (!b) return;
       state.login = b.dataset.login === '1';
+      if (state.login && !state.parts.db) {
+        state.parts.db = true;
+        u.toast('Banco de dados ligado junto: é ele que guarda as contas.', 'ok', 3500);
+      }
       renderQopts();
     });
+    $('#q-who').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-who]');
+      if (!b) return;
+      state.who = b.dataset.who === 'staff' ? 'staff' : 'all';
+      renderQopts();
+    });
+    $$('[data-pex]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const k = b.dataset.pex;
+        const ta = $('#q-p-' + k);
+        const ex = F.parts.example(k, $('#in-niche').value || $('#quick-cmd').value);
+        if (ta.value.trim() && ta.value.trim() !== ex && !confirm('Trocar o que está escrito pelo exemplo?')) return;
+        ta.value = ex;
+        ta.dispatchEvent(new Event('input'));
+        ta.focus();
+      })
+    );
     renderQuickLv();
     $('#quick-lv').addEventListener('click', (e) => {
       const b = e.target.closest('[data-qlv]');

@@ -30,11 +30,12 @@
 
   function script(key, admin) {
     const adm = String(admin || '').toLowerCase().replace(/[^a-z0-9@._+-]/g, '');
-    return `// Forja — banco de dados dos seus sites e apps (Google Planilhas) · versão 2
-// Guarda agendamentos, reservas, pedidos, orçamentos e formulários
+    return `// Forja — banco de dados dos seus sites e apps (Google Planilhas) · versão 3
+// Guarda agendamentos, reservas, pedidos, orçamentos e formulários,
+// os cadastros (alunos, clientes, produtos…), os avisos do app
 // e cuida do login dos apps: contas, senhas protegidas e permissões.
 // Cole em Extensões → Apps Script e publique como "App da Web" (Qualquer pessoa).
-const VERSAO = 2;
+const VERSAO = 3;
 const CHAVE = '${key}'; // senha do painel do Forja — não mostre para ninguém
 const ADMIN = '${adm}'; // e-mail do administrador dos apps (vira "admin" ao criar a conta)
 const ABA = 'Registros';
@@ -59,6 +60,7 @@ function aba_() { return folha_(ABA, COLS); }
 function usuarios_() { return folha_('Usuários', ['Criado em', 'Site', 'Nome', 'E-mail', 'Papel', 'Sal', 'Senha (protegida)', 'Ativo']); }
 function avisos_() { return folha_('Comunicados', ['Publicado em', 'Site', 'Título', 'Texto', 'Para', 'Autor']); }
 function historico_() { return folha_('Histórico', ['Quando', 'Site', 'Linha', 'De', 'Para', 'Por']); }
+function indice_() { return folha_('Cadastros', ['Site', 'Cadastro', 'Aba']); }
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -144,7 +146,56 @@ function add_(p, site) {
   }
   const u = quem_(p);
   aba_().appendRow([new Date(), t_(p.siteName), t_(p.type), t_(d.nome), t_(d.contato), t_(d.servico || d.itens || d.servicos), t_(d.data), t_(d.hora), t_(d.dur), t_(d.pessoas), t_(d.total), t_(d.obs || d.descricao || d.prazo), 'novo', t_(d.resumo), t_(site), t_(d.saida), u ? t_(u.email) : '']);
+  if (p.aviso) avisar_(p, d);
   return json_({ ok: true });
+}
+// avisa no e-mail do administrador quando chega algo novo (no máximo 60 por dia)
+function avisar_(p, d) {
+  if (!ADMIN || typeof MailApp === 'undefined') return;
+  if (limite_('ml' + new Date().toDateString(), 60, 86400)) return;
+  try {
+    const linhas = [
+      'Nome: ' + (d.nome || '-'),
+      'Contato: ' + (d.contato || '-'),
+      d.servico || d.itens || d.servicos ? 'Pedido: ' + (d.servico || d.itens || d.servicos) : '',
+      d.data ? 'Data: ' + d.data + (d.hora ? ' às ' + d.hora : '') : '',
+      d.total ? 'Total: ' + d.total : '',
+      d.obs || d.descricao ? 'Detalhes: ' + (d.obs || d.descricao) : '',
+      '',
+      'Planilha: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(),
+    ].filter(function (x) { return x !== ''; }).join('\\n');
+    const nomes = { agendamento: 'um agendamento', reserva: 'uma reserva', pedido: 'um pedido', orcamento: 'um orçamento', contato: 'uma mensagem', formulario: 'um formulário' };
+    MailApp.sendEmail(ADMIN, 'Chegou ' + (nomes[p.type] || 'um registro') + ' — ' + String(p.siteName || 'site').slice(0, 60), String(p.siteName || '') + '\\n\\n' + linhas);
+  } catch (err) {}
+}
+
+// ---------- cadastros: uma aba por cadastro (Alunos, Clientes, Produtos…) ----------
+function nomeAba_(n) { return String(n || '').replace(/[\\[\\]*?:\\/\\\\']/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 90); }
+function cadastro_(site, siteName, nome, campos, criar) {
+  nome = String(nome || '').trim().slice(0, 60);
+  if (!nome) return null;
+  const idx = indice_();
+  const lista = valores_(idx, 3);
+  let aba = '';
+  lista.forEach(function (r) { if (r[0] === site && r[1] === nome) aba = r[2]; });
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!aba) {
+    if (!criar) return null;
+    aba = nomeAba_(nome + ' · ' + (siteName || site));
+    let n = 2;
+    while (ss.getSheetByName(aba)) aba = nomeAba_(nome + ' · ' + (siteName || site)).slice(0, 86) + ' ' + n++;
+    idx.appendRow([t_(site), t_(nome), t_(aba)]);
+  }
+  const base = ['ID', 'Criado em', 'Atualizado em', 'Por'];
+  const sh = folha_(aba, base.concat(campos || []));
+  const cab = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), base.length)).getDisplayValues()[0];
+  (campos || []).forEach(function (c) {
+    if (cab.indexOf(c) < 0) { cab.push(c); sh.getRange(1, cab.length).setValue(c); }
+  });
+  return { sh: sh, cab: cab };
+}
+function campos_(p) {
+  return (Array.isArray(p.campos) ? p.campos : []).map(function (c) { return String(c || '').trim().slice(0, 60); }).filter(function (c) { return c && ['ID', 'Criado em', 'Atualizado em', 'Por'].indexOf(c) < 0; }).slice(0, 30);
 }
 function registro_(r, i) {
   return { linha: i + 2, quando: r[0], tipo: r[2], nome: r[3], contato: r[4], item: r[5], data: r[6], hora: r[7], pessoas: r[9], total: r[10], obs: r[11], status: r[12], usuario: r[16] };
@@ -239,17 +290,57 @@ function doPost(e) {
       sh.getRange(alvo.linha, 6, 1, 2).setValues([[t_(sal), t_(hash_(sal, nova))]]);
       return json_({ ok: true, senha: nova });
     }
+    if (a === 'invite') {
+      if (u.papel !== 'admin') return nega_();
+      const email = email_(p.email), nome = String(p.nome || '').trim().slice(0, 80);
+      const papel = p.papel === 'admin' ? 'admin' : p.papel === 'cliente' ? 'cliente' : 'equipe';
+      if (!email || nome.length < 2) return json_({ ok: false, erro: 'dados' });
+      if (conta_(site, email)) return json_({ ok: false, erro: 'existe' });
+      const nova = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+      const sal = Utilities.getUuid();
+      usuarios_().appendRow([new Date(), t_(site), t_(nome), t_(email), papel, t_(sal), t_(hash_(sal, nova)), 'sim']);
+      return json_({ ok: true, senha: nova });
+    }
+    if (a === 'tlist' || a === 'tsave' || a === 'tdel') {
+      if (!equipe_(u)) return nega_();
+      if (a === 'tdel' && u.papel !== 'admin') return nega_();
+      const c = cadastro_(site, String(p.siteName || ''), p.tabela, campos_(p), a === 'tsave');
+      if (!c) return json_({ ok: true, campos: campos_(p), rows: [] });
+      const n = c.sh.getLastRow();
+      const rows = n < 2 ? [] : c.sh.getRange(2, 1, n - 1, c.cab.length).getDisplayValues();
+      if (a === 'tlist') {
+        return json_({ ok: true, campos: c.cab.slice(4), rows: rows.slice(-500).reverse().map(function (r) {
+          const v = {};
+          c.cab.slice(4).forEach(function (k, j) { v[k] = r[j + 4]; });
+          return { id: r[0], criado: r[1], atualizado: r[2], por: r[3], v: v };
+        }) });
+      }
+      const id = String(p.id || '');
+      let ln = -1;
+      if (id) rows.forEach(function (r, i) { if (r[0] === id) ln = i + 2; });
+      if (id && ln < 0) return json_({ ok: false, erro: 'dados' });
+      if (a === 'tdel') { c.sh.deleteRow(ln); return json_({ ok: true }); }
+      const v = p.v || {};
+      if (ln < 0) {
+        const novo = c.cab.map(function (k, j) { return j === 0 ? Utilities.getUuid().slice(0, 8) : j === 1 ? new Date() : j === 2 ? '' : j === 3 ? t_(u.email) : t_(v[k]); });
+        c.sh.appendRow(novo);
+        return json_({ ok: true, id: novo[0] });
+      }
+      c.cab.forEach(function (k, j) { if (j >= 4 && k in v) c.sh.getRange(ln, j + 1).setValue(t_(v[k])); });
+      c.sh.getRange(ln, 3, 1, 2).setValues([[new Date(), t_(u.email)]]);
+      return json_({ ok: true, id: id });
+    }
     if (a === 'notices') {
       const lista = [];
       valores_(avisos_(), 6).forEach(function (r, i) {
-        if (r[1] === site && (r[4] === 'todos' || equipe_(u))) lista.push({ linha: i + 2, quando: r[0], titulo: r[2], texto: r[3], para: r[4] });
+        if (r[1] === site && (r[4] === 'todos' || r[4] === 'publico' || equipe_(u))) lista.push({ linha: i + 2, quando: r[0], titulo: r[2], texto: r[3], para: r[4] });
       });
       return json_({ ok: true, rows: lista.slice(-50).reverse() });
     }
     if (a === 'notice') {
       if (u.papel !== 'admin') return nega_();
       const titulo = String(p.titulo || '').trim().slice(0, 120), texto = String(p.texto || '').trim().slice(0, 2000);
-      const para = p.para === 'equipe' ? 'equipe' : 'todos';
+      const para = p.para === 'equipe' ? 'equipe' : p.para === 'publico' ? 'publico' : 'todos';
       if (!titulo || !texto) return json_({ ok: false, erro: 'dados' });
       avisos_().appendRow([new Date(), t_(site), t_(titulo), t_(texto), para, t_(u.email)]);
       return json_({ ok: true });
@@ -276,6 +367,15 @@ function doGet(e) {
   if (q.action === 'busy') {
     return json_({ busy: ocupados_(String(q.site), String(q.date)).map(function (r) { return { h: r[7], dur: Number(r[8]) || 0, n: 1 }; }) });
   }
+  // avisos para todo mundo que abre o app (sem precisar de conta)
+  if (q.action === 'avisos') {
+    const site = String(q.site || '');
+    const lista = [];
+    valores_(avisos_(), 6).forEach(function (r, i) {
+      if (r[1] === site && r[4] === 'publico') lista.push({ id: i + 2, quando: r[0], titulo: r[2], texto: r[3] });
+    });
+    return json_({ ok: true, rows: lista.slice(-30).reverse() });
+  }
   const dono = q.key === CHAVE;
   if (q.action === 'list') {
     if (!dono) return json_({ ok: false, erro: 'chave' });
@@ -284,7 +384,7 @@ function doGet(e) {
     });
     return json_({ ok: true, rows: rows, planilha: SpreadsheetApp.getActiveSpreadsheet().getUrl() });
   }
-  return json_({ ok: true, forja: 1, versao: VERSAO, login: !!ADMIN, dono: dono, planilha: dono ? SpreadsheetApp.getActiveSpreadsheet().getUrl() : '' });
+  return json_({ ok: true, forja: 1, versao: VERSAO, login: !!ADMIN, cadastros: true, avisos: true, dono: dono, planilha: dono ? SpreadsheetApp.getActiveSpreadsheet().getUrl() : '' });
 }
 `;
   }

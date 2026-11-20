@@ -152,20 +152,41 @@ Pode colar um briefing inteiro, com títulos e listas (até 30.000 caracteres). 
 
 Funciona para qualquer negócio (escola, restaurante, clínica…): nome ("restaurante italiano Casa di Nonna"), contatos, listas de serviços/tratamentos, equipe com dados de demonstração e formulários com os campos que você listar. O que o briefing não disser vem do modelo do nicho e pode ser editado. Testado com briefings de até ~95 mil caracteres (lê em cerca de 1 segundo).
 
-### Criar: Site ou App · Banco de dados: Sim ou Não
+### As 4 partes: Site, Aplicativo, Sistema e Banco de dados
 
-Na tela de criar, embaixo das categorias:
+Na tela de criar, em **O que você quer criar?**, marque 1, 2, 3 ou as 4 partes. Cada parte marcada abre a **caixa do prompt dela** logo abaixo (com **Ver exemplo**):
 
-- **Site**: site para abrir no navegador e no Google.
-- **App**: o site vira aplicativo — ícone na tela do celular, tela cheia, funciona sem internet e **barra de navegação embaixo** (Início, seções principais, matrículas/pedidos e WhatsApp), com a aba da parte que está na tela marcada.
-- **Banco de dados Sim**: pedidos, agendamentos e formulários também vão para a sua planilha do Google (se já estiver ligada, o site novo já sai ligado; senão, a janela para ligar abre sozinha depois de criar).
-- **Banco de dados Não**: tudo chega só no WhatsApp (a planilha salva não é usada).
+| Parte | O prompt dela decide | Exemplo |
+|---|---|---|
+| **Site** (caixa principal, a do Gerador de prompt) | as páginas, textos, estilo e nível | "Site avançado para escola Horizonte em Recife…" |
+| **Aplicativo** | login (sim/não, só equipe), avisos, atalhos da tela inicial, nome do app | "App para os pais acompanharem a matrícula e receberem avisos. Com login." |
+| **Sistema** | quais sistemas, dias, horários, intervalo, vagas por horário, serviços e preços, perguntas dos formulários, taxa de entrega, pagamento | "Agendamento de segunda a sexta das 8h às 17h, a cada 30 min. Serviços: corte (R$ 40), barba." |
+| **Banco de dados** | os **cadastros** (tabelas com campos) e o **aviso no e-mail** | "Cadastro de alunos (nome, série, turno, telefone). Avisar no meu e-mail quando chegar matrícula." |
 
-O prompt também escolhe: "app", "aplicativo", "com banco de dados", "sem banco de dados". A escolha fica lembrada para o próximo site. Depois de criar, dá para mudar em **Dados → Aplicativo**.
+Como as partes se combinam:
+
+- **Sem Site**: sai uma página enxuta (sem as seções de apresentação), que abre direto na **tela inicial com atalhos**. A caixa principal vira "Sobre o negócio" (nome, tipo, cidade, WhatsApp) e pode ficar vazia se isso já estiver nos outros prompts.
+- **Sistema desligado**: nada de agenda nem formulários extras, a não ser o que o prompt do app pedir. **Sistema ligado sem prompt**: o Forja escolhe pelo tipo de negócio (como antes). Com prompt: entra só o que foi pedido (e o que o prompt do site pedir).
+- **Só Banco de dados**: vira o **painel da equipe** (com login, cadastros e atalho "Área da equipe"), que também instala no celular.
+- O prompt do site continua ligando as partes que ele pede ("app", "com login", "com banco de dados", sistemas). A escolha fica lembrada para o próximo.
+
+### Aplicativo: tela inicial, avisos, sem internet
+
+- **Tela inicial com atalhos** (como um app de verdade): Agendar, Matrículas, Fazer pedido, Avisos, Minha conta, WhatsApp, Como chegar, Ligar, Compartilhar… na ordem que o prompt do app citar. No site completo ela aparece só no celular; dá para editar os atalhos em Seções → "Tela inicial do app".
+- **Avisos para todos**: a administração publica (Publicar → "Todo mundo que abre o app") e quem tem o app vê um **número de não lidos** no atalho e na barra de baixo, mesmo sem conta. Se o app não tiver login de clientes, a administração entra pela **Área da equipe** (no rodapé).
+- **Sem internet**: aparece uma faixa avisando; o app continua abrindo com o que ficou guardado.
+- **Nome do app**: "nome do app: Horizonte Gestão" no prompt muda o nome embaixo do ícone.
+
+### Banco de dados: cadastros e aviso por e-mail
+
+- **Cadastros**: cada cadastro do prompt (Alunos, Clientes, Produtos, Pacientes, Pets…) vira **uma aba na planilha** e aparece na área da equipe do app (**Cadastros**: novo, buscar, editar; apagar só a administração). Escreva os campos entre parênteses ou depois de dois-pontos; "turno (manhã, tarde)" vira lista de opções; sem campos ("cadastro de clientes"), o Forja usa campos prontos. Editar depois: **Dados → Cadastros do banco de dados** (um por linha).
+- **Aviso no e-mail**: "avisar no meu e-mail…" manda um e-mail para o **e-mail do administrador** a cada pedido, agendamento ou formulário (no máximo 60 por dia). Liga e desliga em **Dados**.
+- **Só a equipe**: no app, "Quem cria conta: Só a equipe" — quem não é da equipe toca em **Pedir acesso** e espera a administração liberar (Usuários → mudar para Equipe). A administração também pode **Adicionar pessoa da equipe** (a senha é gerada na hora).
+- Precisa do **código da planilha versão 3** (Sistemas → Banco de dados → copiar o código → Apps Script → Implantar → Gerenciar implantações → Editar → Nova versão). Na primeira vez o Google pede autorização também para **enviar e-mail** (é o aviso). O código novo continua funcionando com os sites antigos.
 
 ### Login no app (opcional)
 
-Quando escolhe **App**, aparece **Login no app: Não | Sim** (o login liga o banco de dados junto, porque é a planilha que guarda as contas). Com login, o app ganha o botão **Entrar** (no menu, no menu do celular e na barra de baixo) e a **Minha área**:
+Na caixa do **Aplicativo** tem **Login no app: Não | Sim** (o prompt do app também liga: "com login", "sem login", "só para a equipe") (o login liga o banco de dados junto, porque é a planilha que guarda as contas). Com login, o app ganha o botão **Entrar** (no menu, no menu do celular e na barra de baixo) e a **Minha área**:
 
 - **Cliente / responsável**: cria conta com nome, e-mail e senha; vê **as próprias solicitações com o andamento** (recebida, em análise, aguardando documentação, aprovada, recusada…) e os comunicados.
 - **Equipe**: vê todas as solicitações do site, filtra, busca e **muda o status** (fica registrado no histórico).

@@ -168,8 +168,8 @@
     const c = site.theme.colors;
     const hero = site.sections.find((s) => s.type === 'hero');
     const manifest = {
-      name: m.name,
-      short_name: String(m.name).length > 14 ? String(m.name).split(/\s+/).slice(0, 2).join(' ').slice(0, 14) : m.name,
+      name: m.appName || m.name,
+      short_name: (function (n) { return String(n).length > 14 ? String(n).split(/\s+/).slice(0, 2).join(' ').slice(0, 14) : n; })(m.appName || m.name),
       description: String((hero && hero.data.subtitle) || m.description || '').slice(0, 140),
       lang: m.lang || 'pt-BR',
       start_url: './',

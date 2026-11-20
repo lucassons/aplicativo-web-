@@ -562,7 +562,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     const langs = Object.entries({ 'pt-BR': 'Português (Brasil)', en: 'English (inglês)', es: 'Español (espanhol)', 'pt-PT': 'Português (Portugal)', fr: 'Français', it: 'Italiano', de: 'Deutsch' });
     const cur = m.lang || 'pt-BR';
     const lang = `<label class="fld">Idioma do site<select data-lang>${langs.map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${v}</option>`).join('')}</select></label><p class="hint">Troca menus, botões, formulários e sistemas na hora. Para trocar também os textos prontos (títulos, serviços, perguntas…), use o botão abaixo — com IA, peça “traduza o site para inglês” na aba Comandos.</p><button type="button" class="btn-s" data-retext>${I('languages')}Reescrever os textos prontos neste idioma</button>`;
-    const extra = `<div class="sep"></div><div class="ph">Link e compartilhar</div>${f('url', 'Endereço do site (o link publicado)', 'https://…')}<label class="tog" style="font-size:13px"><input type="checkbox" data-share${E.site.share !== false ? ' checked' : ''}><span></span>Botão “Compartilhar” no site (link, WhatsApp e QR code)</label><div class="sep"></div><div class="ph">Aplicativo</div><label class="tog" style="font-size:13px"><input type="checkbox" data-appon${E.site.meta.app !== false ? ' checked' : ''}><span></span>O site também vira aplicativo: quem visita instala no celular (ícone na tela, tela cheia, abre sem internet)</label><label class="tog" style="font-size:13px"><input type="checkbox" data-appstyle${E.site.meta.appStyle ? ' checked' : ''}><span></span>Jeito de app no celular: barra de navegação embaixo (Início, seções, WhatsApp)</label><label class="tog" style="font-size:13px"><input type="checkbox" data-loginon${E.site.meta.login ? ' checked' : ''}><span></span>Login no app: clientes criam conta e acompanham pedidos; equipe muda status; administração publica comunicados</label><p class="hint">${E.site.meta.login ? (E.site.db && E.site.db.admin ? `Login ligado à planilha · administrador: <b>${esc(E.site.db.admin)}</b>` : '<b>Falta ligar:</b> Sistemas → Banco de dados (com o e-mail do administrador).') : 'O login usa o banco de dados (a planilha guarda as contas, com as senhas protegidas).'}</p><p class="hint">Funciona no site publicado (GitHub Pages, Netlify ou .zip). Para colocar na Play Store, use o link publicado no PWABuilder (grátis).</p><div class="sep"></div><div class="ph">Proteção</div><p class="hint">Todo site publicado já sai protegido: cadeado HTTPS, bloqueio de códigos de fora, não pode ser colocado dentro de outro site e formulários com proteção contra robôs.</p><label class="tog" style="font-size:13px"><input type="checkbox" data-protimg${(E.site.protect || {}).images !== false ? ' checked' : ''}><span></span>Proteger as fotos (bloqueia “salvar imagem”)</label><div class="sep"></div><div class="ph">Sistemas e banco de dados</div><div class="row2"><button type="button" class="btn-s" data-quick-sys>${I('calendar')}Adicionar sistema</button><button type="button" class="btn-s" data-quick-db>${I('database')}Banco de dados${E.site.db ? ' ✓' : ''}</button></div>`;
+    const extra = `<div class="sep"></div><div class="ph">Link e compartilhar</div>${f('url', 'Endereço do site (o link publicado)', 'https://…')}<label class="tog" style="font-size:13px"><input type="checkbox" data-share${E.site.share !== false ? ' checked' : ''}><span></span>Botão “Compartilhar” no site (link, WhatsApp e QR code)</label><div class="sep"></div><div class="ph">Aplicativo</div><label class="tog" style="font-size:13px"><input type="checkbox" data-appon${E.site.meta.app !== false ? ' checked' : ''}><span></span>O site também vira aplicativo: quem visita instala no celular (ícone na tela, tela cheia, abre sem internet)</label><label class="tog" style="font-size:13px"><input type="checkbox" data-appstyle${E.site.meta.appStyle ? ' checked' : ''}><span></span>Jeito de app no celular: barra de navegação embaixo (Início, seções, WhatsApp)</label><label class="tog" style="font-size:13px"><input type="checkbox" data-loginon${E.site.meta.login ? ' checked' : ''}><span></span>Login no app: clientes criam conta e acompanham pedidos; equipe muda status; administração publica comunicados</label><p class="hint">${E.site.meta.login ? (E.site.db && E.site.db.admin ? `Login ligado à planilha · administrador: <b>${esc(E.site.db.admin)}</b>` : '<b>Falta ligar:</b> Sistemas → Banco de dados (com o e-mail do administrador).') : 'O login usa o banco de dados (a planilha guarda as contas, com as senhas protegidas).'}</p>${E.site.meta.login ? `<div class="fld">Quem cria conta<div class="seg"><button type="button" data-loginmode="all" class="${E.site.meta.loginMode !== 'staff' ? 'on' : ''}">Clientes e equipe</button><button type="button" data-loginmode="staff" class="${E.site.meta.loginMode === 'staff' ? 'on' : ''}">Só a equipe</button></div></div>` : ''}<label class="tog" style="font-size:13px"><input type="checkbox" data-noticeson${E.site.meta.notices ? ' checked' : ''}><span></span>Avisos para todos no app: a administração publica e quem tem o app vê (com o número de não lidos)</label><p class="hint">Funciona no site publicado (GitHub Pages, Netlify ou .zip). Para colocar na Play Store, use o link publicado no PWABuilder (grátis).</p><div class="sep"></div><div class="ph">Proteção</div><p class="hint">Todo site publicado já sai protegido: cadeado HTTPS, bloqueio de códigos de fora, não pode ser colocado dentro de outro site e formulários com proteção contra robôs.</p><label class="tog" style="font-size:13px"><input type="checkbox" data-protimg${(E.site.protect || {}).images !== false ? ' checked' : ''}><span></span>Proteger as fotos (bloqueia “salvar imagem”)</label><div class="sep"></div><div class="ph">Sistemas e banco de dados</div><div class="row2"><button type="button" class="btn-s" data-quick-sys>${I('calendar')}Adicionar sistema</button><button type="button" class="btn-s" data-quick-db>${I('database')}Banco de dados${E.site.db ? ' ✓' : ''}</button></div><label class="tog" style="font-size:13px"><input type="checkbox" data-notifyon${E.site.meta.notify ? ' checked' : ''}><span></span>Avisar no e-mail do administrador quando chegar pedido, agendamento ou formulário</label><label class="fld">Cadastros do banco de dados <small>(um por linha — ex.: Alunos: Nome, Série, Turno (Manhã, Tarde), Telefone)</small><textarea data-tables rows="4" placeholder="Clientes: Nome, Telefone, E-mail, Observações">${esc((E.site.meta.tables || []).map((t) => t.name + ': ' + t.fields.map((f) => f.label + (f.options ? ' (' + f.options + ')' : '')).join(', ')).join('\n'))}</textarea></label><p class="hint">Cada cadastro vira uma aba na planilha e aparece na área da equipe do app (com login), para cadastrar, buscar e editar.</p>`;
     return `<p class="hint">Esses dados alimentam os botões de WhatsApp, o formulário, o mapa e o rodapé.</p>${lang}${f('name', 'Nome do negócio')}${f('nicheLabel', 'Nicho (como aparece no site)')}${f('city', 'Cidade / região')}${f('whatsapp', 'WhatsApp', '(11) 99999-8888 ou +351 …')}${f('phone', 'Telefone')}${f('email', 'E-mail', '', 'email')}${f('instagram', 'Instagram', 'seuperfil')}${f('address', 'Endereço (mostra o mapa)')}${extra}`;
   }
 
@@ -748,6 +748,21 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
         }
         return;
       }
+      if (el.hasAttribute('data-noticeson')) {
+        snap('notices');
+        E.site.meta.notices = el.checked;
+        if (el.checked && !E.site.meta.login) Object.assign(E.site.meta, { login: true, loginMode: 'staff' });
+        after(true);
+        if (el.checked && !(E.site.db && E.site.db.url)) u.toast('Os avisos usam o banco de dados: ligue em Sistemas → Banco de dados.', 'ok', 5000);
+        return;
+      }
+      if (el.hasAttribute('data-notifyon')) {
+        snap('notify');
+        E.site.meta.notify = el.checked;
+        after(false);
+        if (el.checked && !(E.site.db && E.site.db.admin)) u.toast('O aviso vai para o e-mail do administrador: escreva na janela Banco de dados e cole o código novo na planilha.', 'ok', 6000);
+        return;
+      }
       if (el.hasAttribute('data-appstyle')) {
         snap('appstyle');
         E.site.meta.appStyle = el.checked;
@@ -782,6 +797,16 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     });
     b.addEventListener('change', (e) => {
       const el = e.target;
+      if (el.hasAttribute('data-tables')) {
+        snap('tables');
+        const t = F.parts.parseDb(el.value.split('\n').filter((l) => l.includes(':')).join('\n')).tables;
+        E.site.meta.tables = t;
+        if (t.length && !E.site.meta.login) Object.assign(E.site.meta, { login: true, loginMode: 'staff' });
+        after(true);
+        u.toast(t.length ? `${t.length} ${t.length > 1 ? 'cadastros' : 'cadastro'}: ${t.map((x) => x.name).join(', ')} ✓` : 'Sem cadastros.', 'ok', 3500);
+        if (t.length && !(E.site.db && E.site.db.url && E.site.db.admin)) setTimeout(() => F.sysui.openDb(), 600);
+        return;
+      }
       if (el.dataset.up != null && el.files) {
         const files = el.files;
         uploadTo(el.dataset.up, files).finally(() => (el.value = ''));
@@ -905,6 +930,11 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       const sid = item && item.dataset.sid;
       const act = t.dataset.act;
       if (t.dataset.open === 'settings') return F.app.openSettings();
+      if (t.dataset.loginmode) {
+        snap('loginmode');
+        E.site.meta.loginMode = t.dataset.loginmode === 'staff' ? 'staff' : 'all';
+        return after(true);
+      }
       if (t.dataset.tabgo) return setTab(t.dataset.tabgo);
       if (t.hasAttribute('data-chatrefresh')) return F.chat.refresh().then((l) => u.toast(l.length ? l.length + ' fotos no álbum' : 'Nenhuma foto ainda', 'ok', 2000));
       if (t.dataset.herovar)

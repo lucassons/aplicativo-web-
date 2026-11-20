@@ -156,6 +156,16 @@
       w.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ainst = e; setTimeout(function () { ashow(''); }, 3000); });
       w.addEventListener('appinstalled', function () { ainst = null; ahide(); });
       if (aios && !astand) setTimeout(function () { ashow(AP.ios); }, 5000);
+      // sem internet: avisa (o app continua abrindo com o que ficou guardado)
+      var anet = null;
+      var anetSet = function () {
+        var off = navigator.onLine === false;
+        if (off && !anet) { anet = d.createElement('div'); anet.className = 'net-off'; anet.setAttribute('role', 'status'); anet.textContent = AP.off || 'Offline'; B.appendChild(anet); }
+        if (anet) anet.classList.toggle('on', off);
+      };
+      w.addEventListener('online', anetSet);
+      w.addEventListener('offline', anetSet);
+      anetSet();
       $$('[data-install]').forEach(function (b) {
         if (astand) { b.style.display = 'none'; return; }
         b.addEventListener('click', function () {

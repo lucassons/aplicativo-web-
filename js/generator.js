@@ -807,6 +807,7 @@
   // cria uma seção nova (biblioteca do editor) usando o nicho do site
   function newSection(site, type) {
     if (F.sys.TYPES.includes(type)) return F.sys.build(site, F.sys.defaultKind(type));
+    if (type === 'apphome' && F.parts) return F.parts.buildHome(site, [], false);
     const det = F.niches.detect(site.meta.niche);
     const pack = F.niches.packFor(det, site.meta.lang);
     const ctx = ctxOf(site);
@@ -822,7 +823,7 @@
     const r = u.rng(seed);
     const ctx = ctxOf(site);
     site.sections.forEach((s) => {
-      if (['nav', 'footer'].includes(s.type) || F.sys.TYPES.includes(s.type)) return;
+      if (['nav', 'footer', 'apphome'].includes(s.type) || F.sys.TYPES.includes(s.type)) return;
       const fresh = buildSection(s.type, pack, ctx, r, { pages: (s.data.pages || []).length || 5 }).data;
       // preserva imagens existentes
       const keepImg = (from, to) => {

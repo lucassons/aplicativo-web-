@@ -873,6 +873,37 @@ body[data-view="studio"] .toast.in{transform:none}
 .qopt .seg button{padding:9px 8px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
 .qopt .seg button.on{background:#f2f1ee;color:#0b0b0c}
 .qopt-hint{margin:2px 0 12px}
+/* as 4 partes: site, aplicativo, sistema, banco de dados */
+.parts{margin:0 0 14px}
+.parts-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:10px}
+.parts-h b{font-size:15px}
+.parts-h small{color:var(--muted);font-size:12.5px}
+.parts-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.part{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;padding:14px;border-radius:16px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);text-align:left;transition:background .15s,border-color .15s,transform .15s}
+.part:hover{border-color:#5a5a60}
+.part:active{transform:scale(.98)}
+.part .pi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--card2);color:var(--muted)}
+.part .pi svg{width:19px;height:19px}
+.part .pt{display:grid;gap:2px;min-width:0}
+.part b{font-size:15px;font-weight:700}
+.part small{font-size:11.5px;color:var(--muted);line-height:1.35}
+.part .pck{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;color:transparent}
+.part .pck svg{width:13px;height:13px}
+.part.on{background:#f2f1ee;border-color:#f2f1ee;color:#0b0b0c}
+.part.on small{color:#4a4a4f}
+.part.on .pi{background:#0b0b0c;color:#f2f1ee}
+.part.on .pck{background:#0b0b0c;border-color:#0b0b0c;color:#f2f1ee}
+.pbox{margin:0 0 12px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--bg2)}
+.pbox-lb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:10px}
+.pbox-lb>span svg{width:16px;height:16px;color:var(--muted)}
+.pbox-lb b{font-size:14.5px}
+.pbox-lb small{color:var(--muted);font-size:12.5px}
+.pbox-ex{margin-left:auto;font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:4px 2px}
+.pbox-ex:hover{color:var(--text)}
+.pbox .quick-in{min-height:84px}
+.pbox .qopts{margin:10px 0 0}
+.pbox-main .qlv{margin-top:0}
+@media (max-width:680px){.parts-g{grid-template-columns:repeat(2,minmax(0,1fr))}.part{padding:12px}.pbox{padding:12px}}
 @media (max-width:420px){.qopts{grid-template-columns:minmax(0,1fr)}}
 
 </style>
@@ -907,18 +938,41 @@ body[data-view="studio"] .toast.in{transform:none}
   <form id="wizard" class="wizard" autocomplete="off">
     <!-- 0. comando de texto -->
     <section class="step quick" id="st-quick">
-      <header><span class="n"><span data-icon="message"></span></span><div><h2>Criar por prompt <small>(sem IA, grátis)</small></h2><p><b>1.</b> Toque na categoria. <b>2.</b> Abra o <b>Gerador de prompt</b>: ele escreve o prompt e coloca na caixa. <b>3.</b> Toque em <b>Criar site</b>.</p></div></header>
-      <div class="qlv" id="quick-lv" role="radiogroup" aria-label="Categoria do site"></div>
-      <div class="qopts">
-        <div class="qopt"><span>Criar</span><div class="seg" id="q-kind" role="radiogroup" aria-label="Site ou app"><button type="button" data-kind="site">Site</button><button type="button" data-kind="app">App</button></div></div>
-        <div class="qopt"><span>Banco de dados</span><div class="seg" id="q-db" role="radiogroup" aria-label="Banco de dados"><button type="button" data-db="0">Não</button><button type="button" data-db="1">Sim</button></div></div>
-        <div class="qopt" id="q-login-box" hidden><span>Login no app</span><div class="seg" id="q-login" role="radiogroup" aria-label="Login no app"><button type="button" data-login="0">Não</button><button type="button" data-login="1">Sim</button></div></div>
+      <header><span class="n"><span data-icon="message"></span></span><div><h2>Criar por prompt <small>(sem IA, grátis)</small></h2><p><b>1.</b> Marque o que você quer criar. <b>2.</b> Cole o prompt de cada parte (o <b>Gerador de prompt</b> escreve o do site). <b>3.</b> Toque em <b>Criar</b>.</p></div></header>
+      <div class="parts">
+        <div class="parts-h"><b>O que você quer criar?</b><small>Marque 1, 2, 3 ou os 4 juntos. Cada um tem o seu prompt.</small></div>
+        <div class="parts-g" id="q-parts" role="group" aria-label="O que criar">
+          <button type="button" class="part" data-part="site" aria-pressed="false"><span class="pi" data-icon="globe"></span><span class="pt"><b>Site</b><small>As páginas do negócio</small></span><i class="pck" data-icon="check"></i></button>
+          <button type="button" class="part" data-part="app" aria-pressed="false"><span class="pi" data-icon="smartphone"></span><span class="pt"><b>Aplicativo</b><small>Ícone no celular, atalhos e avisos</small></span><i class="pck" data-icon="check"></i></button>
+          <button type="button" class="part" data-part="sys" aria-pressed="false"><span class="pi" data-icon="calendar"></span><span class="pt"><b>Sistema</b><small>Agenda, pedidos, matrícula, formulários</small></span><i class="pck" data-icon="check"></i></button>
+          <button type="button" class="part" data-part="db" aria-pressed="false"><span class="pi" data-icon="database"></span><span class="pt"><b>Banco de dados</b><small>Planilha, cadastros e aviso por e-mail</small></span><i class="pck" data-icon="check"></i></button>
+        </div>
+      </div>
+      <div class="pbox pbox-main">
+        <div class="pbox-lb"><span data-icon="globe"></span><b id="q-main-lb">Prompt do site</b><small id="q-main-sub">o que o site vai ter</small></div>
+        <div class="qlv" id="quick-lv" role="radiogroup" aria-label="Categoria do site"></div>
+        <button type="button" class="btn-s btn-wide qgp" id="quick-gp" data-fpopen="1"><span data-icon="wand"></span>Gerador de prompt</button>
+        <textarea id="quick-cmd" class="quick-in" rows="3" maxlength="300000" placeholder="O prompt do Gerador de prompt aparece aqui. Se quiser, escreva ou cole o seu."></textarea>
+      </div>
+      <div class="pbox" data-pbox="app" hidden>
+        <div class="pbox-lb"><span data-icon="smartphone"></span><b>Prompt do aplicativo</b><small>o que o app vai fazer</small><button type="button" class="pbox-ex" data-pex="app">Ver exemplo</button></div>
+        <textarea id="q-p-app" class="quick-in" rows="3" maxlength="20000" placeholder="Cole aqui o prompt do aplicativo. Ex.: app para os clientes agendarem, acompanharem os pedidos e receberem avisos. Com login."></textarea>
+        <div class="qopts">
+          <div class="qopt"><span>Login no app</span><div class="seg" id="q-login" role="radiogroup" aria-label="Login no app"><button type="button" data-login="0">Não</button><button type="button" data-login="1">Sim</button></div></div>
+          <div class="qopt" id="q-who-box" hidden><span>Quem cria conta</span><div class="seg" id="q-who" role="radiogroup" aria-label="Quem cria conta"><button type="button" data-who="all">Clientes</button><button type="button" data-who="staff">Só a equipe</button></div></div>
+        </div>
+      </div>
+      <div class="pbox" data-pbox="sys" hidden>
+        <div class="pbox-lb"><span data-icon="calendar"></span><b>Prompt do sistema</b><small>o que o sistema vai fazer</small><button type="button" class="pbox-ex" data-pex="sys">Ver exemplo</button></div>
+        <textarea id="q-p-sys" class="quick-in" rows="3" maxlength="20000" placeholder="Cole aqui o prompt do sistema. Ex.: agendamento de segunda a sexta das 8h às 18h, a cada 30 minutos. Serviços: consulta (R$ 120), retorno. Em branco = o Forja escolhe pelo tipo de negócio."></textarea>
+      </div>
+      <div class="pbox" data-pbox="db" hidden>
+        <div class="pbox-lb"><span data-icon="database"></span><b>Prompt do banco de dados</b><small>o que ele vai guardar</small><button type="button" class="pbox-ex" data-pex="db">Ver exemplo</button></div>
+        <textarea id="q-p-db" class="quick-in" rows="3" maxlength="20000" placeholder="Cole aqui o prompt do banco de dados. Ex.: guardar os pedidos. Cadastro de clientes (nome, telefone, endereço). Avisar no meu e-mail quando chegar pedido."></textarea>
       </div>
       <p class="hint qopt-hint" id="q-hint"></p>
-      <button type="button" class="btn-s btn-wide qgp" id="quick-gp" data-fpopen="1"><span data-icon="wand"></span>Gerador de prompt</button>
-      <textarea id="quick-cmd" class="quick-in" rows="3" maxlength="300000" placeholder="O prompt do Gerador de prompt aparece aqui. Se quiser, escreva ou cole o seu."></textarea>
       <div class="quick-out" id="quick-out"></div>
-      <div class="row-btns quick-btns"><button type="button" class="btn-s" id="quick-fill"><span data-icon="edit"></span>Só preencher os campos</button><button type="button" class="btn-gen" id="quick-go"><span data-icon="sparkles"></span>Criar site</button></div>
+      <div class="row-btns quick-btns"><button type="button" class="btn-s" id="quick-fill"><span data-icon="edit"></span>Só preencher os campos</button><button type="button" class="btn-gen" id="quick-go"><span data-icon="sparkles"></span><span id="quick-go-lb">Criar site</span></button></div>
     </section>
 
     <!-- 1. nicho -->
@@ -1015,7 +1069,7 @@ body[data-view="studio"] .toast.in{transform:none}
 
     <div class="gen-bar">
       <div class="gen-sum" id="gen-summary">Escolha um nicho para começar</div>
-      <button class="btn-gen" type="submit" id="btn-generate"><span data-icon="sparkles"></span>Gerar site</button>
+      <button class="btn-gen" type="submit" id="btn-generate"><span data-icon="sparkles"></span><span id="btn-generate-lb">Gerar site</span></button>
     </div>
   </form>
 </main>
@@ -1677,6 +1731,9 @@ body[data-view="studio"] .toast.in{transform:none}
     home: ['Início', 'Home', 'Inicio'],
     auEnter: ['Entrar', 'Sign in', 'Entrar'],
     appInstallFull: ['Instalar app', 'Install app', 'Instalar app'],
+    appOffline: ['Sem internet. O app continua abrindo; os envios funcionam quando a internet voltar.', 'No internet. The app still opens; sending works again when you are back online.', 'Sin internet. La app sigue abriendo; los envíos funcionan cuando vuelva la conexión.'],
+    teamArea: ['Área da equipe', 'Team area', 'Área del equipo'],
+    notices: ['Avisos', 'Notices', 'Avisos'],
     appIos: ['No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.', 'On iPhone: tap Share, then “Add to Home Screen”.', 'En iPhone: toca Compartir y luego “Agregar a inicio”.'],
     appOther: ['No Chrome: menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”.', 'In Chrome: menu ⋮ → “Install app” or “Add to Home screen”.', 'En Chrome: menú ⋮ → “Instalar app” o “Agregar a inicio”.'],
     privacyFoot: ['Privacidade: os dados enviados pelo site são usados só para responder a sua solicitação (LGPD).', 'Privacy: data sent through this site is only used to answer your request.', 'Privacidad: los datos enviados solo se usan para responder tu solicitud.'],
@@ -2024,6 +2081,7 @@ body[data-view="studio"] .toast.in{transform:none}
     infinity: '<path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4z"/>',
     crown: '<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zM5 20h14"/>',
     maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     gem: '<path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6M2 9h20"/>',
   };
   function icon(name, attrs = '') {
@@ -3976,6 +4034,7 @@ body[data-view="studio"] .toast.in{transform:none}
   // cria uma seção nova (biblioteca do editor) usando o nicho do site
   function newSection(site, type) {
     if (F.sys.TYPES.includes(type)) return F.sys.build(site, F.sys.defaultKind(type));
+    if (type === 'apphome' && F.parts) return F.parts.buildHome(site, [], false);
     const det = F.niches.detect(site.meta.niche);
     const pack = F.niches.packFor(det, site.meta.lang);
     const ctx = ctxOf(site);
@@ -3991,7 +4050,7 @@ body[data-view="studio"] .toast.in{transform:none}
     const r = u.rng(seed);
     const ctx = ctxOf(site);
     site.sections.forEach((s) => {
-      if (['nav', 'footer'].includes(s.type) || F.sys.TYPES.includes(s.type)) return;
+      if (['nav', 'footer', 'apphome'].includes(s.type) || F.sys.TYPES.includes(s.type)) return;
       const fresh = buildSection(s.type, pack, ctx, r, { pages: (s.data.pages || []).length || 5 }).data;
       // preserva imagens existentes
       const keepImg = (from, to) => {
@@ -4183,6 +4242,16 @@ body[data-view="studio"] .toast.in{transform:none}
       w.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ainst = e; setTimeout(function () { ashow(''); }, 3000); });
       w.addEventListener('appinstalled', function () { ainst = null; ahide(); });
       if (aios && !astand) setTimeout(function () { ashow(AP.ios); }, 5000);
+      // sem internet: avisa (o app continua abrindo com o que ficou guardado)
+      var anet = null;
+      var anetSet = function () {
+        var off = navigator.onLine === false;
+        if (off && !anet) { anet = d.createElement('div'); anet.className = 'net-off'; anet.setAttribute('role', 'status'); anet.textContent = AP.off || 'Offline'; B.appendChild(anet); }
+        if (anet) anet.classList.toggle('on', off);
+      };
+      w.addEventListener('online', anetSet);
+      w.addEventListener('offline', anetSet);
+      anetSet();
       $$('[data-install]').forEach(function (b) {
         if (astand) { b.style.display = 'none'; return; }
         b.addEventListener('click', function () {
@@ -4962,6 +5031,10 @@ body.has-tabs .app-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .foot-app svg{width:14px;height:14px}
 .app-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9500;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 24px 60px -16px rgba(0,0,0,.55);transform:translateY(140%);transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .app-bar.on{transform:none}
+.net-off{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));z-index:9600;transform:translate(-50%,-160%);padding:9px 16px;border-radius:999px;background:#1f1f22;color:#fff;font:600 13px/1.3 system-ui,-apple-system,sans-serif;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);transition:transform .4s cubic-bezier(.16,1,.3,1);max-width:calc(100vw - 24px);text-align:center}
+.net-off.on{transform:translate(-50%,0)}
+.app-tabs button{position:relative}
+.tab-b{position:absolute;top:2px;left:calc(50% + 6px);right:auto;min-width:18px;height:18px;font-size:10.5px;line-height:18px;padding:0 5px;border-radius:999px;background:#e5484d;color:#fff;font-style:normal;font-weight:700}
 .app-bar .ab-ic{width:44px;height:44px;border-radius:12px;flex:none;background-size:cover;background-position:center}
 .app-bar .ab-t{flex:1;min-width:0;font-size:14px;line-height:1.35}
 .app-bar .ab-t small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -5480,9 +5553,9 @@ ${site.customCss || ''}`;
     return `<header class="nav${c.heroOver ? ' over' : ''}" data-sid="${s.id}"><div class="wrap nav-in">
 <a href="#top" class="brand">${T(c, 'brand', s.data.brand || site.meta.name)}</a>
 <nav aria-label="${esc(L(c, 'mainNav'))}"><ul class="links">${links}</ul></nav>
-<div style="display:flex;align-items:center;gap:8px">${c.login ? `<button type="button" class="nav-acc" data-auth-open aria-label="${esc(F.i18n.t(c.lang, 'auEnter'))}">${I('user')}<span data-auth-lb>${esc(F.i18n.t(c.lang, 'auEnter'))}</span></button>` : ''}<a class="btn btn-primary" href="${esc(href)}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta', s.data.cta || L(c, 'contact'))}</a>
+<div style="display:flex;align-items:center;gap:8px">${c.login && !c.loginStaff ? `<button type="button" class="nav-acc" data-auth-open aria-label="${esc(F.i18n.t(c.lang, 'auEnter'))}">${I('user')}<span data-auth-lb>${esc(F.i18n.t(c.lang, 'auEnter'))}</span></button>` : ''}<a class="btn btn-primary" href="${esc(href)}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta', s.data.cta || L(c, 'contact'))}</a>
 <button class="burger" aria-label="${esc(L(c, 'openMenu'))}"><span></span><span></span></button></div></div></header>
-<div class="mnav">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}${c.login ? `<button type="button" class="mnav-acc" data-auth-open><span data-auth-lb>${esc(F.i18n.t(c.lang, 'auEnter'))}</span></button>` : ''}</div>`;
+<div class="mnav">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}${c.login && !c.loginStaff ? `<button type="button" class="mnav-acc" data-auth-open><span data-auth-lb>${esc(F.i18n.t(c.lang, 'auEnter'))}</span></button>` : ''}</div>`;
   };
 
   function heroCtas(s, site, c, light) {
@@ -5774,7 +5847,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     if (m.whatsapp) soc.push(`<a href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="WhatsApp">${I('whatsapp')}</a>`);
     if (m.email) soc.push(`<a href="mailto:${esc(m.email)}" aria-label="E-mail">${I('mail')}</a>`);
     return `<footer class="foot" data-sid="${s.id}"><div class="wrap"><div class="foot-top"><div><a href="#top" class="brand">${esc(m.name)}</a>${T(c, 'text', s.data.text || '', 'p', '', ' style="margin-top:16px"')}</div><div class="foot-links">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}</div></div>
-<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. ${esc(L(c, 'rights'))}${c.pwa ? ` <button type="button" class="foot-app" data-install>${I('download')} ${esc(L(c, 'appInstallFull'))}</button>` : ''}${site.sections.some((x) => !x.hidden && ['form', 'booking', 'order', 'quote', 'shop', 'calc', 'contact'].includes(x.type)) ? ` <span class="foot-priv">· ${esc(F.i18n.t(c.lang, 'privacyFoot'))}</span>` : ''}</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
+<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. ${esc(L(c, 'rights'))}${c.pwa ? ` <button type="button" class="foot-app" data-install>${I('download')} ${esc(L(c, 'appInstallFull'))}</button>` : ''}${c.login && c.loginStaff ? ` <button type="button" class="foot-app" data-auth-open>${I('lock')} <span data-auth-lb>${esc(F.i18n.t(c.lang, 'teamArea'))}</span></button>` : ''}${site.sections.some((x) => !x.hidden && ['form', 'booking', 'order', 'quote', 'shop', 'calc', 'contact'].includes(x.type)) ? ` <span class="foot-priv">· ${esc(F.i18n.t(c.lang, 'privacyFoot'))}</span>` : ''}</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
   };
 
   // ---------- documento ----------
@@ -5842,7 +5915,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     // botões principais vão para a pré-matrícula quando o site tem (escolas)
     const goalSec = visible.find((s) => s.type === 'choice') || visible.find((s) => s.type === 'form' && s.variant === 'matricula');
     const goal = goalSec && goalSec._anchor;
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, pwa: !!opts.pwa && !edit, login: !!(site.meta.login && site.db && site.db.url), stills: [] };
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, pwa: !!opts.pwa && !edit, login: !!(site.meta.login && site.db && site.db.url), loginStaff: site.meta.loginMode === 'staff', stills: [] };
     // imagens que viram "vídeo" quando a capa scroll não tem vídeo
     base.stills = [hero && hero.data.image].concat(bdImgs, ...visible.map((s) => [s.data.image].concat(((s.data.pages || [])[0] || {}).images || []))).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 5);
 
@@ -5879,13 +5952,18 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const share = site.share !== false && !edit;
     const dbUrl = (site.db && site.db.url) || '';
     const demo = opts.demo || null;
-    const needRt = hasSys || share || !!demo || !!dbUrl;
+    const needRt = hasSys || share || !!demo || !!dbUrl || visible.some((s) => s.type === 'apphome');
     const info = F.i18n.info(lang);
     const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
     if (sysCfg && base.login) sysCfg.auth = authCfg(site, lang);
+    if (sysCfg) {
+      sysCfg.notify = !!(m.notify && dbUrl);
+      sysCfg.notices = !!(m.notices && dbUrl);
+      sysCfg.noticesTx = NOTICE_TX[lang === 'en' || lang === 'es' ? lang : 'pt-BR'];
+    }
 
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
-    if (opts.pwa && !edit) cfg.app = { t: F.i18n.t(lang, 'appBar', { name: m.name }), go: F.i18n.t(lang, 'appInstall'), ios: F.i18n.t(lang, 'appIos'), other: F.i18n.t(lang, 'appOther'), x: F.i18n.t(lang, 'close') };
+    if (opts.pwa && !edit) cfg.app = { t: F.i18n.t(lang, 'appBar', { name: m.appName || m.name }), go: F.i18n.t(lang, 'appInstall'), ios: F.i18n.t(lang, 'appIos'), other: F.i18n.t(lang, 'appOther'), x: F.i18n.t(lang, 'close'), off: F.i18n.t(lang, 'appOffline') };
     // proteção: só no site de verdade (não na pré-visualização do editor)
     const prod = !edit && !opts.preview;
     const protect = Object.assign({ images: true }, site.protect || {});
@@ -5924,7 +6002,7 @@ ${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self'
 <link rel="stylesheet" href="${fontsUrl}">
 <script>addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'){t.classList.add('fail')}},true)<\/script>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}<\/script>
-<style>${css(site)}${hasSys ? F.sys.CSS : ''}${needRt ? F.sysRuntimeCss : ''}${edit ? EDIT_CSS : ''}</style>
+<style>${css(site)}${hasSys || visible.some((s) => s.type === 'apphome') ? F.sys.CSS : ''}${needRt ? F.sysRuntimeCss : ''}${edit ? EDIT_CSS : ''}</style>
 </head>
 <body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}${m.appStyle ? ' has-tabs' : ''}">
 ${extras}
@@ -5946,6 +6024,16 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
     en: { enter: 'Sign in', myArea: 'My account', newAccount: 'Create account', create: 'Create account', name: 'Full name', email: 'Email', pass: 'Password', passHint: 'At least 6 characters.', forgot: 'Forgot your password? Ask the team for a new one.', forgotWa: 'Hi! I forgot my app password.', priv: 'Your data is protected and only used to serve you.', close: 'Close', hello: 'Hi', loading: 'Loading…', logout: 'Sign out', mine: 'My requests', news: 'Notices', all: 'Requests', users: 'Users', post: 'Publish', mineEmpty: 'Nothing yet. Requests you send while signed in show up here with their status.', newsEmpty: 'No notices yet.', allEmpty: 'Nothing found.', allStatus: 'All statuses', search: 'Search by name, phone…', total: 'in total', status: 'Status', details: 'See answers', internal: 'Team', blocked: 'blocked', newPass: 'New password', tempPass: 'New password:', block: 'Block', unblock: 'Unblock', title: 'Title', text: 'Text', to: 'To', toAll: 'Everyone', toTeam: 'Team only', publish: 'Publish notice', del: 'Delete', stNovo: 'Received', stAnalise: 'In review', stDoc: 'Waiting for documents', stOk: 'Approved', stNo: 'Declined', stDone: 'Done', stCancel: 'Cancelled', errGen: 'Something went wrong. Try again.', err: { senha: 'Wrong email or password.', existe: 'There is already an account with this email. Sign in.', email: 'Check the email.', nome: 'Type your name.', senha_curta: 'The password needs at least 6 characters.', limite: 'Too many attempts. Wait a few minutes.', rede: 'No connection. Try again.', acao: 'This app database needs an update. Tell the team.', permissao: 'You are not allowed to do this.', sessao: 'Your session ended. Sign in again.', dados: 'Check the data.', offline: 'Sign-in works on the published app.' } },
     es: { enter: 'Entrar', myArea: 'Mi cuenta', newAccount: 'Crear cuenta', create: 'Crear cuenta', name: 'Nombre completo', email: 'Correo', pass: 'Contraseña', passHint: 'Mínimo 6 caracteres.', forgot: '¿Olvidaste la contraseña? Pide una nueva a la administración.', forgotWa: '¡Hola! Olvidé la contraseña de la app.', priv: 'Tus datos están protegidos y solo se usan para atenderte.', close: 'Cerrar', hello: 'Hola', loading: 'Cargando…', logout: 'Cerrar sesión', mine: 'Mis solicitudes', news: 'Avisos', all: 'Solicitudes', users: 'Usuarios', post: 'Publicar', mineEmpty: 'Nada aún. Lo que envíes con la sesión abierta aparece aquí con su estado.', newsEmpty: 'Ningún aviso por ahora.', allEmpty: 'Nada encontrado.', allStatus: 'Todos los estados', search: 'Buscar por nombre, teléfono…', total: 'en total', status: 'Estado', details: 'Ver respuestas', internal: 'Equipo', blocked: 'bloqueada', newPass: 'Contraseña nueva', tempPass: 'Contraseña nueva:', block: 'Bloquear', unblock: 'Desbloquear', title: 'Título', text: 'Texto', to: 'Para', toAll: 'Todos', toTeam: 'Solo el equipo', publish: 'Publicar aviso', del: 'Borrar', stNovo: 'Recibida', stAnalise: 'En análisis', stDoc: 'Esperando documentos', stOk: 'Aprobada', stNo: 'Rechazada', stDone: 'Concluida', stCancel: 'Cancelada', errGen: 'No funcionó. Inténtalo de nuevo.', err: { senha: 'Correo o contraseña incorrectos.', existe: 'Ya existe una cuenta con ese correo. Entra.', email: 'Revisa el correo.', nome: 'Escribe tu nombre.', senha_curta: 'La contraseña necesita al menos 6 caracteres.', limite: 'Demasiados intentos. Espera unos minutos.', rede: 'Sin conexión. Inténtalo de nuevo.', acao: 'La base de datos de esta app necesita actualizarse.', permissao: 'No tienes permiso para esto.', sessao: 'Tu sesión terminó. Entra de nuevo.', dados: 'Revisa los datos.', offline: 'El acceso funciona en la app publicada.' } },
   };
+  const AUTH_TX2 = {
+    'pt-BR': { askAccess: 'Pedir acesso', staffUp: 'Peça o seu acesso. A administração libera e você entra com o mesmo e-mail e senha.', staffIn: 'Área da equipe. Entre com o e-mail e a senha da sua conta.', access: 'Acesso', waiting: 'Seu acesso está aguardando liberação da administração. Assim que for liberado, é só entrar de novo.', cad: 'Cadastros', newRec: 'Novo cadastro', editRec: 'Editar', save: 'Salvar', back: 'Voltar', updated: 'Atualizado', sure: 'Apagar este cadastro?', search2: 'Buscar…', cadEmpty: 'Nenhum cadastro ainda. Toque em “Novo cadastro”.', invite: 'Adicionar pessoa da equipe', role: 'Papel', invited: 'Conta criada. Envie para a pessoa a senha:', toPublic: 'Todo mundo que abre o app', myAreaStaff: 'Área da equipe', pendingRole: 'Aguardando liberação' },
+    en: { askAccess: 'Request access', staffUp: 'Request access. The admin approves it and you sign in with the same email and password.', staffIn: 'Team area. Sign in with your email and password.', access: 'Access', waiting: 'Your access is waiting for approval. Once approved, just sign in again.', cad: 'Records', newRec: 'New record', editRec: 'Edit', save: 'Save', back: 'Back', updated: 'Updated', sure: 'Delete this record?', search2: 'Search…', cadEmpty: 'No records yet. Tap “New record”.', invite: 'Add a team member', role: 'Role', invited: 'Account created. Send this password to the person:', toPublic: 'Everyone who opens the app', myAreaStaff: 'Team area', pendingRole: 'Waiting for approval' },
+    es: { askAccess: 'Pedir acceso', staffUp: 'Pide tu acceso. La administración lo aprueba y entras con el mismo correo y contraseña.', staffIn: 'Área del equipo. Entra con tu correo y contraseña.', access: 'Acceso', waiting: 'Tu acceso está esperando aprobación. Cuando sea aprobado, entra de nuevo.', cad: 'Registros', newRec: 'Nuevo registro', editRec: 'Editar', save: 'Guardar', back: 'Volver', updated: 'Actualizado', sure: '¿Borrar este registro?', search2: 'Buscar…', cadEmpty: 'Ningún registro aún. Toca “Nuevo registro”.', invite: 'Agregar persona del equipo', role: 'Rol', invited: 'Cuenta creada. Envía esta contraseña a la persona:', toPublic: 'Todos los que abren la app', myAreaStaff: 'Área del equipo', pendingRole: 'Esperando aprobación' },
+  };
+  const NOTICE_TX = {
+    'pt-BR': { title: 'Avisos', fresh: 'Novo', empty: 'Nenhum aviso por enquanto.', demo: 'Os avisos que a administração publicar aparecem aqui, para todo mundo que tem o app.', loginOff: 'A conta e a área da equipe funcionam no app publicado, com o banco de dados ligado.' },
+    en: { title: 'Notices', fresh: 'New', empty: 'No notices yet.', demo: 'Notices published by the team show up here for everyone with the app.', loginOff: 'Accounts and the team area work on the published app with the database connected.' },
+    es: { title: 'Avisos', fresh: 'Nuevo', empty: 'Ningún aviso por ahora.', demo: 'Los avisos que publique la administración aparecen aquí para todos los que tienen la app.', loginOff: 'La cuenta y el área del equipo funcionan en la app publicada, con la base de datos conectada.' },
+  };
   function authCfg(site, lang) {
     const L3 = lang === 'en' || lang === 'es' ? lang : 'pt-BR';
     const edu = site.meta.archetype === 'education';
@@ -5954,7 +6042,11 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
       en: { cliente: 'Customer', equipe: 'Team', admin: 'Admin' },
       es: { cliente: 'Cliente', equipe: 'Equipo', admin: 'Administración' },
     }[L3];
-    return { tx: AUTH_TX[L3], roles };
+    const staff = site.meta.loginMode === 'staff';
+    const tx = Object.assign({}, AUTH_TX[L3], AUTH_TX2[L3]);
+    if (staff) tx.myArea = tx.myAreaStaff;
+    const tables = (site.meta.tables || []).filter((t) => t && t.name && (t.fields || []).length).map((t) => ({ name: String(t.name).slice(0, 60), fields: t.fields.slice(0, 30).map((f) => ({ label: String(f.label || '').slice(0, 60), type: f.type || 'texto', options: f.options || '' })).filter((f) => f.label) }));
+    return { tx, roles, staff, tables };
   }
 
   // barra de navegação de app (celular): Início + seções principais + WhatsApp/Contato
@@ -5963,13 +6055,16 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
     const wa = waLink(site.meta);
     const goal = c.goal ? (c.navLinks.find((l) => l.id === c.goal) || { id: c.goal, label: (site.sections.find((s) => s._anchor === c.goal) || { data: {} }).data.nav || '' }) : null;
     let mid = c.navLinks.filter((l) => l.id !== (c.anchor.contact || 'contato') && (!goal || l.id !== goal.id));
-    mid = mid.slice(0, (goal && goal.label ? 2 : 3) - (c.login ? 1 : 0));
+    const accTab = c.login && !c.loginStaff;
+    const avTab = !!site.meta.notices;
+    mid = mid.slice(0, Math.max(0, (goal && goal.label ? 2 : 3) - (accTab ? 1 : 0) - (avTab ? 1 : 0)));
     if (goal && goal.label) mid.push(Object.assign({ type: 'choice' }, goal));
     const items = [{ href: '#top', icon: 'home', label: L(c, 'home') }]
       .concat(mid.map((l) => ({ href: '#' + l.id, icon: ICON[l.type] || 'layers', label: l.label })))
-      .concat(c.login ? [{ auth: true, icon: 'user', label: F.i18n.t(c.lang, 'auEnter') }] : [])
+      .concat(avTab ? [{ av: true, icon: 'bell', label: F.i18n.t(c.lang, 'notices') }] : [])
+      .concat(accTab ? [{ auth: true, icon: 'user', label: F.i18n.t(c.lang, 'auEnter') }] : [])
       .concat([wa ? { href: wa, icon: 'whatsapp', label: 'WhatsApp', ext: true } : { href: '#' + (c.anchor.contact || 'contato'), icon: 'phone', label: F.i18n.nav(c.lang, 'contact') }]);
-    return `<nav class="app-tabs" aria-label="${esc(L(c, 'mainNav'))}" style="grid-template-columns:repeat(${items.length},1fr)">${items.map((it) => (it.auth ? `<button type="button" data-auth-open>${I(it.icon)}<span data-auth-lb>${esc(it.label)}</span></button>` : `<a href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ''} data-tab-link>${I(it.icon)}<span>${esc(it.label)}</span></a>`)).join('')}</nav>`;
+    return `<nav class="app-tabs" aria-label="${esc(L(c, 'mainNav'))}" style="grid-template-columns:repeat(${items.length},1fr)">${items.map((it) => (it.av ? `<button type="button" data-av-open>${I(it.icon)}<span>${esc(it.label)}</span><i class="ah-b tab-b" data-av-badge hidden></i></button>` : it.auth ? `<button type="button" data-auth-open>${I(it.icon)}<span data-auth-lb>${esc(it.label)}</span></button>` : `<a href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ''} data-tab-link>${I(it.icon)}<span>${esc(it.label)}</span></a>`)).join('')}</nav>`;
   }
 
   // ícone da aba do navegador: a inicial do nome na cor do site (sem arquivo extra)
@@ -6681,7 +6776,7 @@ body.has-demo .chatw{bottom:150px}
     function openUrl(u) { if (!u) return false; var x = w.open(u, '_blank'); if (!x) location.href = u; return true; }
     function db(type, data) {
       if (!S.db || S.edit) return Promise.resolve(null);
-      return fetch(S.db, { method: 'POST', body: JSON.stringify({ action: 'add', site: S.site, siteName: S.name, type: type, data: data, token: (sess && sess.token) || undefined }) })
+      return fetch(S.db, { method: 'POST', body: JSON.stringify({ action: 'add', site: S.site, siteName: S.name, type: type, data: data, aviso: S.notify ? 1 : undefined, token: (sess && sess.token) || undefined }) })
         .then(function (r) { return r.json(); }).catch(function () { return null; });
     }
     function busy(date) {
@@ -7155,7 +7250,7 @@ body.has-demo .chatw{bottom:150px}
     var saveSess = function (v) { sess = v; try { if (v) localStorage.setItem(KEYA, JSON.stringify(v)); else localStorage.removeItem(KEYA); } catch (e) {} };
     var api = function (action, body) {
       if (!S.db || S.edit) return Promise.resolve({ ok: false, erro: 'offline' });
-      var b = { action: action, site: S.site };
+      var b = { action: action, site: S.site, siteName: S.name };
       if (sess && sess.token) b.token = sess.token;
       for (var k in body || {}) b[k] = body[k];
       return fetch(S.db, { method: 'POST', body: JSON.stringify(b) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, erro: 'rede' }; });
@@ -7165,10 +7260,10 @@ body.has-demo .chatw{bottom:150px}
       var ROLE = AU.roles || {};
       var ST = { 'novo': T.stNovo || 'Recebida', 'em análise': T.stAnalise || 'Em análise', 'aguardando documentação': T.stDoc || 'Aguardando documentação', 'aprovado': T.stOk || 'Aprovada', 'recusado': T.stNo || 'Recusada', 'concluído': T.stDone || 'Concluída', 'cancelado': T.stCancel || 'Cancelada' };
       var ERR = function (e) { return (T.err || {})[e] || T.errGen || 'Não deu certo. Tente de novo.'; };
-      var box = null, view = 'in', tab = 'mine';
+      var box = null, view = 'in', tab = 'mine', tcur = 0;
       var pill = function (s) { return '<span class="au-pill au-' + (/aprov|conclu/.test(s) ? 'ok' : /recus|cancel/.test(s) ? 'no' : /novo/.test(s) ? 'new' : 'mid') + '">' + esc(ST[s] || s || '') + '</span>'; };
       var syncBtns = function () {
-        var t = sess ? (T.myArea || 'Minha área') : (T.enter || 'Entrar');
+        var t = AU.staff ? (T.myAreaStaff || 'Área da equipe') : sess ? (T.myArea || 'Minha área') : (T.enter || 'Entrar');
         $$('[data-auth-lb]').forEach(function (x) { x.textContent = t; });
       };
       var close = function () { if (box) { box.hidden = true; d.body.classList.remove('au-open'); } };
@@ -7192,7 +7287,8 @@ body.has-demo .chatw{bottom:150px}
         if (!sess) {
           var up = view === 'up';
           box.innerHTML = '<div class="au-card">' + head(S.name, up ? (T.newAccount || 'Criar conta') : (T.enter || 'Entrar')) +
-            '<div class="au-tabs"><button type="button" data-au-v="in" class="' + (up ? '' : 'on') + '">' + esc(T.enter || 'Entrar') + '</button><button type="button" data-au-v="up" class="' + (up ? 'on' : '') + '">' + esc(T.newAccount || 'Criar conta') + '</button></div>' +
+            '<div class="au-tabs"><button type="button" data-au-v="in" class="' + (up ? '' : 'on') + '">' + esc(T.enter || 'Entrar') + '</button><button type="button" data-au-v="up" class="' + (up ? 'on' : '') + '">' + esc(AU.staff ? (T.askAccess || 'Pedir acesso') : (T.newAccount || 'Criar conta')) + '</button></div>' +
+            (AU.staff ? '<p class="au-hint">' + esc(up ? (T.staffUp || 'Peça o seu acesso. A administração libera e você entra com o mesmo e-mail e senha.') : (T.staffIn || 'Área da equipe. Entre com o e-mail e a senha da sua conta.')) + '</p>' : '') +
             '<form class="au-f" novalidate>' + (up ? '<label>' + esc(T.name || 'Nome completo') + '<input name="nome" autocomplete="name" maxlength="80" required></label>' : '') +
             '<label>' + esc(T.email || 'E-mail') + '<input name="email" type="email" autocomplete="email" maxlength="120" required></label>' +
             '<label>' + esc(T.pass || 'Senha') + '<input name="senha" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" minlength="6" maxlength="100" required></label>' +
@@ -7215,19 +7311,22 @@ body.has-demo .chatw{bottom:150px}
               go.disabled = false;
               if (!r || !r.ok) { em.textContent = ERR(r && r.erro); return; }
               saveSess({ token: r.token, nome: r.nome, papel: r.papel, email: r.email });
-              tab = 'mine'; draw(); syncBtns();
+              tab = ''; draw(); syncBtns();
             });
           };
           setTimeout(function () { var i = $('input', box); if (i) i.focus(); }, 60);
           return;
         }
         var adm = sess.papel === 'admin', team = adm || sess.papel === 'equipe';
-        var tabs = [['mine', T.mine || 'Minhas solicitações'], ['news', T.news || 'Comunicados']];
+        var TB = AU.tables || [];
+        var tabs = AU.staff && !team ? [['wait', T.access || 'Acesso']] : AU.staff ? [] : [['mine', T.mine || 'Minhas solicitações'], ['news', T.news || 'Comunicados']];
+        if (team && TB.length) tabs.push(['cad', T.cad || 'Cadastros']);
         if (team) tabs.push(['all', T.all || 'Solicitações']);
+        if (team && AU.staff) tabs.push(['news', T.news || 'Comunicados']);
         if (adm) tabs.push(['users', T.users || 'Usuários'], ['post', T.post || 'Publicar']);
-        if (!tabs.some(function (t) { return t[0] === tab; })) tab = team ? 'all' : 'mine';
-        box.innerHTML = '<div class="au-card au-wide">' + head((T.hello || 'Olá') + ', ' + String(sess.nome || '').split(' ')[0], (ROLE[sess.papel] || sess.papel) + ' · ' + sess.email) +
-          '<div class="au-tabs au-scroll">' + tabs.map(function (t) { return '<button type="button" data-au-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>' +
+        if (!tabs.some(function (t) { return t[0] === tab; })) tab = team ? (TB.length ? 'cad' : 'all') : tabs[0][0];
+        box.innerHTML = '<div class="au-card au-wide">' + head((T.hello || 'Olá') + ', ' + String(sess.nome || '').split(' ')[0], (AU.staff && !team ? (T.pendingRole || 'Aguardando liberação') : (ROLE[sess.papel] || sess.papel)) + ' · ' + sess.email) +
+          (tabs.length > 1 ? '<div class="au-tabs au-scroll">' + tabs.map(function (t) { return '<button type="button" data-au-t="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + esc(t[1]) + '</button>'; }).join('') + '</div>' : '') +
           '<div class="au-body" data-au-body><p class="au-hint">' + esc(T.loading || 'Carregando…') + '</p></div>' +
           '<button type="button" class="au-out" data-au-out>' + esc(T.logout || 'Sair da conta') + '</button></div>';
         $$('[data-au-t]', box).forEach(function (b) { b.onclick = function () { tab = b.getAttribute('data-au-t'); draw(); }; });
@@ -7235,6 +7334,59 @@ body.has-demo .chatw{bottom:150px}
         var bd = $('[data-au-body]', box);
         var fail = function (r) { if (r && r.erro === 'sessao') { saveSess(null); view = 'in'; draw(); syncBtns(); return; } bd.innerHTML = '<p class="au-err">' + esc(ERR(r && r.erro)) + '</p>'; };
         var when = function (q) { return esc(String(q || '').slice(0, 16)); };
+        if (tab === 'wait') bd.innerHTML = '<p class="au-hint">' + esc(T.waiting || 'Seu acesso está aguardando liberação da administração. Assim que for liberado, é só entrar de novo.') + '</p>';
+        if (tab === 'cad') {
+          var tb = TB[tcur] || TB[0];
+          var labs = tb.fields.map(function (f) { return f.label; });
+          var input = function (f, v, i) {
+            var t = String(f.type || 'texto').toLowerCase(), nm = 'c' + i, val = esc(v == null ? '' : v);
+            var ops = String(f.options || '').split(',').map(function (x) { return x.replace(/^\s+|\s+$/g, ''); }).filter(Boolean);
+            if (/op[cç]/.test(t) && ops.length) { if (v && ops.indexOf(v) < 0) ops.push(v); return '<select name="' + nm + '"><option value="">—</option>' + ops.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'; }
+            if (/longo/.test(t)) return '<textarea name="' + nm + '" rows="3" maxlength="2000">' + val + '</textarea>';
+            var ty = /telefone/.test(t) ? 'tel' : /mail/.test(t) ? 'email' : /data/.test(t) ? 'date' : /n[uú]mero/.test(t) ? 'text" inputmode="decimal' : 'text';
+            return '<input name="' + nm + '" type="' + ty + '" maxlength="300" value="' + val + '">';
+          };
+          var form = function (row) {
+            bd.innerHTML = '<form class="au-f" data-au-tf><p class="au-hint"><b>' + esc(tb.name) + '</b> · ' + esc(row ? (T.editRec || 'Editar') : (T.newRec || 'Novo cadastro')) + '</p>' +
+              tb.fields.map(function (f, i) { return '<label>' + esc(f.label) + input(f, row ? row.v[f.label] : '', i) + '</label>'; }).join('') +
+              '<p class="au-err" data-au-err></p><button type="submit" class="btn btn-primary au-go">' + esc(T.save || 'Salvar') + '</button>' +
+              '<div class="au-row"><button type="button" data-au-back>' + esc(T.back || 'Voltar') + '</button>' + (row && adm ? '<button type="button" data-au-tdel>' + esc(T.del || 'Apagar') + '</button>' : '') + '</div>' +
+              (row ? '<small class="au-hint">' + esc((T.updated || 'Atualizado') + ': ' + String(row.atualizado || row.criado || '').slice(0, 16) + (row.por ? ' · ' + row.por : '')) + '</small>' : '') + '</form>';
+            var tf = $('[data-au-tf]', bd);
+            $('[data-au-back]', tf).onclick = function () { draw(); };
+            var del = $('[data-au-tdel]', tf);
+            if (del) del.onclick = function () { if (!w.confirm(T.sure || 'Apagar este cadastro?')) return; del.disabled = true; api('tdel', { tabela: tb.name, campos: labs, id: row.id }).then(function (q) { if (!q || !q.ok) return fail(q); draw(); }); };
+            tf.onsubmit = function (e) {
+              e.preventDefault();
+              var v = {}, any = false;
+              tb.fields.forEach(function (f, i) { var el = tf.elements['c' + i]; v[f.label] = el ? String(el.value).slice(0, 2000) : ''; if (v[f.label]) any = true; });
+              if (!any) { $('[data-au-err]', tf).textContent = ERR('dados'); return; }
+              var go = $('.au-go', tf); go.disabled = true;
+              api('tsave', { tabela: tb.name, campos: labs, id: row ? row.id : '', v: v }).then(function (q) { go.disabled = false; if (!q || !q.ok) { $('[data-au-err]', tf).textContent = ERR(q && q.erro); return; } draw(); });
+            };
+            setTimeout(function () { var i = $('input,select,textarea', tf); if (i && !row) i.focus(); }, 60);
+          };
+          bd.innerHTML = '<div class="au-filt">' + (TB.length > 1 ? '<select data-au-tb aria-label="' + esc(T.cad || 'Cadastros') + '">' + TB.map(function (t, i) { return '<option value="' + i + '"' + (t === tb ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select>' : '<b class="au-tbn">' + esc(tb.name) + '</b>') + '<input data-au-tq placeholder="' + esc(T.search2 || 'Buscar…') + '"></div><button type="button" class="btn btn-primary au-go" data-au-new>+ ' + esc(T.newRec || 'Novo cadastro') + '</button><p class="au-hint" data-au-tn></p><div data-au-list><p class="au-hint">' + esc(T.loading || 'Carregando…') + '</p></div>';
+          var sel = $('[data-au-tb]', bd);
+          if (sel) sel.onchange = function () { tcur = +sel.value; draw(); };
+          $('[data-au-new]', bd).onclick = function () { form(null); };
+          api('tlist', { tabela: tb.name, campos: labs }).then(function (r) {
+            if (!r || !r.ok) return fail(r);
+            var rows = r.rows || [];
+            var paintT = function () {
+              var q = String(($('[data-au-tq]', bd) || {}).value || '').toLowerCase();
+              var list = rows.filter(function (x) { if (!q) return true; var s = ''; for (var k in x.v) s += ' ' + x.v[k]; return s.toLowerCase().indexOf(q) >= 0; });
+              $('[data-au-tn]', bd).textContent = list.length + ' ' + (T.total || 'no total');
+              $('[data-au-list]', bd).innerHTML = list.length ? list.slice(0, 200).map(function (x, i) {
+                var vals = labs.map(function (k) { return x.v[k]; }).filter(Boolean);
+                return '<button type="button" class="au-it au-rec" data-au-rec="' + i + '"><b>' + esc(vals[0] || '—') + '</b><small>' + esc(vals.slice(1, 4).join(' · ')) + '</small></button>';
+              }).join('') : '<p class="au-hint">' + esc(rows.length ? (T.allEmpty || 'Nada encontrado.') : (T.cadEmpty || 'Nenhum cadastro ainda. Toque em “Novo cadastro”.')) + '</p>';
+              $$('[data-au-rec]', bd).forEach(function (b) { b.onclick = function () { form(list[+b.getAttribute('data-au-rec')]); }; });
+            };
+            $('[data-au-tq]', bd).oninput = paintT;
+            paintT();
+          });
+        }
         if (tab === 'mine') api('mine').then(function (r) {
           if (!r || !r.ok) return fail(r);
           bd.innerHTML = r.rows.length ? r.rows.map(function (x) { return '<div class="au-it"><div class="au-it-h"><b>' + esc(x.item || x.tipo) + '</b>' + pill(x.status) + '</div><small>' + when(x.quando) + (x.data ? ' · ' + esc(x.data) + (x.hora ? ' ' + esc(x.hora) : '') : '') + '</small></div>'; }).join('') : '<p class="au-hint">' + esc(T.mineEmpty || 'Nada ainda. Os pedidos e formulários que você enviar com a conta aberta aparecem aqui, com o andamento.') + '</p>';
@@ -7269,18 +7421,27 @@ body.has-demo .chatw{bottom:150px}
         });
         if (tab === 'users') api('users').then(function (r) {
           if (!r || !r.ok) return fail(r);
-          bd.innerHTML = r.users.map(function (x) {
+          bd.innerHTML = '<details class="au-inv"><summary>+ ' + esc(T.invite || 'Adicionar pessoa da equipe') + '</summary><form class="au-f" data-au-inv><label>' + esc(T.name || 'Nome completo') + '<input name="nome" maxlength="80" required></label><label>' + esc(T.email || 'E-mail') + '<input name="email" type="email" maxlength="120" required></label><label>' + esc(T.role || 'Papel') + '<select name="papel"><option value="equipe">' + esc(ROLE.equipe || 'Equipe') + '</option><option value="cliente">' + esc(ROLE.cliente || 'Cliente') + '</option></select></label><p class="au-err" data-au-err></p><button type="submit" class="btn btn-primary au-go">' + esc(T.create || 'Criar conta') + '</button></form></details>' + r.users.map(function (x) {
             var roles = ['cliente', 'equipe', 'admin'];
             return '<div class="au-it"><div class="au-it-h"><b>' + esc(x.nome) + '</b>' + (x.dono ? '<span class="au-pill au-ok">' + esc(ROLE.admin || 'Administração') + '</span>' : '<select data-au-role="' + esc(x.email) + '">' + roles.map(function (p) { return '<option value="' + p + '"' + (p === x.papel ? ' selected' : '') + '>' + esc(ROLE[p] || p) + '</option>'; }).join('') + '</select>') + '</div><small>' + esc(x.email) + (x.ativo ? '' : ' · ' + esc(T.blocked || 'bloqueada')) + '</small>' + (x.dono ? '' : '<div class="au-row"><button type="button" data-au-reset="' + esc(x.email) + '">' + esc(T.newPass || 'Senha nova') + '</button><button type="button" data-au-act="' + esc(x.email) + '" data-on="' + (x.ativo ? '0' : '1') + '">' + esc(x.ativo ? (T.block || 'Bloquear') : (T.unblock || 'Desbloquear')) + '</button></div>') + '</div>';
           }).join('');
+          var inv = $('[data-au-inv]', bd);
+          inv.onsubmit = function (e) {
+            e.preventDefault();
+            var em = $('[data-au-err]', inv);
+            api('invite', { nome: inv.elements.nome.value.trim(), email: inv.elements.email.value.trim(), papel: inv.elements.papel.value }).then(function (q) {
+              if (!q || !q.ok) { em.textContent = ERR(q && q.erro); return; }
+              inv.outerHTML = '<p class="au-pass">' + esc(T.invited || 'Conta criada. Envie para a pessoa a senha:') + ' <b>' + esc(q.senha) + '</b></p>';
+            });
+          };
           $$('[data-au-role]', bd).forEach(function (s) { s.onchange = function () { api('role', { email: s.getAttribute('data-au-role'), papel: s.value }).then(function (q) { if (!q || !q.ok) fail(q); }); }; });
           $$('[data-au-reset]', bd).forEach(function (b) { b.onclick = function () { api('reset', { email: b.getAttribute('data-au-reset') }).then(function (q) { if (!q || !q.ok) return fail(q); b.outerHTML = '<span class="au-pass">' + esc(T.tempPass || 'Senha nova:') + ' <b>' + esc(q.senha) + '</b></span>'; }); }; });
           $$('[data-au-act]', bd).forEach(function (b) { b.onclick = function () { api('active', { email: b.getAttribute('data-au-act'), ativo: b.getAttribute('data-on') === '1' }).then(function (q) { if (!q || !q.ok) return fail(q); draw(); }); }; });
         });
         if (tab === 'post') {
-          bd.innerHTML = '<form class="au-f" data-au-post><label>' + esc(T.title || 'Título') + '<input name="titulo" maxlength="120" required></label><label>' + esc(T.text || 'Texto') + '<textarea name="texto" rows="4" maxlength="2000" required></textarea></label><label>' + esc(T.to || 'Para') + '<select name="para"><option value="todos">' + esc(T.toAll || 'Todos') + '</option><option value="equipe">' + esc(T.toTeam || 'Só a equipe') + '</option></select></label><p class="au-err" data-au-err></p><button type="submit" class="btn btn-primary au-go">' + esc(T.publish || 'Publicar comunicado') + '</button></form><div data-au-list></div>';
+          bd.innerHTML = '<form class="au-f" data-au-post><label>' + esc(T.title || 'Título') + '<input name="titulo" maxlength="120" required></label><label>' + esc(T.text || 'Texto') + '<textarea name="texto" rows="4" maxlength="2000" required></textarea></label><label>' + esc(T.to || 'Para') + '<select name="para">' + (S.notices ? '<option value="publico">' + esc(T.toPublic || 'Todo mundo que abre o app') + '</option>' : '') + '<option value="todos">' + esc(T.toAll || 'Todos') + '</option><option value="equipe">' + esc(T.toTeam || 'Só a equipe') + '</option></select></label><p class="au-err" data-au-err></p><button type="submit" class="btn btn-primary au-go">' + esc(T.publish || 'Publicar comunicado') + '</button></form><div data-au-list></div>';
           var pf = $('[data-au-post]', bd);
-          var listN = function () { api('notices').then(function (r) { if (!r || !r.ok) return; $('[data-au-list]', bd).innerHTML = r.rows.map(function (x) { return '<div class="au-it"><div class="au-it-h"><b>' + esc(x.titulo) + '</b><button type="button" data-au-del="' + x.linha + '">' + esc(T.del || 'Apagar') + '</button></div><small>' + when(x.quando) + ' · ' + esc(x.para === 'equipe' ? (T.toTeam || 'Só a equipe') : (T.toAll || 'Todos')) + '</small></div>'; }).join(''); $$('[data-au-del]', bd).forEach(function (b) { b.onclick = function () { api('unnotice', { linha: +b.getAttribute('data-au-del') }).then(listN); }; }); }); };
+          var listN = function () { api('notices').then(function (r) { if (!r || !r.ok) return; $('[data-au-list]', bd).innerHTML = r.rows.map(function (x) { return '<div class="au-it"><div class="au-it-h"><b>' + esc(x.titulo) + '</b><button type="button" data-au-del="' + x.linha + '">' + esc(T.del || 'Apagar') + '</button></div><small>' + when(x.quando) + ' · ' + esc(x.para === 'equipe' ? (T.toTeam || 'Só a equipe') : x.para === 'publico' ? (T.toPublic || 'Todo mundo que abre o app') : (T.toAll || 'Todos')) + '</small></div>'; }).join(''); $$('[data-au-del]', bd).forEach(function (b) { b.onclick = function () { api('unnotice', { linha: +b.getAttribute('data-au-del') }).then(listN); }; }); }); };
           pf.onsubmit = function (e) {
             e.preventDefault();
             var em = $('[data-au-err]', pf);
@@ -7295,6 +7456,52 @@ body.has-demo .chatw{bottom:150px}
       syncBtns();
       // aberto pelo link "#conta"
       if (location.hash === '#conta') setTimeout(open, 300);
+    })();
+
+    /* ---------- avisos para todos (sem conta) e atalhos da tela inicial ---------- */
+    (function () {
+      var NT = S.noticesTx || {};
+      var KN = 'forja-av:' + S.site, rows = [], seen = [], nbox = null;
+      try { seen = JSON.parse(localStorage.getItem(KN) || '[]'); } catch (e) { seen = []; }
+      var keyOf = function (x) { return String(x.titulo) + '|' + String(x.quando); };
+      var badge = function () {
+        var n = rows.filter(function (x) { return seen.indexOf(keyOf(x)) < 0; }).length;
+        $$('[data-av-badge]').forEach(function (b) { b.textContent = n > 9 ? '9+' : String(n); b.hidden = !n; });
+      };
+      var nclose = function () { if (nbox) { nbox.hidden = true; d.body.classList.remove('au-open'); } };
+      var nopen = function (msg) {
+        if (!nbox) {
+          nbox = d.createElement('div');
+          nbox.className = 'au'; nbox.setAttribute('role', 'dialog'); nbox.setAttribute('aria-modal', 'true');
+          nbox.addEventListener('click', function (e) { if (e.target === nbox || e.target.closest('[data-av-x]')) nclose(); });
+          d.body.appendChild(nbox);
+        }
+        var list = msg ? '<p class="au-hint">' + esc(msg) + '</p>' : rows.length ? rows.map(function (x) { return '<div class="au-it"><div class="au-it-h"><b>' + esc(x.titulo) + '</b>' + (seen.indexOf(keyOf(x)) < 0 ? '<span class="au-pill au-new">' + esc(NT.fresh || 'Novo') + '</span>' : '') + '</div><p>' + esc(x.texto) + '</p><small>' + esc(String(x.quando || '').slice(0, 16)) + '</small></div>'; }).join('') : '<p class="au-hint">' + esc(S.edit || !S.db ? (NT.demo || 'Os avisos que a administração publicar aparecem aqui, para todo mundo que tem o app.') : (NT.empty || 'Nenhum aviso por enquanto.')) + '</p>';
+        nbox.innerHTML = '<div class="au-card au-wide"><div class="au-h"><div><b>' + esc(msg ? S.name : (NT.title || 'Avisos')) + '</b><small>' + esc(S.name) + '</small></div><button type="button" class="au-x" data-av-x aria-label="' + esc(L.close || 'Fechar') + '">×</button></div><div class="au-body">' + list + '</div></div>';
+        nbox.hidden = false; d.body.classList.add('au-open');
+        if (msg) return;
+        rows.forEach(function (x) { if (seen.indexOf(keyOf(x)) < 0) seen.push(keyOf(x)); });
+        seen = seen.slice(-200);
+        try { localStorage.setItem(KN, JSON.stringify(seen)); } catch (e) {}
+        badge();
+      };
+      d.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target : null;
+        if (!t) return;
+        if (t.closest('[data-av-open]')) { e.preventDefault(); nopen(); return; }
+        if (t.closest('[data-auth-open]') && !S.auth) { e.preventDefault(); nopen(NT.loginOff || 'A conta e a área da equipe funcionam no app publicado, com o banco de dados ligado.'); return; }
+        if (t.closest('[data-app-share]')) {
+          e.preventDefault();
+          var sb = $('.shr-b');
+          if (sb) sb.click();
+          else if (navigator.share) navigator.share({ title: S.name, url: location.href.split('#')[0] }).catch(function () {});
+        }
+      });
+      d.addEventListener('keydown', function (e) { if (e.key === 'Escape') nclose(); });
+      if (S.notices && S.db && !S.edit) {
+        var nu = S.db + (S.db.indexOf('?') < 0 ? '?' : '&') + 'action=avisos&site=' + encodeURIComponent(S.site);
+        fetch(nu).then(function (r) { return r.json(); }).then(function (j) { rows = (j && j.rows) || []; badge(); }).catch(function () {});
+      }
     })();
 
     /* ---------- faixa de demonstração (link de exemplo para o cliente) ---------- */
@@ -7340,6 +7547,11 @@ body.has-demo .chatw{bottom:150px}
 .au-pill{flex:none;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--text) 10%,transparent)}
 .au-ok{background:rgba(31,143,78,.16);color:#1f8f4e}.au-no{background:rgba(229,72,77,.15);color:#e5484d}.au-new{background:color-mix(in srgb,var(--primary) 22%,transparent);color:var(--text)}
 .au-filt{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.au-tbn{align-self:center;font-size:15px}
+.au-rec{width:100%;text-align:left;font:inherit;color:var(--text);cursor:pointer}
+.au-rec:hover{border-color:color-mix(in srgb,var(--primary) 50%,var(--border))}
+.au-inv summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0 10px}
+.au-inv{border-bottom:1px solid var(--border);padding-bottom:6px}
 .au-row{display:flex;gap:8px;flex-wrap:wrap}
 .au-row button,.au-it-h button{padding:7px 12px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
 .au-out{justify-self:start;padding:6px 0;border:0;background:none;color:var(--muted);font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer}
@@ -7379,6 +7591,624 @@ body.has-demo .wa,body.has-demo .shr-b{bottom:84px}
 body.has-demo{padding-bottom:64px}
 @media(max-width:640px){.demo-bar{flex-wrap:wrap}.demo-tx{flex-basis:calc(100% - 90px);font-size:12.5px}.demo-bar a{order:3;flex:1;text-align:center}body.has-demo .wa,body.has-demo .shr-b{bottom:128px}body.has-demo{padding-bottom:110px}}
 `;
+})();
+
+</script>
+<script>
+/* js/parts.js */
+/* Forja — as 4 partes: Site, Aplicativo, Sistema e Banco de dados.
+   Cada parte tem o próprio prompt. Aqui cada prompt vira o que aquela parte faz:
+   - Aplicativo: login, avisos, atalhos da tela inicial, nome do app
+   - Sistema: quais sistemas, horários, dias, serviços, perguntas dos formulários
+   - Banco de dados: cadastros (tabelas com campos) e aviso por e-mail
+   E monta a "tela inicial do app" (atalhos grandes, como um app de verdade). */
+(function () {
+  'use strict';
+  const F = (window.F = window.F || {});
+  const u = F.u;
+  const nrm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const cap = (s) => String(s || '').trim().replace(/^./, (c) => c.toUpperCase());
+  const pad = (n) => String(n).padStart(2, '0');
+
+  // separa "a, b (x, y), c e d" respeitando parênteses
+  function splitList(s) {
+    const out = [];
+    let cur = '',
+      depth = 0;
+    for (const ch of String(s || '')) {
+      if (ch === '(') depth++;
+      if (ch === ')') depth = Math.max(0, depth - 1);
+      if (!depth && (ch === ',' || ch === ';')) {
+        out.push(cur);
+        cur = '';
+      } else cur += ch;
+    }
+    out.push(cur);
+    const items = out.map((x) => x.trim()).filter(Boolean);
+    // "a, b e c" → o último "e" também separa; "nome e telefone" (sem vírgula) também
+    const last = items.pop();
+    if (last != null) {
+      const bits = last.split(/\s+e\s+(?![^()]*\))/i).map((x) => x.trim()).filter(Boolean);
+      if (bits.length > 1 && bits.every((b) => b.split(/\s+/).length <= 5)) items.push(...bits);
+      else items.push(last);
+    }
+    return items.map((x) => x.replace(/^(?:e|o|a|os|as)\s+/i, '').replace(/[.;:]+$/, '').trim()).filter((x) => x && x.length <= 80);
+  }
+
+  // um campo: "Turno (Manhã, Tarde)" → opções; "Telefone" → telefone; "Nascimento" → data
+  function fieldOf(raw) {
+    let label = String(raw || '').trim();
+    let opts = '';
+    const m = label.match(/^(.*?)\s*\((.+)\)\s*$/);
+    if (m) {
+      label = m[1];
+      opts = m[2].split(/\s*(?:\/|,|;|\bou\b)\s*/i).map((x) => x.trim()).filter(Boolean).join(', ');
+    }
+    const n = nrm(label);
+    let type = 'texto';
+    if (opts) type = 'opções';
+    else if (/whats|telefone|celular|\bfone\b|\btel\b/.test(n)) type = 'telefone';
+    else if (/e-?mail/.test(n)) type = 'e-mail';
+    else if (/\bdata\b|nascimento|vencimento|admissao|\binicio\b|\bfim\b|\bprazo\b|proxim[ao] (?:dose|visita|consulta|revisao)|\bretorno\b|devolucao/.test(n)) type = 'data';
+    else if (/idade|quantidade|\bqtd|numero de|\bvalor\b|preco|mensalidade|\btotal\b|\bpeso\b|\baltura\b|\bvagas\b|\bminimo\b|estoque/.test(n)) type = 'número';
+    else if (/observa|descri|mensagem|detalhe|motivo|comentario|historico|anotac|o que fornece/.test(n)) type = 'texto longo';
+    else if (/^(nota|avaliacao)$/.test(n)) type = 'nota';
+    return { label: cap(label), type, options: opts };
+  }
+
+  /* ---------------- Sistema ---------------- */
+  const SYS_WORDS = [
+    [/\brenovac/, 'form-renovacao'],
+    [/\btransferenc/, 'form-transferencia'],
+    [/\bpre-?\s?matricul|\bmatricul/, 'form-matricula'],
+    [/\binscric|\binscrev/, 'form-inscricao'],
+    [/\blista vip\b/, 'form-vip'],
+    [/pesquisa de satisfacao|avaliacao do atendimento|\bnps\b|opiniao dos clientes/, 'form-pesquisa'],
+    [/trabalhe conosco|\bcurricul|\bvagas? de (?:emprego|trabalho)/, 'form-vagas'],
+    [/reservas? de mesas?|reservar (?:uma )?mesa/, 'mesa'],
+    [/reserva de (?:quarto|estadia|hospedagem|chale|suite)|\bhospedage|\bcheck-?in\b|\bdiarias?\b/, 'estadia'],
+    [/\bagend|marcar (?:um |uma )?(?:horario|consulta|aula|visita|avaliacao|sessao|exame)|horarios? (?:livres?|disponiveis)|\bconsultas?\b/, 'agenda'],
+    [/\bpedidos?\b|\bdelivery\b|\bcarrinho\b|\bencomendas?\b/, 'order'],
+    [/\borcamentos?\b/, 'quote'],
+    [/\bloja\b|\bsacola\b|\bvitrine\b|vender (?:os |meus )?produtos/, 'shop'],
+    [/\bcalculadora\b|\bsimulador\b|simular (?:o )?(?:preco|valor)/, 'calc'],
+    [/\bchat\b|atendimento automatico|\bchatbot\b|robo de atendimento/, 'chat'],
+    [/\bformularios?\b|\bficha\b/, 'form-livre'],
+  ];
+  function sysKinds(text) {
+    let t = nrm(text)
+      .replace(/pedidos? de (orcamento|matricula|reserva|agendamento|transferencia|renovacao|inscricao)/g, '$1')
+      .replace(/renovac\w* d[ae] (?:pre-?\s?)?matricul\w*/g, 'renovacao')
+      .replace(/transferenc\w* (?:de|da) (?:escola|matricul\w*)/g, 'transferencia')
+      .replace(/(?:formularios?|fichas?) (?:de |da |do |para )(?=(?:pre-?\s?)?matricul|inscric|renovac|transferenc|pesquisa|avaliacao|orcamento|agend|pedido|reserva)/g, '')
+      .replace(/reservas? de (?=mesa|quarto|estadia|hospedagem|chale|suite)/g, (m) => m);
+    const found = [];
+    SYS_WORDS.forEach(([re, k]) => {
+      const m = t.match(re);
+      if (m) found.push([m.index, k]);
+    });
+    // "reserva" sozinha (sem mesa nem quarto) = agenda
+    if (!found.some((f) => f[1] === 'mesa' || f[1] === 'estadia' || f[1] === 'agenda')) {
+      const m = t.match(/\breservas?\b|\breservar\b/);
+      if (m) found.push([m.index, 'agenda']);
+    }
+    return found
+      .sort((a, b) => a[0] - b[0])
+      .map((x) => x[1])
+      .filter((k, i, a) => a.indexOf(k) === i);
+  }
+  const DAYN = { segunda: 'seg', terca: 'ter', quarta: 'qua', quinta: 'qui', sexta: 'sex', sabado: 'sab', domingo: 'dom', seg: 'seg', ter: 'ter', qua: 'qua', qui: 'qui', sex: 'sex', sab: 'sab', dom: 'dom' };
+  const WEEK = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'];
+  const DRE = 'segunda|terca|quarta|quinta|sexta|sabado|domingo|seg|ter|qua|qui|sex|sab|dom';
+  function daysOf(t) {
+    if (/todos os dias|\bdiariamente\b|7 dias por semana|de domingo a domingo/.test(t)) return WEEK.slice();
+    let set = null;
+    const r = t.match(new RegExp(`\\b(${DRE})(?:-feira)?s?\\s*(?:a|ate|à|-)\\s*(${DRE})(?:-feira)?s?\\b`));
+    if (r) {
+      const a = WEEK.indexOf(DAYN[r[1]]),
+        b = WEEK.indexOf(DAYN[r[2]]);
+      if (a >= 0 && b >= a) set = WEEK.slice(a, b + 1);
+    }
+    if (!set) {
+      const all = (t.match(new RegExp(`\\b(${DRE})(?:-feira)?s?\\b`, 'g')) || []).map((x) => DAYN[x.replace(/-feira|s$/g, '')]).filter(Boolean);
+      if (/fins? de semana/.test(t)) all.push('sab', 'dom');
+      if (all.length) set = WEEK.filter((d) => all.includes(d));
+    }
+    if (!set && /fins? de semana/.test(t)) set = ['sab', 'dom'];
+    if (set) {
+      const no = t.match(new RegExp(`(?:exceto|menos|fechado|nao abre|nao funciona)(?: (?:aos?|nas?|no|na))? (${DRE})`));
+      if (no) set = set.filter((d) => d !== DAYN[no[1]]);
+    }
+    return set;
+  }
+  function hoursOf(t) {
+    const R1 = /(?:das?|de|abre (?:as)?|funciona (?:das?)?)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?\s*(?:h(?:oras)?)?\s*(?:as|ate|a|-)\s*(\d{1,2})(?::|h)(\d{2})?/;
+    const R2 = /(\d{1,2})(?::|h)(\d{2})?\s*(?:as|ate|a|-)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?/;
+    const m = t.match(R1) || t.match(R2);
+    if (!m) return null;
+    const a = +m[1],
+      b = +m[3];
+    if (!(a < 24 && b <= 24 && b > a)) return null;
+    return [pad(a) + ':' + (m[2] || '00'), pad(b === 24 ? 23 : b) + ':' + (b === 24 ? '59' : m[4] || '00')];
+  }
+  const LIST_KEYS = 'servicos|opcoes|procedimentos|especialidades|tratamentos|aulas|modalidades|cursos|turmas|exames|atendimentos|planos|acomodacoes|quartos|suites';
+  function sysConfig(text) {
+    const t = nrm(text);
+    const c = {};
+    const h = hoursOf(t);
+    if (h) [c.open, c.close] = h;
+    const ds = daysOf(t);
+    if (ds) c.days = ds;
+    let m = t.match(/(?:a cada|intervalo de|de) (\d{2,3}) ?min/);
+    if (m) c.step = +m[1];
+    m = t.match(/(\d{2,3}) ?min(?:utos)? (?:cada|por|de) (?:atendimento|consulta|sessao|aula|servico|horario)|dura(?:cao de|m)? (\d{2,3}) ?min/);
+    if (m) c.duration = +(m[1] || m[2]);
+    m = t.match(/(\d{1,3}) (?:pessoas|atendimentos|clientes|alunos|vagas|criancas|pacientes) (?:por|no mesmo|em cada) horario/);
+    if (m) c.capacity = +m[1];
+    m = t.match(/ate (\d{1,3}) dias (?:de antecedencia|para frente|a frente|antes)/);
+    if (m) c.advance = +m[1];
+    m = t.match(/(?:ate|maximo de|no maximo) (\d{1,3}) (?:pessoas|hospedes|convidados)/);
+    if (m) c.maxPeople = +m[1];
+    // serviços: "serviços: corte (R$ 40), barba"
+    const raw = String(text || '');
+    const sv = nrm(raw).match(new RegExp(`(?:${LIST_KEYS})\\s*(?:sao|:|-)\\s*([^\\n.]+(?:\\.\\d[^\\n.]*)*)`));
+    if (sv) {
+      const start = sv.index + sv[0].length - sv[1].length;
+      const piece = raw.slice(start, start + sv[1].length);
+      c.services = splitList(piece)
+        .map((x) => {
+          const p = x.match(/^(.*?)\s*(?:[-–(]\s*)?((?:R\$|\$|€)\s*[\d.,]+)\)?\s*$/i);
+          return p ? { name: cap(p[1].replace(/[-–(]\s*$/, '')), price: p[2].replace(/\s+/, ' ') } : { name: cap(x), price: '' };
+        })
+        .filter((x) => x.name)
+        .slice(0, 12);
+    }
+    // cardápio / produtos para pedidos
+    const it = nrm(raw).match(/(?:cardapio|produtos|itens|sabores|pratos|lanches|bebidas)\s*(?::|-)\s*([^\n]+)/);
+    if (it) {
+      const start = it.index + it[0].length - it[1].length;
+      c.items = splitList(raw.slice(start, start + it[1].length))
+        .map((x) => {
+          const p = x.match(/^(.*?)\s*(?:[-–(]\s*)?((?:R\$|\$|€)\s*[\d.,]+)\)?\s*$/i);
+          return p ? { name: cap(p[1].replace(/[-–(]\s*$/, '')), price: F.sys.price(p[2]) } : { name: cap(x), price: 0 };
+        })
+        .filter((x) => x.name)
+        .slice(0, 30);
+    }
+    // perguntas dos formulários: "campos: nome, idade, turno (manhã, tarde)"
+    const fq = raw.match(/(?:com (?:os )?campos?|campos?|perguntas?|com as perguntas|dados|pedir|perguntar)\s*(?::|-)\s*([^\n]+)/i) || raw.match(/(?:formul[aá]rio|ficha|cadastro|matr[ií]cula|inscri[cç][aãõ]\w*|question[aá]rio|renova[cç][aã]o|transfer[eê]ncia)[^.\n]{0,40}?\bcom\s+((?:[^,\n.]+,)+[^\n.]+)/i);
+    if (fq) {
+      const list = splitList(fq[1].replace(/\.\s*$/, ''));
+      if (list.length >= 2) c.fields = list.slice(0, 20).map((x) => Object.assign(fieldOf(x), { required: /nome|telefone|whats/i.test(x) }));
+    }
+    m = t.match(/taxa de entrega (?:de )?(?:r\$)?\s*([\d.,]+)/);
+    if (m) c.fee = F.sys.price(m[1]);
+    m = t.match(/pedido minimo (?:de )?(?:r\$)?\s*([\d.,]+)/);
+    if (m) c.minimum = F.sys.price(m[1]);
+    if (/sem entrega|so retirada|apenas retirada|somente retirada/.test(t)) c.delivery = false;
+    if (/sem retirada|so entrega|apenas entrega|somente entrega/.test(t)) c.pickup = false;
+    m = raw.match(/pagamentos?\s*(?:em|por|com|:|-)?\s*([^\n.]*(?:pix|cart[aã]o|dinheiro|boleto)[^\n.]*)/i);
+    if (m) c.payment = splitList(m[1]).map(cap).join(', ');
+    return c;
+  }
+  function parseSys(text) {
+    const t = String(text || '').trim();
+    if (!t) return { kinds: [], cfg: {} };
+    return { kinds: sysKinds(t), cfg: sysConfig(t) };
+  }
+  // coloca a configuração pedida nos sistemas do site
+  function configure(site, cfg) {
+    if (!cfg || !Object.keys(cfg).length) return;
+    site.sections.forEach((s) => {
+      const d = s.data;
+      if (s.type === 'booking') {
+        if (s.variant !== 'estadia') {
+          if (cfg.open && cfg.close) Object.assign(d, { open: cfg.open, close: cfg.close });
+          if (cfg.days) WEEK.forEach((k) => (d.days[k] = cfg.days.includes(k)));
+          if (cfg.step) d.step = cfg.step;
+          if (cfg.capacity) d.capacity = cfg.capacity;
+          if (cfg.advance) d.advance = cfg.advance;
+        }
+        if (cfg.maxPeople && s.variant !== 'agenda') d.maxPeople = cfg.maxPeople;
+        if (cfg.services && cfg.services.length && s.variant !== 'mesa') d.services = cfg.services.map((x) => (s.variant === 'estadia' ? { name: x.name, price: x.price } : { name: x.name, duration: cfg.duration || (d.services && d.services[0] && d.services[0].duration) || 60, price: x.price }));
+        else if (cfg.duration && d.services) d.services.forEach((x) => (x.duration = cfg.duration));
+      }
+      if (s.type === 'order') {
+        if (cfg.items && cfg.items.length) d.items = cfg.items.map((x) => ({ name: x.name, desc: '', price: x.price, category: '', image: '' }));
+        ['fee', 'minimum', 'delivery', 'pickup', 'payment'].forEach((k) => cfg[k] != null && (d[k] = cfg[k]));
+      }
+      if (s.type === 'quote' && cfg.services && cfg.services.length) d.options = cfg.services.map((x) => x.name);
+      if (s.type === 'form' && cfg.fields && cfg.fields.length && (s.variant === 'livre' || cfg.fieldsFor === s.variant || !cfg.fieldsFor)) d.fields = cfg.fields.map((f) => Object.assign({}, f));
+      if (s.type === 'form' && s.variant === 'inscricao' && cfg.services && cfg.services.length) {
+        const f = (d.fields || []).find((x) => /op[cç]/.test(x.type));
+        if (f) f.options = cfg.services.map((x) => x.name).join(', ');
+      }
+    });
+  }
+
+  /* ---------------- Aplicativo ---------------- */
+  const TILE_WORDS = [
+    [/\bagend|marcar|horario|consulta/, 'booking'],
+    [/matricul|inscric|renovac|transferenc|formulario|cadastr/, 'form'],
+    [/\bpedido|cardapio|delivery|\bcomprar|encomenda/, 'order'],
+    [/\bloja\b|sacola|produtos/, 'shop'],
+    [/orcamento/, 'quote'],
+    [/aviso|comunicad|notifica|novidade|noticia|recado|mural|promoc/, 'notices'],
+    [/login|conta\b|minha area|area do|acompanh/, 'auth'],
+    [/whats|conversar|falar com|mensagem/, 'wa'],
+    [/ligar|telefone/, 'call'],
+    [/localiza|endereco|como chegar|mapa/, 'map'],
+    [/instagram|redes sociais/, 'insta'],
+    [/compartilh|indicar|convidar/, 'share'],
+    [/fotos|galeria|estrutura/, 'gallery'],
+    [/cardapio|precos|tabela de precos|valores/, 'catalog'],
+    [/servicos|tratamentos|especialidades/, 'services'],
+    [/equipe|professores|profissionais|corpo docente/, 'team'],
+    [/duvidas|perguntas frequentes|faq/, 'faq'],
+    [/instalar|baixar o app/, 'install'],
+  ];
+  function parseApp(text) {
+    const raw = String(text || '');
+    const t = nrm(raw);
+    const r = { login: null, staff: false, notices: false, tiles: [], name: '', sys: [] };
+    if (!t.trim()) return r;
+    if (/\bsem login\b|sem conta\b|sem senha\b|nao precisa (?:de )?(?:login|conta|senha)/.test(t)) r.login = false;
+    else if (/\blogin\b|\bentrar com\b|criar conta|\bcontas? (?:de|dos|das|para)|area (?:do|da|dos|das) (?:cliente|aluno|responsav|paciente|associad|membro|socio|pais)|area restrita|minha area|minha conta|acompanh\w* (?:o |os |a |as |seus |suas )?(?:pedido|solicitac|matricul|agendamento|reserva|andamento|status)|\bsenha\b|perfis de acesso|painel administrativo/.test(t)) r.login = true;
+    if (/(?:so|somente|apenas|exclusivo|uso) (?:para )?(?:a |os |as )?(?:equipe|funcionarios|colaboradores|professores|secretaria|interno)|uso interno|equipe interna|nao (?:e|eh) para (?:os )?clientes/.test(t)) {
+      r.login = true;
+      r.staff = true;
+    }
+    if (/aviso|comunicad|notifica|novidade|noticia|recado|mural|promoc/.test(t)) r.notices = true;
+    const hits = [];
+    TILE_WORDS.forEach(([re, k]) => {
+      const m = t.match(re);
+      if (m) hits.push([m.index, k]);
+    });
+    r.tiles = hits
+      .sort((a, b) => a[0] - b[0])
+      .map((x) => x[1])
+      .filter((k, i, a) => a.indexOf(k) === i)
+      .filter((k) => !(k === 'auth' && r.login === false) && !(k === 'team' && r.staff));
+    const nm = raw.match(/(?:nome do app(?:licativo)?|app(?:licativo)? (?:chamado|com o nome))\s*(?::|é|e|-)?\s*["“']?([^"”'\n,.]{2,30})/i);
+    if (nm) r.name = nm[1].trim();
+    r.sys = sysKinds(raw).filter((k) => k !== 'chat' && k !== 'form-livre');
+    return r;
+  }
+
+  /* ---------------- Banco de dados ---------------- */
+  const ENT = [
+    [/^alunos?$|^estudantes?$/, 'Alunos', ['Nome do aluno', 'Data de nascimento', 'Série / ano', 'Turno (Manhã, Tarde, Integral)', 'Responsável', 'Telefone do responsável', 'Observações']],
+    [/^professor(?:es|as?)?$/, 'Professores', ['Nome', 'Disciplina', 'Telefone', 'E-mail', 'Observações']],
+    [/^funcionari[oa]s?$|^colaborador(?:es)?$/, 'Funcionários', ['Nome', 'Cargo', 'Telefone', 'E-mail', 'Data de admissão', 'Observações']],
+    [/^clientes?$/, 'Clientes', ['Nome', 'Telefone', 'E-mail', 'Endereço', 'Data de nascimento', 'Observações']],
+    [/^pacientes?$/, 'Pacientes', ['Nome', 'Data de nascimento', 'Telefone', 'Convênio', 'Observações']],
+    [/^produtos?$/, 'Produtos', ['Produto', 'Categoria', 'Preço', 'Quantidade em estoque', 'Observações']],
+    [/^estoques?$/, 'Estoque', ['Item', 'Quantidade', 'Mínimo', 'Fornecedor', 'Observações']],
+    [/^fornecedor(?:es)?$/, 'Fornecedores', ['Empresa', 'Contato', 'Telefone', 'E-mail', 'O que fornece']],
+    [/^pets?$|^animais$|^animal$/, 'Pets', ['Nome do pet', 'Espécie (Cão, Gato, Outro)', 'Raça', 'Tutor', 'Telefone', 'Observações']],
+    [/^soci[oa]s?$|^associad[oa]s?$|^membros?$/, 'Sócios', ['Nome', 'Telefone', 'E-mail', 'Plano', 'Data de entrada', 'Observações']],
+    [/^turmas?$/, 'Turmas', ['Turma', 'Turno (Manhã, Tarde, Noite)', 'Professor', 'Sala', 'Vagas']],
+    [/^imove(?:l|is)$/, 'Imóveis', ['Imóvel', 'Tipo (Casa, Apartamento, Terreno, Comercial)', 'Bairro', 'Valor', 'Situação (Disponível, Reservado, Vendido, Alugado)', 'Observações']],
+    [/^veiculos?$|^carros?$/, 'Veículos', ['Veículo', 'Placa', 'Ano', 'Cliente', 'Telefone', 'Serviço', 'Observações']],
+    [/^eventos?$/, 'Eventos', ['Evento', 'Data', 'Local', 'Responsável', 'Observações']],
+    [/^doac(?:ao|oes)$/, 'Doações', ['Doador', 'Telefone', 'Valor', 'Data', 'Observações']],
+    [/^voluntari[oa]s?$/, 'Voluntários', ['Nome', 'Telefone', 'E-mail', 'Disponibilidade', 'Observações']],
+    [/^contratos?$/, 'Contratos', ['Cliente', 'Início', 'Fim', 'Valor', 'Situação (Ativo, Encerrado)', 'Observações']],
+    [/^pagamentos?$|^mensalidades?$/, 'Pagamentos', ['Nome', 'Referente a', 'Valor', 'Vencimento', 'Situação (Pago, Pendente, Atrasado)']],
+    [/^tarefas?$/, 'Tarefas', ['Tarefa', 'Responsável', 'Prazo', 'Situação (A fazer, Fazendo, Feito)']],
+    [/^livros?$/, 'Livros', ['Título', 'Autor', 'Quantidade', 'Emprestado para', 'Devolução']],
+  ];
+  // o que já vai para a aba "Registros" (não vira cadastro separado)
+  const REG = /^(?:pedidos?|agendamentos?|reservas?|orcamentos?|matriculas?|pre-?matriculas?|inscricoes|formularios?|contatos?|mensagens?|visitas?|renovacoes|transferencias|solicitacoes|avisos?)$/;
+  const NAMEJUNK = /^(?:e |com |os |as |o |a |um |uma |de |dos |das |do |da |guardar |salvar |registrar |cadastrar |cadastros? |tabelas? |lista |listas |controle |ficha |fichas |organizar |gerenciar |quero |preciso |ter |uma? )+/;
+  const entOf = (name) => ENT.find((e) => e[0].test(nrm(name).trim()));
+  function tableName(raw) {
+    let n = String(raw || '').trim();
+    // "pacientes e de convênios (…)" → os campos são de "convênios"
+    n = n.split(/,|\s+e\s+/i).pop().trim();
+    n = n.replace(new RegExp(NAMEJUNK.source, 'i'), '').trim();
+    n = n.replace(/^(?:(?:dados|informacoes|informações|registros?)\s+)?(?:de|dos|das|do|da|os|as)\s+/i, '').replace(/^(?:dados|informacoes|informações)\s+(?:de|dos|das|do|da)\s+/i, '');
+    // fica com as últimas palavras ("lista de espera" fica inteira)
+    const words = n.split(/\s+/);
+    n = words.length > 3 ? words.slice(-3).join(' ') : n;
+    const e = entOf(n);
+    return e ? e[1] : cap(n);
+  }
+  function parseDb(text) {
+    const raw = String(text || '');
+    const t = nrm(raw);
+    const r = { tables: [], notify: false, login: null, staff: false };
+    if (!t.trim()) return r;
+    r.notify = /(?:avis|notific|alert|mand|envi|receb|cheg)\w*[^.\n]{0,50}(?:e-?mail|gmail)|(?:e-?mail|gmail)[^.\n]{0,40}(?:cada|quando|novo|nova|chegar|chegou)/.test(t);
+    const add = (name, fields) => {
+      if (!name || name.length < 2 || name.length > 40) return;
+      if (REG.test(nrm(name))) return;
+      if (/aviso|e-?mail|status|notifica|login|senha/.test(nrm(name))) return;
+      if (r.tables.some((x) => nrm(x.name) === nrm(name))) return;
+      const e = entOf(name);
+      const fl = fields
+        .map(fieldOf)
+        .filter((f) => f.label && f.label.length <= 60)
+        .slice(0, 25)
+        .map((f) => {
+          if (f.options || !e) return f;
+          const pre = e[2].map(fieldOf).find((x) => x.options && nrm(x.label) === nrm(f.label));
+          return pre ? Object.assign(f, { type: 'opções', options: pre.options }) : f;
+        });
+      if (fl.length) r.tables.push({ name, fields: fl });
+    };
+    // 1) "alunos (nome, série, turno)"
+    const reP = /([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ ]{1,60}?)\s*\(((?:[^()]|\([^()]*\))+)\)/g;
+    let m;
+    const used = [];
+    while ((m = reP.exec(raw))) {
+      const items = splitList(m[2]);
+      if (items.length < 2) continue;
+      add(tableName(m[1]), items);
+      used.push([m.index, m.index + m[0].length]);
+    }
+    // 2) uma linha "Alunos: nome, série, turno"
+    raw.split(/\n/).forEach((line) => {
+      const k = line.match(/^\s*(?:[-•*]\s*)?([^:\n]{2,50}):\s*(.+)$/);
+      if (!k || /\(/.test(k[1])) return;
+      const items = splitList(k[2]);
+      if (items.length >= 2 && items.every((x) => x.length <= 50)) add(tableName(k[1]), items);
+    });
+    // 3) "cadastro de alunos e professores" (sem campos) → campos prontos
+    const reC = /(?:cadastr\w*|tabelas?|guardar|salvar|registrar|controle|controlar|listas?|organizar|gerenciar|fichas?)\s+(?:de |dos |das |os |as |o |a |do |da )?([^.\n;:]+)/g;
+    const tt = t.replace(/\([^()]*(?:\([^()]*\)[^()]*)*\)/g, ' ');
+    while ((m = reC.exec(tt))) {
+      splitList(m[1]).forEach((w) => {
+        const e = entOf(w.replace(/^(?:os|as|dos|das|de)\s+/, '').split(/\s+/).slice(-1)[0]) || entOf(w);
+        if (e && !r.tables.some((x) => x.name === e[1])) add(e[1], e[2]);
+      });
+    }
+    const a = parseApp(raw);
+    if (a.login) Object.assign(r, { login: true, staff: a.staff });
+    return r;
+  }
+
+  /* ---------------- tela inicial do app (atalhos) ---------------- */
+  const TX = {
+    hello: ['Acesso rápido', 'Quick access', 'Acceso rápido'],
+    title: ['O que você quer fazer?', 'What would you like to do?', '¿Qué quieres hacer?'],
+    notices: ['Avisos', 'Notices', 'Avisos'],
+    auth: ['Minha conta', 'My account', 'Mi cuenta'],
+    staff: ['Área da equipe', 'Team area', 'Área del equipo'],
+    wa: ['WhatsApp', 'WhatsApp', 'WhatsApp'],
+    call: ['Ligar', 'Call', 'Llamar'],
+    map: ['Como chegar', 'Directions', 'Cómo llegar'],
+    insta: ['Instagram', 'Instagram', 'Instagram'],
+    share: ['Compartilhar', 'Share', 'Compartir'],
+    install: ['Instalar app', 'Install app', 'Instalar app'],
+    booking: ['Agendar', 'Book', 'Reservar'],
+    mesa: ['Reservar mesa', 'Book a table', 'Reservar mesa'],
+    estadia: ['Reservar', 'Book a stay', 'Reservar'],
+    order: ['Fazer pedido', 'Order', 'Pedir'],
+    shop: ['Loja', 'Shop', 'Tienda'],
+    quote: ['Orçamento', 'Quote', 'Presupuesto'],
+    calc: ['Simular', 'Estimate', 'Simular'],
+    gallery: ['Fotos', 'Photos', 'Fotos'],
+    catalog: ['Preços', 'Prices', 'Precios'],
+    services: ['Serviços', 'Services', 'Servicios'],
+    team: ['Equipe', 'Team', 'Equipo'],
+    faq: ['Dúvidas', 'FAQ', 'Dudas'],
+    contact: ['Contato', 'Contact', 'Contacto'],
+    panel: ['Painel', 'Dashboard', 'Panel'],
+  };
+  const ICON = { booking: 'calendar', mesa: 'utensils', estadia: 'bed', order: 'bag', shop: 'bag', quote: 'edit', calc: 'sliders', form: 'edit', notices: 'bell', auth: 'user', staff: 'lock', wa: 'whatsapp', call: 'phone', map: 'map-pin', insta: 'instagram', share: 'share', install: 'download', gallery: 'image', catalog: 'book', services: 'layers', team: 'users', faq: 'message', contact: 'phone' };
+  const li = (site) => ({ 'pt-BR': 0, en: 1, es: 2 }[F.i18n.code(site.meta.lang)] || 0);
+  // atalhos: o que o prompt do app pediu primeiro, depois os sistemas, a conta e o contato
+  function tilesFor(site, prefer) {
+    const L = li(site);
+    const m = site.meta;
+    const tx = (k) => TX[k][L];
+    const out = [];
+    const has = (to) => out.some((x) => x.to === to);
+    const push = (t) => {
+      if (t && !has(t.to) && out.length < 8) out.push(t);
+    };
+    const sec = (type) => site.sections.find((s) => !s.hidden && s.type === type);
+    const sysTile = (s) => {
+      const k = s.type === 'booking' ? s.variant || 'agenda' : s.type;
+      if (s.type === 'chat') return null;
+      if (s.type === 'form') return { label: s.data.nav || s.data.label || 'Formulário', icon: /matricul|inscri|renov|transf/.test(s.variant || '') ? 'graduation' : 'edit', to: '#' + s.id };
+      return { label: s.type === 'booking' ? (k === 'agenda' ? s.data.nav && s.data.nav.length <= 14 ? s.data.nav : tx('booking') : tx(k)) : tx(k), icon: ICON[k] || ICON[s.type] || 'layers', to: '#' + s.id };
+    };
+    const login = m.login;
+    const one = (k) => {
+      if (k === 'notices') return m.notices ? { label: tx('notices'), icon: 'bell', to: 'notices' } : null;
+      if (k === 'auth') return login ? { label: tx(m.loginMode === 'staff' ? 'staff' : 'auth'), icon: m.loginMode === 'staff' ? 'lock' : 'user', to: 'auth' } : null;
+      if (k === 'wa') return m.whatsapp ? { label: tx('wa'), icon: 'whatsapp', to: 'wa' } : null;
+      if (k === 'call') return m.phone || m.whatsapp ? { label: tx('call'), icon: 'phone', to: 'call' } : null;
+      if (k === 'map') return m.address ? { label: tx('map'), icon: 'map-pin', to: 'map' } : null;
+      if (k === 'insta') return m.instagram ? { label: tx('insta'), icon: 'instagram', to: 'insta' } : null;
+      if (k === 'share') return { label: tx('share'), icon: 'share', to: 'share' };
+      if (k === 'install') return { label: tx('install'), icon: 'download', to: 'install' };
+      if (['booking', 'order', 'shop', 'quote', 'form', 'calc'].includes(k)) {
+        const s = sec(k);
+        return s ? sysTile(s) : null;
+      }
+      if (['gallery', 'catalog', 'services', 'team', 'faq'].includes(k)) {
+        const s = sec(k) || (k === 'gallery' && sec('gallery3d'));
+        return s ? { label: s.data.nav && s.data.nav.length <= 14 ? s.data.nav : tx(k), icon: ICON[k], to: '#' + s.id } : null;
+      }
+      return null;
+    };
+    (prefer || []).forEach((k) => push(one(k)));
+    site.sections.filter((s) => !s.hidden && F.sys.TYPES.includes(s.type)).forEach((s) => push(sysTile(s)));
+    // área só da equipe: não vira atalho para o cliente (fica no rodapé), a não ser no painel da equipe
+    ['notices', m.loginMode === 'staff' ? '' : 'auth', 'wa', 'map', 'call', 'insta'].forEach((k) => k && push(one(k)));
+    if (out.length < 6) ['catalog', 'services', 'gallery', 'team', 'faq'].forEach((k) => push(one(k)));
+    if (out.length < 8) push(one('share'));
+    return out;
+  }
+  function buildHome(site, prefer, top) {
+    const L = li(site);
+    const m = site.meta;
+    const hero = site.sections.find((s) => s.type === 'hero');
+    const d = top
+      ? { label: [m.nicheLabel, m.city].filter(Boolean).join(' · '), title: m.name, subtitle: (hero && hero.data.subtitle) || TX.title[L], tiles: tilesFor(site, prefer), nav: '' }
+      : { label: TX.hello[L], title: TX.title[L], subtitle: '', tiles: tilesFor(site, prefer), nav: '' };
+    return { id: u.uid('s'), type: 'apphome', variant: top ? 'top' : 'grid', hidden: false, data: d };
+  }
+
+  /* ---------------- juntar tudo no site gerado ---------------- */
+  // P = { parts:{site,app,sys,db}, app, sys, db, login, staff, autoIds, keepKinds }
+  function apply(site, P) {
+    const parts = P.parts || { site: true, app: false, sys: true, db: false };
+    const A = P.app || parseApp('');
+    const S = P.sys || { kinds: [], cfg: {} };
+    const D = P.db || { tables: [], notify: false };
+    const m = site.meta;
+    const isSys = (s) => F.sys.TYPES.includes(s.type);
+    const kindOf = (s) => F.sys.kindOf(s);
+    const appNeeds = parts.app ? A.sys : [];
+    const want = S.kinds.concat(appNeeds).filter((k, i, a) => a.indexOf(k) === i);
+    const auto = P.autoIds || [];
+    // 1) sistemas: desligado = só o que o app precisa; com prompt = só o que foi pedido (e o que o prompt do site pediu)
+    if (!parts.sys) site.sections = site.sections.filter((s) => !isSys(s) || want.includes(kindOf(s)));
+    else if (S.kinds.length) site.sections = site.sections.filter((s) => !isSys(s) || !auto.includes(s.id) || want.includes(kindOf(s)) || (P.keepKinds || []).includes(kindOf(s)));
+    want.forEach((k) => {
+      if (!site.sections.some((s) => isSys(s) && kindOf(s) === k)) F.sys.addTo(site, k);
+    });
+    if (S.cfg) {
+      // perguntas do formulário: vão para o formulário que o prompt citou (ou um formulário personalizado)
+      const forms = S.kinds.filter((k) => /^form-/.test(k));
+      const cfg = Object.assign({}, S.cfg);
+      if (cfg.fields && forms.length) cfg.fieldsFor = forms[0].slice(5);
+      else if (cfg.fields && !site.sections.some((s) => s.type === 'form')) F.sys.addTo(site, 'form-livre');
+      configure(site, cfg);
+    }
+    // 2) banco de dados: cadastros e aviso por e-mail
+    m.tables = (D.tables || []).slice(0, 12);
+    m.notify = !!D.notify;
+    // 3) aplicativo: login, quem cria conta, avisos e nome
+    const login = parts.app ? (P.login != null ? P.login : A.login) : false;
+    m.app = !!parts.app;
+    m.appStyle = !!parts.app;
+    m.login = !!login || m.tables.length > 0 || !!D.login;
+    m.loginMode = (login && (P.staff || A.staff)) || (!login && m.login) || D.staff ? 'staff' : 'all';
+    m.notices = !!(parts.app && (A.notices || login)) || (m.login && m.loginMode === 'staff' && parts.app);
+    // avisos precisam de alguém para publicar: a administração entra pela área da equipe
+    if (m.notices && !m.login) Object.assign(m, { login: true, loginMode: 'staff' });
+    if (A.name) m.appName = A.name.slice(0, 30);
+    // 4) só app / só sistema / só banco: uma página enxuta, sem a parte "site"
+    const lean = !parts.site;
+    if (lean) {
+      const keep = ['nav', 'hero', 'contact', 'footer'];
+      site.sections = site.sections.filter((s) => keep.includes(s.type) || isSys(s));
+      const hero = site.sections.find((s) => s.type === 'hero');
+      if (hero) hero.hidden = true;
+      Object.assign(site.effects, { preloader: false, cursor: false });
+      if (site.backdrop) site.backdrop.on = false;
+      // banco sozinho: vira o painel da equipe (instala no celular, com login)
+      if (!parts.app && !parts.sys) {
+        m.app = true;
+        m.login = true;
+        m.loginMode = 'staff';
+      }
+    }
+    // 5) tela inicial com atalhos: no app (celular) e nas páginas enxutas (em todas as telas)
+    site.sections = site.sections.filter((s) => s.type !== 'apphome');
+    if (m.app || lean) {
+      const staffApp = m.login && m.loginMode === 'staff' && ((!parts.app && !parts.sys) || A.staff);
+      const prefer = (staffApp ? ['auth'] : []).concat((A.tiles || []).filter((k) => k !== 'auth' || m.loginMode !== 'staff' || staffApp));
+      const home = buildHome(site, prefer, lean);
+      if (!lean) home.only = 'm';
+      const at = site.sections.findIndex((s) => s.type === 'hero');
+      site.sections.splice(at < 0 ? 1 : at + 1, 0, home);
+    }
+    m.parts = Object.assign({}, parts);
+    return site;
+  }
+
+  /* ---------------- desenho da tela inicial no site ---------------- */
+  function register() {
+    const X = F.rx;
+    if (!X || X.R.apphome) return;
+    const { R, T, I, esc } = X;
+    R.apphome = (s, site, c) => {
+      const d = s.data;
+      const m = site.meta;
+      const wa = X.waLink(m);
+      const tel = String(m.phone || m.whatsapp || '').replace(/[^\d+]/g, '');
+      const anchorOf = (to) => {
+        const sid = to.slice(1);
+        const t = site.sections.find((x) => x.id === sid);
+        return t ? '#' + (t._anchor || t.type) : to;
+      };
+      const tile = (t) => {
+        const lab = `<span class="ah-i">${I(t.icon || 'layers')}</span><span class="ah-l">${esc(t.label || '')}</span>`;
+        const to = String(t.to || '');
+        if (to === 'auth') return m.login ? `<button type="button" class="ah-t" data-auth-open>${lab}</button>` : '';
+        if (to === 'notices') return `<button type="button" class="ah-t" data-av-open>${lab}<i class="ah-b" data-av-badge hidden></i></button>`;
+        if (to === 'share') return `<button type="button" class="ah-t" data-app-share>${lab}</button>`;
+        if (to === 'install') return c.pwa ? `<button type="button" class="ah-t" data-install>${lab}</button>` : '';
+        if (to === 'wa') return wa ? `<a class="ah-t" href="${esc(wa)}" target="_blank" rel="noopener">${lab}</a>` : '';
+        if (to === 'call') return tel ? `<a class="ah-t" href="tel:${esc(tel)}">${lab}</a>` : '';
+        if (to === 'map') return m.address ? `<a class="ah-t" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.address)}" target="_blank" rel="noopener">${lab}</a>` : '';
+        if (to === 'insta') return m.instagram ? `<a class="ah-t" href="https://instagram.com/${esc(m.instagram)}" target="_blank" rel="noopener">${lab}</a>` : '';
+        if (/^#/.test(to)) return `<a class="ah-t" href="${esc(anchorOf(to))}">${lab}</a>`;
+        if (/^https?:\/\//.test(to)) return `<a class="ah-t" href="${esc(to)}" target="_blank" rel="noopener">${lab}</a>`;
+        return '';
+      };
+      const tiles = (d.tiles || []).map(tile).filter(Boolean).join('');
+      const top = s.variant === 'top';
+      return `<section class="sec ah${top ? ' ah-top' : ''}" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="ah-head">${T(c, 'label', d.label || '', 'div', 'label', ' data-r')}${T(c, 'title', d.title || '', top ? 'h1' : 'h2', top ? 'h1 ah-h' : 'h2', '')}${d.subtitle ? T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r') : ''}</div><div class="ah-g" data-r="scale">${tiles}</div></div></section>`;
+    };
+  }
+  register();
+
+  const CSS = `
+.ah .ah-head{display:grid;gap:12px;margin-bottom:26px}
+.ah-top{padding-top:calc(var(--nav-h,76px) + clamp(28px,6vw,64px))}
+.ah-top .ah-h{font-size:clamp(40px,8vw,88px);line-height:.98}
+.ah-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ah-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:18px;min-height:118px;padding:18px;border-radius:calc(var(--r) + 6px);border:1px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;font:inherit;text-align:left;cursor:pointer;transition:transform .25s var(--ease,ease),border-color .25s,background .25s;-webkit-tap-highlight-color:transparent}
+.ah-t:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--primary) 55%,var(--border))}
+.ah-t:active{transform:scale(.97)}
+.ah-i{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary)}
+.ah-i svg{width:23px;height:23px}
+.ah-l{font-weight:650;font-size:15.5px;line-height:1.25}
+.ah-b{position:absolute;top:14px;right:14px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font:700 12px/22px system-ui,sans-serif;text-align:center;font-style:normal}
+@media (max-width:640px){.ah-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ah-t{min-height:104px;padding:14px 12px;gap:12px;align-items:center;text-align:center}.ah-i{width:44px;height:44px}.ah-l{font-size:13.5px}.ah-top .ah-h{font-size:clamp(36px,11vw,56px)}}
+@media (max-width:360px){.ah-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+`;
+  if (F.sys && !F.sys.CSS.includes('.ah-g')) F.sys.CSS += CSS;
+
+  // rótulos no editor
+  if (F.gen && F.gen.SECTIONS) F.gen.SECTIONS.apphome = { name: 'Tela inicial do app (atalhos)', icon: 'smartphone' };
+  if (F.sys) {
+    Object.assign(F.sys.LBL, { tiles: 'Atalhos', to: 'Abre o quê (#seção, wa, call, map, insta, notices, auth, share, install ou um link)' });
+    Object.assign(F.sys.ITEM, { tiles: 'Atalho' });
+  }
+
+  // exemplos para cada caixa (de acordo com o tipo de negócio)
+  const EX = {
+    education: {
+      app: 'App para os pais: acompanhar a pré-matrícula, receber os avisos da escola, agendar visita e falar com a secretaria no WhatsApp. Com login para os responsáveis.',
+      sys: 'Pré-matrícula com nome do aluno, data de nascimento, série (Infantil, Fundamental I, Fundamental II, Médio), turno (Manhã, Tarde) e telefone do responsável. Agendamento de visitas de segunda a sexta das 8h às 17h, a cada 30 minutos.',
+      db: 'Guardar as matrículas e as visitas. Cadastro de alunos (nome, série, turno, responsável, telefone) e de professores (nome, disciplina, e-mail). Avisar no meu e-mail quando chegar matrícula.',
+    },
+    food: {
+      app: 'App para os clientes fazerem pedido, reservarem mesa, verem o cardápio e receberem as promoções. Sem login.',
+      sys: 'Pedidos com entrega e retirada, taxa de entrega R$ 6, pedido mínimo R$ 25, pagamento: Pix, cartão e dinheiro. Reserva de mesa de terça a domingo das 18h às 23h, até 10 pessoas.',
+      db: 'Guardar os pedidos e as reservas. Cadastro de clientes (nome, telefone, endereço, observações). Avisar no meu e-mail a cada pedido novo.',
+    },
+    generic: {
+      app: 'App para os clientes agendarem, acompanharem os pedidos, receberem avisos e falarem no WhatsApp. Com login.',
+      sys: 'Agendamento de segunda a sábado das 9h às 19h, a cada 30 minutos. Serviços: consulta (R$ 120), retorno, avaliação. Pedido de orçamento.',
+      db: 'Guardar os agendamentos e os orçamentos. Cadastro de clientes (nome, telefone, e-mail, data de nascimento, observações). Avisar no meu e-mail quando chegar algo novo.',
+    },
+  };
+  function example(part, niche) {
+    const det = F.niches.detect(niche || '');
+    const k = det.archetype === 'education' ? 'education' : ['food', 'cafe', 'bar'].includes(det.archetype) ? 'food' : 'generic';
+    return EX[k][part] || '';
+  }
+
+  F.parts = { parseApp, parseSys, parseDb, apply, buildHome, tilesFor, configure, fieldOf, splitList, sysKinds, example, register };
 })();
 
 </script>
@@ -9746,7 +10576,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     const langs = Object.entries({ 'pt-BR': 'Português (Brasil)', en: 'English (inglês)', es: 'Español (espanhol)', 'pt-PT': 'Português (Portugal)', fr: 'Français', it: 'Italiano', de: 'Deutsch' });
     const cur = m.lang || 'pt-BR';
     const lang = `<label class="fld">Idioma do site<select data-lang>${langs.map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${v}</option>`).join('')}</select></label><p class="hint">Troca menus, botões, formulários e sistemas na hora. Para trocar também os textos prontos (títulos, serviços, perguntas…), use o botão abaixo — com IA, peça “traduza o site para inglês” na aba Comandos.</p><button type="button" class="btn-s" data-retext>${I('languages')}Reescrever os textos prontos neste idioma</button>`;
-    const extra = `<div class="sep"></div><div class="ph">Link e compartilhar</div>${f('url', 'Endereço do site (o link publicado)', 'https://…')}<label class="tog" style="font-size:13px"><input type="checkbox" data-share${E.site.share !== false ? ' checked' : ''}><span></span>Botão “Compartilhar” no site (link, WhatsApp e QR code)</label><div class="sep"></div><div class="ph">Aplicativo</div><label class="tog" style="font-size:13px"><input type="checkbox" data-appon${E.site.meta.app !== false ? ' checked' : ''}><span></span>O site também vira aplicativo: quem visita instala no celular (ícone na tela, tela cheia, abre sem internet)</label><label class="tog" style="font-size:13px"><input type="checkbox" data-appstyle${E.site.meta.appStyle ? ' checked' : ''}><span></span>Jeito de app no celular: barra de navegação embaixo (Início, seções, WhatsApp)</label><label class="tog" style="font-size:13px"><input type="checkbox" data-loginon${E.site.meta.login ? ' checked' : ''}><span></span>Login no app: clientes criam conta e acompanham pedidos; equipe muda status; administração publica comunicados</label><p class="hint">${E.site.meta.login ? (E.site.db && E.site.db.admin ? `Login ligado à planilha · administrador: <b>${esc(E.site.db.admin)}</b>` : '<b>Falta ligar:</b> Sistemas → Banco de dados (com o e-mail do administrador).') : 'O login usa o banco de dados (a planilha guarda as contas, com as senhas protegidas).'}</p><p class="hint">Funciona no site publicado (GitHub Pages, Netlify ou .zip). Para colocar na Play Store, use o link publicado no PWABuilder (grátis).</p><div class="sep"></div><div class="ph">Proteção</div><p class="hint">Todo site publicado já sai protegido: cadeado HTTPS, bloqueio de códigos de fora, não pode ser colocado dentro de outro site e formulários com proteção contra robôs.</p><label class="tog" style="font-size:13px"><input type="checkbox" data-protimg${(E.site.protect || {}).images !== false ? ' checked' : ''}><span></span>Proteger as fotos (bloqueia “salvar imagem”)</label><div class="sep"></div><div class="ph">Sistemas e banco de dados</div><div class="row2"><button type="button" class="btn-s" data-quick-sys>${I('calendar')}Adicionar sistema</button><button type="button" class="btn-s" data-quick-db>${I('database')}Banco de dados${E.site.db ? ' ✓' : ''}</button></div>`;
+    const extra = `<div class="sep"></div><div class="ph">Link e compartilhar</div>${f('url', 'Endereço do site (o link publicado)', 'https://…')}<label class="tog" style="font-size:13px"><input type="checkbox" data-share${E.site.share !== false ? ' checked' : ''}><span></span>Botão “Compartilhar” no site (link, WhatsApp e QR code)</label><div class="sep"></div><div class="ph">Aplicativo</div><label class="tog" style="font-size:13px"><input type="checkbox" data-appon${E.site.meta.app !== false ? ' checked' : ''}><span></span>O site também vira aplicativo: quem visita instala no celular (ícone na tela, tela cheia, abre sem internet)</label><label class="tog" style="font-size:13px"><input type="checkbox" data-appstyle${E.site.meta.appStyle ? ' checked' : ''}><span></span>Jeito de app no celular: barra de navegação embaixo (Início, seções, WhatsApp)</label><label class="tog" style="font-size:13px"><input type="checkbox" data-loginon${E.site.meta.login ? ' checked' : ''}><span></span>Login no app: clientes criam conta e acompanham pedidos; equipe muda status; administração publica comunicados</label><p class="hint">${E.site.meta.login ? (E.site.db && E.site.db.admin ? `Login ligado à planilha · administrador: <b>${esc(E.site.db.admin)}</b>` : '<b>Falta ligar:</b> Sistemas → Banco de dados (com o e-mail do administrador).') : 'O login usa o banco de dados (a planilha guarda as contas, com as senhas protegidas).'}</p>${E.site.meta.login ? `<div class="fld">Quem cria conta<div class="seg"><button type="button" data-loginmode="all" class="${E.site.meta.loginMode !== 'staff' ? 'on' : ''}">Clientes e equipe</button><button type="button" data-loginmode="staff" class="${E.site.meta.loginMode === 'staff' ? 'on' : ''}">Só a equipe</button></div></div>` : ''}<label class="tog" style="font-size:13px"><input type="checkbox" data-noticeson${E.site.meta.notices ? ' checked' : ''}><span></span>Avisos para todos no app: a administração publica e quem tem o app vê (com o número de não lidos)</label><p class="hint">Funciona no site publicado (GitHub Pages, Netlify ou .zip). Para colocar na Play Store, use o link publicado no PWABuilder (grátis).</p><div class="sep"></div><div class="ph">Proteção</div><p class="hint">Todo site publicado já sai protegido: cadeado HTTPS, bloqueio de códigos de fora, não pode ser colocado dentro de outro site e formulários com proteção contra robôs.</p><label class="tog" style="font-size:13px"><input type="checkbox" data-protimg${(E.site.protect || {}).images !== false ? ' checked' : ''}><span></span>Proteger as fotos (bloqueia “salvar imagem”)</label><div class="sep"></div><div class="ph">Sistemas e banco de dados</div><div class="row2"><button type="button" class="btn-s" data-quick-sys>${I('calendar')}Adicionar sistema</button><button type="button" class="btn-s" data-quick-db>${I('database')}Banco de dados${E.site.db ? ' ✓' : ''}</button></div><label class="tog" style="font-size:13px"><input type="checkbox" data-notifyon${E.site.meta.notify ? ' checked' : ''}><span></span>Avisar no e-mail do administrador quando chegar pedido, agendamento ou formulário</label><label class="fld">Cadastros do banco de dados <small>(um por linha — ex.: Alunos: Nome, Série, Turno (Manhã, Tarde), Telefone)</small><textarea data-tables rows="4" placeholder="Clientes: Nome, Telefone, E-mail, Observações">${esc((E.site.meta.tables || []).map((t) => t.name + ': ' + t.fields.map((f) => f.label + (f.options ? ' (' + f.options + ')' : '')).join(', ')).join('\n'))}</textarea></label><p class="hint">Cada cadastro vira uma aba na planilha e aparece na área da equipe do app (com login), para cadastrar, buscar e editar.</p>`;
     return `<p class="hint">Esses dados alimentam os botões de WhatsApp, o formulário, o mapa e o rodapé.</p>${lang}${f('name', 'Nome do negócio')}${f('nicheLabel', 'Nicho (como aparece no site)')}${f('city', 'Cidade / região')}${f('whatsapp', 'WhatsApp', '(11) 99999-8888 ou +351 …')}${f('phone', 'Telefone')}${f('email', 'E-mail', '', 'email')}${f('instagram', 'Instagram', 'seuperfil')}${f('address', 'Endereço (mostra o mapa)')}${extra}`;
   }
 
@@ -9932,6 +10762,21 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
         }
         return;
       }
+      if (el.hasAttribute('data-noticeson')) {
+        snap('notices');
+        E.site.meta.notices = el.checked;
+        if (el.checked && !E.site.meta.login) Object.assign(E.site.meta, { login: true, loginMode: 'staff' });
+        after(true);
+        if (el.checked && !(E.site.db && E.site.db.url)) u.toast('Os avisos usam o banco de dados: ligue em Sistemas → Banco de dados.', 'ok', 5000);
+        return;
+      }
+      if (el.hasAttribute('data-notifyon')) {
+        snap('notify');
+        E.site.meta.notify = el.checked;
+        after(false);
+        if (el.checked && !(E.site.db && E.site.db.admin)) u.toast('O aviso vai para o e-mail do administrador: escreva na janela Banco de dados e cole o código novo na planilha.', 'ok', 6000);
+        return;
+      }
       if (el.hasAttribute('data-appstyle')) {
         snap('appstyle');
         E.site.meta.appStyle = el.checked;
@@ -9966,6 +10811,16 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     });
     b.addEventListener('change', (e) => {
       const el = e.target;
+      if (el.hasAttribute('data-tables')) {
+        snap('tables');
+        const t = F.parts.parseDb(el.value.split('\n').filter((l) => l.includes(':')).join('\n')).tables;
+        E.site.meta.tables = t;
+        if (t.length && !E.site.meta.login) Object.assign(E.site.meta, { login: true, loginMode: 'staff' });
+        after(true);
+        u.toast(t.length ? `${t.length} ${t.length > 1 ? 'cadastros' : 'cadastro'}: ${t.map((x) => x.name).join(', ')} ✓` : 'Sem cadastros.', 'ok', 3500);
+        if (t.length && !(E.site.db && E.site.db.url && E.site.db.admin)) setTimeout(() => F.sysui.openDb(), 600);
+        return;
+      }
       if (el.dataset.up != null && el.files) {
         const files = el.files;
         uploadTo(el.dataset.up, files).finally(() => (el.value = ''));
@@ -10089,6 +10944,11 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       const sid = item && item.dataset.sid;
       const act = t.dataset.act;
       if (t.dataset.open === 'settings') return F.app.openSettings();
+      if (t.dataset.loginmode) {
+        snap('loginmode');
+        E.site.meta.loginMode = t.dataset.loginmode === 'staff' ? 'staff' : 'all';
+        return after(true);
+      }
       if (t.dataset.tabgo) return setTab(t.dataset.tabgo);
       if (t.hasAttribute('data-chatrefresh')) return F.chat.refresh().then((l) => u.toast(l.length ? l.length + ' fotos no álbum' : 'Nenhuma foto ainda', 'ok', 2000));
       if (t.dataset.herovar)
@@ -10879,11 +11739,12 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
 
   function script(key, admin) {
     const adm = String(admin || '').toLowerCase().replace(/[^a-z0-9@._+-]/g, '');
-    return `// Forja — banco de dados dos seus sites e apps (Google Planilhas) · versão 2
-// Guarda agendamentos, reservas, pedidos, orçamentos e formulários
+    return `// Forja — banco de dados dos seus sites e apps (Google Planilhas) · versão 3
+// Guarda agendamentos, reservas, pedidos, orçamentos e formulários,
+// os cadastros (alunos, clientes, produtos…), os avisos do app
 // e cuida do login dos apps: contas, senhas protegidas e permissões.
 // Cole em Extensões → Apps Script e publique como "App da Web" (Qualquer pessoa).
-const VERSAO = 2;
+const VERSAO = 3;
 const CHAVE = '${key}'; // senha do painel do Forja — não mostre para ninguém
 const ADMIN = '${adm}'; // e-mail do administrador dos apps (vira "admin" ao criar a conta)
 const ABA = 'Registros';
@@ -10908,6 +11769,7 @@ function aba_() { return folha_(ABA, COLS); }
 function usuarios_() { return folha_('Usuários', ['Criado em', 'Site', 'Nome', 'E-mail', 'Papel', 'Sal', 'Senha (protegida)', 'Ativo']); }
 function avisos_() { return folha_('Comunicados', ['Publicado em', 'Site', 'Título', 'Texto', 'Para', 'Autor']); }
 function historico_() { return folha_('Histórico', ['Quando', 'Site', 'Linha', 'De', 'Para', 'Por']); }
+function indice_() { return folha_('Cadastros', ['Site', 'Cadastro', 'Aba']); }
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -10993,7 +11855,56 @@ function add_(p, site) {
   }
   const u = quem_(p);
   aba_().appendRow([new Date(), t_(p.siteName), t_(p.type), t_(d.nome), t_(d.contato), t_(d.servico || d.itens || d.servicos), t_(d.data), t_(d.hora), t_(d.dur), t_(d.pessoas), t_(d.total), t_(d.obs || d.descricao || d.prazo), 'novo', t_(d.resumo), t_(site), t_(d.saida), u ? t_(u.email) : '']);
+  if (p.aviso) avisar_(p, d);
   return json_({ ok: true });
+}
+// avisa no e-mail do administrador quando chega algo novo (no máximo 60 por dia)
+function avisar_(p, d) {
+  if (!ADMIN || typeof MailApp === 'undefined') return;
+  if (limite_('ml' + new Date().toDateString(), 60, 86400)) return;
+  try {
+    const linhas = [
+      'Nome: ' + (d.nome || '-'),
+      'Contato: ' + (d.contato || '-'),
+      d.servico || d.itens || d.servicos ? 'Pedido: ' + (d.servico || d.itens || d.servicos) : '',
+      d.data ? 'Data: ' + d.data + (d.hora ? ' às ' + d.hora : '') : '',
+      d.total ? 'Total: ' + d.total : '',
+      d.obs || d.descricao ? 'Detalhes: ' + (d.obs || d.descricao) : '',
+      '',
+      'Planilha: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(),
+    ].filter(function (x) { return x !== ''; }).join('\\n');
+    const nomes = { agendamento: 'um agendamento', reserva: 'uma reserva', pedido: 'um pedido', orcamento: 'um orçamento', contato: 'uma mensagem', formulario: 'um formulário' };
+    MailApp.sendEmail(ADMIN, 'Chegou ' + (nomes[p.type] || 'um registro') + ' — ' + String(p.siteName || 'site').slice(0, 60), String(p.siteName || '') + '\\n\\n' + linhas);
+  } catch (err) {}
+}
+
+// ---------- cadastros: uma aba por cadastro (Alunos, Clientes, Produtos…) ----------
+function nomeAba_(n) { return String(n || '').replace(/[\\[\\]*?:\\/\\\\']/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 90); }
+function cadastro_(site, siteName, nome, campos, criar) {
+  nome = String(nome || '').trim().slice(0, 60);
+  if (!nome) return null;
+  const idx = indice_();
+  const lista = valores_(idx, 3);
+  let aba = '';
+  lista.forEach(function (r) { if (r[0] === site && r[1] === nome) aba = r[2]; });
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!aba) {
+    if (!criar) return null;
+    aba = nomeAba_(nome + ' · ' + (siteName || site));
+    let n = 2;
+    while (ss.getSheetByName(aba)) aba = nomeAba_(nome + ' · ' + (siteName || site)).slice(0, 86) + ' ' + n++;
+    idx.appendRow([t_(site), t_(nome), t_(aba)]);
+  }
+  const base = ['ID', 'Criado em', 'Atualizado em', 'Por'];
+  const sh = folha_(aba, base.concat(campos || []));
+  const cab = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), base.length)).getDisplayValues()[0];
+  (campos || []).forEach(function (c) {
+    if (cab.indexOf(c) < 0) { cab.push(c); sh.getRange(1, cab.length).setValue(c); }
+  });
+  return { sh: sh, cab: cab };
+}
+function campos_(p) {
+  return (Array.isArray(p.campos) ? p.campos : []).map(function (c) { return String(c || '').trim().slice(0, 60); }).filter(function (c) { return c && ['ID', 'Criado em', 'Atualizado em', 'Por'].indexOf(c) < 0; }).slice(0, 30);
 }
 function registro_(r, i) {
   return { linha: i + 2, quando: r[0], tipo: r[2], nome: r[3], contato: r[4], item: r[5], data: r[6], hora: r[7], pessoas: r[9], total: r[10], obs: r[11], status: r[12], usuario: r[16] };
@@ -11088,17 +11999,57 @@ function doPost(e) {
       sh.getRange(alvo.linha, 6, 1, 2).setValues([[t_(sal), t_(hash_(sal, nova))]]);
       return json_({ ok: true, senha: nova });
     }
+    if (a === 'invite') {
+      if (u.papel !== 'admin') return nega_();
+      const email = email_(p.email), nome = String(p.nome || '').trim().slice(0, 80);
+      const papel = p.papel === 'admin' ? 'admin' : p.papel === 'cliente' ? 'cliente' : 'equipe';
+      if (!email || nome.length < 2) return json_({ ok: false, erro: 'dados' });
+      if (conta_(site, email)) return json_({ ok: false, erro: 'existe' });
+      const nova = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+      const sal = Utilities.getUuid();
+      usuarios_().appendRow([new Date(), t_(site), t_(nome), t_(email), papel, t_(sal), t_(hash_(sal, nova)), 'sim']);
+      return json_({ ok: true, senha: nova });
+    }
+    if (a === 'tlist' || a === 'tsave' || a === 'tdel') {
+      if (!equipe_(u)) return nega_();
+      if (a === 'tdel' && u.papel !== 'admin') return nega_();
+      const c = cadastro_(site, String(p.siteName || ''), p.tabela, campos_(p), a === 'tsave');
+      if (!c) return json_({ ok: true, campos: campos_(p), rows: [] });
+      const n = c.sh.getLastRow();
+      const rows = n < 2 ? [] : c.sh.getRange(2, 1, n - 1, c.cab.length).getDisplayValues();
+      if (a === 'tlist') {
+        return json_({ ok: true, campos: c.cab.slice(4), rows: rows.slice(-500).reverse().map(function (r) {
+          const v = {};
+          c.cab.slice(4).forEach(function (k, j) { v[k] = r[j + 4]; });
+          return { id: r[0], criado: r[1], atualizado: r[2], por: r[3], v: v };
+        }) });
+      }
+      const id = String(p.id || '');
+      let ln = -1;
+      if (id) rows.forEach(function (r, i) { if (r[0] === id) ln = i + 2; });
+      if (id && ln < 0) return json_({ ok: false, erro: 'dados' });
+      if (a === 'tdel') { c.sh.deleteRow(ln); return json_({ ok: true }); }
+      const v = p.v || {};
+      if (ln < 0) {
+        const novo = c.cab.map(function (k, j) { return j === 0 ? Utilities.getUuid().slice(0, 8) : j === 1 ? new Date() : j === 2 ? '' : j === 3 ? t_(u.email) : t_(v[k]); });
+        c.sh.appendRow(novo);
+        return json_({ ok: true, id: novo[0] });
+      }
+      c.cab.forEach(function (k, j) { if (j >= 4 && k in v) c.sh.getRange(ln, j + 1).setValue(t_(v[k])); });
+      c.sh.getRange(ln, 3, 1, 2).setValues([[new Date(), t_(u.email)]]);
+      return json_({ ok: true, id: id });
+    }
     if (a === 'notices') {
       const lista = [];
       valores_(avisos_(), 6).forEach(function (r, i) {
-        if (r[1] === site && (r[4] === 'todos' || equipe_(u))) lista.push({ linha: i + 2, quando: r[0], titulo: r[2], texto: r[3], para: r[4] });
+        if (r[1] === site && (r[4] === 'todos' || r[4] === 'publico' || equipe_(u))) lista.push({ linha: i + 2, quando: r[0], titulo: r[2], texto: r[3], para: r[4] });
       });
       return json_({ ok: true, rows: lista.slice(-50).reverse() });
     }
     if (a === 'notice') {
       if (u.papel !== 'admin') return nega_();
       const titulo = String(p.titulo || '').trim().slice(0, 120), texto = String(p.texto || '').trim().slice(0, 2000);
-      const para = p.para === 'equipe' ? 'equipe' : 'todos';
+      const para = p.para === 'equipe' ? 'equipe' : p.para === 'publico' ? 'publico' : 'todos';
       if (!titulo || !texto) return json_({ ok: false, erro: 'dados' });
       avisos_().appendRow([new Date(), t_(site), t_(titulo), t_(texto), para, t_(u.email)]);
       return json_({ ok: true });
@@ -11125,6 +12076,15 @@ function doGet(e) {
   if (q.action === 'busy') {
     return json_({ busy: ocupados_(String(q.site), String(q.date)).map(function (r) { return { h: r[7], dur: Number(r[8]) || 0, n: 1 }; }) });
   }
+  // avisos para todo mundo que abre o app (sem precisar de conta)
+  if (q.action === 'avisos') {
+    const site = String(q.site || '');
+    const lista = [];
+    valores_(avisos_(), 6).forEach(function (r, i) {
+      if (r[1] === site && r[4] === 'publico') lista.push({ id: i + 2, quando: r[0], titulo: r[2], texto: r[3] });
+    });
+    return json_({ ok: true, rows: lista.slice(-30).reverse() });
+  }
   const dono = q.key === CHAVE;
   if (q.action === 'list') {
     if (!dono) return json_({ ok: false, erro: 'chave' });
@@ -11133,7 +12093,7 @@ function doGet(e) {
     });
     return json_({ ok: true, rows: rows, planilha: SpreadsheetApp.getActiveSpreadsheet().getUrl() });
   }
-  return json_({ ok: true, forja: 1, versao: VERSAO, login: !!ADMIN, dono: dono, planilha: dono ? SpreadsheetApp.getActiveSpreadsheet().getUrl() : '' });
+  return json_({ ok: true, forja: 1, versao: VERSAO, login: !!ADMIN, cadastros: true, avisos: true, dono: dono, planilha: dono ? SpreadsheetApp.getActiveSpreadsheet().getUrl() : '' });
 }
 `;
   }
@@ -11576,8 +12536,8 @@ document.addEventListener('click', (e) => {
     const c = site.theme.colors;
     const hero = site.sections.find((s) => s.type === 'hero');
     const manifest = {
-      name: m.name,
-      short_name: String(m.name).length > 14 ? String(m.name).split(/\s+/).slice(0, 2).join(' ').slice(0, 14) : m.name,
+      name: m.appName || m.name,
+      short_name: (function (n) { return String(n).length > 14 ? String(n).split(/\s+/).slice(0, 2).join(' ').slice(0, 14) : n; })(m.appName || m.name),
       description: String((hero && hero.data.subtitle) || m.description || '').slice(0, 140),
       lang: m.lang || 'pt-BR',
       start_url: './',
@@ -13092,7 +14052,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
   const esc = u.esc;
   const E = F.editor;
 
-  const state = { level: 'avancado', style: 'auto', uploads: [], kind: 'site', db: false, login: false };
+  const state = { level: 'avancado', style: 'auto', uploads: [], parts: { site: true, app: false, sys: true, db: false }, login: false, who: 'all' };
 
   function icons(root = document) {
     $$('[data-icon]', root).forEach((el) => {
@@ -13130,34 +14090,58 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     $('#st-custom').hidden = state.level !== 'personalizado';
     renderQuickLv();
   }
-  // Site ou App · Banco de dados (sim/não)
+  // as 4 partes: Site, Aplicativo, Sistema e Banco de dados (cada uma com o seu prompt)
+  const PART_NAME = { site: 'site', app: 'app', sys: 'sistema', db: 'banco de dados' };
+  const ptxt = (k) => (($('#q-p-' + k) || {}).value || '').trim();
+  function partsPlan() {
+    const P = state.parts;
+    const A = F.parts.parseApp(P.app ? ptxt('app') : '');
+    const S = F.parts.parseSys(P.sys ? ptxt('sys') : '');
+    const D = F.parts.parseDb(P.db ? ptxt('db') : '');
+    return { parts: Object.assign({}, P), app: A, sys: S, db: D, login: P.app ? state.login : false, staff: state.who === 'staff' };
+  }
   function renderQopts() {
-    const k = $('#q-kind'),
-      d = $('#q-db');
-    if (!k || !d) return;
-    $$('#q-kind [data-kind]').forEach((b) => {
-      b.classList.toggle('on', b.dataset.kind === state.kind);
-      b.setAttribute('aria-checked', b.dataset.kind === state.kind);
-    });
-    if (state.kind !== 'app') state.login = false;
-    if (state.login) state.db = true;
-    $$('#q-db [data-db]').forEach((b) => {
-      const on = (b.dataset.db === '1') === !!state.db;
+    const g = $('#q-parts');
+    if (!g) return;
+    const P = state.parts;
+    if (!P.site && !P.app && !P.sys && !P.db) P.site = true;
+    $$('#q-parts [data-part]').forEach((b) => {
+      const on = !!P[b.dataset.part];
       b.classList.toggle('on', on);
-      b.setAttribute('aria-checked', on);
+      b.setAttribute('aria-pressed', on);
     });
-    $('#q-login-box').hidden = state.kind !== 'app';
+    $$('[data-pbox]').forEach((x) => (x.hidden = !P[x.dataset.pbox]));
+    if (!P.app) state.login = false;
+    if (state.login) P.db = true;
     $$('#q-login [data-login]').forEach((b) => {
       const on = (b.dataset.login === '1') === !!state.login;
       b.classList.toggle('on', on);
       b.setAttribute('aria-checked', on);
     });
+    $('#q-who-box').hidden = !state.login;
+    $$('#q-who [data-who]').forEach((b) => {
+      const on = b.dataset.who === state.who;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on);
+    });
+    // a caixa principal: prompt do site — ou, sem site, só os dados do negócio
+    $('#q-main-lb').textContent = P.site ? 'Prompt do site' : 'Sobre o negócio';
+    $('#q-main-sub').textContent = P.site ? 'o que o site vai ter' : 'nome, tipo, cidade e WhatsApp (pode deixar em branco se já estiver nos outros prompts)';
+    $('#quick-lv').hidden = !P.site;
+    const on = Object.keys(PART_NAME).filter((k) => P[k]);
+    const names = on.map((k) => PART_NAME[k]);
+    const lb = on.length === 4 ? 'Criar os 4 juntos' : 'Criar ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' e ' + names[names.length - 1] : names[0]);
+    $('#quick-go-lb').textContent = lb.replace('Criar banco de dados', 'Criar o banco de dados');
+    if ($('#btn-generate-lb')) $('#btn-generate-lb').textContent = on.length === 1 && P.site ? 'Gerar site' : $('#quick-go-lb').textContent;
     const has = !!(u.store.get('dbDefault', null) || {}).url;
-    $('#q-hint').innerHTML =
-      (state.kind === 'app' ? '<b>App:</b> o site vira aplicativo — ícone na tela do celular, barra de navegação embaixo e funciona sem internet. ' : '<b>Site:</b> site para abrir no navegador e no Google. ') +
-      (state.login ? '<b>Com login:</b> clientes criam conta e acompanham as próprias solicitações; a equipe muda o status; a administração publica comunicados e cuida das contas. O login precisa do banco de dados (ele guarda as contas). ' : '') +
-      (state.db ? `<b>Com banco de dados:</b> pedidos, agendamentos e formulários também vão para a sua planilha${has ? ' (já ligada)' : ' — depois de criar, a janela para ligar abre sozinha'}.` : '<b>Sem banco de dados:</b> tudo chega no WhatsApp.');
-    u.store.set('qopts', { kind: state.kind, db: state.db, login: state.login });
+    const needDb = P.db || state.login;
+    $('#q-hint').innerHTML = [
+      P.site ? '<b>Site:</b> as páginas do negócio, para o Google e o navegador.' : '<b>Sem site:</b> sai só uma página enxuta com o que você marcou.',
+      P.app ? `<b>Aplicativo:</b> ícone na tela do celular, tela inicial com atalhos, barra embaixo e abre sem internet${state.login ? (state.who === 'staff' ? '; <b>login só da equipe</b>' : '; <b>login</b> para os clientes acompanharem os pedidos') : ''}.` : '',
+      P.sys ? '<b>Sistema:</b> ' + (ptxt('sys') ? 'faz o que o prompt do sistema pedir.' : 'o Forja escolhe pelo tipo de negócio (ou escreva o prompt).') : '<b>Sem sistema:</b> nada de agenda nem formulários extras (a não ser o que o app precisar).',
+      needDb ? `<b>Banco de dados:</b> tudo vai também para a sua planilha${has ? ' (já ligada)' : ' — depois de criar, a janela para ligar abre sozinha'}.` : '<b>Sem banco de dados:</b> tudo chega no WhatsApp.',
+    ].filter(Boolean).join(' ');
+    u.store.set('qopts', { parts: P, login: state.login, who: state.who });
     if ($('#gen-summary')) summary();
   }
   // categorias da criação por prompt (o mesmo nível do modo manual)
@@ -13249,7 +14233,9 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const lv = F.gen.LEVELS[state.level].name;
     const st = state.style === 'auto' ? 'estilo automático' : F.styles.STYLES[state.style].name;
     const ai = ($('#use-ai').checked ? ' · com IA' : '') + (state.uploads.length ? ` · ${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}` : '');
-    $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · ${state.kind === 'app' ? (state.login ? 'app com login' : 'app') : 'site'} · nível ${esc(lv)} · ${esc(st)}${state.db ? ' · com banco de dados' : ''}${ai}` : 'Escolha um nicho para começar';
+    const P = state.parts;
+    const what = Object.keys(PART_NAME).filter((k) => P[k]).map((k) => (k === 'app' && state.login ? 'app com login' : PART_NAME[k])).join(' + ');
+    $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · ${esc(what)} · nível ${esc(lv)} · ${esc(st)}${ai}` : 'Escolha um nicho para começar';
   }
 
   function updAIStatus() {
@@ -13278,10 +14264,14 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     input.level = state.level;
     if (state.videoQ) input.videoQ = state.videoQ;
     if (state.wantDb) input.wantDb = true;
-    input.kind = state.kind;
-    input.login = state.kind === 'app' && state.login;
-    input.db = state.db || input.login;
-    if (state.db) input.wantDb = true;
+    const plan = partsPlan();
+    input.plan = plan;
+    input.kind = plan.parts.app ? 'app' : 'site';
+    input.login = !!plan.login || plan.db.tables.length > 0 || !!plan.db.login || (plan.parts.app && plan.app.notices) || (!plan.parts.site && !plan.parts.app && !plan.parts.sys);
+    input.db = plan.parts.db || input.login;
+    if (input.db) input.wantDb = true;
+    // sem site e no Personalizado: nada de vídeos pesados (a página é enxuta)
+    if (!plan.parts.site && input.level === 'personalizado') input.level = 'avancado';
     if (state.brief) input.brief = state.brief;
     input.style = state.style;
     input.systems = fd.getAll('sys');
@@ -13339,10 +14329,8 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       let site = await F.gen.generate(Object.assign({}, input, { skipImages: true }));
       const dbd = u.store.get('dbDefault', null);
       if (input.db && dbd && dbd.url) site.db = Object.assign({ url: dbd.url, key: dbd.key }, dbd.admin ? { admin: dbd.admin } : {});
-      // site ou app: o app instala no celular e ganha a barra de navegação embaixo
-      site.meta.app = input.kind === 'app';
-      site.meta.appStyle = input.kind === 'app';
-      site.meta.login = !!input.login;
+      // sistemas que o Forja colocou sozinho (pelo tipo de negócio)
+      const autoIds = site.sections.filter((s) => F.sys.TYPES.includes(s.type) && !(input.systems || []).includes(F.sys.kindOf(s))).map((s) => s.id);
       await wait(300);
       ov(true, 2, useAi ? 'A IA está escrevendo… isso leva de 20 a 60 segundos.' : '');
       if (useAi) {
@@ -13354,6 +14342,9 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
         }
       } else await wait(350);
       if (actions.length) F.cmd.apply(site, actions);
+      // as 4 partes: o que o prompt do app, do sistema e do banco de dados pediram
+      const keepKinds = actions.filter((a) => /^sys-/.test(a.type || '')).map((a) => a.type.slice(4));
+      F.parts.apply(site, Object.assign({ autoIds, keepKinds }, input.plan || partsPlan()));
       if (state.uploads.length) applyUploads(site);
       // mandou fotos? o site usa só elas (também nas seções que entrarem depois)
       const ownRefs = state.uploads.filter((x) => !x.video).map((x) => x.ref);
@@ -13419,10 +14410,10 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       go('studio');
       E.open(site);
       // pediu banco de dados: já liga com a planilha salva ou abre a janela para ligar
-      if (input.login && !(site.db && site.db.url && site.db.admin)) {
-        setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast('Login no app: coloque o e-mail do administrador, cole o código na planilha e ligue (uma vez só).', 'ok', 8000); }, 900);
+      if (site.meta.login && !(site.db && site.db.url && site.db.admin)) {
+        setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast((site.meta.tables || []).length ? 'Cadastros e login: coloque o e-mail do administrador, cole o código na planilha e ligue (uma vez só).' : 'Login no app: coloque o e-mail do administrador, cole o código na planilha e ligue (uma vez só).', 'ok', 8000); }, 900);
       } else if (input.wantDb) {
-        if (site.db && site.db.url) setTimeout(() => u.toast(input.login ? 'Banco de dados e login ligados ✓ Publique o app e crie a conta com o e-mail do administrador.' : 'Banco de dados ligado ✓ Cada pedido, agendamento e formulário também vai para a sua planilha.', 'ok', 5500), 1200);
+        if (site.db && site.db.url) setTimeout(() => u.toast(site.meta.login ? 'Banco de dados e login ligados ✓ Publique o app e crie a conta com o e-mail do administrador.' : 'Banco de dados ligado ✓ Cada pedido, agendamento e formulário também vai para a sua planilha.', 'ok', 5500), 1200);
         else setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast('Falta só ligar a planilha: siga os passos da janela (uma vez só, depois vale para todos os sites).', 'ok', 7000); }, 900);
       }
       if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: ferramenta Páginas.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: ferramenta Páginas.', 'ok', 7000);
@@ -13736,14 +14727,32 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
   // ---------------- criar por comando de texto ----------------
   const LV_NAME = (k) => (F.gen.LEVELS[k] || {}).name;
   function quickParse() {
-    const txt = $('#quick-cmd').value.trim();
+    const main = $('#quick-cmd').value.trim();
+    const P = state.parts;
+    const side = ['app', 'sys', 'db'].filter((k) => P[k]).map(ptxt).filter(Boolean).join('\n');
+    // "App da pizzaria Forno Bom em Natal para…" → "pizzaria Forno Bom em Natal, para…" (acha o nome e o tipo)
+    const biz = (s) =>
+      s
+        .replace(/^\s*(?:o |um |uma )?(?:app|aplicativo|sistema|banco de dados|painel|plataforma)\s+(?:da|do|de|das|dos|pra|para(?: a| o| os| as)?)\s+/i, '')
+        .replace(/^([^.\n:]{3,80}?)\s*:\s*/, '$1, ')
+        .replace(/^([^.\n,]{3,80}?)\s+(para|com|que)\s+/i, '$1, $2 ');
+    const txt = main || biz(side);
     if (!txt) {
       $('#quick-cmd').focus();
-      u.toast('Toque em Gerador de prompt para criar o prompt (ou escreva o seu).', 'warn', 4000);
+      u.toast(P.site ? 'Toque em Gerador de prompt para criar o prompt (ou escreva o seu).' : 'Cole o prompt de pelo menos uma parte (ou escreva o nome e o tipo do negócio).', 'warn', 4500);
       return null;
     }
     // sem nível escrito no prompt, vale a categoria escolhida nos botões
     const r = F.cmd.parseCreate(F.cmd.parseCreate(txt).input.level ? txt : setPromptLevel(txt, state.level));
+    // sem prompt do site: os outros prompts só dão o nome, o tipo e o contato do negócio
+    if (!main) {
+      r.actions = [];
+      // o tipo de negócio pode estar no meio do texto ("…receber os avisos da escola")
+      if (!F.niches.detect(r.input.niche || '').niche) {
+        const d1 = F.niches.detect(side);
+        if (d1.niche) r.input.niche = d1.niche.label;
+      }
+    }
     const f = $('#wizard');
     const I0 = r.input;
     ['niche', 'name', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address'].forEach((k) => {
@@ -13756,10 +14765,17 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     state.videoQ = I0.videoQ || '';
     state.wantDb = !!I0.wantDb;
     state.brief = I0.brief || null;
-    if (I0.kind) state.kind = I0.kind;
-    if (I0.wantDb) state.db = true;
-    if (I0.noDb) state.db = false;
-    if (I0.login) Object.assign(state, { kind: 'app', login: true, db: true });
+    // o prompt do site também liga as partes que ele pede (app, banco, login, sistemas)
+    if (main) {
+      if (I0.kind === 'app') P.app = true;
+      if (I0.wantDb) P.db = true;
+      if (I0.noDb) P.db = false;
+      if (I0.login) Object.assign(state, { login: true }, { parts: Object.assign(P, { app: true, db: true }) });
+      if (r.actions.some((a) => /^sys-/.test(a.type || '')) || (I0.systems || []).length) P.sys = true;
+    }
+    const AP = F.parts.parseApp(P.app ? ptxt('app') : '');
+    if (P.app && AP.login != null) state.login = AP.login;
+    if (P.app && AP.staff) state.who = 'staff';
     renderQopts();
     if (I0.pages && f.pages) f.pages.value = I0.pages;
     renderLevels();
@@ -13771,7 +14787,24 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     chips.push(`<span class="k"><b>Nível:</b>${esc(LV_NAME(state.level))}</span>`);
     if (I0.lang) chips.push(`<span class="k"><b>Idioma:</b>${I0.lang === 'en' ? 'inglês' : 'espanhol'}</span>`);
     if (I0.videoQ) chips.push(`<span class="k"><b>Vídeo:</b>${esc(I0.videoQ)}</span>`);
-    if (I0.wantDb) chips.push(`<span class="k"><b>Banco de dados:</b>sim</span>`);
+    // o que cada parte vai fazer
+    const plan = partsPlan();
+    chips.push(`<span class="k"><b>Criar:</b>${esc(Object.keys(PART_NAME).filter((k) => P[k]).map((k) => PART_NAME[k]).join(' + '))}</span>`);
+    const SN = (k) => (F.sys.KINDS.find((x) => x.id === k) || { name: k }).name;
+    if (P.app) {
+      const a = plan.app;
+      const bits = [state.login ? (state.who === 'staff' ? 'login só da equipe' : 'login') : 'sem login', a.notices ? 'avisos' : '', a.sys.length ? a.sys.map(SN).join(', ') : ''].filter(Boolean);
+      chips.push(`<span class="k"><b>App:</b>${esc(bits.join(' · '))}</span>`);
+    }
+    if (P.sys && plan.sys.kinds.length) {
+      const c = plan.sys.cfg;
+      const days = c.days ? c.days.join(', ') : '';
+      chips.push(`<span class="k"><b>Sistema:</b>${esc(plan.sys.kinds.map(SN).join(', ') + (c.open ? ` · ${c.open}–${c.close}` : '') + (days ? ` · ${days}` : '') + (c.fields ? ` · ${c.fields.length} perguntas` : '') + (c.services ? ` · ${c.services.length} serviços` : ''))}</span>`);
+    }
+    if (P.db || I0.wantDb) {
+      const t = plan.db.tables;
+      chips.push(`<span class="k"><b>Banco de dados:</b>${esc(['sim', t.length ? 'cadastros: ' + t.map((x) => x.name).join(', ') : '', plan.db.notify ? 'aviso no e-mail' : ''].filter(Boolean).join(' · '))}</span>`);
+    }
     chips.push(`<span class="k"><b>Estilo:</b>${esc(state.style === 'auto' ? 'automático' : F.styles.STYLES[state.style].name)}</span>`);
     r.actions.forEach((a) => chips.push(`<span class="k">${esc(a.desc)}</span>`));
     $('#quick-out').innerHTML = `<span class="lb">Entendi assim (corrija nos campos abaixo se precisar):</span>${chips.join('')}`;
@@ -13800,6 +14833,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     // rascunho do prompt e da categoria: volta sozinho se o arquivo for reaberto
     const q = $('#quick-cmd');
     const d = u.store.get('draft', null);
+    if (d && Date.now() - d.at < 7 * 864e5) ['app', 'sys', 'db'].forEach((k) => d[k] && $('#q-p-' + k) && !$('#q-p-' + k).value && ($('#q-p-' + k).value = d[k]));
     if (d && d.t && Date.now() - d.at < 7 * 864e5 && !q.value) {
       q.value = d.t;
       if (d.level && F.gen.LEVELS[d.level]) {
@@ -13807,8 +14841,21 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
         renderLevels();
       }
     }
-    const keep = u.debounce(() => u.store.set('draft', { t: q.value, level: state.level, at: Date.now() }), 400);
+    const keep = u.debounce(() => u.store.set('draft', { t: q.value, app: ptxt('app'), sys: ptxt('sys'), db: ptxt('db'), level: state.level, at: Date.now() }), 400);
     q.addEventListener('input', keep);
+    const readApp = u.debounce(() => {
+      const a = F.parts.parseApp(ptxt('app'));
+      if (a.login != null) state.login = a.login;
+      if (a.staff) state.who = 'staff';
+      renderQopts();
+    }, 350);
+    ['app', 'sys', 'db'].forEach((k) =>
+      $('#q-p-' + k).addEventListener('input', () => {
+        keep();
+        if (k === 'app') readApp();
+        if (k === 'sys') renderQopts();
+      })
+    );
     $('#quick-lv').addEventListener('click', () => setTimeout(keep, 50));
     // "continuar editando" o último site aberto
     const last = u.store.get('lastSite', null);
@@ -14010,6 +15057,14 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       u.store.set('useAi', e.target.checked);
       summary();
     });
+    // a barra de baixo também entende os prompts (antes da checagem do campo "nicho")
+    $('#btn-generate').addEventListener('click', (e) => {
+      const hasPrompt = $('#quick-cmd').value.trim() || ['app', 'sys', 'db'].some((k) => state.parts[k] && ptxt(k));
+      if ($('#in-niche').value.trim() || !hasPrompt) return;
+      e.preventDefault();
+      const r = quickParse();
+      if (r) generate(null, r);
+    });
     $('#wizard').addEventListener('submit', generate);
     $('#chat-photos').addEventListener('click', (e) => {
       if (e.target.closest('#chat-refresh')) return F.chat.refresh().then((l) => u.toast(l.length ? l.length + ' fotos no álbum' : 'Nenhuma foto ainda', 'ok', 2000));
@@ -14034,31 +15089,61 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       renderWizThumbs();
     });
     const qo = u.store.get('qopts', null);
-    if (qo) Object.assign(state, { kind: qo.kind === 'app' ? 'app' : 'site', db: !!qo.db, login: !!qo.login });
-    else state.db = !!(u.store.get('dbDefault', null) || {}).url;
+    if (qo && qo.parts) Object.assign(state, { parts: Object.assign({ site: true, app: false, sys: true, db: false }, qo.parts), login: !!qo.login, who: qo.who === 'staff' ? 'staff' : 'all' });
+    else if (qo) Object.assign(state, { parts: { site: true, app: qo.kind === 'app', sys: true, db: !!qo.db || !!qo.login }, login: !!qo.login });
+    else state.parts.db = !!(u.store.get('dbDefault', null) || {}).url;
     renderQopts();
-    $('#q-kind').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-kind]');
+    $('#q-parts').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-part]');
       if (!b) return;
-      state.kind = b.dataset.kind;
-      renderQopts();
-    });
-    $('#q-db').addEventListener('click', (e) => {
-      const b = e.target.closest('[data-db]');
-      if (!b) return;
-      state.db = b.dataset.db === '1';
-      if (!state.db && state.login) {
+      const k = b.dataset.part;
+      const P = state.parts;
+      P[k] = !P[k];
+      if (!P.site && !P.app && !P.sys && !P.db) {
+        P[k] = true;
+        return u.toast('Marque pelo menos uma parte.', 'warn', 2500);
+      }
+      if (k === 'db' && !P.db && state.login) {
         state.login = false;
         u.toast('Login desligado: ele precisa do banco de dados para guardar as contas.', 'warn', 4000);
       }
       renderQopts();
+      // abriu uma parte: a caixa do prompt dela aparece logo abaixo
+      if (P[k] && k !== 'site') {
+        const ta = $('#q-p-' + k);
+        setTimeout(() => {
+          ta.closest('.pbox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          if (window.innerWidth > 760) ta.focus();
+        }, 60);
+      }
     });
     $('#q-login').addEventListener('click', (e) => {
       const b = e.target.closest('[data-login]');
       if (!b) return;
       state.login = b.dataset.login === '1';
+      if (state.login && !state.parts.db) {
+        state.parts.db = true;
+        u.toast('Banco de dados ligado junto: é ele que guarda as contas.', 'ok', 3500);
+      }
       renderQopts();
     });
+    $('#q-who').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-who]');
+      if (!b) return;
+      state.who = b.dataset.who === 'staff' ? 'staff' : 'all';
+      renderQopts();
+    });
+    $$('[data-pex]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const k = b.dataset.pex;
+        const ta = $('#q-p-' + k);
+        const ex = F.parts.example(k, $('#in-niche').value || $('#quick-cmd').value);
+        if (ta.value.trim() && ta.value.trim() !== ex && !confirm('Trocar o que está escrito pelo exemplo?')) return;
+        ta.value = ex;
+        ta.dispatchEvent(new Event('input'));
+        ta.focus();
+      })
+    );
     renderQuickLv();
     $('#quick-lv').addEventListener('click', (e) => {
       const b = e.target.closest('[data-qlv]');
