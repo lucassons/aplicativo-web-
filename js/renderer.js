@@ -99,6 +99,17 @@ button,input,textarea,select{font:inherit;color:inherit}
 .media{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 18% 12%,color-mix(in srgb,var(--text) 15%,transparent),transparent 62%),radial-gradient(90% 80% at 88% 92%,color-mix(in srgb,var(--text) 7%,transparent),transparent 60%),var(--surface)}
 .media img{width:100%;height:100%;object-fit:cover;filter:var(--imgf);transition:opacity .8s}
 .media img.fail{opacity:0}
+.foot-priv{opacity:.8}
+.choice-sub{max-width:620px;margin-top:14px;color:var(--muted);font-size:clamp(15px,1.4vw,18px);line-height:1.6}
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(12px,2vw,20px)}
+.choice-card{position:relative;display:grid;gap:12px;align-content:start;min-height:220px;padding:clamp(22px,3vw,34px);border-radius:calc(var(--r) + 6px);border:1px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;transition:transform .5s cubic-bezier(.16,1,.3,1),border-color .3s,background .3s}
+.choice-card:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--primary) 60%,var(--border))}
+.choice-card .cc-n{font-size:12px;letter-spacing:.2em;color:var(--muted)}
+.choice-card h3{font-size:clamp(22px,2.4vw,30px);line-height:1.1}
+.choice-card p{color:var(--muted);line-height:1.55}
+.choice-card .cc-go{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--primary)}
+.choice-card .cc-go svg{width:16px;height:16px;transition:transform .3s}
+.choice-card:hover .cc-go svg{transform:translateX(4px)}
 @media (max-width:760px){[data-only="d"]{display:none!important}}
 @media (min-width:761px){[data-only="m"]{display:none!important}}
 .fx-imgrev .media.rv>img,.fx-imgrev .media.rv>video{transition:clip-path 1.25s cubic-bezier(.77,0,.18,1),scale 1.7s cubic-bezier(.16,1,.3,1)}
@@ -826,6 +837,18 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Planos')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div>${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r')}</div><div class="grid plans">${plans}</div></div></section>`;
   };
 
+  // caminhos: cartões que levam cada um para uma parte do site (ex.: nova matrícula, renovação, transferência)
+  R.choice = (s, site, c) => {
+    const d = s.data;
+    const cards = (d.items || [])
+      .map((it, i) => {
+        const tgt = it.target && site.sections.find((x) => x.id === it.target && !x.hidden);
+        const href = tgt && tgt._anchor ? '#' + tgt._anchor : '#' + (c.anchor.contact || 'contato');
+        return `<a class="choice-card" data-r style="--d:${i}" href="${esc(href)}"><span class="cc-n">${String(i + 1).padStart(2, '0')}</span>${T(c, `items.${i}.title`, it.title, 'h3', 'h3')}${T(c, `items.${i}.text`, it.text || '', 'p')}<span class="cc-go">${T(c, `items.${i}.button`, it.button || '')}${I('arrow-right')}</span></a>`;
+      })
+      .join('');
+    return `<section class="sec choice" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || '')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}${d.subtitle ? T(c, 'subtitle', d.subtitle, 'p', 'choice-sub', ' data-r style="--d:2"') : ''}</div></div><div class="choice-grid">${cards}</div></div></section>`;
+  };
   R.process = (s, site, c) => {
     const d = s.data;
     const st = (d.steps || []).map((x, i) => `<div class="step" data-r style="--d:${i}"><div class="n">${String(i + 1).padStart(2, '0')}</div>${T(c, `steps.${i}.title`, x.title, 'h3', 'h3')}${T(c, `steps.${i}.text`, x.text, 'p')}</div>`).join('');
@@ -884,7 +907,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     if (m.whatsapp) soc.push(`<a href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="WhatsApp">${I('whatsapp')}</a>`);
     if (m.email) soc.push(`<a href="mailto:${esc(m.email)}" aria-label="E-mail">${I('mail')}</a>`);
     return `<footer class="foot" data-sid="${s.id}"><div class="wrap"><div class="foot-top"><div><a href="#top" class="brand">${esc(m.name)}</a>${T(c, 'text', s.data.text || '', 'p', '', ' style="margin-top:16px"')}</div><div class="foot-links">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}</div></div>
-<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. ${esc(L(c, 'rights'))}</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
+<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. ${esc(L(c, 'rights'))}${site.sections.some((x) => !x.hidden && ['form', 'booking', 'order', 'quote', 'shop', 'calc', 'contact'].includes(x.type)) ? ` <span class="foot-priv">· ${esc(F.i18n.t(c.lang, 'privacyFoot'))}</span>` : ''}</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
   };
 
   // ---------- documento ----------
@@ -950,7 +973,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const bd = bdImgs.length > 0 || !!bdVid;
     if (bd) fx.colorShift = false;
     // botões principais vão para a pré-matrícula quando o site tem (escolas)
-    const goalSec = visible.find((s) => s.type === 'form' && s.variant === 'matricula');
+    const goalSec = visible.find((s) => s.type === 'choice') || visible.find((s) => s.type === 'form' && s.variant === 'matricula');
     const goal = goalSec && goalSec._anchor;
     const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, stills: [] };
     // imagens que viram "vídeo" quando a capa scroll não tem vídeo

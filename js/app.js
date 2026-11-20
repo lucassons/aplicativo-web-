@@ -165,6 +165,7 @@
     input.level = state.level;
     if (state.videoQ) input.videoQ = state.videoQ;
     if (state.wantDb) input.wantDb = true;
+    if (state.brief) input.brief = state.brief;
     input.style = state.style;
     input.systems = fd.getAll('sys');
     if (state.hero) input.hero = state.hero;
@@ -205,6 +206,7 @@
     state.hero = '';
     state.videoQ = '';
     state.wantDb = false;
+    state.brief = null;
     if (F.ref) F.ref.prepInput(input);
     const actions = (preset && preset.actions) || [];
     if (!input.niche) {
@@ -630,6 +632,7 @@
     state.hero = I0.hero || '';
     state.videoQ = I0.videoQ || '';
     state.wantDb = !!I0.wantDb;
+    state.brief = I0.brief || null;
     if (I0.pages && f.pages) f.pages.value = I0.pages;
     renderLevels();
     renderStyles();

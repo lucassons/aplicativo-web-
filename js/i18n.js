@@ -160,6 +160,7 @@
     calcDoneTxt: ['Vamos confirmar os detalhes e o valor final com você.', 'We will confirm the details and final price with you.', 'Confirmaremos los detalles y el precio final contigo.'],
     newForm: ['Novo formulário', 'New form', 'Nuevo formulario'],
     formDone: ['Enviado! Obrigado.', 'Sent! Thank you.', '¡Enviado! Gracias.'],
+    privacyFoot: ['Privacidade: os dados enviados pelo site são usados só para responder a sua solicitação (LGPD).', 'Privacy: data sent through this site is only used to answer your request.', 'Privacidad: los datos enviados solo se usan para responder tu solicitud.'],
     privacy: ['Seus dados são usados só para responder você.', 'Your details are only used to reply to you.', 'Tus datos solo se usan para responderte.'],
     formDoneTxt: ['Recebemos suas respostas e vamos falar com você em breve.', 'We got your answers and will get back to you soon.', 'Recibimos tus respuestas y te contactaremos pronto.'],
     chatTitle: ['Atendimento', 'Support', 'Atención'],

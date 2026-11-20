@@ -46,7 +46,7 @@
     ['loja com sacola', 'sys-shop'], ['sacola', 'sys-shop'], ['vitrine de produtos', 'sys-shop'],
     ['calculadora', 'sys-calc'], ['simulador de preco', 'sys-calc'],
     ['atendimento automatico', 'sys-chat'], ['chat automatico', 'sys-chat'], ['chatbot', 'sys-chat'],
-    ['inscricao', 'sys-form-inscricao'], ['inscricoes', 'sys-form-inscricao'], ['matricula', 'sys-form-matricula'], ['matriculas', 'sys-form-matricula'], ['pre-matricula', 'sys-form-matricula'], ['pre matricula', 'sys-form-matricula'],
+    ['inscricao', 'sys-form-inscricao'], ['inscricoes', 'sys-form-inscricao'], ['renovacao de matricula', 'sys-form-renovacao'], ['renovacao', 'sys-form-renovacao'], ['transferencia escolar', 'sys-form-transferencia'], ['transferencia', 'sys-form-transferencia'], ['matricula', 'sys-form-matricula'], ['matriculas', 'sys-form-matricula'], ['pre-matricula', 'sys-form-matricula'], ['pre matricula', 'sys-form-matricula'],
     ['lista vip', 'sys-form-vip'], ['pesquisa de satisfacao', 'sys-form-pesquisa'], ['trabalhe conosco', 'sys-form-vagas'], ['formulario personalizado', 'sys-form-livre'],
     ['galeria 3d', 'gallery3d'], ['galeria curva', 'gallery3d'], ['carrossel 3d', 'gallery3d'], ['carrossel', 'gallery3d'],
     ['tabela de precos', 'catalog'], ['tabela de preco', 'catalog'], ['cardapio', 'catalog'], ['catalogo', 'catalog'], ['agenda de shows', 'catalog'], ['lista de precos', 'catalog'], ['precos', 'catalog'], ['preco', 'catalog'], ['servicos e precos', 'catalog'],
@@ -205,8 +205,8 @@
   // ---------- comandos de edição ----------
   const FIELD = { titulo: 'title', subtitulo: 'subtitle', frase: 'subtitle', slogan: 'subtitle', descricao: 'text', texto: 'text', botao: 'button', chamada: 'button' };
   const SEC_PT = Object.fromEntries(Object.entries(F.gen.SECTIONS).map(([k, v]) => [k, v.name]));
-  Object.assign(SEC_PT, { 'sys-agenda': 'Agendamento de horários', 'sys-mesa': 'Reserva de mesa', 'sys-estadia': 'Reserva de estadia', 'sys-reserva': 'Sistema de reservas', 'sys-order': 'Pedidos online', 'sys-quote': 'Pedido de orçamento', 'sys-shop': 'Loja com sacola', 'sys-calc': 'Calculadora de preço', 'sys-chat': 'Atendimento automático', 'sys-form-matricula': 'Pré-matrícula escolar', 'sys-form-inscricao': 'Inscrição / matrícula', 'sys-form-vip': 'Lista VIP', 'sys-form-pesquisa': 'Pesquisa de satisfação', 'sys-form-vagas': 'Trabalhe conosco', 'sys-form-livre': 'Formulário personalizado' });
-  const SYS_TYPE = { agenda: 'booking', mesa: 'booking', estadia: 'booking', reserva: 'booking', order: 'order', quote: 'quote', shop: 'shop', calc: 'calc', chat: 'chat', 'form-matricula': 'form', 'form-inscricao': 'form', 'form-vip': 'form', 'form-pesquisa': 'form', 'form-vagas': 'form', 'form-livre': 'form' };
+  Object.assign(SEC_PT, { 'sys-agenda': 'Agendamento de horários', 'sys-mesa': 'Reserva de mesa', 'sys-estadia': 'Reserva de estadia', 'sys-reserva': 'Sistema de reservas', 'sys-order': 'Pedidos online', 'sys-quote': 'Pedido de orçamento', 'sys-shop': 'Loja com sacola', 'sys-calc': 'Calculadora de preço', 'sys-chat': 'Atendimento automático', 'sys-form-matricula': 'Pré-matrícula escolar', 'sys-form-renovacao': 'Renovação de matrícula', 'sys-form-transferencia': 'Transferência escolar', 'sys-form-inscricao': 'Inscrição / matrícula', 'sys-form-vip': 'Lista VIP', 'sys-form-pesquisa': 'Pesquisa de satisfação', 'sys-form-vagas': 'Trabalhe conosco', 'sys-form-livre': 'Formulário personalizado' });
+  const SYS_TYPE = { agenda: 'booking', mesa: 'booking', estadia: 'booking', reserva: 'booking', order: 'order', quote: 'quote', shop: 'shop', calc: 'calc', chat: 'chat', 'form-matricula': 'form', 'form-renovacao': 'form', 'form-transferencia': 'form', 'form-inscricao': 'form', 'form-vip': 'form', 'form-pesquisa': 'form', 'form-vagas': 'form', 'form-livre': 'form' };
   SEC_PT.nav = 'Menu';
   SEC_PT.footer = 'Rodapé';
 
@@ -545,6 +545,8 @@
         case 'undo':
           later.push(ac);
           break;
+        case 'note':
+          break;
         default:
           ok = false;
       }
@@ -555,7 +557,200 @@
   }
 
   /* ---------- criação por comando ---------- */
+
+  // ================= prompt detalhado (briefing longo, com títulos e listas) =================
+  const isLong = (raw) => {
+    const s = String(raw || '');
+    // briefing = texto com várias linhas (títulos, listas) ou muito longo; prompts de uma linha seguem o leitor normal
+    const lines = s.split(/\n/).filter((l) => l.trim()).length;
+    return (lines >= 4 && s.length > 300) || s.length > 1200;
+  };
+  const CAPW = '[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõçà\'’-]+';
+  const ROMAN = '[IVX]{1,4}';
+  const NAME_STOP = /^(ensino|l[ií]ngua|educa[cç][aã]o|nova|p[aá]gina|row|diretor|coordena|nossa|nosso|conhe[cç]a|fa[cç]a|google|react|tailwind|supabase|gsap|scroll|demais|aulas|estrutura|quadra|espa[cç]os?|ambiente|atividades|desenvolvimento|identidade|design|tipografia|imagens|transi[cç]|anima|elementos|microintera|navega|bot[aã]o|telefone|whats|e-?mail|endere[cç]o|localiza|formul[aá]rio|logo|links|redes|pol[ií]tica|direitos|matr[ií]cul|renova|transfer|dashboard|painel|perfis|total|novas)/i;
+  function nameOf(raw) {
+    // 1) depois de uma palavra do tipo de negócio: "instituição de ensino Dom Fernando I", "escola Horizonte"
+    const kw = /(institui[cç][aã]o de ensino|institui[cç][aã]o|escola|col[eé]gio|instituto|creche|empresa|marca|loja|cl[ií]nica|restaurante|academia|hotel|pousada|igreja|consult[oó]rio|escrit[oó]rio|est[uú]dio|barbearia|sal[aã]o)\s+(?:chamad[oa]\s+|de nome\s+)?/gi;
+    const seq = new RegExp('^((?:' + CAPW + '|' + ROMAN + ')(?:\\s+(?:(?:de|da|do|dos|das|e)\\s+)?(?:' + CAPW + '|' + ROMAN + '|\\d{1,3}))*)');
+    const found = {};
+    let m;
+    while ((m = kw.exec(raw))) {
+      const after = raw.slice(m.index + m[0].length, m.index + m[0].length + 80);
+      const s = after.match(seq);
+      if (s && !NAME_STOP.test(s[1])) found[s[1].trim()] = (found[s[1].trim()] || 0) + 3;
+    }
+    // 2) nomes próprios que se repetem no texto ("Dom Fernando I" aparece várias vezes)
+    const rep = new RegExp('(?:^|[^\\wÀ-ÿ])(' + CAPW + '(?:\\s+(?:(?:de|da|do|dos|das|e)\\s+)?(?:' + CAPW + '|' + ROMAN + '\\b))+)', 'g');
+    while ((m = rep.exec(raw))) {
+      const nm = m[1].trim();
+      if (!NAME_STOP.test(nm) && nm.split(/\s+/).length <= 5) found[nm] = (found[nm] || 0) + 1;
+    }
+    const best = Object.entries(found).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0];
+    return best && best[1] >= 2 ? best[0] : '';
+  }
+  function nicheOf(raw) {
+    // vota frase por frase (títulos em MAIÚSCULAS não contam)
+    const tally = {};
+    String(raw)
+      .split(/[\n.!?;:]+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 3 && s !== s.toUpperCase())
+      .forEach((s) => {
+        const d = F.niches.detect(s.slice(0, 220));
+        if (d.niche) tally[d.niche.label] = (tally[d.niche.label] || 0) + 2;
+        else if (d.known) tally['@' + d.archetype] = (tally['@' + d.archetype] || 0) + 1;
+      });
+    const top = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+    if (!top) return '';
+    if (top[0][0] !== '@') return top[0].toLowerCase();
+    const arch = top[0].slice(1);
+    const A = F.niches.ARCH[arch];
+    return A ? String(A.kw && A.kw[0] ? A.kw[0] : A.label).toLowerCase() : '';
+  }
+  // linhas -> blocos (título numerado, subtítulo, rótulo "X:" e itens "- y")
+  function blocksOf(raw) {
+    const out = [];
+    let head = '', sub = '', label = '';
+    String(raw)
+      .split(/\n/)
+      .map((l) => l.trim())
+      .forEach((l) => {
+        if (!l) return;
+        const item = l.match(/^(?:[-•*–]|\d{1,2}[.)])\s+(.+)$/);
+        const isHead = /^\d{1,2}[.)]\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9 ,/&-]{4,}$/.test(l) || (l === l.toUpperCase() && /[A-Z]/.test(l) && l.length > 6 && !item);
+        if (isHead) {
+          head = l.replace(/^\d{1,2}[.)]\s+/, '');
+          sub = label = '';
+          return;
+        }
+        if (item && !/^\d/.test(l)) return out.push({ head, sub, label, text: item[1].replace(/[.;]\s*$/, '').trim() });
+        if (item && /^\d/.test(l) && label) return out.push({ head, sub, label, text: item[1].replace(/[.;]\s*$/, '').trim() });
+        if (/:\s*$/.test(l)) {
+          label = l.replace(/:\s*$/, '');
+          return;
+        }
+        if (l.length <= 42 && !/[.!?]$/.test(l)) {
+          sub = l;
+          label = '';
+          return;
+        }
+        out.push({ head, sub, label, prose: l });
+      });
+    return out;
+  }
+  const clip = (s) => String(s || '').replace(/\s*\((?:opcional|edit[aá]vel)\)\s*/gi, ' ').replace(/[.;]\s*$/, '').trim();
+  function fieldOf(label, ctx) {
+    const raw = String(label);
+    const l = N(raw);
+    const optional = /opcional/i.test(raw) || /adiciona|observa|apresenta/.test(l);
+    const f = { label: clip(raw), type: 'texto', options: '', required: !optional };
+    if (/e-?\s?mail/.test(l)) f.type = 'e-mail';
+    else if (/telefone|whats|celular|contato/.test(l)) f.type = 'telefone';
+    else if (/data de nasc|^data\b/.test(l)) f.type = 'data';
+    else if (/ano escolar|serie|turma/.test(l) && ctx.grades.length) (f.type = 'opções'), (f.options = ctx.grades.join(', '));
+    else if (/turno/.test(l) && ctx.turnos.length) (f.type = 'opções'), (f.options = ctx.turnos.join(', '));
+    else if (/confirma|interesse/.test(l) && ctx.choices.length) (f.type = 'opções'), (f.options = ctx.choices.join(', '));
+    else if (/motivo|informac(?:ao|oes) adicionais|observac|mensagem|apresentac/.test(l)) f.type = 'texto longo';
+    return f;
+  }
+  function briefOf(raw) {
+    const B = blocksOf(raw);
+    const t = N(raw);
+    const items = (fn) => B.filter((b) => b.text && fn(b)).map((b) => b.text);
+    const uniq = (a) => a.filter((x, i) => x && a.indexOf(x) === i);
+    const H = (re) => (b) => re.test(N(b.head));
+    const brief = {};
+    // séries/anos atendidos
+    brief.grades = uniq(items((b) => /\b\d{1,2}\s*[ºo°]?\s*ano\b/i.test(b.text) && /ensino|fundamental|medio|médio/i.test(b.text)).map((x) => x.replace(/\s+/g, ' ')));
+    // disciplinas
+    const dis = items((b) => /disciplina/.test(N(b.label)));
+    brief.disciplines = dis.filter((x) => !/^demais/i.test(x) && !/espanhol/i.test(x));
+    brief.moreDisciplines = dis.some((x) => /^demais/i.test(x));
+    // turnos
+    brief.turnos = uniq(items((b) => /^(matutino|vespertino|noturno|integral|manh[aã]|tarde|noite)$/i.test(b.text)).map((x) => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()));
+    brief.noNight = /nao oferece turno noturno|sem turno noturno|nao ha turno noturno/.test(t);
+    // espaços da estrutura (galeria)
+    brief.spaces = uniq(items((b) => H(/estrutura|espacos|instalac/)(b) && !/site|banco|seguran|pagina/.test(N(b.head))));
+    // páginas institucionais ("Nossa história", "Nossa missão"…)
+    brief.pages = uniq(items((b) => /^(nossa|nosso)\s/i.test(b.text) && !/estrutura/i.test(b.text))).map((title) => ({ title }));
+    // seções especiais pelos títulos
+    const heads = uniq(B.map((b) => b.head));
+    heads.forEach((h) => {
+      const nh = N(h);
+      const pros = B.filter((b) => b.head === h && b.prose).map((b) => b.prose).join(' ');
+      const bul = B.filter((b) => b.head === h && b.text).map((b) => b.text);
+      const title = h.charAt(0) + h.slice(1).toLowerCase();
+      if (/tecnolog|digital|chromebook/.test(nh) || /chromebook/i.test(pros)) brief.pages.push({ title, kind: 'tech', text: /chromebook/i.test(pros) ? 'Os Chromebooks fazem parte das atividades de ensino online e do ambiente de aprendizagem dos estudantes.' : '', q: 'students laptops classroom technology' });
+      else if (/esporte|educacao fisica/.test(nh)) brief.pages.push({ title, kind: 'sport', text: bul.length ? bul.map((x, i) => (i && !/^Educa/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(', ').replace(/, ([^,]*)$/, ' e $1') + '.' : '', q: 'school sports court students' });
+    });
+    // professores
+    brief.teachers = /professores|corpo docente|equipe pedag/.test(t);
+    brief.noInvent = /nao inventar|ficticio|demonstrativ|demonstrac/.test(t);
+    const soon = String(raw).match(/["“]([^"”]{10,160}em breve[^"”]*)["”]/i);
+    brief.comingSoon = soon ? soon[1].trim() : /data de abertura .{0,40}nao (esta )?definida/.test(t) ? 'As informações sobre a abertura das matrículas serão divulgadas em breve.' : '';
+    const ch = String(raw).match(/(Fa[cç]a parte d[oa]s?\s+[^.\n]{2,60})/);
+    brief.choiceTitle = ch ? ch[1].trim() : '';
+    brief.heroButtons = uniq((String(raw).match(/Bot[aã]o\s+([^.\n]{3,40})/g) || []).map((x) => x.replace(/^Bot[aã]o\s+/i, '').trim()));
+    // formulários com os campos pedidos
+    const ctx = { grades: brief.grades, turnos: brief.turnos.filter((x) => !/noturno/i.test(x) || !brief.noNight), choices: [] };
+    const forms = [];
+    const subs = uniq(B.filter((b) => /campos/.test(N(b.label))).map((b) => b.sub || b.head));
+    subs.forEach((sub) => {
+      const fields = B.filter((b) => (b.sub || b.head) === sub && /campos/.test(N(b.label)) && b.text).map((b) => b.text);
+      ctx.choices = B.filter((b) => (b.sub || b.head) === sub && /op[cç][oõ]es|alternativas/.test(N(b.label)) && b.text).map((b) => b.text);
+      const ns = N(sub);
+      const kind = /renova/.test(ns) ? 'renovacao' : /transfer/.test(ns) ? 'transferencia' : /matricul|inscri/.test(ns) ? 'matricula' : 'livre';
+      forms.push({ kind, title: sub, fields: fields.map((f) => fieldOf(f, ctx)) });
+    });
+    brief.forms = forms.filter((f) => f.fields.length);
+    brief.wantContactForm = /formulario de contato/.test(t);
+    return brief;
+  }
+  function parseLong(raw) {
+    const t = N(raw);
+    const name = (String(raw).match(/["“«]([^"”»]{2,60})["”»]/) || [])[1] || nameOf(raw);
+    const niche = nicheOf(raw) || 'negócio';
+    const LVW = { basico: 'básico', intermediario: 'intermediário', avancado: 'avançado', personalizado: 'personalizado' };
+    let lv = '';
+    const lvM = t.match(/\b(?:nivel|site)\s+(basico|intermediario|avancado|personalizado)\b/);
+    if (lvM) lv = lvM[1];
+    else if (/cinematograf|awwwards|scroll ?storytelling|gsap|scrolltrigger|parallax|premium/.test(t)) lv = 'personalizado';
+    const city = (String(raw).slice(0, 700).match(/\b(?:na cidade de|cidade:|localizad[ao] em|fica em)\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ]+(?:\s+(?:de|do|da)?\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ]+)*)/) || [])[1] || '';
+    let short = `Site ${lv ? LVW[lv] + ' ' : ''}para ${niche.replace(/"/g, '')}${name ? ' "' + name.replace(/"/g, '') + '"' : ''}${city ? ' em ' + city : ''}`;
+    const r = parseCreate(short);
+    if (/banco de dados|base de dados|planilha|supabase/.test(t)) r.input.wantDb = true;
+    const em = String(raw).match(/[\w.+-]+@[\w-]+\.[\w.]+/);
+    if (em) r.input.email = em[0];
+    const wa = String(raw).match(/whats\s?app[^\d\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
+    if (wa) r.input.whatsapp = wa[1].trim();
+    const tel = String(raw).match(/telefone[^\d\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
+    if (tel) r.input.phone = tel[1].trim();
+    const ig = String(raw).match(/instagram[^@\n]{0,15}@([a-z0-9_.]{2,30})/i);
+    if (ig) r.input.instagram = ig[1];
+    const ad = String(raw).match(/endere[cç]o\s*:\s*([^\n]{6,120})/i);
+    if (ad) r.input.address = ad[1].trim();
+    const cor = t.match(/\bcor(?:es)?\s+(?:principal\s+)?([a-z ]{3,20}?)\b(?=[,.;\n]|$)/);
+    if (cor) {
+      const c2 = parseCreate('Site para teste com cor ' + cor[1]);
+      c2.actions.filter((a) => a.a === 'color').forEach((a) => r.actions.push(a));
+    }
+    const brief = briefOf(raw);
+    r.input.brief = brief;
+    r.input.long = true;
+    // seções pedidas no briefing
+    const add = (type, desc) => r.actions.some((a) => a.type === type) || r.actions.push({ a: 'addSec', type, desc });
+    if (brief.teachers) add('team', 'Com “Professores”');
+    if (/galeria/.test(t) || brief.spaces.length) add('gallery', 'Com “Galeria”');
+    if (/perguntas frequentes|duvidas frequentes|\bfaq\b/.test(t)) add('faq', 'Com “Perguntas frequentes”');
+    if (/agendamento|agendar visita/.test(t)) add('sys-agenda', 'Com “Agendamento”');
+    if (brief.forms.length) r.actions.push({ a: 'note', desc: `Formulários: ${brief.forms.map((f) => f.title).join(', ')}` });
+    if (brief.grades.length) r.actions.push({ a: 'note', desc: `Ensino: ${brief.grades.length} séries/anos` });
+    if (brief.noInvent) r.actions.push({ a: 'note', desc: 'Sem números e depoimentos inventados' });
+    return r;
+  }
+
   function parseCreate(raw) {
+    if (isLong(raw)) return parseLong(String(raw));
     raw = String(raw || '').trim().replace(/\b(Dr|Dra|Sr|Sra|Prof|Profa|Pe|St)\.\s/g, '$1\u2024 ');
     let t = N(raw);
     const input = {};
@@ -759,5 +954,5 @@
     'Site personalizado para hotel boutique "Amélia" em Salvador, estilo luxo, capa com vídeo no scroll, com reserva de estadia, galeria e depoimentos',
   ];
 
-  F.cmd = { parseEdit, parseCreate, apply, splitCommands, tintTheme, setMode, COLORS, EXAMPLES_EDIT, EXAMPLES_CREATE };
+  F.cmd = { briefOf, isLong, parseEdit, parseCreate, apply, splitCommands, tintTheme, setMode, COLORS, EXAMPLES_EDIT, EXAMPLES_CREATE };
 })();

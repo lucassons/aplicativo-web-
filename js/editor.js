@@ -261,7 +261,7 @@
   function fieldHTML(key, val, path, parent) {
     const lbl = LBL[key] || (F.sys && F.sys.LBL[key]) || u.cap(key);
     if (key === 'q' && parent && !('a' in parent)) return '';
-    if (key === 'seq' || key === 'videos' || key === 'seqFrom') return '';
+    if (key === 'seq' || key === 'videos' || key === 'seqFrom' || key === 'target') return '';
     if (key === 'video')
       return `<div class="fld">Vídeo de fundo<div class="img-f"><span class="th">${val ? I('play') : ''}</span><button type="button" class="btn-s" data-act="pick-image" data-path="${path.replace(/video$/, 'image')}">${I('film')}${val ? 'Trocar vídeo' : 'Enviar vídeo'}</button></div></div>`;
     if (key === 'image')

@@ -900,7 +900,7 @@ body[data-view="studio"] .toast.in{transform:none}
       <header><span class="n"><span data-icon="message"></span></span><div><h2>Criar por prompt <small>(sem IA, grátis)</small></h2><p><b>1.</b> Toque na categoria. <b>2.</b> Abra o <b>Gerador de prompt</b>: ele escreve o prompt e coloca na caixa. <b>3.</b> Toque em <b>Criar site</b>.</p></div></header>
       <div class="qlv" id="quick-lv" role="radiogroup" aria-label="Categoria do site"></div>
       <button type="button" class="btn-s btn-wide qgp" id="quick-gp" data-fpopen="1"><span data-icon="wand"></span>Gerador de prompt</button>
-      <textarea id="quick-cmd" class="quick-in" rows="3" maxlength="1500" placeholder="O prompt do Gerador de prompt aparece aqui. Se quiser, escreva ou cole o seu."></textarea>
+      <textarea id="quick-cmd" class="quick-in" rows="3" maxlength="30000" placeholder="O prompt do Gerador de prompt aparece aqui. Se quiser, escreva ou cole o seu."></textarea>
       <div class="quick-out" id="quick-out"></div>
       <div class="row-btns quick-btns"><button type="button" class="btn-s" id="quick-fill"><span data-icon="edit"></span>Só preencher os campos</button><button type="button" class="btn-gen" id="quick-go"><span data-icon="sparkles"></span>Criar site</button></div>
     </section>
@@ -1656,6 +1656,7 @@ body[data-view="studio"] .toast.in{transform:none}
     calcDoneTxt: ['Vamos confirmar os detalhes e o valor final com você.', 'We will confirm the details and final price with you.', 'Confirmaremos los detalles y el precio final contigo.'],
     newForm: ['Novo formulário', 'New form', 'Nuevo formulario'],
     formDone: ['Enviado! Obrigado.', 'Sent! Thank you.', '¡Enviado! Gracias.'],
+    privacyFoot: ['Privacidade: os dados enviados pelo site são usados só para responder a sua solicitação (LGPD).', 'Privacy: data sent through this site is only used to answer your request.', 'Privacidad: los datos enviados solo se usan para responder tu solicitud.'],
     privacy: ['Seus dados são usados só para responder você.', 'Your details are only used to reply to you.', 'Tus datos solo se usan para responderte.'],
     formDoneTxt: ['Recebemos suas respostas e vamos falar com você em breve.', 'We got your answers and will get back to you soon.', 'Recibimos tus respuestas y te contactaremos pronto.'],
     chatTitle: ['Atendimento', 'Support', 'Atención'],
@@ -3188,6 +3189,7 @@ body[data-view="studio"] .toast.in{transform:none}
     testimonials: { name: 'Depoimentos', icon: 'message' },
     team: { name: 'Equipe', icon: 'users' },
     faq: { name: 'Perguntas frequentes', icon: 'book' },
+    choice: { name: 'Caminhos (cartões com botões)', icon: 'compass' },
     cta: { name: 'Chamada final', icon: 'zap' },
     contact: { name: 'Contato', icon: 'phone', fixed: true },
     booking: { name: 'Sistema: agendamento / reserva', icon: 'calendar', sys: true },
@@ -3435,6 +3437,9 @@ body[data-view="studio"] .toast.in{transform:none}
       case 'cta':
         Object.assign(d, { title: f(pack.cta.title), text: f(pack.cta.text), button: f(pack.cta.button), image: '', video: '', q: pack.q || ctx.q });
         break;
+      case 'choice':
+        Object.assign(d, { label: 'Comece por aqui', title: 'Como podemos ajudar?', subtitle: '', items: [{ title: 'Fale com a gente', text: 'Tire suas dúvidas com a nossa equipe.', button: 'Falar agora', target: '' }, { title: 'Conheça', text: 'Veja tudo o que oferecemos.', button: 'Ver mais', target: '' }] });
+        break;
       case 'contact':
         const pc = lang === 'pt-BR' && pack.contact;
         Object.assign(d, { label: g('contact'), title: pc ? f(pc.title) : g('ctTitle'), text: pc ? f(pc.text) : g('ctText'), hours: pc ? pc.hours : g('ctHours') });
@@ -3658,7 +3663,7 @@ body[data-view="studio"] .toast.in{transform:none}
       const add = (path, q, extra) => slots.push(Object.assign({ key: s.id + '|' + path, query: q || site.meta.q || site.meta.nicheLabel, sets }, extra || {}));
       if ('image' in d) add('image', d.q);
       ['scenes', 'options', 'items'].forEach((arr) => {
-        if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && typeof it === 'object' && 'image' in it && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
+        if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && typeof it === 'object' && 'image' in it && !((s.type === 'testimonials' || s.type === 'team') && site.meta.noFaces) && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
       });
       if (Array.isArray(d.pages)) d.pages.forEach((pg, i) => pg && Array.isArray(pg.images) && !pg.images.length && add('pages.' + i + '.images.0', pg.q));
     });
@@ -3704,6 +3709,140 @@ body[data-view="studio"] .toast.in{transform:none}
     });
     if (Object.values(map).some((v) => F.images.isPixabay(v))) await localizeImages(site);
     return site;
+  }
+
+  // ---------- briefing longo: usa SÓ o que a pessoa escreveu (séries, turnos, espaços, formulários) ----------
+  const ORDER = ['hero', 'pages', 'manifesto', 'about', 'story', 'services', 'scrub', 'selector', 'product', 'stats', 'gallery', 'gallery3d', 'marquee', 'process', 'catalog', 'pricing', 'testimonials', 'team', 'faq', 'choice', 'cta', 'contact'];
+  function applyBrief(site, B, pack, ctx, r) {
+    const name = site.meta.name;
+    const S = (t) => site.sections.find((s) => s.type === t);
+    const del = (t) => (site.sections = site.sections.filter((s) => s.type !== t));
+    const put = (sec) => {
+      const my = ORDER.indexOf(sec.type);
+      let at = site.sections.findIndex((x, i) => i > 0 && ORDER.indexOf(x.type) > my);
+      if (at < 0) at = site.sections.length - 1;
+      site.sections.splice(at, 0, sec);
+      return sec;
+    };
+    const join = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0] || '');
+    const fem = /^(escola|faculdade|creche|universidade|academia|cl[ií]nica|igreja|loja)/i.test(name);
+    const de = fem ? 'da' : 'do';
+    const edu = site.meta.archetype === 'education' || B.grades.length > 0;
+    const turnos = (B.turnos || []).filter((x) => !(B.noNight && /noturno/i.test(x)));
+    const turnTxt = turnos.length ? `Turnos ${join(turnos.map((x) => x.toLowerCase()))}${B.noNight ? ' · não há turno noturno' : ''}` : '';
+    const dis = (B.disciplines || []).concat(B.moreDisciplines ? ['demais disciplinas curriculares'] : []);
+    const disTxt = dis.length ? `Disciplinas: ${join(dis)}.` : '';
+    // capa
+    const h = S('hero');
+    if (h) {
+      if (edu && B.noInvent) h.data.title = 'Educação com excelência, organização e acolhimento.';
+      if (B.grades.length) h.data.subtitle = (B.grades.length > 1 ? `Do ${B.grades[0]} ao ${B.grades[B.grades.length - 1]}` : B.grades[0]) + (turnTxt ? ' · ' + turnTxt.charAt(0).toLowerCase() + turnTxt.slice(1) : '') + '.';
+      const mat = (B.heroButtons || []).find((x) => /matr[ií]cul|inscri|renova|agend|or[cç]amento|pedido/i.test(x));
+      const other = (B.heroButtons || []).find((x) => x !== mat);
+      if (mat) h.data.cta1 = mat;
+      if (other) h.data.cta2 = other;
+    }
+    // apresentação sem inventar fatos
+    if (B.noInvent) {
+      const txt = edu ? `${fem ? 'A' : 'O'} ${name} é uma instituição de ensino comprometida com a excelência acadêmica, a organização e o acolhimento de alunos e famílias.` : '';
+      if (txt) ['about', 'manifesto'].forEach((t) => S(t) && (S(t).data.text = txt));
+      if (S('about') && edu) S('about').data.highlights = ['Excelência acadêmica', 'Organização e credibilidade', 'Acolhimento para alunos e famílias'];
+      del('stats');
+      del('testimonials');
+      site.meta.noFaces = true;
+    }
+    // ensino
+    const sv = S('services');
+    if (sv && B.grades.length) Object.assign(sv.data, { label: 'Nosso ensino', title: 'Nosso ensino', subtitle: disTxt || 'Modalidades e disciplinas.', nav: 'Ensino', items: B.grades.map((g, i) => ({ icon: ['book', 'graduation', 'star', 'sun', 'compass', 'layers'][i % 6], title: g, text: turnTxt ? turnTxt + '.' : '' })) });
+    const sel = S('selector');
+    if (sel && B.grades.length)
+      Object.assign(sel.data, {
+        title: 'Encontre o seu ano escolar',
+        subtitle: `Toque e veja cada etapa no ${name}.`,
+        unit: 'Ano',
+        options: B.grades.map((g) => ({ label: g.replace(/\s+do\s+Ensino\s+/i, ' · ').replace(/Fundamental/i, 'Fund.'), title: g, text: disTxt, image: '', q: /m[eé]dio/i.test(g) ? 'high school students studying' : 'middle school students classroom' })),
+      });
+    else if (sel && B.noInvent && edu) del('selector');
+    // estrutura (galeria)
+    const gal = S('gallery') || S('gallery3d');
+    if (gal && B.spaces.length) Object.assign(gal.data, { label: B.noInvent ? 'Imagens ilustrativas' : 'Estrutura', title: 'Nossa estrutura', nav: 'Estrutura', items: B.spaces.map((sp, i) => ({ caption: sp + (B.noInvent ? ' · imagem ilustrativa' : ''), image: '', q: (pack.q || '') + ' ' + sp })) });
+    // páginas do scroll-telling: só títulos do briefing; texto reservado quando não há informação
+    if (B.pages && B.pages.length) {
+      let ps = S('pages');
+      if (!ps) ps = put(buildSection('pages', pack, ctx, r, { pages: 1 }));
+      const hold = (title) => {
+        const n = u.norm(title);
+        if (/historia/.test(n)) return `Espaço reservado para a história ${de} ${name}, contada pela própria instituição.`;
+        if (/missao/.test(n)) return `Espaço reservado para a missão ${de} ${name}.`;
+        if (/proposta/.test(n)) return `Espaço reservado para a proposta pedagógica ${de} ${name}.`;
+        if (/ambiente/.test(n)) return `Espaço reservado para apresentar o ambiente escolar ${de} ${name}.`;
+        if (/metodologia/.test(n)) return `Espaço reservado para a metodologia de ensino ${de} ${name}.`;
+        return `Espaço reservado: escreva aqui sobre ${title.toLowerCase()}.`;
+      };
+      ps.data.pages = B.pages.map((pg) => ({ title: pg.title, text: pg.text || hold(pg.title), images: [], q: pg.q || (pack.q || '') + ' ' + pg.title }));
+    }
+    // professores com dados de demonstração identificados
+    if (B.teachers) {
+      const tm = S('team') || put(buildSection('team', pack, ctx, r));
+      const list = (B.disciplines || []).length ? B.disciplines : ['Disciplina 1', 'Disciplina 2', 'Disciplina 3', 'Disciplina 4'];
+      Object.assign(tm.data, { label: 'Professores', title: 'Conheça nossos professores', nav: 'Professores', items: list.slice(0, 8).map((dsc) => ({ name: dsc, role: B.noInvent ? 'Professor(a) · dados de demonstração' : 'Professor(a)', image: '' })) });
+    }
+    // formulários pedidos + cartões "Faça parte"
+    if (B.forms && B.forms.length && F.sys) {
+      site.sections = site.sections.filter((s) => !(s.type === 'form' && /^(matricula|inscricao)$/.test(s.variant || '')));
+      const KIND = { matricula: 'form-matricula', renovacao: 'form-renovacao', transferencia: 'form-transferencia' };
+      const made = B.forms.map((f) => {
+        const s = F.sys.addTo(site, KIND[f.kind] || 'form-livre');
+        Object.assign(s.data, { label: f.title, title: f.title, nav: '', subtitle: `Preencha e envie. A equipe ${de} ${name} analisa cada solicitação: nenhuma matrícula é confirmada automaticamente.`, waTitle: 'Solicitação: ' + f.title, button: 'Enviar solicitação', fields: f.fields.map((x) => Object.assign({}, x)) });
+        return s;
+      });
+      const desc = { matricula: 'Para novos estudantes.', renovacao: `Para quem já estuda no ${name}.`, transferencia: 'Para quem vem de outra instituição.' };
+      const ch = buildSection('choice', pack, ctx, r);
+      Object.assign(ch.data, { label: 'Matrículas', nav: 'Matrículas', title: B.choiceTitle || `Faça parte ${de} ${name}`, subtitle: B.comingSoon || 'Escolha uma opção e envie a sua solicitação.', items: made.map((s, i) => ({ title: B.forms[i].title, text: desc[B.forms[i].kind] || '', button: 'Abrir formulário', target: s.id })) });
+      site.sections.splice(site.sections.indexOf(made[0]), 0, ch);
+      // dúvidas logo depois dos formulários (e "Matrículas" ganha o lugar no menu)
+      const fqs = S('faq');
+      if (fqs && site.sections.indexOf(fqs) < site.sections.indexOf(ch)) {
+        site.sections.splice(site.sections.indexOf(fqs), 1);
+        site.sections.splice(site.sections.indexOf(made[made.length - 1]) + 1, 0, fqs);
+      }
+      const pr = S('process');
+      if (pr) Object.assign(pr.data, { title: 'Como funciona a solicitação', steps: [{ title: 'Escolha a opção', text: join(B.forms.map((f) => f.title.toLowerCase())) + '.' }, { title: 'Envie o formulário', text: 'Leva poucos minutos e não pede documentos nesta etapa.' }, { title: 'Análise da equipe', text: 'A equipe responsável analisa cada solicitação.' }, { title: 'Resposta', text: 'A secretaria entra em contato com o responsável.' }] });
+    }
+    // perguntas frequentes só com o que foi informado
+    const fq = S('faq');
+    if (fq && (B.noInvent || turnos.length)) {
+      const items = [];
+      if (B.comingSoon) items.push({ q: 'Quando abrem as matrículas?', a: B.comingSoon });
+      if (B.forms && B.forms.length) items.push({ q: 'Como faço a solicitação?', a: `Escolha ${join(B.forms.map((f) => f.title.toLowerCase()))} e envie o formulário. A equipe ${de} ${name} analisa cada pedido; nenhuma matrícula é confirmada automaticamente.` });
+      if (B.grades.length) items.push({ q: 'Quais anos escolares são atendidos?', a: join(B.grades) + '.' });
+      if (turnos.length) items.push({ q: 'Quais são os turnos?', a: `${join(turnos)}.${B.noNight ? ' A instituição não oferece turno noturno.' : ''} Os horários são informados pela secretaria.` });
+      if (B.forms && B.forms.length) items.push({ q: 'Preciso enviar documentos agora?', a: 'Não. Nesta primeira etapa não pedimos documentos; a secretaria informa o que for necessário depois da análise.' });
+      if (items.length) fq.data.items = items.slice(0, 6);
+    }
+    // menu: o que importa (Instituição, Ensino, Estrutura, Professores, Matrículas)
+    if (S('pages') && B.pages && B.pages.length) S('pages').data.nav = edu ? 'Instituição' : 'Sobre';
+    ['manifesto', 'selector', 'process'].forEach((t) => S(t) && (S(t).data.nav = ''));
+    if (S('nav') && B.forms && B.forms.length) S('nav').data.cta = 'Matrículas';
+    // legendas animadas só com o que foi informado
+    if (B.noInvent) {
+      del('scrub');
+      const caps = [];
+      if (B.grades.length) caps.push({ title: 'Ensino.', text: B.grades.length > 1 ? `Do ${B.grades[0]} ao ${B.grades[B.grades.length - 1]}.` : B.grades[0] + '.' });
+      if (B.spaces && B.spaces.length) caps.push({ title: 'Estrutura.', text: join(B.spaces.slice(0, 3).map((x, i) => (i ? x.charAt(0).toLowerCase() + x.slice(1) : x))) + '.' });
+      if (B.forms && B.forms.length) caps.push({ title: 'Matrículas.', text: B.comingSoon || 'Envie a sua solicitação pelo site.' });
+      if (h && caps.length) h.data.captions = caps;
+    }
+    // chamada final e contato
+    const cta = S('cta');
+    if (cta && (B.choiceTitle || B.comingSoon)) {
+      if (B.choiceTitle) cta.data.title = B.choiceTitle + '.';
+      if (B.comingSoon) cta.data.text = B.comingSoon;
+      const mat = (B.heroButtons || []).find((x) => /matr[ií]cul/i.test(x));
+      if (B.forms && B.forms.length) cta.data.button = mat || 'Matrículas e renovações';
+    }
+    const ct = S('contact');
+    if (ct && turnTxt) ct.data.hours = turnTxt + ' · horários informados pela secretaria';
   }
 
   /* Ponto de entrada: gera um site completo */
@@ -3782,7 +3921,7 @@ body[data-view="studio"] .toast.in{transform:none}
     };
     // sistemas pedidos na criação (agendamento, pedidos, orçamento…)
     // sistemas que o nicho sempre leva (ex.: escola → pré-matrícula), sem repetir
-    const autoSys = (det.niche && det.niche.autoSys) || [];
+    const autoSys = input.brief && input.brief.forms && input.brief.forms.length ? [] : (det.niche && det.niche.autoSys) || [];
     (input.systems || []).concat(autoSys.filter((k) => !(input.systems || []).includes(k))).forEach((k) => F.sys && F.sys.addTo(site, k));
     // nicho sem preços (escola): nada de planos nem tabela de preços, a não ser que peçam
     // seções que o nicho sempre precisa (ex.: escola → "Como fazer a matrícula"), no lugar natural
@@ -3795,6 +3934,8 @@ body[data-view="studio"] .toast.in{transform:none}
       site.sections.splice(at, 0, buildSection(ty, pack, ctx, r, { exact: det.exact }));
     });
     if (pack.noPrices && !(input.custom && input.custom.sections && input.custom.sections.length && !input.custom.sectionsDefault)) site.sections = site.sections.filter((s) => !['pricing', 'catalog'].includes(s.type));
+    // briefing longo por último: manda no conteúdo (séries, turnos, formulários, menu)
+    if (input.brief) applyBrief(site, input.brief, pack, ctx, r);
     if (!input.skipImages) await fillImages(site, { pack, seed });
     return site;
   }
@@ -4714,6 +4855,17 @@ button,input,textarea,select{font:inherit;color:inherit}
 .media{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 18% 12%,color-mix(in srgb,var(--text) 15%,transparent),transparent 62%),radial-gradient(90% 80% at 88% 92%,color-mix(in srgb,var(--text) 7%,transparent),transparent 60%),var(--surface)}
 .media img{width:100%;height:100%;object-fit:cover;filter:var(--imgf);transition:opacity .8s}
 .media img.fail{opacity:0}
+.foot-priv{opacity:.8}
+.choice-sub{max-width:620px;margin-top:14px;color:var(--muted);font-size:clamp(15px,1.4vw,18px);line-height:1.6}
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(12px,2vw,20px)}
+.choice-card{position:relative;display:grid;gap:12px;align-content:start;min-height:220px;padding:clamp(22px,3vw,34px);border-radius:calc(var(--r) + 6px);border:1px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;transition:transform .5s cubic-bezier(.16,1,.3,1),border-color .3s,background .3s}
+.choice-card:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--primary) 60%,var(--border))}
+.choice-card .cc-n{font-size:12px;letter-spacing:.2em;color:var(--muted)}
+.choice-card h3{font-size:clamp(22px,2.4vw,30px);line-height:1.1}
+.choice-card p{color:var(--muted);line-height:1.55}
+.choice-card .cc-go{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--primary)}
+.choice-card .cc-go svg{width:16px;height:16px;transition:transform .3s}
+.choice-card:hover .cc-go svg{transform:translateX(4px)}
 @media (max-width:760px){[data-only="d"]{display:none!important}}
 @media (min-width:761px){[data-only="m"]{display:none!important}}
 .fx-imgrev .media.rv>img,.fx-imgrev .media.rv>video{transition:clip-path 1.25s cubic-bezier(.77,0,.18,1),scale 1.7s cubic-bezier(.16,1,.3,1)}
@@ -5441,6 +5593,18 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Planos')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div>${T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r')}</div><div class="grid plans">${plans}</div></div></section>`;
   };
 
+  // caminhos: cartões que levam cada um para uma parte do site (ex.: nova matrícula, renovação, transferência)
+  R.choice = (s, site, c) => {
+    const d = s.data;
+    const cards = (d.items || [])
+      .map((it, i) => {
+        const tgt = it.target && site.sections.find((x) => x.id === it.target && !x.hidden);
+        const href = tgt && tgt._anchor ? '#' + tgt._anchor : '#' + (c.anchor.contact || 'contato');
+        return `<a class="choice-card" data-r style="--d:${i}" href="${esc(href)}"><span class="cc-n">${String(i + 1).padStart(2, '0')}</span>${T(c, `items.${i}.title`, it.title, 'h3', 'h3')}${T(c, `items.${i}.text`, it.text || '', 'p')}<span class="cc-go">${T(c, `items.${i}.button`, it.button || '')}${I('arrow-right')}</span></a>`;
+      })
+      .join('');
+    return `<section class="sec choice" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || '')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}${d.subtitle ? T(c, 'subtitle', d.subtitle, 'p', 'choice-sub', ' data-r style="--d:2"') : ''}</div></div><div class="choice-grid">${cards}</div></div></section>`;
+  };
   R.process = (s, site, c) => {
     const d = s.data;
     const st = (d.steps || []).map((x, i) => `<div class="step" data-r style="--d:${i}"><div class="n">${String(i + 1).padStart(2, '0')}</div>${T(c, `steps.${i}.title`, x.title, 'h3', 'h3')}${T(c, `steps.${i}.text`, x.text, 'p')}</div>`).join('');
@@ -5499,7 +5663,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     if (m.whatsapp) soc.push(`<a href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="WhatsApp">${I('whatsapp')}</a>`);
     if (m.email) soc.push(`<a href="mailto:${esc(m.email)}" aria-label="E-mail">${I('mail')}</a>`);
     return `<footer class="foot" data-sid="${s.id}"><div class="wrap"><div class="foot-top"><div><a href="#top" class="brand">${esc(m.name)}</a>${T(c, 'text', s.data.text || '', 'p', '', ' style="margin-top:16px"')}</div><div class="foot-links">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}</div></div>
-<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. ${esc(L(c, 'rights'))}</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
+<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. ${esc(L(c, 'rights'))}${site.sections.some((x) => !x.hidden && ['form', 'booking', 'order', 'quote', 'shop', 'calc', 'contact'].includes(x.type)) ? ` <span class="foot-priv">· ${esc(F.i18n.t(c.lang, 'privacyFoot'))}</span>` : ''}</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
   };
 
   // ---------- documento ----------
@@ -5565,7 +5729,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const bd = bdImgs.length > 0 || !!bdVid;
     if (bd) fx.colorShift = false;
     // botões principais vão para a pré-matrícula quando o site tem (escolas)
-    const goalSec = visible.find((s) => s.type === 'form' && s.variant === 'matricula');
+    const goalSec = visible.find((s) => s.type === 'choice') || visible.find((s) => s.type === 'form' && s.variant === 'matricula');
     const goal = goalSec && goalSec._anchor;
     const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, stills: [] };
     // imagens que viram "vídeo" quando a capa scroll não tem vídeo
@@ -6064,6 +6228,8 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
     { id: 'calc', type: 'calc', icon: 'chart', cat: 'vendas', name: 'Calculadora de preço', desc: 'O cliente simula o valor (por m², por convidado, por unidade…) e manda a simulação pelo WhatsApp. Obras, pintura, buffet, limpeza.' },
     { id: 'chat', type: 'chat', icon: 'message', cat: 'atendimento', name: 'Atendimento automático (chat)', desc: 'Um chat no canto do site que responde sozinho as perguntas comuns (horário, preço, endereço, entrega), 24 horas, e passa para o WhatsApp quando precisa.' },
     { id: 'form-matricula', type: 'form', mode: 'matricula', icon: 'graduation', cat: 'cadastros', name: 'Pré-matrícula escolar', desc: 'Escolas: dados do aluno, série/ano, turno e responsável. Tudo chega no WhatsApp da secretaria.' },
+    { id: 'form-renovacao', type: 'form', mode: 'renovacao', icon: 'redo', cat: 'cadastros', name: 'Renovação de matrícula', desc: 'Escolas: o aluno que já estuda confirma se quer renovar. Vai para análise da secretaria.' },
+    { id: 'form-transferencia', type: 'form', mode: 'transferencia', icon: 'external', cat: 'cadastros', name: 'Transferência escolar', desc: 'Escolas: pedido de transferência de quem vem de outra instituição.' },
     { id: 'form-inscricao', type: 'form', mode: 'inscricao', icon: 'graduation', cat: 'cadastros', name: 'Inscrição / matrícula', desc: 'Escolas, cursos, eventos, campeonatos e aulas experimentais.' },
     { id: 'form-vip', type: 'form', mode: 'vip', icon: 'star', cat: 'cadastros', name: 'Lista VIP / novidades', desc: 'O cliente deixa nome e WhatsApp para receber promoções e lançamentos.' },
     { id: 'form-pesquisa', type: 'form', mode: 'pesquisa', icon: 'heart', cat: 'cadastros', name: 'Pesquisa de satisfação', desc: 'Nota de 1 a 5 estrelas, o que gostou e o que melhorar.' },
@@ -6085,6 +6251,8 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
   };
   // modelos de formulário: [rótulo pt, en, es], tipo, obrigatória, opções
   const FORMS = {
+    renovacao: { wa: ['Renovação de matrícula', 'Enrollment renewal', 'Renovación de matrícula'], label: ['Renovação', 'Renewal', 'Renovación'], title: ['Renovação de matrícula', 'Enrollment renewal', 'Renovación de matrícula'], subtitle: ['Para quem já estuda aqui. A secretaria analisa e responde pelo contato informado.', 'For current students. The office reviews and replies.', 'Para quien ya estudia aquí. La secretaría analiza y responde.'], button: ['Enviar solicitação', 'Send request', 'Enviar solicitud'], fields: [[['Nome completo do estudante', 'Student full name', 'Nombre completo del alumno'], 'texto', 1], [['Ano escolar atual', 'Current grade', 'Grado actual'], 'texto', 1], [['Ano escolar pretendido', 'Next grade', 'Grado siguiente'], 'texto', 1], [['Turno', 'Shift', 'Turno'], 'opções', 1, ['Manhã, Tarde', 'Morning, Afternoon', 'Mañana, Tarde']], [['Nome do responsável', 'Parent / guardian name', 'Nombre del responsable'], 'texto', 1], [['Telefone', 'Phone', 'Teléfono'], 'telefone', 1], [['E-mail', 'Email', 'Correo'], 'e-mail', 0], [['Confirmação de interesse na renovação', 'Renewal confirmation', 'Confirmación de renovación'], 'opções', 1, ['Desejo renovar minha matrícula, Não desejo renovar minha matrícula', 'I want to renew, I do not want to renew', 'Deseo renovar, No deseo renovar']]] },
+    transferencia: { wa: ['Transferência escolar', 'School transfer', 'Traslado escolar'], label: ['Transferência', 'Transfer', 'Traslado'], title: ['Transferência escolar', 'School transfer', 'Traslado escolar'], subtitle: ['Vem de outra escola? Envie o pedido e a secretaria entra em contato.', 'Coming from another school? Send your request and we will contact you.', '¿Vienes de otra escuela? Envía la solicitud y te contactamos.'], button: ['Enviar solicitação', 'Send request', 'Enviar solicitud'], fields: [[['Nome do estudante', 'Student name', 'Nombre del alumno'], 'texto', 1], [['Instituição de origem', 'Previous school', 'Institución de origen'], 'texto', 1], [['Ano escolar', 'Grade', 'Grado'], 'texto', 1], [['Turno desejado', 'Preferred shift', 'Turno deseado'], 'opções', 1, ['Manhã, Tarde', 'Morning, Afternoon', 'Mañana, Tarde']], [['Nome do responsável', 'Parent / guardian name', 'Nombre del responsable'], 'texto', 1], [['Telefone', 'Phone', 'Teléfono'], 'telefone', 1], [['E-mail', 'Email', 'Correo'], 'e-mail', 0], [['Motivo da solicitação', 'Reason', 'Motivo'], 'texto longo', 0]] },
     matricula: { wa: ['Nova pré-matrícula', 'New pre-enrollment', 'Nueva pre-matrícula'], label: ['Matrículas', 'Enrollment', 'Matrículas'], title: ['Faça a pré-matrícula', 'Pre-enrollment', 'Haz la pre-matrícula'], subtitle: ['Leva 2 minutos. A secretaria confirma a vaga pelo WhatsApp e explica os próximos passos.', 'It takes 2 minutes. The office confirms the spot on WhatsApp and explains the next steps.', 'Toma 2 minutos. La secretaría confirma la vacante por WhatsApp y explica los próximos pasos.'], button: ['Enviar pré-matrícula', 'Send pre-enrollment', 'Enviar pre-matrícula'], fields: [[['Nome do aluno', 'Student name', 'Nombre del alumno'], 'texto', 1], [['Data de nascimento', 'Date of birth', 'Fecha de nacimiento'], 'data', 1], [['Série / ano pretendido', 'Grade', 'Grado / año'], 'opções', 1, ['Educação Infantil, 1º ano, 2º ano, 3º ano, 4º ano, 5º ano, 6º ano, 7º ano, 8º ano, 9º ano, 1ª série do Médio, 2ª série do Médio, 3ª série do Médio', 'Preschool, 1st grade, 2nd grade, 3rd grade, 4th grade, 5th grade, 6th grade, 7th grade, 8th grade, 9th grade, 10th grade, 11th grade, 12th grade', 'Educación Infantil, 1º, 2º, 3º, 4º, 5º, 6º, 7º, 8º, 9º, 1º de Secundaria, 2º de Secundaria, 3º de Secundaria']], [['Turno', 'Shift', 'Turno'], 'opções', 1, ['Manhã, Tarde, Integral', 'Morning, Afternoon, Full day', 'Mañana, Tarde, Jornada completa']], [['Escola de origem', 'Previous school', 'Escuela de origen'], 'texto', 0], [['Nome do responsável', 'Parent / guardian name', 'Nombre del responsable'], 'texto', 1], [['WhatsApp do responsável', 'Parent WhatsApp', 'WhatsApp del responsable'], 'telefone', 1], [['E-mail', 'Email', 'Correo'], 'e-mail', 0], [['Observações', 'Notes', 'Observaciones'], 'texto longo', 0]] },
     inscricao: { label: ['Inscrições', 'Enrollment', 'Inscripciones'], title: ['Faça sua inscrição', 'Sign up', 'Inscríbete'], subtitle: ['Preencha em menos de um minuto. A gente confirma pelo WhatsApp.', 'It takes less than a minute. We confirm on WhatsApp.', 'Toma menos de un minuto. Confirmamos por WhatsApp.'], button: ['Enviar inscrição', 'Send', 'Enviar inscripción'], fields: [[['Nome completo', 'Full name', 'Nombre completo'], 'texto', 1], [['WhatsApp', 'WhatsApp', 'WhatsApp'], 'telefone', 1], [['E-mail', 'Email', 'Correo'], 'e-mail', 0], [['Data de nascimento', 'Date of birth', 'Fecha de nacimiento'], 'data', 0], [['Curso / turma', 'Course / class', 'Curso / grupo'], 'opções', 1, 'svc'], [['Observações', 'Notes', 'Observaciones'], 'texto longo', 0]] },
     vip: { label: ['Lista VIP', 'VIP list', 'Lista VIP'], title: ['Entre para a lista VIP', 'Join the VIP list', 'Únete a la lista VIP'], subtitle: ['Receba promoções, lançamentos e convites antes de todo mundo.', 'Get deals, launches and invites before everyone else.', 'Recibe promociones, lanzamientos e invitaciones antes que nadie.'], button: ['Quero entrar', 'Join now', 'Quiero entrar'], fields: [[['Nome', 'Name', 'Nombre'], 'texto', 1], [['WhatsApp', 'WhatsApp', 'WhatsApp'], 'telefone', 1], [['Aniversário', 'Birthday', 'Cumpleaños'], 'data', 0], [['Quero receber', 'I want to receive', 'Quiero recibir'], 'opções', 0, ['Promoções, Lançamentos, Eventos', 'Deals, Launches, Events', 'Promociones, Lanzamientos, Eventos']]] },
@@ -6927,7 +7095,7 @@ body.has-demo{padding-bottom:64px}
     ['loja com sacola', 'sys-shop'], ['sacola', 'sys-shop'], ['vitrine de produtos', 'sys-shop'],
     ['calculadora', 'sys-calc'], ['simulador de preco', 'sys-calc'],
     ['atendimento automatico', 'sys-chat'], ['chat automatico', 'sys-chat'], ['chatbot', 'sys-chat'],
-    ['inscricao', 'sys-form-inscricao'], ['inscricoes', 'sys-form-inscricao'], ['matricula', 'sys-form-matricula'], ['matriculas', 'sys-form-matricula'], ['pre-matricula', 'sys-form-matricula'], ['pre matricula', 'sys-form-matricula'],
+    ['inscricao', 'sys-form-inscricao'], ['inscricoes', 'sys-form-inscricao'], ['renovacao de matricula', 'sys-form-renovacao'], ['renovacao', 'sys-form-renovacao'], ['transferencia escolar', 'sys-form-transferencia'], ['transferencia', 'sys-form-transferencia'], ['matricula', 'sys-form-matricula'], ['matriculas', 'sys-form-matricula'], ['pre-matricula', 'sys-form-matricula'], ['pre matricula', 'sys-form-matricula'],
     ['lista vip', 'sys-form-vip'], ['pesquisa de satisfacao', 'sys-form-pesquisa'], ['trabalhe conosco', 'sys-form-vagas'], ['formulario personalizado', 'sys-form-livre'],
     ['galeria 3d', 'gallery3d'], ['galeria curva', 'gallery3d'], ['carrossel 3d', 'gallery3d'], ['carrossel', 'gallery3d'],
     ['tabela de precos', 'catalog'], ['tabela de preco', 'catalog'], ['cardapio', 'catalog'], ['catalogo', 'catalog'], ['agenda de shows', 'catalog'], ['lista de precos', 'catalog'], ['precos', 'catalog'], ['preco', 'catalog'], ['servicos e precos', 'catalog'],
@@ -7086,8 +7254,8 @@ body.has-demo{padding-bottom:64px}
   // ---------- comandos de edição ----------
   const FIELD = { titulo: 'title', subtitulo: 'subtitle', frase: 'subtitle', slogan: 'subtitle', descricao: 'text', texto: 'text', botao: 'button', chamada: 'button' };
   const SEC_PT = Object.fromEntries(Object.entries(F.gen.SECTIONS).map(([k, v]) => [k, v.name]));
-  Object.assign(SEC_PT, { 'sys-agenda': 'Agendamento de horários', 'sys-mesa': 'Reserva de mesa', 'sys-estadia': 'Reserva de estadia', 'sys-reserva': 'Sistema de reservas', 'sys-order': 'Pedidos online', 'sys-quote': 'Pedido de orçamento', 'sys-shop': 'Loja com sacola', 'sys-calc': 'Calculadora de preço', 'sys-chat': 'Atendimento automático', 'sys-form-matricula': 'Pré-matrícula escolar', 'sys-form-inscricao': 'Inscrição / matrícula', 'sys-form-vip': 'Lista VIP', 'sys-form-pesquisa': 'Pesquisa de satisfação', 'sys-form-vagas': 'Trabalhe conosco', 'sys-form-livre': 'Formulário personalizado' });
-  const SYS_TYPE = { agenda: 'booking', mesa: 'booking', estadia: 'booking', reserva: 'booking', order: 'order', quote: 'quote', shop: 'shop', calc: 'calc', chat: 'chat', 'form-matricula': 'form', 'form-inscricao': 'form', 'form-vip': 'form', 'form-pesquisa': 'form', 'form-vagas': 'form', 'form-livre': 'form' };
+  Object.assign(SEC_PT, { 'sys-agenda': 'Agendamento de horários', 'sys-mesa': 'Reserva de mesa', 'sys-estadia': 'Reserva de estadia', 'sys-reserva': 'Sistema de reservas', 'sys-order': 'Pedidos online', 'sys-quote': 'Pedido de orçamento', 'sys-shop': 'Loja com sacola', 'sys-calc': 'Calculadora de preço', 'sys-chat': 'Atendimento automático', 'sys-form-matricula': 'Pré-matrícula escolar', 'sys-form-renovacao': 'Renovação de matrícula', 'sys-form-transferencia': 'Transferência escolar', 'sys-form-inscricao': 'Inscrição / matrícula', 'sys-form-vip': 'Lista VIP', 'sys-form-pesquisa': 'Pesquisa de satisfação', 'sys-form-vagas': 'Trabalhe conosco', 'sys-form-livre': 'Formulário personalizado' });
+  const SYS_TYPE = { agenda: 'booking', mesa: 'booking', estadia: 'booking', reserva: 'booking', order: 'order', quote: 'quote', shop: 'shop', calc: 'calc', chat: 'chat', 'form-matricula': 'form', 'form-renovacao': 'form', 'form-transferencia': 'form', 'form-inscricao': 'form', 'form-vip': 'form', 'form-pesquisa': 'form', 'form-vagas': 'form', 'form-livre': 'form' };
   SEC_PT.nav = 'Menu';
   SEC_PT.footer = 'Rodapé';
 
@@ -7426,6 +7594,8 @@ body.has-demo{padding-bottom:64px}
         case 'undo':
           later.push(ac);
           break;
+        case 'note':
+          break;
         default:
           ok = false;
       }
@@ -7436,7 +7606,200 @@ body.has-demo{padding-bottom:64px}
   }
 
   /* ---------- criação por comando ---------- */
+
+  // ================= prompt detalhado (briefing longo, com títulos e listas) =================
+  const isLong = (raw) => {
+    const s = String(raw || '');
+    // briefing = texto com várias linhas (títulos, listas) ou muito longo; prompts de uma linha seguem o leitor normal
+    const lines = s.split(/\n/).filter((l) => l.trim()).length;
+    return (lines >= 4 && s.length > 300) || s.length > 1200;
+  };
+  const CAPW = '[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõçà\'’-]+';
+  const ROMAN = '[IVX]{1,4}';
+  const NAME_STOP = /^(ensino|l[ií]ngua|educa[cç][aã]o|nova|p[aá]gina|row|diretor|coordena|nossa|nosso|conhe[cç]a|fa[cç]a|google|react|tailwind|supabase|gsap|scroll|demais|aulas|estrutura|quadra|espa[cç]os?|ambiente|atividades|desenvolvimento|identidade|design|tipografia|imagens|transi[cç]|anima|elementos|microintera|navega|bot[aã]o|telefone|whats|e-?mail|endere[cç]o|localiza|formul[aá]rio|logo|links|redes|pol[ií]tica|direitos|matr[ií]cul|renova|transfer|dashboard|painel|perfis|total|novas)/i;
+  function nameOf(raw) {
+    // 1) depois de uma palavra do tipo de negócio: "instituição de ensino Dom Fernando I", "escola Horizonte"
+    const kw = /(institui[cç][aã]o de ensino|institui[cç][aã]o|escola|col[eé]gio|instituto|creche|empresa|marca|loja|cl[ií]nica|restaurante|academia|hotel|pousada|igreja|consult[oó]rio|escrit[oó]rio|est[uú]dio|barbearia|sal[aã]o)\s+(?:chamad[oa]\s+|de nome\s+)?/gi;
+    const seq = new RegExp('^((?:' + CAPW + '|' + ROMAN + ')(?:\\s+(?:(?:de|da|do|dos|das|e)\\s+)?(?:' + CAPW + '|' + ROMAN + '|\\d{1,3}))*)');
+    const found = {};
+    let m;
+    while ((m = kw.exec(raw))) {
+      const after = raw.slice(m.index + m[0].length, m.index + m[0].length + 80);
+      const s = after.match(seq);
+      if (s && !NAME_STOP.test(s[1])) found[s[1].trim()] = (found[s[1].trim()] || 0) + 3;
+    }
+    // 2) nomes próprios que se repetem no texto ("Dom Fernando I" aparece várias vezes)
+    const rep = new RegExp('(?:^|[^\\wÀ-ÿ])(' + CAPW + '(?:\\s+(?:(?:de|da|do|dos|das|e)\\s+)?(?:' + CAPW + '|' + ROMAN + '\\b))+)', 'g');
+    while ((m = rep.exec(raw))) {
+      const nm = m[1].trim();
+      if (!NAME_STOP.test(nm) && nm.split(/\s+/).length <= 5) found[nm] = (found[nm] || 0) + 1;
+    }
+    const best = Object.entries(found).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)[0];
+    return best && best[1] >= 2 ? best[0] : '';
+  }
+  function nicheOf(raw) {
+    // vota frase por frase (títulos em MAIÚSCULAS não contam)
+    const tally = {};
+    String(raw)
+      .split(/[\n.!?;:]+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 3 && s !== s.toUpperCase())
+      .forEach((s) => {
+        const d = F.niches.detect(s.slice(0, 220));
+        if (d.niche) tally[d.niche.label] = (tally[d.niche.label] || 0) + 2;
+        else if (d.known) tally['@' + d.archetype] = (tally['@' + d.archetype] || 0) + 1;
+      });
+    const top = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+    if (!top) return '';
+    if (top[0][0] !== '@') return top[0].toLowerCase();
+    const arch = top[0].slice(1);
+    const A = F.niches.ARCH[arch];
+    return A ? String(A.kw && A.kw[0] ? A.kw[0] : A.label).toLowerCase() : '';
+  }
+  // linhas -> blocos (título numerado, subtítulo, rótulo "X:" e itens "- y")
+  function blocksOf(raw) {
+    const out = [];
+    let head = '', sub = '', label = '';
+    String(raw)
+      .split(/\n/)
+      .map((l) => l.trim())
+      .forEach((l) => {
+        if (!l) return;
+        const item = l.match(/^(?:[-•*–]|\d{1,2}[.)])\s+(.+)$/);
+        const isHead = /^\d{1,2}[.)]\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9 ,/&-]{4,}$/.test(l) || (l === l.toUpperCase() && /[A-Z]/.test(l) && l.length > 6 && !item);
+        if (isHead) {
+          head = l.replace(/^\d{1,2}[.)]\s+/, '');
+          sub = label = '';
+          return;
+        }
+        if (item && !/^\d/.test(l)) return out.push({ head, sub, label, text: item[1].replace(/[.;]\s*$/, '').trim() });
+        if (item && /^\d/.test(l) && label) return out.push({ head, sub, label, text: item[1].replace(/[.;]\s*$/, '').trim() });
+        if (/:\s*$/.test(l)) {
+          label = l.replace(/:\s*$/, '');
+          return;
+        }
+        if (l.length <= 42 && !/[.!?]$/.test(l)) {
+          sub = l;
+          label = '';
+          return;
+        }
+        out.push({ head, sub, label, prose: l });
+      });
+    return out;
+  }
+  const clip = (s) => String(s || '').replace(/\s*\((?:opcional|edit[aá]vel)\)\s*/gi, ' ').replace(/[.;]\s*$/, '').trim();
+  function fieldOf(label, ctx) {
+    const raw = String(label);
+    const l = N(raw);
+    const optional = /opcional/i.test(raw) || /adiciona|observa|apresenta/.test(l);
+    const f = { label: clip(raw), type: 'texto', options: '', required: !optional };
+    if (/e-?\s?mail/.test(l)) f.type = 'e-mail';
+    else if (/telefone|whats|celular|contato/.test(l)) f.type = 'telefone';
+    else if (/data de nasc|^data\b/.test(l)) f.type = 'data';
+    else if (/ano escolar|serie|turma/.test(l) && ctx.grades.length) (f.type = 'opções'), (f.options = ctx.grades.join(', '));
+    else if (/turno/.test(l) && ctx.turnos.length) (f.type = 'opções'), (f.options = ctx.turnos.join(', '));
+    else if (/confirma|interesse/.test(l) && ctx.choices.length) (f.type = 'opções'), (f.options = ctx.choices.join(', '));
+    else if (/motivo|informac(?:ao|oes) adicionais|observac|mensagem|apresentac/.test(l)) f.type = 'texto longo';
+    return f;
+  }
+  function briefOf(raw) {
+    const B = blocksOf(raw);
+    const t = N(raw);
+    const items = (fn) => B.filter((b) => b.text && fn(b)).map((b) => b.text);
+    const uniq = (a) => a.filter((x, i) => x && a.indexOf(x) === i);
+    const H = (re) => (b) => re.test(N(b.head));
+    const brief = {};
+    // séries/anos atendidos
+    brief.grades = uniq(items((b) => /\b\d{1,2}\s*[ºo°]?\s*ano\b/i.test(b.text) && /ensino|fundamental|medio|médio/i.test(b.text)).map((x) => x.replace(/\s+/g, ' ')));
+    // disciplinas
+    const dis = items((b) => /disciplina/.test(N(b.label)));
+    brief.disciplines = dis.filter((x) => !/^demais/i.test(x) && !/espanhol/i.test(x));
+    brief.moreDisciplines = dis.some((x) => /^demais/i.test(x));
+    // turnos
+    brief.turnos = uniq(items((b) => /^(matutino|vespertino|noturno|integral|manh[aã]|tarde|noite)$/i.test(b.text)).map((x) => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()));
+    brief.noNight = /nao oferece turno noturno|sem turno noturno|nao ha turno noturno/.test(t);
+    // espaços da estrutura (galeria)
+    brief.spaces = uniq(items((b) => H(/estrutura|espacos|instalac/)(b) && !/site|banco|seguran|pagina/.test(N(b.head))));
+    // páginas institucionais ("Nossa história", "Nossa missão"…)
+    brief.pages = uniq(items((b) => /^(nossa|nosso)\s/i.test(b.text) && !/estrutura/i.test(b.text))).map((title) => ({ title }));
+    // seções especiais pelos títulos
+    const heads = uniq(B.map((b) => b.head));
+    heads.forEach((h) => {
+      const nh = N(h);
+      const pros = B.filter((b) => b.head === h && b.prose).map((b) => b.prose).join(' ');
+      const bul = B.filter((b) => b.head === h && b.text).map((b) => b.text);
+      const title = h.charAt(0) + h.slice(1).toLowerCase();
+      if (/tecnolog|digital|chromebook/.test(nh) || /chromebook/i.test(pros)) brief.pages.push({ title, kind: 'tech', text: /chromebook/i.test(pros) ? 'Os Chromebooks fazem parte das atividades de ensino online e do ambiente de aprendizagem dos estudantes.' : '', q: 'students laptops classroom technology' });
+      else if (/esporte|educacao fisica/.test(nh)) brief.pages.push({ title, kind: 'sport', text: bul.length ? bul.map((x, i) => (i && !/^Educa/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(', ').replace(/, ([^,]*)$/, ' e $1') + '.' : '', q: 'school sports court students' });
+    });
+    // professores
+    brief.teachers = /professores|corpo docente|equipe pedag/.test(t);
+    brief.noInvent = /nao inventar|ficticio|demonstrativ|demonstrac/.test(t);
+    const soon = String(raw).match(/["“]([^"”]{10,160}em breve[^"”]*)["”]/i);
+    brief.comingSoon = soon ? soon[1].trim() : /data de abertura .{0,40}nao (esta )?definida/.test(t) ? 'As informações sobre a abertura das matrículas serão divulgadas em breve.' : '';
+    const ch = String(raw).match(/(Fa[cç]a parte d[oa]s?\s+[^.\n]{2,60})/);
+    brief.choiceTitle = ch ? ch[1].trim() : '';
+    brief.heroButtons = uniq((String(raw).match(/Bot[aã]o\s+([^.\n]{3,40})/g) || []).map((x) => x.replace(/^Bot[aã]o\s+/i, '').trim()));
+    // formulários com os campos pedidos
+    const ctx = { grades: brief.grades, turnos: brief.turnos.filter((x) => !/noturno/i.test(x) || !brief.noNight), choices: [] };
+    const forms = [];
+    const subs = uniq(B.filter((b) => /campos/.test(N(b.label))).map((b) => b.sub || b.head));
+    subs.forEach((sub) => {
+      const fields = B.filter((b) => (b.sub || b.head) === sub && /campos/.test(N(b.label)) && b.text).map((b) => b.text);
+      ctx.choices = B.filter((b) => (b.sub || b.head) === sub && /op[cç][oõ]es|alternativas/.test(N(b.label)) && b.text).map((b) => b.text);
+      const ns = N(sub);
+      const kind = /renova/.test(ns) ? 'renovacao' : /transfer/.test(ns) ? 'transferencia' : /matricul|inscri/.test(ns) ? 'matricula' : 'livre';
+      forms.push({ kind, title: sub, fields: fields.map((f) => fieldOf(f, ctx)) });
+    });
+    brief.forms = forms.filter((f) => f.fields.length);
+    brief.wantContactForm = /formulario de contato/.test(t);
+    return brief;
+  }
+  function parseLong(raw) {
+    const t = N(raw);
+    const name = (String(raw).match(/["“«]([^"”»]{2,60})["”»]/) || [])[1] || nameOf(raw);
+    const niche = nicheOf(raw) || 'negócio';
+    const LVW = { basico: 'básico', intermediario: 'intermediário', avancado: 'avançado', personalizado: 'personalizado' };
+    let lv = '';
+    const lvM = t.match(/\b(?:nivel|site)\s+(basico|intermediario|avancado|personalizado)\b/);
+    if (lvM) lv = lvM[1];
+    else if (/cinematograf|awwwards|scroll ?storytelling|gsap|scrolltrigger|parallax|premium/.test(t)) lv = 'personalizado';
+    const city = (String(raw).slice(0, 700).match(/\b(?:na cidade de|cidade:|localizad[ao] em|fica em)\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ]+(?:\s+(?:de|do|da)?\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ]+)*)/) || [])[1] || '';
+    let short = `Site ${lv ? LVW[lv] + ' ' : ''}para ${niche.replace(/"/g, '')}${name ? ' "' + name.replace(/"/g, '') + '"' : ''}${city ? ' em ' + city : ''}`;
+    const r = parseCreate(short);
+    if (/banco de dados|base de dados|planilha|supabase/.test(t)) r.input.wantDb = true;
+    const em = String(raw).match(/[\w.+-]+@[\w-]+\.[\w.]+/);
+    if (em) r.input.email = em[0];
+    const wa = String(raw).match(/whats\s?app[^\d\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
+    if (wa) r.input.whatsapp = wa[1].trim();
+    const tel = String(raw).match(/telefone[^\d\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
+    if (tel) r.input.phone = tel[1].trim();
+    const ig = String(raw).match(/instagram[^@\n]{0,15}@([a-z0-9_.]{2,30})/i);
+    if (ig) r.input.instagram = ig[1];
+    const ad = String(raw).match(/endere[cç]o\s*:\s*([^\n]{6,120})/i);
+    if (ad) r.input.address = ad[1].trim();
+    const cor = t.match(/\bcor(?:es)?\s+(?:principal\s+)?([a-z ]{3,20}?)\b(?=[,.;\n]|$)/);
+    if (cor) {
+      const c2 = parseCreate('Site para teste com cor ' + cor[1]);
+      c2.actions.filter((a) => a.a === 'color').forEach((a) => r.actions.push(a));
+    }
+    const brief = briefOf(raw);
+    r.input.brief = brief;
+    r.input.long = true;
+    // seções pedidas no briefing
+    const add = (type, desc) => r.actions.some((a) => a.type === type) || r.actions.push({ a: 'addSec', type, desc });
+    if (brief.teachers) add('team', 'Com “Professores”');
+    if (/galeria/.test(t) || brief.spaces.length) add('gallery', 'Com “Galeria”');
+    if (/perguntas frequentes|duvidas frequentes|\bfaq\b/.test(t)) add('faq', 'Com “Perguntas frequentes”');
+    if (/agendamento|agendar visita/.test(t)) add('sys-agenda', 'Com “Agendamento”');
+    if (brief.forms.length) r.actions.push({ a: 'note', desc: `Formulários: ${brief.forms.map((f) => f.title).join(', ')}` });
+    if (brief.grades.length) r.actions.push({ a: 'note', desc: `Ensino: ${brief.grades.length} séries/anos` });
+    if (brief.noInvent) r.actions.push({ a: 'note', desc: 'Sem números e depoimentos inventados' });
+    return r;
+  }
+
   function parseCreate(raw) {
+    if (isLong(raw)) return parseLong(String(raw));
     raw = String(raw || '').trim().replace(/\b(Dr|Dra|Sr|Sra|Prof|Profa|Pe|St)\.\s/g, '$1\u2024 ');
     let t = N(raw);
     const input = {};
@@ -7640,7 +8003,7 @@ body.has-demo{padding-bottom:64px}
     'Site personalizado para hotel boutique "Amélia" em Salvador, estilo luxo, capa com vídeo no scroll, com reserva de estadia, galeria e depoimentos',
   ];
 
-  F.cmd = { parseEdit, parseCreate, apply, splitCommands, tintTheme, setMode, COLORS, EXAMPLES_EDIT, EXAMPLES_CREATE };
+  F.cmd = { briefOf, isLong, parseEdit, parseCreate, apply, splitCommands, tintTheme, setMode, COLORS, EXAMPLES_EDIT, EXAMPLES_CREATE };
 })();
 
 </script>
@@ -8722,7 +9085,7 @@ Style ids: ${'${STYLES}'}`;
   function fieldHTML(key, val, path, parent) {
     const lbl = LBL[key] || (F.sys && F.sys.LBL[key]) || u.cap(key);
     if (key === 'q' && parent && !('a' in parent)) return '';
-    if (key === 'seq' || key === 'videos' || key === 'seqFrom') return '';
+    if (key === 'seq' || key === 'videos' || key === 'seqFrom' || key === 'target') return '';
     if (key === 'video')
       return `<div class="fld">Vídeo de fundo<div class="img-f"><span class="th">${val ? I('play') : ''}</span><button type="button" class="btn-s" data-act="pick-image" data-path="${path.replace(/video$/, 'image')}">${I('film')}${val ? 'Trocar vídeo' : 'Enviar vídeo'}</button></div></div>`;
     if (key === 'image')
@@ -12259,6 +12622,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     input.level = state.level;
     if (state.videoQ) input.videoQ = state.videoQ;
     if (state.wantDb) input.wantDb = true;
+    if (state.brief) input.brief = state.brief;
     input.style = state.style;
     input.systems = fd.getAll('sys');
     if (state.hero) input.hero = state.hero;
@@ -12299,6 +12663,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     state.hero = '';
     state.videoQ = '';
     state.wantDb = false;
+    state.brief = null;
     if (F.ref) F.ref.prepInput(input);
     const actions = (preset && preset.actions) || [];
     if (!input.niche) {
@@ -12724,6 +13089,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     state.hero = I0.hero || '';
     state.videoQ = I0.videoQ || '';
     state.wantDb = !!I0.wantDb;
+    state.brief = I0.brief || null;
     if (I0.pages && f.pages) f.pages.value = I0.pages;
     renderLevels();
     renderStyles();

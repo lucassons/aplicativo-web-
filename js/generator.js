@@ -43,6 +43,7 @@
     testimonials: { name: 'Depoimentos', icon: 'message' },
     team: { name: 'Equipe', icon: 'users' },
     faq: { name: 'Perguntas frequentes', icon: 'book' },
+    choice: { name: 'Caminhos (cartões com botões)', icon: 'compass' },
     cta: { name: 'Chamada final', icon: 'zap' },
     contact: { name: 'Contato', icon: 'phone', fixed: true },
     booking: { name: 'Sistema: agendamento / reserva', icon: 'calendar', sys: true },
@@ -290,6 +291,9 @@
       case 'cta':
         Object.assign(d, { title: f(pack.cta.title), text: f(pack.cta.text), button: f(pack.cta.button), image: '', video: '', q: pack.q || ctx.q });
         break;
+      case 'choice':
+        Object.assign(d, { label: 'Comece por aqui', title: 'Como podemos ajudar?', subtitle: '', items: [{ title: 'Fale com a gente', text: 'Tire suas dúvidas com a nossa equipe.', button: 'Falar agora', target: '' }, { title: 'Conheça', text: 'Veja tudo o que oferecemos.', button: 'Ver mais', target: '' }] });
+        break;
       case 'contact':
         const pc = lang === 'pt-BR' && pack.contact;
         Object.assign(d, { label: g('contact'), title: pc ? f(pc.title) : g('ctTitle'), text: pc ? f(pc.text) : g('ctText'), hours: pc ? pc.hours : g('ctHours') });
@@ -513,7 +517,7 @@
       const add = (path, q, extra) => slots.push(Object.assign({ key: s.id + '|' + path, query: q || site.meta.q || site.meta.nicheLabel, sets }, extra || {}));
       if ('image' in d) add('image', d.q);
       ['scenes', 'options', 'items'].forEach((arr) => {
-        if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && typeof it === 'object' && 'image' in it && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
+        if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && typeof it === 'object' && 'image' in it && !((s.type === 'testimonials' || s.type === 'team') && site.meta.noFaces) && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
       });
       if (Array.isArray(d.pages)) d.pages.forEach((pg, i) => pg && Array.isArray(pg.images) && !pg.images.length && add('pages.' + i + '.images.0', pg.q));
     });
@@ -559,6 +563,140 @@
     });
     if (Object.values(map).some((v) => F.images.isPixabay(v))) await localizeImages(site);
     return site;
+  }
+
+  // ---------- briefing longo: usa SÓ o que a pessoa escreveu (séries, turnos, espaços, formulários) ----------
+  const ORDER = ['hero', 'pages', 'manifesto', 'about', 'story', 'services', 'scrub', 'selector', 'product', 'stats', 'gallery', 'gallery3d', 'marquee', 'process', 'catalog', 'pricing', 'testimonials', 'team', 'faq', 'choice', 'cta', 'contact'];
+  function applyBrief(site, B, pack, ctx, r) {
+    const name = site.meta.name;
+    const S = (t) => site.sections.find((s) => s.type === t);
+    const del = (t) => (site.sections = site.sections.filter((s) => s.type !== t));
+    const put = (sec) => {
+      const my = ORDER.indexOf(sec.type);
+      let at = site.sections.findIndex((x, i) => i > 0 && ORDER.indexOf(x.type) > my);
+      if (at < 0) at = site.sections.length - 1;
+      site.sections.splice(at, 0, sec);
+      return sec;
+    };
+    const join = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0] || '');
+    const fem = /^(escola|faculdade|creche|universidade|academia|cl[ií]nica|igreja|loja)/i.test(name);
+    const de = fem ? 'da' : 'do';
+    const edu = site.meta.archetype === 'education' || B.grades.length > 0;
+    const turnos = (B.turnos || []).filter((x) => !(B.noNight && /noturno/i.test(x)));
+    const turnTxt = turnos.length ? `Turnos ${join(turnos.map((x) => x.toLowerCase()))}${B.noNight ? ' · não há turno noturno' : ''}` : '';
+    const dis = (B.disciplines || []).concat(B.moreDisciplines ? ['demais disciplinas curriculares'] : []);
+    const disTxt = dis.length ? `Disciplinas: ${join(dis)}.` : '';
+    // capa
+    const h = S('hero');
+    if (h) {
+      if (edu && B.noInvent) h.data.title = 'Educação com excelência, organização e acolhimento.';
+      if (B.grades.length) h.data.subtitle = (B.grades.length > 1 ? `Do ${B.grades[0]} ao ${B.grades[B.grades.length - 1]}` : B.grades[0]) + (turnTxt ? ' · ' + turnTxt.charAt(0).toLowerCase() + turnTxt.slice(1) : '') + '.';
+      const mat = (B.heroButtons || []).find((x) => /matr[ií]cul|inscri|renova|agend|or[cç]amento|pedido/i.test(x));
+      const other = (B.heroButtons || []).find((x) => x !== mat);
+      if (mat) h.data.cta1 = mat;
+      if (other) h.data.cta2 = other;
+    }
+    // apresentação sem inventar fatos
+    if (B.noInvent) {
+      const txt = edu ? `${fem ? 'A' : 'O'} ${name} é uma instituição de ensino comprometida com a excelência acadêmica, a organização e o acolhimento de alunos e famílias.` : '';
+      if (txt) ['about', 'manifesto'].forEach((t) => S(t) && (S(t).data.text = txt));
+      if (S('about') && edu) S('about').data.highlights = ['Excelência acadêmica', 'Organização e credibilidade', 'Acolhimento para alunos e famílias'];
+      del('stats');
+      del('testimonials');
+      site.meta.noFaces = true;
+    }
+    // ensino
+    const sv = S('services');
+    if (sv && B.grades.length) Object.assign(sv.data, { label: 'Nosso ensino', title: 'Nosso ensino', subtitle: disTxt || 'Modalidades e disciplinas.', nav: 'Ensino', items: B.grades.map((g, i) => ({ icon: ['book', 'graduation', 'star', 'sun', 'compass', 'layers'][i % 6], title: g, text: turnTxt ? turnTxt + '.' : '' })) });
+    const sel = S('selector');
+    if (sel && B.grades.length)
+      Object.assign(sel.data, {
+        title: 'Encontre o seu ano escolar',
+        subtitle: `Toque e veja cada etapa no ${name}.`,
+        unit: 'Ano',
+        options: B.grades.map((g) => ({ label: g.replace(/\s+do\s+Ensino\s+/i, ' · ').replace(/Fundamental/i, 'Fund.'), title: g, text: disTxt, image: '', q: /m[eé]dio/i.test(g) ? 'high school students studying' : 'middle school students classroom' })),
+      });
+    else if (sel && B.noInvent && edu) del('selector');
+    // estrutura (galeria)
+    const gal = S('gallery') || S('gallery3d');
+    if (gal && B.spaces.length) Object.assign(gal.data, { label: B.noInvent ? 'Imagens ilustrativas' : 'Estrutura', title: 'Nossa estrutura', nav: 'Estrutura', items: B.spaces.map((sp, i) => ({ caption: sp + (B.noInvent ? ' · imagem ilustrativa' : ''), image: '', q: (pack.q || '') + ' ' + sp })) });
+    // páginas do scroll-telling: só títulos do briefing; texto reservado quando não há informação
+    if (B.pages && B.pages.length) {
+      let ps = S('pages');
+      if (!ps) ps = put(buildSection('pages', pack, ctx, r, { pages: 1 }));
+      const hold = (title) => {
+        const n = u.norm(title);
+        if (/historia/.test(n)) return `Espaço reservado para a história ${de} ${name}, contada pela própria instituição.`;
+        if (/missao/.test(n)) return `Espaço reservado para a missão ${de} ${name}.`;
+        if (/proposta/.test(n)) return `Espaço reservado para a proposta pedagógica ${de} ${name}.`;
+        if (/ambiente/.test(n)) return `Espaço reservado para apresentar o ambiente escolar ${de} ${name}.`;
+        if (/metodologia/.test(n)) return `Espaço reservado para a metodologia de ensino ${de} ${name}.`;
+        return `Espaço reservado: escreva aqui sobre ${title.toLowerCase()}.`;
+      };
+      ps.data.pages = B.pages.map((pg) => ({ title: pg.title, text: pg.text || hold(pg.title), images: [], q: pg.q || (pack.q || '') + ' ' + pg.title }));
+    }
+    // professores com dados de demonstração identificados
+    if (B.teachers) {
+      const tm = S('team') || put(buildSection('team', pack, ctx, r));
+      const list = (B.disciplines || []).length ? B.disciplines : ['Disciplina 1', 'Disciplina 2', 'Disciplina 3', 'Disciplina 4'];
+      Object.assign(tm.data, { label: 'Professores', title: 'Conheça nossos professores', nav: 'Professores', items: list.slice(0, 8).map((dsc) => ({ name: dsc, role: B.noInvent ? 'Professor(a) · dados de demonstração' : 'Professor(a)', image: '' })) });
+    }
+    // formulários pedidos + cartões "Faça parte"
+    if (B.forms && B.forms.length && F.sys) {
+      site.sections = site.sections.filter((s) => !(s.type === 'form' && /^(matricula|inscricao)$/.test(s.variant || '')));
+      const KIND = { matricula: 'form-matricula', renovacao: 'form-renovacao', transferencia: 'form-transferencia' };
+      const made = B.forms.map((f) => {
+        const s = F.sys.addTo(site, KIND[f.kind] || 'form-livre');
+        Object.assign(s.data, { label: f.title, title: f.title, nav: '', subtitle: `Preencha e envie. A equipe ${de} ${name} analisa cada solicitação: nenhuma matrícula é confirmada automaticamente.`, waTitle: 'Solicitação: ' + f.title, button: 'Enviar solicitação', fields: f.fields.map((x) => Object.assign({}, x)) });
+        return s;
+      });
+      const desc = { matricula: 'Para novos estudantes.', renovacao: `Para quem já estuda no ${name}.`, transferencia: 'Para quem vem de outra instituição.' };
+      const ch = buildSection('choice', pack, ctx, r);
+      Object.assign(ch.data, { label: 'Matrículas', nav: 'Matrículas', title: B.choiceTitle || `Faça parte ${de} ${name}`, subtitle: B.comingSoon || 'Escolha uma opção e envie a sua solicitação.', items: made.map((s, i) => ({ title: B.forms[i].title, text: desc[B.forms[i].kind] || '', button: 'Abrir formulário', target: s.id })) });
+      site.sections.splice(site.sections.indexOf(made[0]), 0, ch);
+      // dúvidas logo depois dos formulários (e "Matrículas" ganha o lugar no menu)
+      const fqs = S('faq');
+      if (fqs && site.sections.indexOf(fqs) < site.sections.indexOf(ch)) {
+        site.sections.splice(site.sections.indexOf(fqs), 1);
+        site.sections.splice(site.sections.indexOf(made[made.length - 1]) + 1, 0, fqs);
+      }
+      const pr = S('process');
+      if (pr) Object.assign(pr.data, { title: 'Como funciona a solicitação', steps: [{ title: 'Escolha a opção', text: join(B.forms.map((f) => f.title.toLowerCase())) + '.' }, { title: 'Envie o formulário', text: 'Leva poucos minutos e não pede documentos nesta etapa.' }, { title: 'Análise da equipe', text: 'A equipe responsável analisa cada solicitação.' }, { title: 'Resposta', text: 'A secretaria entra em contato com o responsável.' }] });
+    }
+    // perguntas frequentes só com o que foi informado
+    const fq = S('faq');
+    if (fq && (B.noInvent || turnos.length)) {
+      const items = [];
+      if (B.comingSoon) items.push({ q: 'Quando abrem as matrículas?', a: B.comingSoon });
+      if (B.forms && B.forms.length) items.push({ q: 'Como faço a solicitação?', a: `Escolha ${join(B.forms.map((f) => f.title.toLowerCase()))} e envie o formulário. A equipe ${de} ${name} analisa cada pedido; nenhuma matrícula é confirmada automaticamente.` });
+      if (B.grades.length) items.push({ q: 'Quais anos escolares são atendidos?', a: join(B.grades) + '.' });
+      if (turnos.length) items.push({ q: 'Quais são os turnos?', a: `${join(turnos)}.${B.noNight ? ' A instituição não oferece turno noturno.' : ''} Os horários são informados pela secretaria.` });
+      if (B.forms && B.forms.length) items.push({ q: 'Preciso enviar documentos agora?', a: 'Não. Nesta primeira etapa não pedimos documentos; a secretaria informa o que for necessário depois da análise.' });
+      if (items.length) fq.data.items = items.slice(0, 6);
+    }
+    // menu: o que importa (Instituição, Ensino, Estrutura, Professores, Matrículas)
+    if (S('pages') && B.pages && B.pages.length) S('pages').data.nav = edu ? 'Instituição' : 'Sobre';
+    ['manifesto', 'selector', 'process'].forEach((t) => S(t) && (S(t).data.nav = ''));
+    if (S('nav') && B.forms && B.forms.length) S('nav').data.cta = 'Matrículas';
+    // legendas animadas só com o que foi informado
+    if (B.noInvent) {
+      del('scrub');
+      const caps = [];
+      if (B.grades.length) caps.push({ title: 'Ensino.', text: B.grades.length > 1 ? `Do ${B.grades[0]} ao ${B.grades[B.grades.length - 1]}.` : B.grades[0] + '.' });
+      if (B.spaces && B.spaces.length) caps.push({ title: 'Estrutura.', text: join(B.spaces.slice(0, 3).map((x, i) => (i ? x.charAt(0).toLowerCase() + x.slice(1) : x))) + '.' });
+      if (B.forms && B.forms.length) caps.push({ title: 'Matrículas.', text: B.comingSoon || 'Envie a sua solicitação pelo site.' });
+      if (h && caps.length) h.data.captions = caps;
+    }
+    // chamada final e contato
+    const cta = S('cta');
+    if (cta && (B.choiceTitle || B.comingSoon)) {
+      if (B.choiceTitle) cta.data.title = B.choiceTitle + '.';
+      if (B.comingSoon) cta.data.text = B.comingSoon;
+      const mat = (B.heroButtons || []).find((x) => /matr[ií]cul/i.test(x));
+      if (B.forms && B.forms.length) cta.data.button = mat || 'Matrículas e renovações';
+    }
+    const ct = S('contact');
+    if (ct && turnTxt) ct.data.hours = turnTxt + ' · horários informados pela secretaria';
   }
 
   /* Ponto de entrada: gera um site completo */
@@ -637,7 +775,7 @@
     };
     // sistemas pedidos na criação (agendamento, pedidos, orçamento…)
     // sistemas que o nicho sempre leva (ex.: escola → pré-matrícula), sem repetir
-    const autoSys = (det.niche && det.niche.autoSys) || [];
+    const autoSys = input.brief && input.brief.forms && input.brief.forms.length ? [] : (det.niche && det.niche.autoSys) || [];
     (input.systems || []).concat(autoSys.filter((k) => !(input.systems || []).includes(k))).forEach((k) => F.sys && F.sys.addTo(site, k));
     // nicho sem preços (escola): nada de planos nem tabela de preços, a não ser que peçam
     // seções que o nicho sempre precisa (ex.: escola → "Como fazer a matrícula"), no lugar natural
@@ -650,6 +788,8 @@
       site.sections.splice(at, 0, buildSection(ty, pack, ctx, r, { exact: det.exact }));
     });
     if (pack.noPrices && !(input.custom && input.custom.sections && input.custom.sections.length && !input.custom.sectionsDefault)) site.sections = site.sections.filter((s) => !['pricing', 'catalog'].includes(s.type));
+    // briefing longo por último: manda no conteúdo (séries, turnos, formulários, menu)
+    if (input.brief) applyBrief(site, input.brief, pack, ctx, r);
     if (!input.skipImages) await fillImages(site, { pack, seed });
     return site;
   }

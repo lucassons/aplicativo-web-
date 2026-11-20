@@ -140,6 +140,18 @@ O editor funciona como os editores profissionais de sites: **ferramentas à esqu
 - **Pediu banco de dados?** "com banco de dados" ou "com planilha": se você já ligou sua planilha (marcando "usar em todos os sites"), o site novo já sai ligado; senão, a janela do banco de dados abre para você ligar.
 - **Escola com agendamento**: vira "Agende uma visita" (visita à escola, conversa com a coordenação, entrevista de matrícula), sem preço, de segunda a sexta.
 
+### Prompt detalhado (briefing longo)
+
+Pode colar um briefing inteiro, com títulos e listas (até 30.000 caracteres). A Forja lê e usa **só o que você escreveu**:
+
+- nome (ex.: "instituição de ensino Dom Fernando I"), tipo de negócio, nível e "banco de dados";
+- séries/anos, disciplinas, turnos ("não oferece turno noturno"), espaços da estrutura (galeria marcada como "imagem ilustrativa"), páginas institucionais (história, missão… com texto reservado para a escola preencher), tecnologia e esportes;
+- professores com **dados de demonstração identificados** (sem rostos nem nomes inventados);
+- os **formulários com os campos exatos** que você listar (ex.: nova matrícula, renovação, transferência), cada um com validação e envio para o WhatsApp e para o banco de dados (planilha com coluna Status), mais a seção "Faça parte de …" com um cartão para cada formulário;
+- "não inventar": sem números, depoimentos, datas ou documentos inventados.
+
+O que o Forja **não** cria: sistemas com login, painel administrativo com perfis, gráficos, Supabase/RLS ou código em React. Isso é um aplicativo à parte; o site da Forja guarda as solicitações na planilha, onde a equipe acompanha e muda o status.
+
 ### Detalhes de qualidade
 
 - Cada site sai com **ícone na aba do navegador** (a inicial do nome na cor do site).
