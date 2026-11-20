@@ -23,15 +23,46 @@
 
     function waUrl(text, num) { var n = num || S.wa; return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(text) : ''; }
     function openUrl(u) { if (!u) return false; var x = w.open(u, '_blank'); if (!x) location.href = u; return true; }
+    function post1(url, body) {
+      return fetch(url, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; });
+    }
     function db(type, data) {
       if (!S.db || S.edit) return Promise.resolve(null);
-      return fetch(S.db, { method: 'POST', body: JSON.stringify({ action: 'add', site: S.site, siteName: S.name, type: type, data: data, aviso: S.notify ? 1 : undefined, token: (sess && sess.token) || undefined }) })
-        .then(function (r) { return r.json(); }).catch(function () { return null; });
+      var body = { action: 'add', site: S.site, siteName: S.name, type: type, data: data, aviso: S.notify ? 1 : undefined, token: (sess && sess.token) || undefined };
+      // o horário que este aparelho acabou de marcar fica guardado como ocupado
+      var lembra = function (res) {
+        if (res && res.ok && data && data.data && data.hora) {
+          var KB = 'forja-busy:' + S.site + ':' + data.data;
+          try { var l = JSON.parse(localStorage.getItem(KB) || '[]'); l.push({ h: data.hora, dur: +data.dur || 0, n: 1 }); localStorage.setItem(KB, JSON.stringify(l)); } catch (e) {}
+        }
+        return res;
+      };
+      return post1(S.db, body).then(function (res) {
+        // banco reserva: o principal não respondeu, deu erro do Google ou chegou no limite → vai para o reserva
+        var falhou = !res || (res.ok === false && !/^(ocupado|tipo|dados)$/.test(String(res.erro || '')));
+        if (!S.db2 || !falhou) return lembra(res);
+        var b2 = {};
+        for (var k in body) b2[k] = body[k];
+        b2.token = undefined;
+        b2.reserva = 1;
+        return post1(S.db2, b2).then(function (r2) { return lembra(r2 || res); });
+      });
     }
+    // horários ocupados: junta o principal e o reserva (nada de marcar duas vezes o mesmo horário)
     function busy(date) {
       if (!S.db || S.edit) return Promise.resolve([]);
-      var u = S.db + (S.db.indexOf('?') < 0 ? '?' : '&') + 'action=busy&site=' + encodeURIComponent(S.site) + '&date=' + date;
-      return fetch(u).then(function (r) { return r.json(); }).then(function (j) { return (j && j.busy) || []; }).catch(function () { return []; });
+      var KB = 'forja-busy:' + S.site + ':' + date;
+      var one = function (base) {
+        var u = base + (base.indexOf('?') < 0 ? '?' : '&') + 'action=busy&site=' + encodeURIComponent(S.site) + '&date=' + date;
+        return fetch(u).then(function (r) { return r.json(); }).then(function (j) { return j && j.busy ? j.busy : null; }).catch(function () { return null; });
+      };
+      return Promise.all([one(S.db), S.db2 ? one(S.db2) : Promise.resolve([])]).then(function (a) {
+        var main = a[0];
+        // o principal não respondeu: usa os horários ocupados que este aparelho já viu
+        if (main) { try { localStorage.setItem(KB, JSON.stringify(main)); } catch (e) {} }
+        else { try { main = JSON.parse(localStorage.getItem(KB) || '[]'); } catch (e) { main = []; } }
+        return main.concat(a[1] || []);
+      });
     }
     function cfgOf(f) { try { return JSON.parse(f.getAttribute('data-cfg') || '{}'); } catch (e) { return {}; } }
     function err(f, t) { var e = $('[data-err]', f); if (e) e.textContent = t || ''; }

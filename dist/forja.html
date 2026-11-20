@@ -5984,6 +5984,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
     if (sysCfg && base.login) sysCfg.auth = authCfg(site, lang);
     if (sysCfg) {
+      sysCfg.db2 = (dbUrl && site.db.reserva && site.db.reserva.url !== dbUrl && site.db.reserva.url) || '';
       sysCfg.notify = !!(m.notify && dbUrl);
       sysCfg.notices = !!(m.notices && dbUrl);
       sysCfg.noticesTx = NOTICE_TX[lang === 'en' || lang === 'es' ? lang : 'pt-BR'];
@@ -6825,15 +6826,46 @@ body.has-demo .chatw{bottom:150px}
 
     function waUrl(text, num) { var n = num || S.wa; return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(text) : ''; }
     function openUrl(u) { if (!u) return false; var x = w.open(u, '_blank'); if (!x) location.href = u; return true; }
+    function post1(url, body) {
+      return fetch(url, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; });
+    }
     function db(type, data) {
       if (!S.db || S.edit) return Promise.resolve(null);
-      return fetch(S.db, { method: 'POST', body: JSON.stringify({ action: 'add', site: S.site, siteName: S.name, type: type, data: data, aviso: S.notify ? 1 : undefined, token: (sess && sess.token) || undefined }) })
-        .then(function (r) { return r.json(); }).catch(function () { return null; });
+      var body = { action: 'add', site: S.site, siteName: S.name, type: type, data: data, aviso: S.notify ? 1 : undefined, token: (sess && sess.token) || undefined };
+      // o horário que este aparelho acabou de marcar fica guardado como ocupado
+      var lembra = function (res) {
+        if (res && res.ok && data && data.data && data.hora) {
+          var KB = 'forja-busy:' + S.site + ':' + data.data;
+          try { var l = JSON.parse(localStorage.getItem(KB) || '[]'); l.push({ h: data.hora, dur: +data.dur || 0, n: 1 }); localStorage.setItem(KB, JSON.stringify(l)); } catch (e) {}
+        }
+        return res;
+      };
+      return post1(S.db, body).then(function (res) {
+        // banco reserva: o principal não respondeu, deu erro do Google ou chegou no limite → vai para o reserva
+        var falhou = !res || (res.ok === false && !/^(ocupado|tipo|dados)$/.test(String(res.erro || '')));
+        if (!S.db2 || !falhou) return lembra(res);
+        var b2 = {};
+        for (var k in body) b2[k] = body[k];
+        b2.token = undefined;
+        b2.reserva = 1;
+        return post1(S.db2, b2).then(function (r2) { return lembra(r2 || res); });
+      });
     }
+    // horários ocupados: junta o principal e o reserva (nada de marcar duas vezes o mesmo horário)
     function busy(date) {
       if (!S.db || S.edit) return Promise.resolve([]);
-      var u = S.db + (S.db.indexOf('?') < 0 ? '?' : '&') + 'action=busy&site=' + encodeURIComponent(S.site) + '&date=' + date;
-      return fetch(u).then(function (r) { return r.json(); }).then(function (j) { return (j && j.busy) || []; }).catch(function () { return []; });
+      var KB = 'forja-busy:' + S.site + ':' + date;
+      var one = function (base) {
+        var u = base + (base.indexOf('?') < 0 ? '?' : '&') + 'action=busy&site=' + encodeURIComponent(S.site) + '&date=' + date;
+        return fetch(u).then(function (r) { return r.json(); }).then(function (j) { return j && j.busy ? j.busy : null; }).catch(function () { return null; });
+      };
+      return Promise.all([one(S.db), S.db2 ? one(S.db2) : Promise.resolve([])]).then(function (a) {
+        var main = a[0];
+        // o principal não respondeu: usa os horários ocupados que este aparelho já viu
+        if (main) { try { localStorage.setItem(KB, JSON.stringify(main)); } catch (e) {} }
+        else { try { main = JSON.parse(localStorage.getItem(KB) || '[]'); } catch (e) { main = []; } }
+        return main.concat(a[1] || []);
+      });
     }
     function cfgOf(f) { try { return JSON.parse(f.getAttribute('data-cfg') || '{}'); } catch (e) { return {}; } }
     function err(f, t) { var e = $('[data-err]', f); if (e) e.textContent = t || ''; }
@@ -13375,7 +13407,7 @@ function doGet(e) {
 <header><h2>${I('database')}Banco de dados</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
 <p class="hint">Guarda os <b>agendamentos, reservas, pedidos, orçamentos e mensagens</b> do site numa planilha do Google. É grátis, não usa créditos e não tem limite de sites. Com ele ligado, os horários já marcados somem sozinhos da agenda do site.</p>
 <div class="db-st" id="db-status"></div>
-<section id="db-list-box"><h3>Seus bancos de dados</h3><p class="hint">Você pode ter vários (ex.: um da escola e outro da loja). Escolha qual este app usa.</p><div id="db-list" class="db-list"></div><button type="button" class="btn-s" id="db-addnew">${I('plus')}Ligar outro banco de dados</button></section>
+<section id="db-list-box"><h3>Seus bancos de dados</h3><p class="hint">Você pode ter vários (ex.: um da escola e outro da loja). Escolha qual este app usa.</p><div id="db-list" class="db-list"></div><label class="fld" id="db-res-box" hidden>Banco reserva deste app <small>(se o principal falhar ou estiver cheio, os pedidos, agendamentos e formulários vão para ele — nada se perde. O login, as conversas e o mural ficam só no principal.)</small><select id="db-res" class="inp"></select></label><button type="button" class="btn-s" id="db-addnew">${I('plus')}Ligar outro banco de dados</button></section>
 <section><h3>1. Crie uma planilha</h3><p class="hint">Entre na sua conta Google e abra <b>sheets.new</b>. Pode dar o nome do cliente (ex.: “Agenda Navalha de Ouro”). Uma planilha pode servir vários sites.</p><div class="row-btns"><a class="btn-s" href="https://sheets.new" target="_blank" rel="noopener">${I('external')}Abrir sheets.new</a></div></section>
 <section><h3>2. Cole o código</h3><p class="hint">Na planilha, toque em <b>Extensões → Apps Script</b>. Apague o que estiver escrito, cole o código abaixo e clique no disquete (Salvar).</p><label class="fld" style="margin-bottom:8px">E-mail do administrador <small>(para o login dos apps — quem criar a conta com este e-mail vira administrador)</small><input id="db-admin" class="inp" type="email" placeholder="direcao@escola.com" autocomplete="off"></label><textarea id="db-code" class="code" readonly rows="5"></textarea><div class="row2"><button type="button" class="btn-s" id="db-copy">${I('copy')}Copiar código</button><button type="button" class="btn-s" id="db-dl">${I('download')}Baixar código</button></div></section>
 <section><h3>3. Publique</h3><p class="hint">No Apps Script: <b>Implantar → Nova implantação</b> → na engrenagem escolha <b>App da Web</b> → “Executar como”: <b>Eu</b> → “Quem pode acessar”: <b>Qualquer pessoa</b> → <b>Implantar</b>. O Google pede autorização: escolha sua conta → <b>Avançado</b> → <b>Acessar</b> (o código é seu).</p></section>
@@ -13454,7 +13486,8 @@ function doGet(e) {
       const x = L.find((y) => y.id === b.dataset.id);
       if (!x) return;
       if (b.dataset.do === 'use') {
-        E().change(() => (E().site.db = dbOf(x)), '', true);
+        const keep = E().site.db && E().site.db.reserva && E().site.db.reserva.url !== x.url ? E().site.db.reserva : null;
+        E().change(() => (E().site.db = Object.assign(dbOf(x), keep ? { reserva: keep } : {})), '', true);
         u.toast(`Este app agora usa “${x.name}” ✓`, 'ok', 3000);
         fill();
         rows();
@@ -13472,6 +13505,15 @@ function doGet(e) {
         dbsSave(rest);
         fill();
       }
+    });
+    $('#db-res', d).addEventListener('change', (e) => {
+      const x = dbs().find((y) => y.id === e.target.value);
+      E().change(() => {
+        if (x) E().site.db.reserva = dbOf(x);
+        else delete E().site.db.reserva;
+      }, '', true);
+      u.toast(x ? `Banco reserva: “${x.name}” ✓ Se o principal falhar, os pedidos vão para ele.` : 'Sem banco reserva.', 'ok', 4000);
+      rows();
     });
     $('#db-list', d).addEventListener('change', (e) => {
       const i = e.target.closest('[data-name]');
@@ -13500,6 +13542,12 @@ function doGet(e) {
     const site = E().site;
     const cur = site && site.db && site.db.url;
     $('#db-list-box', d).hidden = !L.length;
+    // banco reserva: qualquer outro banco salvo
+    const others = L.filter((x) => x.url !== cur);
+    $('#db-res-box', d).hidden = !cur || !others.length;
+    const res = site && site.db && site.db.reserva && site.db.reserva.url;
+    if (res === cur && site.db) delete site.db.reserva;
+    $('#db-res', d).innerHTML = '<option value="">Nenhum</option>' + others.map((x) => `<option value="${esc(x.id)}"${x.url === res ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
     $('#db-list', d).innerHTML = L.map(
       (x) =>
         `<div class="db-it${x.url === cur ? ' on' : ''}"><div class="db-it-t"><input class="inp" data-name="${esc(x.id)}" value="${esc(x.name)}" maxlength="40" aria-label="Nome do banco"><small>${esc(x.url.replace(/^https:\/\/script\.google\.com\/macros\/s\//, '').slice(0, 14))}…${x.admin ? ' · admin: ' + esc(x.admin) : ''}${x.def ? ' · <b>padrão</b>' : ''}</small></div><div class="db-it-b">${x.url === cur ? `<span class="pill ok">${I('check')}Neste app</span>` : `<button type="button" class="btn-s primary" data-do="use" data-id="${esc(x.id)}">Usar neste app</button>`}${x.def ? '' : `<button type="button" class="btn-s" data-do="def" data-id="${esc(x.id)}" title="Usar nos próximos apps e sites">Padrão</button>`}<button type="button" class="ib" data-do="del" data-id="${esc(x.id)}" title="Tirar da lista">${I('trash')}</button></div></div>`
@@ -13513,6 +13561,8 @@ function doGet(e) {
     box.innerHTML = '<p class="hint">Carregando…</p>';
     try {
       const r = await list(site.db.url, site.db.key);
+      const rv = site.db.reserva && site.db.reserva.url ? await list(site.db.reserva.url, site.db.reserva.key).catch(() => null) : null;
+      if (r.ok && rv && rv.ok) r.rows = r.rows.concat(rv.rows.map((x) => Object.assign({}, x, { tipo: (TIPO[x.tipo] || x.tipo) + ' (reserva)' })));
       if (!r.ok) return (box.innerHTML = `<p class="hint">${r.erro === 'chave' ? 'A senha não confere: cole o código do passo 2 de novo e faça uma nova implantação.' : 'Não consegui ler a planilha.'}</p>`);
       const sh = $('#db-sheet');
       if (r.planilha) {
@@ -15408,6 +15458,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const L = F.sysui.dbs();
     const needDb = P.db || state.login || !!so;
     if (needDb && L.length >= 2 && !plan.dbId) add('Banco de dados', { id: 'dbId', kind: 'one', q: 'Qual banco de dados este app vai usar?', opts: L.map((x) => [x.id, x.name]).concat([['new', '+ Um banco novo']]), def: state.dbId || (L.find((x) => x.def) || L[0]).id });
+    if (needDb && L.length >= 2 && !plan.reserveId) add('Banco de dados', { id: 'reserve', kind: 'one', q: 'Usar outro banco como reserva? Se o principal falhar, os pedidos, agendamentos e formulários vão para ele.', why: 'O login, as conversas e o mural ficam só no banco principal.', opts: [['nao', 'Não']].concat(L.map((x) => [x.id, x.name])), def: 'nao' });
     if (needDb && !D.notify) add('Banco de dados', { id: 'notify', kind: 'one', q: 'Quer receber um e-mail a cada pedido, agendamento ou formulário novo?', opts: yes, def: 'nao' });
     if (P.db && !D.tables.length && (P.app || !P.site)) add('Banco de dados', { id: 'tables', kind: 'text', q: 'Quer cadastros na área da equipe? (um por linha)', ph: 'Clientes: nome, telefone, e-mail\nProdutos: produto, preço, estoque', why: 'Cada cadastro vira uma aba na planilha. Pode deixar em branco.', long: true });
     // ---- sistema ----
@@ -15495,6 +15546,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     if (a.notices === 'sim') plan.app.notices = true;
     if (a.notify === 'sim') plan.db.notify = true;
     if (a.dbId) plan.dbId = a.dbId;
+    if (a.reserve && a.reserve !== 'nao') plan.reserveId = a.reserve;
     if (a.tables) plan.db.tables = plan.db.tables.concat(F.parts.parseDb(a.tables.split('\n').filter((l) => l.includes(':')).join('\n') || 'cadastro de ' + a.tables).tables);
     const cfg = plan.sys.cfg;
     if (a.hours) {
@@ -15593,7 +15645,8 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const D = F.parts.parseDb(P.db ? ptxt('db') : '');
     const dbt = u.norm(P.db ? ptxt('db') : '');
     const named = dbt && F.sysui.dbs().find((x) => x.name && dbt.includes(u.norm(x.name)));
-    return { parts: Object.assign({}, P), app: A, sys: S, db: D, login: P.app ? state.login : false, staff: state.who === 'staff', dbId: named ? named.id : '' };
+    const reserveId = /\breserva\b|\bbackup\b|os dois bancos|dois bancos|usar os dois|ambos os bancos/.test(dbt) && F.sysui.dbs().length >= 2 ? 'auto' : '';
+    return { parts: Object.assign({}, P), app: A, sys: S, db: D, login: P.app ? state.login : false, staff: state.who === 'staff', dbId: named ? named.id : '', reserveId };
   }
   function renderQopts() {
     const g = $('#q-parts');
@@ -15832,6 +15885,12 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       const pickId = (input.plan && input.plan.dbId) || state.dbId;
       const dbd = pickId === 'new' ? null : F.sysui.dbPick(pickId);
       if (input.db && dbd && dbd.url) site.db = F.sysui.dbOf(dbd);
+      // banco reserva: se o principal falhar, pedidos e formulários vão para ele
+      const rid = input.plan && input.plan.reserveId;
+      if (site.db && rid) {
+        const rx = rid === 'auto' ? F.sysui.dbs().find((x) => x.url !== site.db.url) : F.sysui.dbPick(rid);
+        if (rx && rx.url !== site.db.url) site.db.reserva = F.sysui.dbOf(rx);
+      }
       // sistemas que o Forja colocou sozinho (pelo tipo de negócio)
       const autoIds = site.sections.filter((s) => F.sys.TYPES.includes(s.type) && !(input.systems || []).includes(F.sys.kindOf(s))).map((s) => s.id);
       await wait(300);

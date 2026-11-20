@@ -1044,6 +1044,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
     if (sysCfg && base.login) sysCfg.auth = authCfg(site, lang);
     if (sysCfg) {
+      sysCfg.db2 = (dbUrl && site.db.reserva && site.db.reserva.url !== dbUrl && site.db.reserva.url) || '';
       sysCfg.notify = !!(m.notify && dbUrl);
       sysCfg.notices = !!(m.notices && dbUrl);
       sysCfg.noticesTx = NOTICE_TX[lang === 'en' || lang === 'es' ? lang : 'pt-BR'];

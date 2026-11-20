@@ -43,6 +43,7 @@
     const L = F.sysui.dbs();
     const needDb = P.db || state.login || !!so;
     if (needDb && L.length >= 2 && !plan.dbId) add('Banco de dados', { id: 'dbId', kind: 'one', q: 'Qual banco de dados este app vai usar?', opts: L.map((x) => [x.id, x.name]).concat([['new', '+ Um banco novo']]), def: state.dbId || (L.find((x) => x.def) || L[0]).id });
+    if (needDb && L.length >= 2 && !plan.reserveId) add('Banco de dados', { id: 'reserve', kind: 'one', q: 'Usar outro banco como reserva? Se o principal falhar, os pedidos, agendamentos e formulários vão para ele.', why: 'O login, as conversas e o mural ficam só no banco principal.', opts: [['nao', 'Não']].concat(L.map((x) => [x.id, x.name])), def: 'nao' });
     if (needDb && !D.notify) add('Banco de dados', { id: 'notify', kind: 'one', q: 'Quer receber um e-mail a cada pedido, agendamento ou formulário novo?', opts: yes, def: 'nao' });
     if (P.db && !D.tables.length && (P.app || !P.site)) add('Banco de dados', { id: 'tables', kind: 'text', q: 'Quer cadastros na área da equipe? (um por linha)', ph: 'Clientes: nome, telefone, e-mail\nProdutos: produto, preço, estoque', why: 'Cada cadastro vira uma aba na planilha. Pode deixar em branco.', long: true });
     // ---- sistema ----
@@ -130,6 +131,7 @@
     if (a.notices === 'sim') plan.app.notices = true;
     if (a.notify === 'sim') plan.db.notify = true;
     if (a.dbId) plan.dbId = a.dbId;
+    if (a.reserve && a.reserve !== 'nao') plan.reserveId = a.reserve;
     if (a.tables) plan.db.tables = plan.db.tables.concat(F.parts.parseDb(a.tables.split('\n').filter((l) => l.includes(':')).join('\n') || 'cadastro de ' + a.tables).tables);
     const cfg = plan.sys.cfg;
     if (a.hours) {

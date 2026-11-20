@@ -59,7 +59,8 @@
     const D = F.parts.parseDb(P.db ? ptxt('db') : '');
     const dbt = u.norm(P.db ? ptxt('db') : '');
     const named = dbt && F.sysui.dbs().find((x) => x.name && dbt.includes(u.norm(x.name)));
-    return { parts: Object.assign({}, P), app: A, sys: S, db: D, login: P.app ? state.login : false, staff: state.who === 'staff', dbId: named ? named.id : '' };
+    const reserveId = /\breserva\b|\bbackup\b|os dois bancos|dois bancos|usar os dois|ambos os bancos/.test(dbt) && F.sysui.dbs().length >= 2 ? 'auto' : '';
+    return { parts: Object.assign({}, P), app: A, sys: S, db: D, login: P.app ? state.login : false, staff: state.who === 'staff', dbId: named ? named.id : '', reserveId };
   }
   function renderQopts() {
     const g = $('#q-parts');
@@ -298,6 +299,12 @@
       const pickId = (input.plan && input.plan.dbId) || state.dbId;
       const dbd = pickId === 'new' ? null : F.sysui.dbPick(pickId);
       if (input.db && dbd && dbd.url) site.db = F.sysui.dbOf(dbd);
+      // banco reserva: se o principal falhar, pedidos e formulários vão para ele
+      const rid = input.plan && input.plan.reserveId;
+      if (site.db && rid) {
+        const rx = rid === 'auto' ? F.sysui.dbs().find((x) => x.url !== site.db.url) : F.sysui.dbPick(rid);
+        if (rx && rx.url !== site.db.url) site.db.reserva = F.sysui.dbOf(rx);
+      }
       // sistemas que o Forja colocou sozinho (pelo tipo de negócio)
       const autoIds = site.sections.filter((s) => F.sys.TYPES.includes(s.type) && !(input.systems || []).includes(F.sys.kindOf(s))).map((s) => s.id);
       await wait(300);

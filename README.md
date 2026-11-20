@@ -191,6 +191,8 @@ Ao tocar em **Criar**, se faltar algo nos prompts, o Forja abre **"O Forja quer 
 
 O Forja guarda **vários bancos de dados com nome** (ex.: "Banco da escola" e "Banco da loja"). Na tela de criar, com **Banco de dados** marcado, escolha qual usar (ou "+ Novo banco"); no prompt do banco também dá: "usar o Banco da loja". Na janela **Banco de dados**: "Usar neste app", "Padrão" (para os próximos), renomear e "Ligar outro banco de dados". O banco que você já tinha virou "Banco 1".
 
+**Banco reserva:** na janela Banco de dados ("Banco reserva deste app"), nas perguntas do Forja ou no prompt do banco ("usar os dois bancos", "backup"). Se o banco principal não responder, der erro do Google ou chegar no limite, os **pedidos, agendamentos, matrículas e formulários vão para o reserva** — nada se perde (e o WhatsApp continua recebendo). A agenda junta os horários ocupados dos dois. O **login, as conversas, o mural e os cadastros ficam só no principal** (as contas e as conversas não podem ficar divididas). Melhor ainda se o reserva estiver numa **conta Google diferente** (os limites do Google são por conta). Durante uma queda do principal, outra pessoa pode ver livre um horário que já tinha sido marcado no principal: a equipe confere os dois e confirma pelo WhatsApp. Em "Recebidos" (no Forja) aparece também o que foi para o reserva.
+
 ### Aplicativo: tela inicial, avisos, sem internet
 
 - **Tela inicial com atalhos** (como um app de verdade): Agendar, Matrículas, Fazer pedido, Avisos, Minha conta, WhatsApp, Como chegar, Ligar, Compartilhar… na ordem que o prompt do app citar. No site completo ela aparece só no celular; dá para editar os atalhos em Seções → "Tela inicial do app".

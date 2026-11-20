@@ -59,7 +59,11 @@ function png(w, h) {
     await q.waitForTimeout(700);
     return q;
   };
-  const tap = (q, sel) => q.evaluate((s) => { const el = document.querySelector(s); if (!el) throw new Error('não achei ' + s); el.click(); }, sel);
+  // espera o botão aparecer (o celular pode estar lento) e toca
+  const tap = async (q, sel) => {
+    await q.waitForSelector(sel, { state: 'attached', timeout: 15000 }).catch(() => {});
+    return q.evaluate((s) => { const el = document.querySelector(s); if (!el) throw new Error('não achei ' + s); el.click(); }, sel);
+  };
   const signup = async (q, nome, email) => {
     await tap(q, '.app-tabs [data-sx=chats]');
     await q.waitForTimeout(300);

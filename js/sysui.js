@@ -458,7 +458,7 @@ function doGet(e) {
 <header><h2>${I('database')}Banco de dados</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
 <p class="hint">Guarda os <b>agendamentos, reservas, pedidos, orçamentos e mensagens</b> do site numa planilha do Google. É grátis, não usa créditos e não tem limite de sites. Com ele ligado, os horários já marcados somem sozinhos da agenda do site.</p>
 <div class="db-st" id="db-status"></div>
-<section id="db-list-box"><h3>Seus bancos de dados</h3><p class="hint">Você pode ter vários (ex.: um da escola e outro da loja). Escolha qual este app usa.</p><div id="db-list" class="db-list"></div><button type="button" class="btn-s" id="db-addnew">${I('plus')}Ligar outro banco de dados</button></section>
+<section id="db-list-box"><h3>Seus bancos de dados</h3><p class="hint">Você pode ter vários (ex.: um da escola e outro da loja). Escolha qual este app usa.</p><div id="db-list" class="db-list"></div><label class="fld" id="db-res-box" hidden>Banco reserva deste app <small>(se o principal falhar ou estiver cheio, os pedidos, agendamentos e formulários vão para ele — nada se perde. O login, as conversas e o mural ficam só no principal.)</small><select id="db-res" class="inp"></select></label><button type="button" class="btn-s" id="db-addnew">${I('plus')}Ligar outro banco de dados</button></section>
 <section><h3>1. Crie uma planilha</h3><p class="hint">Entre na sua conta Google e abra <b>sheets.new</b>. Pode dar o nome do cliente (ex.: “Agenda Navalha de Ouro”). Uma planilha pode servir vários sites.</p><div class="row-btns"><a class="btn-s" href="https://sheets.new" target="_blank" rel="noopener">${I('external')}Abrir sheets.new</a></div></section>
 <section><h3>2. Cole o código</h3><p class="hint">Na planilha, toque em <b>Extensões → Apps Script</b>. Apague o que estiver escrito, cole o código abaixo e clique no disquete (Salvar).</p><label class="fld" style="margin-bottom:8px">E-mail do administrador <small>(para o login dos apps — quem criar a conta com este e-mail vira administrador)</small><input id="db-admin" class="inp" type="email" placeholder="direcao@escola.com" autocomplete="off"></label><textarea id="db-code" class="code" readonly rows="5"></textarea><div class="row2"><button type="button" class="btn-s" id="db-copy">${I('copy')}Copiar código</button><button type="button" class="btn-s" id="db-dl">${I('download')}Baixar código</button></div></section>
 <section><h3>3. Publique</h3><p class="hint">No Apps Script: <b>Implantar → Nova implantação</b> → na engrenagem escolha <b>App da Web</b> → “Executar como”: <b>Eu</b> → “Quem pode acessar”: <b>Qualquer pessoa</b> → <b>Implantar</b>. O Google pede autorização: escolha sua conta → <b>Avançado</b> → <b>Acessar</b> (o código é seu).</p></section>
@@ -537,7 +537,8 @@ function doGet(e) {
       const x = L.find((y) => y.id === b.dataset.id);
       if (!x) return;
       if (b.dataset.do === 'use') {
-        E().change(() => (E().site.db = dbOf(x)), '', true);
+        const keep = E().site.db && E().site.db.reserva && E().site.db.reserva.url !== x.url ? E().site.db.reserva : null;
+        E().change(() => (E().site.db = Object.assign(dbOf(x), keep ? { reserva: keep } : {})), '', true);
         u.toast(`Este app agora usa “${x.name}” ✓`, 'ok', 3000);
         fill();
         rows();
@@ -555,6 +556,15 @@ function doGet(e) {
         dbsSave(rest);
         fill();
       }
+    });
+    $('#db-res', d).addEventListener('change', (e) => {
+      const x = dbs().find((y) => y.id === e.target.value);
+      E().change(() => {
+        if (x) E().site.db.reserva = dbOf(x);
+        else delete E().site.db.reserva;
+      }, '', true);
+      u.toast(x ? `Banco reserva: “${x.name}” ✓ Se o principal falhar, os pedidos vão para ele.` : 'Sem banco reserva.', 'ok', 4000);
+      rows();
     });
     $('#db-list', d).addEventListener('change', (e) => {
       const i = e.target.closest('[data-name]');
@@ -583,6 +593,12 @@ function doGet(e) {
     const site = E().site;
     const cur = site && site.db && site.db.url;
     $('#db-list-box', d).hidden = !L.length;
+    // banco reserva: qualquer outro banco salvo
+    const others = L.filter((x) => x.url !== cur);
+    $('#db-res-box', d).hidden = !cur || !others.length;
+    const res = site && site.db && site.db.reserva && site.db.reserva.url;
+    if (res === cur && site.db) delete site.db.reserva;
+    $('#db-res', d).innerHTML = '<option value="">Nenhum</option>' + others.map((x) => `<option value="${esc(x.id)}"${x.url === res ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
     $('#db-list', d).innerHTML = L.map(
       (x) =>
         `<div class="db-it${x.url === cur ? ' on' : ''}"><div class="db-it-t"><input class="inp" data-name="${esc(x.id)}" value="${esc(x.name)}" maxlength="40" aria-label="Nome do banco"><small>${esc(x.url.replace(/^https:\/\/script\.google\.com\/macros\/s\//, '').slice(0, 14))}…${x.admin ? ' · admin: ' + esc(x.admin) : ''}${x.def ? ' · <b>padrão</b>' : ''}</small></div><div class="db-it-b">${x.url === cur ? `<span class="pill ok">${I('check')}Neste app</span>` : `<button type="button" class="btn-s primary" data-do="use" data-id="${esc(x.id)}">Usar neste app</button>`}${x.def ? '' : `<button type="button" class="btn-s" data-do="def" data-id="${esc(x.id)}" title="Usar nos próximos apps e sites">Padrão</button>`}<button type="button" class="ib" data-do="del" data-id="${esc(x.id)}" title="Tirar da lista">${I('trash')}</button></div></div>`
@@ -596,6 +612,8 @@ function doGet(e) {
     box.innerHTML = '<p class="hint">Carregando…</p>';
     try {
       const r = await list(site.db.url, site.db.key);
+      const rv = site.db.reserva && site.db.reserva.url ? await list(site.db.reserva.url, site.db.reserva.key).catch(() => null) : null;
+      if (r.ok && rv && rv.ok) r.rows = r.rows.concat(rv.rows.map((x) => Object.assign({}, x, { tipo: (TIPO[x.tipo] || x.tipo) + ' (reserva)' })));
       if (!r.ok) return (box.innerHTML = `<p class="hint">${r.erro === 'chave' ? 'A senha não confere: cole o código do passo 2 de novo e faça uma nova implantação.' : 'Não consegui ler a planilha.'}</p>`);
       const sh = $('#db-sheet');
       if (r.planilha) {

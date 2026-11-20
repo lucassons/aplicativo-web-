@@ -76,6 +76,7 @@ node tests/app-social.cjs
 node tests/planilha-social.cjs
 node tests/perguntas.cjs
 node tests/bancos.cjs
+node tests/banco-reserva.cjs
 ```
 
 - `smoke.mjs`: gera sites de vários nichos e níveis e procura erros.
@@ -87,6 +88,7 @@ node tests/bancos.cjs
 - `planilha-social.cjs`: 40 conferências do código da planilha (permissões, privacidade, grupos, mural).
 - `perguntas.cjs`: as perguntas do Forja e se as respostas entram no app criado.
 - `bancos.cjs`: dois bancos de dados salvos, escolher e trocar.
+- `banco-reserva.cjs`: o banco principal cai e o agendamento vai para o reserva (as perguntas do Forja aparecem; rode com elas puladas ou responda).
 
 Se aparecer **no errors** em tudo, pode usar.
 
