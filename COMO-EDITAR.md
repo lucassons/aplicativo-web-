@@ -1,0 +1,103 @@
+# Como editar o Forja sozinho (sem depender do Claude)
+
+O Forja é **seu**: são arquivos de texto (HTML, CSS e JavaScript). Ele funciona sem o Claude, sem internet e sem pagar nada. Este guia mostra como mudar ou adicionar coisas por conta própria.
+
+## 1. Guarde o código
+
+- O código completo está no **.zip** que você recebeu (pasta `aplicativo-web-`).
+- Guarde também no Google Drive ou num pendrive.
+- Se o seu GitHub estiver ligado ao projeto, ele também fica lá (repositório `aplicativo-web-`).
+
+## 2. Ferramentas grátis
+
+| Onde | Ferramenta | Para quê |
+|---|---|---|
+| Computador | **VS Code** (code.visualstudio.com) | Editor de código grátis. Abra a pasta do Forja nele. |
+| Computador | **Node.js** (nodejs.org, versão LTS) | Só para gerar o arquivo único `forja.html` e rodar os testes. |
+| Navegador | **github.dev** | No seu repositório do GitHub, aperte a tecla **.** (ponto): abre um editor no navegador, sem instalar nada. |
+| Celular Android | **Acode** (Play Store, grátis) | Para mudanças pequenas de texto. |
+| Ajuda de IA | **Claude grátis**, **ChatGPT grátis**, **Gemini grátis** ou **GitHub Copilot Free** (dentro do VS Code) | Mande para a IA este guia e o arquivo que você quer mudar, e peça a mudança. |
+
+## 3. Onde fica cada coisa
+
+| Quero mudar… | Arquivo |
+|---|---|
+| Textos de cada nicho (títulos, serviços, perguntas, depoimentos) e criar nichos novos | `js/niches.js` |
+| Cores e fontes dos estilos (Luxo, Cinematográfico, Minimalista…) | `js/styles.js` |
+| Quais seções cada nível tem (Básico, Intermediário, Avançado, Personalizado) e os efeitos ligados | `js/generator.js` |
+| Como cada seção aparece no site (HTML e CSS das seções) | `js/renderer.js` |
+| Animações dos sites (**Forja Motion**: rolagem suave, revelar imagens, cortina…) | `js/runtime.js` |
+| Sistemas (agenda, pedidos, loja, orçamento, formulários, chat) | `js/systems.js`, `js/systems2.js`, `js/sysruntime.js` |
+| O que o prompt entende ("com galeria", "cor azul", "vídeo de…") | `js/commands.js` |
+| Gerador de prompt | `js/fprompt.js` |
+| Textos em inglês e espanhol dos sites | `js/i18n.js`, `js/i18n-content.js` |
+| Publicar (GitHub, Netlify, .zip) | `js/publish.js` |
+| Visual do próprio Forja (cores, botões, layout) | `assets/app.css` |
+| Telas do Forja (botões, textos da tela de criar) | `index.html` |
+| Editor (ferramentas, painéis) | `js/editor.js` |
+| Tela de criar e geração do site | `js/app.js` |
+
+## 4. Como testar uma mudança
+
+1. Faça uma **cópia da pasta** antes de mexer (se algo quebrar, é só voltar a cópia).
+2. Edite e salve o arquivo.
+3. Abra o **`index.html`** da pasta no Chrome do computador. Ele já usa os arquivos que você mudou, sem precisar gerar nada.
+4. Deu algo estranho? Aperte **F12** → aba **Console**: os erros aparecem em vermelho, com o nome do arquivo e a linha.
+
+## 5. Gerar o arquivo único (forja.html)
+
+No computador, com o Node.js instalado, abra o terminal dentro da pasta do Forja e rode:
+
+```
+node tools/build.mjs
+```
+
+O arquivo novo sai em **`dist/forja.html`**. É ele que você manda para o celular ou publica como app (Baixar app → App de verdade no GitHub).
+
+## 6. Testes automáticos (conferir se nada quebrou)
+
+Uma vez só, instale o navegador de testes:
+
+```
+npm install
+npx playwright install chromium
+```
+
+Depois de cada mudança:
+
+```
+node tools/build.mjs
+node tests/smoke.mjs
+node tests/clicar-tudo.cjs
+node tests/varredura.cjs
+```
+
+- `smoke.mjs`: gera sites de vários nichos e níveis e procura erros.
+- `clicar-tudo.cjs`: clica em todos os botões do Forja (criar, editor, janelas) e mostra qualquer erro.
+- `varredura.cjs`: gera 100 sites, abre como publicados no computador e no celular e procura erros, textos quebrados ("undefined", "{nome}") e página mais larga que a tela.
+
+Se aparecer **no errors** em tudo, pode usar.
+
+## 7. Exemplo: criar um nicho novo
+
+Em `js/niches.js`, procure a linha da Pizzaria:
+
+```js
+{ label: 'Pizzaria', a: 'food', kw: ['pizzaria', 'pizza'], style: 'vibrante', over: { hero: { titles: ['…'] } } },
+```
+
+Copie a linha, cole embaixo e troque:
+
+- `label`: o nome do nicho;
+- `a`: o tipo de negócio parecido (`food`, `health`, `beauty`, `education`, `fitness`, `retail`…);
+- `kw`: as palavras que a pessoa escreve (sem acento);
+- `style`: o estilo (`luxo`, `cinematico`, `minimal`, `editorial`, `tech`, `vibrante`, `organico`, `corporativo`, `artistico`);
+- `titles`: os títulos da capa.
+
+Salve, abra o `index.html` e crie um site com esse nicho para ver.
+
+## 8. Dicas para pedir ajuda a uma IA grátis
+
+- Mande **só o arquivo** que precisa mudar (não o projeto inteiro) e diga onde fica, usando a tabela do item 3.
+- Peça: "mude só isto e me devolva o arquivo inteiro".
+- Teste com o `index.html` e rode os testes do item 6 antes de gerar o `forja.html`.

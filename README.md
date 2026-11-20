@@ -8,6 +8,9 @@ As técnicas visuais foram tiradas dos 9 vídeos de referência (sites premiados
 
 ---
 
+
+> **Quer editar o Forja sozinho?** Veja o guia [COMO-EDITAR.md](COMO-EDITAR.md): ferramentas grátis, onde fica cada coisa, como testar e como gerar o `forja.html`.
+
 ## Baixar o app
 
 - **Arquivo único:** [`dist/forja.html`](dist/forja.html) é o app inteiro em um só arquivo. Baixe e abra com dois cliques no computador, ou pelo Chrome no Android. Para criar e editar não precisa de internet; as fotos e as fontes carregam quando houver conexão.
