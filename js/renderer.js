@@ -794,7 +794,8 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
     const items = (s.data.items || []).map((it, i) => {
       const v = Number(it.value);
       const dec = String(it.value).includes('.') ? 1 : 0;
-      return `<div class="stat" data-r style="--d:${i}"><b><span${c.fx.counters ? ` data-count="${v}" data-dec="${dec}"` : ''}>${esc(it.value)}</span><em>${esc(it.suffix || '')}</em></b>${T(c, `items.${i}.label`, it.label)}</div>`;
+      const shown = c.lang === 'en' ? String(it.value) : String(it.value).replace(/^(\d+)\.(\d{1,2})$/, '$1,$2');
+      return `<div class="stat" data-r style="--d:${i}"><b><span${c.fx.counters ? ` data-count="${v}" data-dec="${dec}"` : ''}>${esc(shown)}</span><em>${esc(it.suffix || '')}</em></b>${T(c, `items.${i}.label`, it.label)}</div>`;
     }).join('');
     return `<section class="sec" data-sid="${s.id}" style="padding-top:clamp(40px,6vw,90px)"><div class="wrap"><div class="stats">${items}</div></div></section>`;
   };

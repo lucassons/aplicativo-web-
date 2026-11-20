@@ -514,6 +514,10 @@
     want.forEach((k) => {
       if (!site.sections.some((s) => isSys(s) && kindOf(s) === k)) F.sys.addTo(site, k);
     });
+    if (parts.sys && !site.sections.some(isSys)) {
+      const sug = (F.sys.suggest(m.archetype) || []).filter((k) => k !== 'chat')[0];
+      if (sug) F.sys.addTo(site, sug);
+    }
     if (S.cfg) {
       // perguntas do formulário: vão para o formulário que o prompt citou (ou um formulário personalizado)
       const forms = S.kinds.filter((k) => /^form-/.test(k));

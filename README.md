@@ -152,6 +152,16 @@ Pode colar um briefing inteiro, com títulos e listas (até 30.000 caracteres). 
 
 Funciona para qualquer negócio (escola, restaurante, clínica…): nome ("restaurante italiano Casa di Nonna"), contatos, listas de serviços/tratamentos, equipe com dados de demonstração e formulários com os campos que você listar. O que o briefing não disser vem do modelo do nicho e pode ser editado. Testado com briefings de até ~95 mil caracteres (lê em cerca de 1 segundo).
 
+### Colar a ficha do Google Maps
+
+No **Prompt do site**, dá para colar o texto copiado da ficha do negócio no **Google Maps** (no celular ou no computador). O Forja entende: **nome**, **categoria** (vira o tipo de negócio), **endereço**, **cidade**, **telefone**, **WhatsApp** (celular vira WhatsApp sozinho), **Instagram**, **horário de funcionamento** (a tabela de dias vira "Seg a qui 5h30–22h · Sáb 8h–14h · Dom fechado"), a **nota e o número de avaliações** (viram um número no site: "4,7 ★ nota no Google") e os **comentários entre aspas** (viram os depoimentos, como "Cliente no Google"). O que você escrever junto (ex.: "site avançado, com galeria") também vale. Funciona com fichas em português, inglês e espanhol.
+
+Cada prompt é um negócio novo: os campos (WhatsApp, Instagram, endereço…) e as **fotos** do site anterior **não passam** para o próximo. Com **Sistema** marcado e a caixa do sistema em branco, o Forja coloca o sistema certo para o tipo de negócio (academia/barbearia/clínica → agenda; pizzaria/restaurante → pedidos; obras → orçamento…).
+
+### Divulgar depois de publicar
+
+Depois de **Publicar** (e em "Divulgar o site oficial", ao abrir a janela de novo): botões para **WhatsApp, X (Twitter), Facebook, LinkedIn, Telegram, Threads, Pinterest, Reddit e e-mail** (abrem já com o link e um texto), **"Mais apps"** no celular, um **texto pronto para postar** (Instagram, TikTok, Kwai e Stories não aceitam link direto: copie, cole na legenda e coloque o link na bio), o **QR code** e os caminhos para aparecer no **Google** (Search Console + Perfil da Empresa no Google/Maps) e no **Bing**. Postar sozinho nas redes (sem tocar em nada) precisaria das chaves pagas dessas redes, então o Forja deixa tudo pronto e você toca em "Publicar" em cada uma.
+
 ### As 4 partes: Site, Aplicativo, Sistema e Banco de dados
 
 Na tela de criar, em **O que você quer criar?**, marque 1, 2, 3 ou as 4 partes. Cada parte marcada abre a **caixa do prompt dela** logo abaixo (com **Ver exemplo**):

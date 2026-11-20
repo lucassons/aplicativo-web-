@@ -382,7 +382,7 @@ self.addEventListener('fetch', (e) => {
     const done = (k, label) => (pub[k] && pub[k].url ? `<div class="pb-done"><span>${label}</span><a href="${esc(pub[k].url)}" target="_blank" rel="noopener">${esc(pub[k].url)}</a><button type="button" class="btn-s" data-copyurl="${esc(pub[k].url)}">${I('copy')}Copiar</button>${auto(k) ? `<button type="button" class="btn-s primary" data-update="${k}">${I('upload')}Atualizar agora</button>` : ''}</div>` : '');
     d.innerHTML = `<div class="dlg-in">
 <header><h2>${I('rocket')}Publicar site</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
-${done('demo', 'Demonstração:') + done('live', 'Site oficial:')}
+${done('demo', 'Demonstração:') + done('live', 'Site oficial:')}${pub.live && pub.live.url ? `<details class="pb-again"><summary>${I('share')}Divulgar o site oficial</summary>${shareBlock(pub.live.url, site)}</details>` : ''}
 <section><h3>1. Que link você quer?</h3>
 <div class="pb-kinds">
 <label class="pb-card${st.kind === 'demo' ? ' on' : ''}"><input type="radio" name="pb-kind" value="demo"${st.kind === 'demo' ? ' checked' : ''}><span class="pb-ic">${I('eye')}</span><span><b>Link de demonstração</b><small>O “domínio falso”: para mandar ao cliente antes de fechar (ex.: quem você achou no Google Maps). Tem uma faixa “Demonstração” com o seu WhatsApp e não aparece no Google.</small></span></label>
@@ -467,6 +467,20 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
     if (e.target.closest('[data-close]') || e.target === d) return d.close();
     const cp = e.target.closest('[data-copyurl]');
     if (cp) return copy(cp.dataset.copyurl);
+    const ct = e.target.closest('[data-copytxt]');
+    if (ct) {
+      const ta = ct.closest('.pb-share').querySelector('textarea');
+      try {
+        await navigator.clipboard.writeText(ta.value);
+        u.toast('Texto copiado ✓ Cole na legenda.', 'ok', 3000);
+      } catch (er) {
+        ta.select();
+        u.toast('Segure no texto → Selecionar tudo → Copiar.', 'warn', 4500);
+      }
+      return;
+    }
+    const ns = e.target.closest('[data-nshare]');
+    if (ns) return navigator.share({ title: ns.dataset.ntitle, url: ns.dataset.nshare }).catch(() => {});
     if (e.target.closest('#pb-save')) {
       saveCfg(readCfg());
       $('#pb-out').textContent = 'Salvo ✓';
@@ -576,12 +590,37 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
             : `<tr><td>CNAME</td><td>${esc(r.domain.split('.')[0])}</td><td>${esc(host)}</td></tr>`
         }</table><p class="hint">Pode levar de alguns minutos a algumas horas para funcionar. Enquanto isso, o endereço grátis já abre: <b>https://${esc(r.host === 'github' ? host + '/' + r.repo : host)}/</b></p></div>`
       : '';
-    const google = demo ? '' : `<div class="pb-dns"><b>${I('search')}Aparecer no Google</b><p class="hint">O site já sai com título, descrição, dados do negócio e mapa do site. Para o Google achar mais rápido: abra o <a href="https://search.google.com/search-console" target="_blank" rel="noopener"><b>Google Search Console</b></a> → Adicionar propriedade → cole o link → em “Sitemaps” envie <b>sitemap.xml</b>. Também vale cadastrar o link no <b>Perfil da Empresa no Google</b> (Google Maps) do cliente.</p></div>`;
+    const google = demo ? '' : `<div class="pb-dns"><b>${I('search')}Aparecer no Google (e no Bing)</b><p class="hint">O site já sai com título, descrição, dados do negócio e mapa do site. Para o Google achar mais rápido: abra o <a href="https://search.google.com/search-console" target="_blank" rel="noopener"><strong>Google Search Console</strong></a> → Adicionar propriedade → cole o link → em “Sitemaps” envie <strong>sitemap.xml</strong>. Coloque o link também no <a href="https://business.google.com/" target="_blank" rel="noopener"><strong>Perfil da Empresa no Google</strong></a> do cliente (campo “Site”: aparece no Google Maps). No Bing: <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener"><strong>Bing Webmaster</strong></a> (dá para importar do Google).</p></div>`;
     const shield = `<div class="pb-dns"><b>${I('shield')}Proteção ligada</b><p class="hint">Cadeado HTTPS · bloqueio de códigos de fora (CSP) · não pode ser colocado dentro de outro site · links seguros · campo-armadilha e limite de envios contra robôs nos formulários · senha do banco de dados fora do site${(E().site.protect || {}).images !== false ? ' · fotos protegidas contra “salvar imagem”' : ''}.${r.domain ? ' Num domínio novo, o cadeado liga sozinho quando o DNS estiver apontado.' : ''}</p></div>`;
     res.innerHTML = `<div class="pb-ok"><b>${I('check')}${demo ? 'Demonstração publicada!' : 'Site publicado!'}</b>${r.wait ? '<p class="hint">O GitHub leva de 1 a 2 minutos para deixar o link no ar na primeira vez.</p>' : ''}${E().site && E().site.meta.app !== false ? '<p class="hint"><b>Também é um aplicativo:</b> quem abrir o link no celular vê “Instalar app” (Android) ou “Adicionar à Tela de Início” (iPhone). O ícone fica na tela e abre em tela cheia.</p>' : ''}
 <div class="pb-link"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a></div>
 <div class="row-btns"><button type="button" class="btn-s" data-copyurl="${esc(r.url)}">${I('copy')}Copiar link</button><button type="button" class="btn-s primary" data-sharewa="${esc('https://wa.me/?text=' + encodeURIComponent(msg))}">${I('whatsapp')}${demo ? 'Mandar para o cliente' : 'Compartilhar no WhatsApp'}</button><a class="btn-s" href="${esc(r.url)}" target="_blank" rel="noopener">${I('external')}Abrir</a></div>
-${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}${shield}</div>`;
+${qr ? `<div class="pb-qr">${qr}</div>` : ''}${demo ? '' : shareBlock(r.url, site, false)}${dns}${google}${shield}</div>`;
+  }
+  // divulgar o link em todo lugar que aceita: redes sociais, mensagens, e-mail, Google e Bing
+  function shareBlock(url, site, withGoogle) {
+    const m = site.meta;
+    const tag = (s) => '#' + u.norm(s || '').replace(/[^a-z0-9]+/g, '');
+    const tags = [tag(m.nicheLabel), m.city ? tag(m.city) : ''].filter((x) => x.length > 2).join(' ');
+    const hero = site.sections.find((s) => s.type === 'hero');
+    const line = String((hero && hero.data.subtitle) || m.description || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 150);
+    const txt = [m.name + (m.city ? ' · ' + m.city : ''), line, url, tags].filter(Boolean).join('\n');
+    const T = encodeURIComponent((m.name + (line ? ' — ' + line : '')).slice(0, 220));
+    const U = encodeURIComponent(url);
+    const nets = [
+      ['whatsapp', 'WhatsApp', 'https://wa.me/?text=' + encodeURIComponent(txt)],
+      ['share', 'X (Twitter)', `https://twitter.com/intent/tweet?text=${T}&url=${U}`],
+      ['share', 'Facebook', `https://www.facebook.com/sharer/sharer.php?u=${U}`],
+      ['share', 'LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${U}`],
+      ['share', 'Telegram', `https://t.me/share/url?url=${U}&text=${T}`],
+      ['share', 'Threads', `https://www.threads.net/intent/post?text=${encodeURIComponent(txt)}`],
+      ['share', 'Pinterest', `https://pinterest.com/pin/create/button/?url=${U}&description=${T}`],
+      ['share', 'Reddit', `https://www.reddit.com/submit?url=${U}&title=${T}`],
+      ['mail', 'E-mail', `mailto:?subject=${encodeURIComponent(m.name)}&body=${encodeURIComponent(txt)}`],
+    ];
+    return `<div class="pb-dns pb-share"><b>${I('share')}Divulgar em todo lugar</b><div class="pb-nets">${nets.map(([ic, n, href]) => `<a class="btn-s" href="${esc(href)}" target="_blank" rel="noopener" data-net="${esc(n)}">${I(ic)}${esc(n)}</a>`).join('')}${navigator.share ? `<button type="button" class="btn-s" data-nshare="${esc(url)}" data-ntitle="${esc(m.name)}">${I('share')}Mais apps</button>` : ''}</div>
+<label class="fld">Texto pronto para postar <small>(Instagram, TikTok, Kwai e Stories não aceitam link direto: copie o texto, cole na legenda e coloque o link na bio)</small><textarea class="code" rows="4" readonly>${esc(txt)}</textarea></label><div class="row-btns"><button type="button" class="btn-s primary" data-copytxt>${I('copy')}Copiar texto</button></div>
+${withGoogle === false ? '' : `<p class="hint"><strong>Google:</strong> <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console</a> (adicione o link e envie <strong>sitemap.xml</strong>) · <a href="https://business.google.com/" target="_blank" rel="noopener">Perfil da Empresa no Google</a> (coloque o link no campo “Site” — aparece no Google Maps) · <strong>Bing:</strong> <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener">Bing Webmaster</a>.</p>`}</div>`;
   }
   function open() {
     if (!E().site) return;
@@ -737,5 +776,5 @@ self.addEventListener('fetch', (e) => {
   if (document.readyState !== 'loading') bindApp();
   else document.addEventListener('DOMContentLoaded', bindApp);
 
-  F.publish = { publishApp, appHtml, open, update, refreshBtn, zip, b64, crc32, siteFiles, cfg, publishGitHub, publishNetlify };
+  F.publish = { publishApp, appHtml, open, update, refreshBtn, zip, b64, crc32, siteFiles, cfg, publishGitHub, publishNetlify, result, shareBlock };
 })();

@@ -278,6 +278,8 @@
   async function generate(e, preset) {
     if (e && e.preventDefault) e.preventDefault();
     const input = readForm();
+    const mapsInfo = preset ? state.maps : null;
+    state.maps = null;
     state.hero = '';
     state.videoQ = '';
     state.wantDb = false;
@@ -323,6 +325,8 @@
       F.parts.apply(site, Object.assign({ autoIds, keepKinds }, input.plan || partsPlan()));
       // visual escolhido nas perguntas (cor principal, claro/escuro)
       F.ask.design(site, state.answers);
+      // do Google Maps: endereço completo, horário, nota e comentários reais
+      if (mapsInfo) F.maps.apply(site, mapsInfo);
       if (state.uploads.length) applyUploads(site);
       // mandou fotos? o site usa só elas (também nas seções que entrarem depois)
       const ownRefs = state.uploads.filter((x) => !x.video).map((x) => x.ref);
@@ -382,6 +386,7 @@
       ov(true, 4);
       await wait(250);
       await F.db.put(site);
+      if (state.uploads.length) state.uploadsFor = site.meta.name;
       refreshCount();
       u.store.set('draft', null);
       ov(false);
@@ -740,7 +745,9 @@
         .replace(/^\s*(?:o |um |uma )?(?:app|aplicativo|sistema|banco de dados|painel|plataforma)\s+(?:da|do|de|das|dos|pra|para(?: a| o| os| as)?)\s+/i, '')
         .replace(/^([^.\n:]{3,80}?)\s*:\s*/, '$1, ')
         .replace(/^([^.\n,]{3,80}?)\s+(para|com|que)\s+/i, '$1, $2 ');
-    const txt = main || biz(side);
+    const mp = F.maps.parse(main);
+    state.maps = mp.isMaps ? mp : null;
+    const txt = (mp.isMaps ? mp.prompt : main) || biz(side);
     if (!txt) {
       $('#quick-cmd').focus();
       u.toast(P.site ? 'Toque em Gerador de prompt para criar o prompt (ou escreva o seu).' : 'Cole o prompt de pelo menos uma parte (ou escreva o nome e o tipo do negócio).', 'warn', 4500);
@@ -749,6 +756,11 @@
     // sem nível escrito no prompt, vale a categoria escolhida nos botões
     const r = F.cmd.parseCreate(F.cmd.parseCreate(txt).input.level ? txt : setPromptLevel(txt, state.level));
     // sem prompt do site: os outros prompts só dão o nome, o tipo e o contato do negócio
+    // do Google Maps: nome, categoria, cidade e contatos certinhos
+    if (mp.isMaps) {
+      ['name', 'city', 'address', 'phone', 'whatsapp', 'instagram', 'email'].forEach((k) => mp[k] && (r.input[k] = mp[k]));
+      if (mp.category && F.niches.detect(mp.category).known) r.input.niche = mp.category;
+    }
     if (!main) {
       r.actions = [];
       // o tipo de negócio pode estar no meio do texto ("…receber os avisos da escola")
@@ -759,9 +771,21 @@
     }
     const f = $('#wizard');
     const I0 = r.input;
-    ['niche', 'name', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address'].forEach((k) => {
-      if (I0[k] && f[k]) f[k].value = I0[k];
+    ['niche', 'name', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address', 'tagline', 'description'].forEach((k) => {
+      const el = f.elements.namedItem(k);
+      if (!el) return;
+      if (I0[k]) {
+        el.value = I0[k];
+        el.dataset.manual = '';
+      } else if (!el.dataset.manual) el.value = '';
     });
+    // fotos de outro negócio não entram neste site
+    if (state.uploads.length && state.uploadsFor && I0.name && u.norm(I0.name) !== u.norm(state.uploadsFor)) {
+      state.uploads = [];
+      state.uploadsFor = '';
+      renderWizThumbs();
+      u.toast('As fotos do site anterior foram tiradas. Adicione as fotos deste negócio em “Suas imagens”.', 'ok', 6500);
+    }
     if (I0.level) state.level = I0.level;
     if (I0.style) state.style = I0.style;
     if (I0.lang && f.lang) f.lang.value = I0.lang;
@@ -1076,8 +1100,18 @@
       if (b) useChatPhoto(+b.dataset.chat);
     });
     F.chat.init();
+    // o que a pessoa digita nos campos fica (não é apagado pelo próximo prompt)
+    $('#wizard').addEventListener('input', (e) => {
+      if (e.isTrusted && e.target.name && ['niche', 'name', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address', 'tagline', 'description'].includes(e.target.name)) e.target.dataset.manual = '1';
+    });
     $('#wiz-imgs').addEventListener('change', (e) => {
       const files = e.target.files;
+      // fotos novas depois de criar um site: as do site anterior saem
+      if (state.uploadsFor && state.uploads.length) {
+        state.uploads = [];
+        u.toast('Fotos do site anterior tiradas; ficam só as novas.', 'ok', 4000);
+      }
+      state.uploadsFor = '';
       addWizImages(files).finally(() => (e.target.value = ''));
     });
     $('#wiz-thumbs').addEventListener('change', (e) => {
