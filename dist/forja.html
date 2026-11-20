@@ -5949,7 +5949,7 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
 .sys .sys-wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,5vw,80px);align-items:start}
 .sys-head{position:sticky;top:110px}
 .sys-head.wide{position:static;margin-bottom:clamp(28px,4vw,48px)}
-@media(max-width:900px){.sys .sys-wrap{grid-template-columns:1fr}.sys-head{position:static}}
+@media(max-width:900px){.sys .sys-wrap{grid-template-columns:minmax(0,1fr)}.sys-head{position:static}}
 .sys-card{background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--r) + 4px);padding:clamp(20px,3vw,36px);display:grid;gap:24px;color:var(--text)}
 .sys-st{font-family:var(--fl);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;display:flex;gap:10px;align-items:center}
 .sys-st i{font-style:normal;width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-size:11px;letter-spacing:0}
@@ -5960,7 +5960,8 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
 .sys-svc b{font-weight:600;font-size:15.5px}
 .sys-svc small{color:var(--muted);font-size:13px}
 .sys-svc input:checked+span,.sys-chip input:checked+span{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
-.sys-days{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.sys-card>*,.sys-step,.sys-wrap>*{min-width:0}
+.sys-days{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding-bottom:8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .sys-days button{flex:none;min-width:70px;padding:10px 8px;border:1px solid var(--line);border-radius:calc(var(--r)*.5 + 6px);background:transparent;cursor:pointer;display:grid;gap:2px;text-align:center;font-size:12px;color:var(--muted);text-transform:capitalize}
 .sys-days button b{font-size:20px;line-height:1.1;color:var(--text);font-family:var(--fd)}
 .sys-days button.on,.sys-slots button.on{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
