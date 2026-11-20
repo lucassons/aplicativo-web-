@@ -31,6 +31,8 @@
     $$('.top-nav [data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === view || (view === 'studio' && b.dataset.go === 'create' && false)));
     document.body.dataset.view = view;
     if (view === 'sites') renderSites();
+    // voltou para Criar: a lista de bancos de dados pode ter mudado
+    if (view === 'create' && $('#q-parts')) renderQopts();
     if (view === 'studio') requestAnimationFrame(() => E.fit());
     if (view !== 'studio') window.scrollTo(0, 0);
     try {
@@ -55,7 +57,9 @@
     const A = F.parts.parseApp(P.app ? ptxt('app') : '');
     const S = F.parts.parseSys(P.sys ? ptxt('sys') : '');
     const D = F.parts.parseDb(P.db ? ptxt('db') : '');
-    return { parts: Object.assign({}, P), app: A, sys: S, db: D, login: P.app ? state.login : false, staff: state.who === 'staff' };
+    const dbt = u.norm(P.db ? ptxt('db') : '');
+    const named = dbt && F.sysui.dbs().find((x) => x.name && dbt.includes(u.norm(x.name)));
+    return { parts: Object.assign({}, P), app: A, sys: S, db: D, login: P.app ? state.login : false, staff: state.who === 'staff', dbId: named ? named.id : '' };
   }
   function renderQopts() {
     const g = $('#q-parts');
@@ -90,15 +94,21 @@
     const lb = on.length === 4 ? 'Criar os 4 juntos' : 'Criar ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' e ' + names[names.length - 1] : names[0]);
     $('#quick-go-lb').textContent = lb.replace('Criar banco de dados', 'Criar o banco de dados');
     if ($('#btn-generate-lb')) $('#btn-generate-lb').textContent = on.length === 1 && P.site ? 'Gerar site' : $('#quick-go-lb').textContent;
-    const has = !!(u.store.get('dbDefault', null) || {}).url;
+    // qual banco de dados (quando tem mais de um salvo)
+    const L = F.sysui.dbs();
+    const has = L.length > 0;
+    if (state.dbId && state.dbId !== 'new' && !L.some((x) => x.id === state.dbId)) state.dbId = '';
+    const curDb = state.dbId || (L.find((x) => x.def) || L[0] || {}).id || 'new';
+    $('#q-dbsel-box').hidden = !L.length || !(P.db || state.login);
+    $('#q-dbsel').innerHTML = L.map((x) => `<button type="button" data-dbsel="${esc(x.id)}" class="${x.id === curDb ? 'on' : ''}" aria-checked="${x.id === curDb}">${esc(x.name)}</button>`).join('') + `<button type="button" data-dbsel="new" class="${curDb === 'new' ? 'on' : ''}" aria-checked="${curDb === 'new'}">+ Novo banco</button>`;
     const needDb = P.db || state.login;
     $('#q-hint').innerHTML = [
       P.site ? '<b>Site:</b> as páginas do negócio, para o Google e o navegador.' : '<b>Sem site:</b> sai só uma página enxuta com o que você marcou.',
       P.app ? `<b>Aplicativo:</b> ícone na tela do celular, tela inicial com atalhos, barra embaixo e abre sem internet${state.login ? (state.who === 'staff' ? '; <b>login só da equipe</b>' : '; <b>login</b> para os clientes acompanharem os pedidos') : ''}.` : '',
       P.sys ? '<b>Sistema:</b> ' + (ptxt('sys') ? 'faz o que o prompt do sistema pedir.' : 'o Forja escolhe pelo tipo de negócio (ou escreva o prompt).') : '<b>Sem sistema:</b> nada de agenda nem formulários extras (a não ser o que o app precisar).',
-      needDb ? `<b>Banco de dados:</b> tudo vai também para a sua planilha${has ? ' (já ligada)' : ' — depois de criar, a janela para ligar abre sozinha'}.` : '<b>Sem banco de dados:</b> tudo chega no WhatsApp.',
+      needDb ? `<b>Banco de dados:</b> tudo vai também para a sua planilha${has && curDb !== 'new' ? ` (“${esc((L.find((x) => x.id === curDb) || {}).name || '')}”, já ligada)` : ' — depois de criar, a janela para ligar abre sozinha'}.` : '<b>Sem banco de dados:</b> tudo chega no WhatsApp.',
     ].filter(Boolean).join(' ');
-    u.store.set('qopts', { parts: P, login: state.login, who: state.who });
+    u.store.set('qopts', { parts: P, login: state.login, who: state.who, dbId: state.dbId || '' });
     if ($('#gen-summary')) summary();
   }
   // categorias da criação por prompt (o mesmo nível do modo manual)
@@ -221,7 +231,7 @@
     input.level = state.level;
     if (state.videoQ) input.videoQ = state.videoQ;
     if (state.wantDb) input.wantDb = true;
-    const plan = partsPlan();
+    const plan = F.ask.apply(state.answers, partsPlan());
     input.plan = plan;
     input.kind = plan.parts.app ? 'app' : 'site';
     input.login = !!plan.login || plan.db.tables.length > 0 || !!plan.db.login || (plan.parts.app && plan.app.notices) || (!plan.parts.site && !plan.parts.app && !plan.parts.sys);
@@ -284,8 +294,10 @@
       await wait(350);
       ov(true, 1);
       let site = await F.gen.generate(Object.assign({}, input, { skipImages: true }));
-      const dbd = u.store.get('dbDefault', null);
-      if (input.db && dbd && dbd.url) site.db = Object.assign({ url: dbd.url, key: dbd.key }, dbd.admin ? { admin: dbd.admin } : {});
+      // o banco escolhido (ou o padrão); "Novo banco" = liga depois de criar
+      const pickId = (input.plan && input.plan.dbId) || state.dbId;
+      const dbd = pickId === 'new' ? null : F.sysui.dbPick(pickId);
+      if (input.db && dbd && dbd.url) site.db = F.sysui.dbOf(dbd);
       // sistemas que o Forja colocou sozinho (pelo tipo de negócio)
       const autoIds = site.sections.filter((s) => F.sys.TYPES.includes(s.type) && !(input.systems || []).includes(F.sys.kindOf(s))).map((s) => s.id);
       await wait(300);
@@ -302,6 +314,8 @@
       // as 4 partes: o que o prompt do app, do sistema e do banco de dados pediram
       const keepKinds = actions.filter((a) => /^sys-/.test(a.type || '')).map((a) => a.type.slice(4));
       F.parts.apply(site, Object.assign({ autoIds, keepKinds }, input.plan || partsPlan()));
+      // visual escolhido nas perguntas (cor principal, claro/escuro)
+      F.ask.design(site, state.answers);
       if (state.uploads.length) applyUploads(site);
       // mandou fotos? o site usa só elas (também nas seções que entrarem depois)
       const ownRefs = state.uploads.filter((x) => !x.video).map((x) => x.ref);
@@ -371,7 +385,7 @@
         setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast((site.meta.tables || []).length ? 'Cadastros e login: coloque o e-mail do administrador, cole o código na planilha e ligue (uma vez só).' : 'Login no app: coloque o e-mail do administrador, cole o código na planilha e ligue (uma vez só).', 'ok', 8000); }, 900);
       } else if (input.wantDb) {
         if (site.db && site.db.url) setTimeout(() => u.toast(site.meta.login ? 'Banco de dados e login ligados ✓ Publique o app e crie a conta com o e-mail do administrador.' : 'Banco de dados ligado ✓ Cada pedido, agendamento e formulário também vai para a sua planilha.', 'ok', 5500), 1200);
-        else setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast('Falta só ligar a planilha: siga os passos da janela (uma vez só, depois vale para todos os sites).', 'ok', 7000); }, 900);
+        else setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb({ novo: pickId === 'new' && F.sysui.dbs().length > 0 }); u.toast('Falta só ligar a planilha: siga os passos da janela (uma vez só, depois vale para todos os sites).', 'ok', 7000); }, 900);
       }
       if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: ferramenta Páginas.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: ferramenta Páginas.', 'ok', 7000);
       else u.toast(window.innerWidth <= 760 ? 'Site criado! Use as ferramentas embaixo para ajustar qualquer coisa.' : 'Site criado! Use as ferramentas à esquerda ou peça uma mudança na barra de baixo.', 'ok', 4000);
@@ -679,6 +693,32 @@
     const ctx = { name: m.name, niche: m.nicheLabel.toLowerCase(), Niche: m.nicheLabel, city: m.city, em_city: m.city ? ' em ' + m.city : '', q: m.q };
     while (ps.data.pages.length <= Math.max(...keys)) ps.data.pages.push(F.gen.pageContent(pack, (v) => u.fill(v, ctx), ps.data.pages.length));
     keys.forEach((k) => (ps.data.pages[k].images = byPage[k]));
+  }
+
+  // ---------------- perguntas do Forja (quando falta informação) ----------------
+  async function askFirst(r) {
+    const P = state.parts;
+    const key = u.hash([$('#quick-cmd').value, ptxt('app'), ptxt('sys'), ptxt('db'), JSON.stringify(P)].join('\u0001'));
+    if (state.askKey !== key) state.answers = null;
+    const Q = F.ask.list({ P, I0: r.input, plan: partsPlan(), state });
+    if (!Q.length || (state.askKey === key && state.answers)) return true;
+    const a = await F.ask.open(Q, state.answers);
+    if (!a) return false;
+    state.answers = a;
+    state.askKey = key;
+    // respostas que mudam a tela de criar
+    const nm = $('#wizard').elements.namedItem('name');
+    if (a.name && nm) nm.value = r.input.name = a.name;
+    if (a.style && a.style !== 'auto' && F.styles.STYLES[a.style]) {
+      state.style = a.style;
+      renderStyles();
+    }
+    if (a.login) Object.assign(state, { login: a.login !== 'nao', who: a.login === 'equipe' ? 'staff' : 'all' });
+    if (a.who === 'equipe') state.who = 'staff';
+    if (a.dbId) state.dbId = a.dbId;
+    if (a.notify === 'sim' || a.tables) P.db = true;
+    renderQopts();
+    return true;
   }
 
   // ---------------- criar por comando de texto ----------------
@@ -1020,7 +1060,7 @@
       if ($('#in-niche').value.trim() || !hasPrompt) return;
       e.preventDefault();
       const r = quickParse();
-      if (r) generate(null, r);
+      if (r) askFirst(r).then((ok) => ok && generate(null, r));
     });
     $('#wizard').addEventListener('submit', generate);
     $('#chat-photos').addEventListener('click', (e) => {
@@ -1048,7 +1088,14 @@
     const qo = u.store.get('qopts', null);
     if (qo && qo.parts) Object.assign(state, { parts: Object.assign({ site: true, app: false, sys: true, db: false }, qo.parts), login: !!qo.login, who: qo.who === 'staff' ? 'staff' : 'all' });
     else if (qo) Object.assign(state, { parts: { site: true, app: qo.kind === 'app', sys: true, db: !!qo.db || !!qo.login }, login: !!qo.login });
-    else state.parts.db = !!(u.store.get('dbDefault', null) || {}).url;
+    else state.parts.db = F.sysui.dbs().length > 0;
+    if (qo && qo.dbId) state.dbId = qo.dbId;
+    $('#q-dbsel').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-dbsel]');
+      if (!b) return;
+      state.dbId = b.dataset.dbsel;
+      renderQopts();
+    });
     renderQopts();
     $('#q-parts').addEventListener('click', (e) => {
       const b = e.target.closest('[data-part]');
@@ -1116,9 +1163,9 @@
     $('#quick-fill').addEventListener('click', () => {
       if (quickParse()) $('#st-niche').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-    $('#quick-go').addEventListener('click', () => {
+    $('#quick-go').addEventListener('click', async () => {
       const r = quickParse();
-      if (r) generate(null, r);
+      if (r && (await askFirst(r))) generate(null, r);
     });
     $('#quick-cmd').addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#quick-go').click();

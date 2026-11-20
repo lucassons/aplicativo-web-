@@ -496,7 +496,12 @@
     var KEYA = 'forja-auth:' + S.site;
     var sess = null;
     try { sess = JSON.parse(localStorage.getItem(KEYA) || 'null'); } catch (e) { sess = null; }
-    var saveSess = function (v) { sess = v; try { if (v) localStorage.setItem(KEYA, JSON.stringify(v)); else localStorage.removeItem(KEYA); } catch (e) {} };
+    var saveSess = function (v) {
+      var was = sess && sess.token;
+      sess = v;
+      try { if (v) localStorage.setItem(KEYA, JSON.stringify(v)); else localStorage.removeItem(KEYA); } catch (e) {}
+      if (was !== (v && v.token)) try { w.dispatchEvent(new Event('forja-auth')); } catch (e) {}
+    };
     var api = function (action, body) {
       if (!S.db || S.edit) return Promise.resolve({ ok: false, erro: 'offline' });
       var b = { action: action, site: S.site, siteName: S.name };
@@ -701,6 +706,7 @@
         }
       };
       $$('[data-auth-open]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); d.body.classList.remove('menu-open'); open(); }); });
+      w.forjaAuth = { open: open, close: close, reset: function () { saveSess(null); view = 'in'; syncBtns(); }, sess: function () { return sess; } };
       d.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
       syncBtns();
       // aberto pelo link "#conta"

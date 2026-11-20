@@ -39,7 +39,8 @@ function makeGas(code) {
     console,
     MailApp: { sendEmail: (to, subject, body) => mails.push({ to, subject, body }) },
     SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: (n) => sheets[n] || null, insertSheet: (n) => (sheets[n] = makeSheet(n)), getUrl: () => 'https://docs.google.com/spreadsheets/d/TESTE' }) },
-    CacheService: { getScriptCache: () => ({ get: (k) => (cache.has(k) ? cache.get(k) : null), put: (k, v) => cache.set(k, String(v)), remove: (k) => cache.delete(k) }) },
+    // cache com validade (como o do Google: some depois de N segundos)
+    CacheService: { getScriptCache: () => ({ get: (k) => { const x = cache.get(k); if (!x) return null; if (Date.now() > x.exp) { cache.delete(k); return null; } return x.v; }, put: (k, v, ttl) => cache.set(k, { v: String(v), exp: Date.now() + (ttl || 600) * 1000 }), remove: (k) => cache.delete(k) }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     Utilities: {
       getUuid: () => crypto.randomUUID(),

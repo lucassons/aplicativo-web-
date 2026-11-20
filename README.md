@@ -170,6 +170,27 @@ Como as partes se combinam:
 - **Só Banco de dados**: vira o **painel da equipe** (com login, cadastros e atalho "Área da equipe"), que também instala no celular.
 - O prompt do site continua ligando as partes que ele pede ("app", "com login", "com banco de dados", sistemas). A escolha fica lembrada para o próximo.
 
+### App social: conversas, grupos, mural, perfis e notificações (estilo WhatsApp e Facebook)
+
+No prompt do **Aplicativo**, escreva por exemplo "nível WhatsApp e Facebook", "conversas", "grupos", "mural", "curtidas e comentários". O app ganha:
+
+- **Conversas** pessoa a pessoa e **em grupo**, com **foto**, hora e **"visto"** (✓✓ azul), número de **não lidas** na barra de baixo e nos atalhos. As mensagens novas chegam sozinhas (a cada 3 segundos com a conversa aberta).
+- **Mural** (como o Facebook): publicar texto e foto, **curtir**, **comentar**, apagar (quem publicou ou a administração), "ver mais".
+- **Notificações**: quem curtiu e quem comentou as suas publicações.
+- **Perfil**: foto, nome e "sobre você"; a lista de **pessoas** para começar uma conversa (sem mostrar e-mails).
+- **Regras** (no prompt, nas perguntas ou em **Dados → Conversas e mural**): quem conversa com quem (todos; cliente só com a equipe; só a equipe), quem cria grupos (administração, equipe, todos ou sem grupos), quem publica no mural.
+- Privacidade: ninguém lê conversa dos outros (nem a administração pelo app); só participantes leem um grupo.
+- Na **prévia do Forja** aparece com conversas e publicações de exemplo, para ver o visual. De verdade funciona no app publicado com o banco de dados (**código da planilha versão 4**).
+- Limite honesto: a planilha do Google aguenta bem **dezenas a algumas centenas de pessoas** usando ao mesmo tempo (escola, empresa, condomínio, comunidade). Para muito mais gente, o próximo passo é trocar o banco de dados por um servidor próprio — o app continua o mesmo. Notificação com o app fechado (no celular) ainda não tem.
+
+### Perguntas do Forja
+
+Ao tocar em **Criar**, se faltar algo nos prompts, o Forja abre **"O Forja quer saber mais"** com perguntas: nome, quem usa o app, login, quem conversa com quem, grupos, mural, fotos, avisos, **visual, cor principal, claro/escuro**, qual banco de dados, aviso por e-mail, cadastros, dias e horários da agenda, serviços e perguntas dos formulários. Tudo é opcional ("Pular perguntas"). Com os mesmos prompts, ele não pergunta de novo.
+
+### Vários bancos de dados
+
+O Forja guarda **vários bancos de dados com nome** (ex.: "Banco da escola" e "Banco da loja"). Na tela de criar, com **Banco de dados** marcado, escolha qual usar (ou "+ Novo banco"); no prompt do banco também dá: "usar o Banco da loja". Na janela **Banco de dados**: "Usar neste app", "Padrão" (para os próximos), renomear e "Ligar outro banco de dados". O banco que você já tinha virou "Banco 1".
+
 ### Aplicativo: tela inicial, avisos, sem internet
 
 - **Tela inicial com atalhos** (como um app de verdade): Agendar, Matrículas, Fazer pedido, Avisos, Minha conta, WhatsApp, Como chegar, Ligar, Compartilhar… na ordem que o prompt do app citar. No site completo ela aparece só no celular; dá para editar os atalhos em Seções → "Tela inicial do app".
@@ -182,7 +203,7 @@ Como as partes se combinam:
 - **Cadastros**: cada cadastro do prompt (Alunos, Clientes, Produtos, Pacientes, Pets…) vira **uma aba na planilha** e aparece na área da equipe do app (**Cadastros**: novo, buscar, editar; apagar só a administração). Escreva os campos entre parênteses ou depois de dois-pontos; "turno (manhã, tarde)" vira lista de opções; sem campos ("cadastro de clientes"), o Forja usa campos prontos. Editar depois: **Dados → Cadastros do banco de dados** (um por linha).
 - **Aviso no e-mail**: "avisar no meu e-mail…" manda um e-mail para o **e-mail do administrador** a cada pedido, agendamento ou formulário (no máximo 60 por dia). Liga e desliga em **Dados**.
 - **Só a equipe**: no app, "Quem cria conta: Só a equipe" — quem não é da equipe toca em **Pedir acesso** e espera a administração liberar (Usuários → mudar para Equipe). A administração também pode **Adicionar pessoa da equipe** (a senha é gerada na hora).
-- Precisa do **código da planilha versão 3** (Sistemas → Banco de dados → copiar o código → Apps Script → Implantar → Gerenciar implantações → Editar → Nova versão). Na primeira vez o Google pede autorização também para **enviar e-mail** (é o aviso). O código novo continua funcionando com os sites antigos.
+- Precisa do **código da planilha versão 3 ou mais nova** (hoje é a 4) (Sistemas → Banco de dados → copiar o código → Apps Script → Implantar → Gerenciar implantações → Editar → Nova versão). Na primeira vez o Google pede autorização também para **enviar e-mail** (é o aviso). O código novo continua funcionando com os sites antigos.
 
 ### Login no app (opcional)
 

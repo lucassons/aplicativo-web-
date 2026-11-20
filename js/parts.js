@@ -249,19 +249,46 @@
     [/duvidas|perguntas frequentes|faq/, 'faq'],
     [/instalar|baixar o app/, 'install'],
   ];
+  const REF = /(?:nivel|estilo|tipo|igual(?: ao)?|como o|parecido com(?: o)?|jeito do?|cara de|inspirado no)\s+(?:o\s+|do\s+)?(whats\s?app|zap|facebook|instagram|face|insta)/g;
+  function socialOf(t) {
+    const s = {};
+    const refs = (t.match(REF) || []).join(' ');
+    const wa = /whats|zap/.test(refs);
+    const fb = /face|insta/.test(refs) || /rede social|redes sociais internas/.test(t);
+    if (wa || /\bchat\b|bate-?papo|conversas?\b(?! (?:no|pelo) whats)|mensage(?:m|ns) (?:entre|privad|diret|no app|pelo app)|mandar mensage|trocar mensage|troca de mensage|\bdirect\b|\bdm\b/.test(t)) s.chat = true;
+    if (s.chat && (wa || /\bgrupos?\b/.test(t))) s.groups = true;
+    if (fb || /\bmural\b|\bfeed\b|postage(?:m|ns)|publicac(?:ao|oes)|\bpostar\b|\bpublicar\b|linha do tempo|\btimeline\b|\bstories\b/.test(t)) s.feed = true;
+    if (!s.chat && !s.feed) return null;
+    s.photos = !/sem fotos?\b/.test(t);
+    s.likes = !/sem curtid/.test(t);
+    s.comments = !/sem comentar/.test(t);
+    s.notifs = !!s.feed || /notifica/.test(t);
+    s.chatModo = /(?:so|apenas|somente) (?:a |para a )?equipe (?:conversa|fala|usa o chat)|chat interno|conversas? interna/.test(t) ? 'interno' : /(?:clientes?|alunos?|pais|responsaveis|pacientes?) (?:so |apenas )?(?:fala|conversa)\w* (?:so |apenas )?com a (?:equipe|escola|secretaria|empresa|loja|clinica)|so com a equipe|chat de atendimento|atendimento pelo chat/.test(t) ? 'equipe' : 'todos';
+    s.gruposQuem = /(?:qualquer um|qualquer pessoa|todos|todo mundo|usuarios) (?:pode(?:m)? )?cri(?:a|ar|am) (?:os |seus )?grupos?/.test(t) ? 'todos' : /equipe (?:pode )?cri(?:a|ar) (?:os )?grupos?/.test(t) ? 'equipe' : 'admin';
+    s.postarQuem = /(?:so|apenas|somente) (?:a )?(?:administracao|direcao|admin|escola|empresa|dono) (?:pode )?(?:post|public)/.test(t) ? 'admin' : /(?:so|apenas|somente) (?:a )?equipe (?:pode )?(?:post|public)/.test(t) ? 'equipe' : 'todos';
+    return s;
+  }
   function parseApp(text) {
     const raw = String(text || '');
-    const t = nrm(raw);
-    const r = { login: null, staff: false, notices: false, tiles: [], name: '', sys: [] };
-    if (!t.trim()) return r;
+    const t0 = nrm(raw);
+    const r = { login: null, staff: false, notices: false, tiles: [], name: '', sys: [], social: null };
+    if (!t0.trim()) return r;
+    r.social = socialOf(t0);
+    // "nível WhatsApp" é o jeito do app (não o botão de WhatsApp)
+    const t = t0.replace(REF, ' ');
     if (/\bsem login\b|sem conta\b|sem senha\b|nao precisa (?:de )?(?:login|conta|senha)/.test(t)) r.login = false;
     else if (/\blogin\b|\bentrar com\b|criar conta|\bcontas? (?:de|dos|das|para)|area (?:do|da|dos|das) (?:cliente|aluno|responsav|paciente|associad|membro|socio|pais)|area restrita|minha area|minha conta|acompanh\w* (?:o |os |a |as |seus |suas )?(?:pedido|solicitac|matricul|agendamento|reserva|andamento|status)|\bsenha\b|perfis de acesso|painel administrativo/.test(t)) r.login = true;
     if (/(?:so|somente|apenas|exclusivo|uso) (?:para )?(?:a |os |as )?(?:equipe|funcionarios|colaboradores|professores|secretaria|interno)|uso interno|equipe interna|nao (?:e|eh) para (?:os )?clientes/.test(t)) {
       r.login = true;
       r.staff = true;
     }
-    if (/aviso|comunicad|notifica|novidade|noticia|recado|mural|promoc/.test(t)) r.notices = true;
+    if ((r.social ? /aviso|comunicad|recado|promoc/ : /aviso|comunicad|notifica|novidade|noticia|recado|mural|promoc/).test(t)) r.notices = true;
     const hits = [];
+    if (r.social) {
+      if (r.social.chat) hits.push([-3, 'chats']);
+      if (r.social.feed) hits.push([-2, 'feed']);
+      if (r.social.notifs) hits.push([-1, 'snotifs']);
+    }
     TILE_WORDS.forEach(([re, k]) => {
       const m = t.match(re);
       if (m) hits.push([m.index, k]);
@@ -270,7 +297,9 @@
       .sort((a, b) => a[0] - b[0])
       .map((x) => x[1])
       .filter((k, i, a) => a.indexOf(k) === i)
-      .filter((k) => !(k === 'auth' && r.login === false) && !(k === 'team' && r.staff));
+      .filter((k) => !(k === 'auth' && (r.login === false || r.social)) && !(k === 'team' && r.staff) && !(k === 'notices' && !r.notices));
+    // conversas e mural precisam de conta (cada pessoa tem o seu perfil)
+    if (r.social && r.login !== false) r.login = true;
     const nm = raw.match(/(?:nome do app(?:licativo)?|app(?:licativo)? (?:chamado|com o nome))\s*(?::|é|e|-)?\s*["“']?([^"”'\n,.]{2,30})/i);
     if (nm) r.name = nm[1].trim();
     r.sys = sysKinds(raw).filter((k) => k !== 'chat' && k !== 'form-livre');
@@ -397,6 +426,10 @@
     faq: ['Dúvidas', 'FAQ', 'Dudas'],
     contact: ['Contato', 'Contact', 'Contacto'],
     panel: ['Painel', 'Dashboard', 'Panel'],
+    chats: ['Conversas', 'Chats', 'Chats'],
+    feed: ['Mural', 'Feed', 'Muro'],
+    snotifs: ['Notificações', 'Notifications', 'Notificaciones'],
+    sprofile: ['Meu perfil', 'My profile', 'Mi perfil'],
   };
   const ICON = { booking: 'calendar', mesa: 'utensils', estadia: 'bed', order: 'bag', shop: 'bag', quote: 'edit', calc: 'sliders', form: 'edit', notices: 'bell', auth: 'user', staff: 'lock', wa: 'whatsapp', call: 'phone', map: 'map-pin', insta: 'instagram', share: 'share', install: 'download', gallery: 'image', catalog: 'book', services: 'layers', team: 'users', faq: 'message', contact: 'phone' };
   const li = (site) => ({ 'pt-BR': 0, en: 1, es: 2 }[F.i18n.code(site.meta.lang)] || 0);
@@ -418,7 +451,12 @@
       return { label: s.type === 'booking' ? (k === 'agenda' ? s.data.nav && s.data.nav.length <= 14 ? s.data.nav : tx('booking') : tx(k)) : tx(k), icon: ICON[k] || ICON[s.type] || 'layers', to: '#' + s.id };
     };
     const login = m.login;
+    const so = m.social || {};
     const one = (k) => {
+      if (k === 'chats') return so.chat ? { label: tx('chats'), icon: 'message', to: 'sx:chats' } : null;
+      if (k === 'feed') return so.feed ? { label: tx('feed'), icon: 'layers', to: 'sx:feed' } : null;
+      if (k === 'snotifs') return so.notifs ? { label: tx('snotifs'), icon: 'bell', to: 'sx:notifs' } : null;
+      if (k === 'sprofile') return so.chat || so.feed ? { label: tx('sprofile'), icon: 'user', to: 'sx:me' } : null;
       if (k === 'notices') return m.notices ? { label: tx('notices'), icon: 'bell', to: 'notices' } : null;
       if (k === 'auth') return login ? { label: tx(m.loginMode === 'staff' ? 'staff' : 'auth'), icon: m.loginMode === 'staff' ? 'lock' : 'user', to: 'auth' } : null;
       if (k === 'wa') return m.whatsapp ? { label: tx('wa'), icon: 'whatsapp', to: 'wa' } : null;
@@ -437,10 +475,12 @@
       }
       return null;
     };
+    if (so.chat || so.feed) ['chats', 'feed', 'snotifs'].forEach((k) => push(one(k)));
     (prefer || []).forEach((k) => push(one(k)));
+    if (so.chat || so.feed) push(one('sprofile'));
     site.sections.filter((s) => !s.hidden && F.sys.TYPES.includes(s.type)).forEach((s) => push(sysTile(s)));
     // área só da equipe: não vira atalho para o cliente (fica no rodapé), a não ser no painel da equipe
-    ['notices', m.loginMode === 'staff' ? '' : 'auth', 'wa', 'map', 'call', 'insta'].forEach((k) => k && push(one(k)));
+    ['notices', m.loginMode === 'staff' || so.chat || so.feed ? '' : 'auth', 'wa', 'map', 'call', 'insta'].forEach((k) => k && push(one(k)));
     if (out.length < 6) ['catalog', 'services', 'gallery', 'team', 'faq'].forEach((k) => push(one(k)));
     if (out.length < 8) push(one('share'));
     return out;
@@ -492,9 +532,18 @@
     m.login = !!login || m.tables.length > 0 || !!D.login;
     m.loginMode = (login && (P.staff || A.staff)) || (!login && m.login) || D.staff ? 'staff' : 'all';
     m.notices = !!(parts.app && (A.notices || login)) || (m.login && m.loginMode === 'staff' && parts.app);
+    m.social = parts.app && A.social ? Object.assign({}, A.social, P.social || {}) : null;
+    if (m.social) {
+      m.login = true;
+      if (!(P.staff || A.staff)) m.loginMode = 'all';
+      if (m.loginMode === 'staff') m.social.chatModo = 'interno';
+      // o mural já dá as novidades: os avisos só entram se o prompt pedir
+      if (!A.notices) m.notices = false;
+    }
     // avisos precisam de alguém para publicar: a administração entra pela área da equipe
     if (m.notices && !m.login) Object.assign(m, { login: true, loginMode: 'staff' });
     if (A.name) m.appName = A.name.slice(0, 30);
+    if (P.roleCliente) m.roleCliente = P.roleCliente;
     // 4) só app / só sistema / só banco: uma página enxuta, sem a parte "site"
     const lean = !parts.site;
     if (lean) {
@@ -545,6 +594,7 @@
         const to = String(t.to || '');
         if (to === 'auth') return m.login ? `<button type="button" class="ah-t" data-auth-open>${lab}</button>` : '';
         if (to === 'notices') return `<button type="button" class="ah-t" data-av-open>${lab}<i class="ah-b" data-av-badge hidden></i></button>`;
+        if (/^sx:/.test(to)) return `<button type="button" class="ah-t" data-sx="${esc(to.slice(3))}">${lab}${to === 'sx:chats' || to === 'sx:notifs' ? `<i class="ah-b sx-bd" data-sx-badge="${esc(to.slice(3))}" hidden></i>` : ''}</button>`;
         if (to === 'share') return `<button type="button" class="ah-t" data-app-share>${lab}</button>`;
         if (to === 'install') return c.pwa ? `<button type="button" class="ah-t" data-install>${lab}</button>` : '';
         if (to === 'wa') return wa ? `<a class="ah-t" href="${esc(wa)}" target="_blank" rel="noopener">${lab}</a>` : '';

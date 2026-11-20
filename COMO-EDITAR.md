@@ -72,6 +72,10 @@ node tests/clicar-tudo.cjs
 node tests/varredura.cjs
 node tests/partes.cjs
 node tests/app-completo.cjs
+node tests/app-social.cjs
+node tests/planilha-social.cjs
+node tests/perguntas.cjs
+node tests/bancos.cjs
 ```
 
 - `smoke.mjs`: gera sites de vários nichos e níveis e procura erros.
@@ -79,6 +83,10 @@ node tests/app-completo.cjs
 - `varredura.cjs`: gera 100 sites, abre como publicados no computador e no celular e procura erros, textos quebrados ("undefined", "{nome}") e página mais larga que a tela.
 - `partes.cjs`: cria pela tela as combinações das 4 partes (só site, só app, só sistema, só banco de dados, as 4 juntas…) e confere cada resultado.
 - `app-completo.cjs` (rode depois do `partes.cjs`): o app com as 4 partes conversando com uma planilha simulada (`planilha-simulada.cjs`): cadastros, avisos, aviso no e-mail, equipe e “Pedir acesso”.
+- `app-social.cjs`: duas pessoas em dois celulares usando o app social com a planilha simulada (conversa, foto, visto, grupo, mural, curtida, comentário, notificações, perfil).
+- `planilha-social.cjs`: 40 conferências do código da planilha (permissões, privacidade, grupos, mural).
+- `perguntas.cjs`: as perguntas do Forja e se as respostas entram no app criado.
+- `bancos.cjs`: dois bancos de dados salvos, escolher e trocar.
 
 Se aparecer **no errors** em tudo, pode usar.
 

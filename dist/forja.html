@@ -903,6 +903,31 @@ body[data-view="studio"] .toast.in{transform:none}
 .pbox .quick-in{min-height:84px}
 .pbox .qopts{margin:10px 0 0}
 .pbox-main .qlv{margin-top:0}
+.q-dbsel{margin-top:10px}
+/* perguntas do Forja */
+.dlg-perg .dlg-in{padding-bottom:0}
+.ask-g{display:grid;gap:12px}
+.ask-g h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:6px}
+.ask-q{display:grid;gap:8px;padding:14px;border-radius:16px;border:1px solid var(--line2);background:var(--bg)}
+.ask-q b{font-size:15px;line-height:1.35}
+.ask-q small{color:var(--muted);font-size:12.5px;line-height:1.4}
+.ask-ops{display:flex;flex-wrap:wrap;gap:6px}
+.ask-op{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--text);font-size:13.5px;line-height:1.25;text-align:left;cursor:pointer}
+.ask-op:hover{border-color:#5a5a60}
+.ask-op.on{background:#f2f1ee;border-color:#f2f1ee;color:#0b0b0c}
+.ask-sw{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.ask-pick input{width:22px;height:22px;border:0;padding:0;background:none;cursor:pointer}
+.ask-foot{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));margin-top:6px;background:linear-gradient(transparent,var(--bg2) 28%)}
+.ask-foot .btn-s{padding:12px 16px}
+.qopt .seg.seg-wrap{display:flex;flex-wrap:wrap}
+.qopt .seg.seg-wrap button{flex:1 1 auto;min-width:96px}
+.db-list{display:grid;gap:8px;margin:8px 0 10px}
+.db-it{display:grid;gap:8px;padding:12px;border-radius:14px;border:1px solid var(--line2);background:var(--bg)}
+.db-it.on{border-color:var(--ok)}
+.db-it-t{display:grid;gap:4px}
+.db-it-t .inp{padding:8px 10px;font-weight:600}
+.db-it-t small{color:var(--muted);font-size:12px;word-break:break-all}
+.db-it-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 @media (max-width:680px){.parts-g{grid-template-columns:repeat(2,minmax(0,1fr))}.part{padding:12px}.pbox{padding:12px}}
 @media (max-width:420px){.qopts{grid-template-columns:minmax(0,1fr)}}
 
@@ -969,6 +994,7 @@ body[data-view="studio"] .toast.in{transform:none}
       <div class="pbox" data-pbox="db" hidden>
         <div class="pbox-lb"><span data-icon="database"></span><b>Prompt do banco de dados</b><small>o que ele vai guardar</small><button type="button" class="pbox-ex" data-pex="db">Ver exemplo</button></div>
         <textarea id="q-p-db" class="quick-in" rows="3" maxlength="20000" placeholder="Cole aqui o prompt do banco de dados. Ex.: guardar os pedidos. Cadastro de clientes (nome, telefone, endereço). Avisar no meu e-mail quando chegar pedido."></textarea>
+        <div class="qopt q-dbsel" id="q-dbsel-box" hidden><span>Usar o banco de dados</span><div class="seg seg-wrap" id="q-dbsel" role="radiogroup" aria-label="Qual banco de dados"></div></div>
       </div>
       <p class="hint qopt-hint" id="q-hint"></p>
       <div class="quick-out" id="quick-out"></div>
@@ -5952,7 +5978,8 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const share = site.share !== false && !edit;
     const dbUrl = (site.db && site.db.url) || '';
     const demo = opts.demo || null;
-    const needRt = hasSys || share || !!demo || !!dbUrl || visible.some((s) => s.type === 'apphome');
+    const SO = socialOf(site);
+    const needRt = hasSys || share || !!demo || !!dbUrl || visible.some((s) => s.type === 'apphome') || !!SO;
     const info = F.i18n.info(lang);
     const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
     if (sysCfg && base.login) sysCfg.auth = authCfg(site, lang);
@@ -6002,7 +6029,7 @@ ${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self'
 <link rel="stylesheet" href="${fontsUrl}">
 <script>addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'){t.classList.add('fail')}},true)<\/script>
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}<\/script>
-<style>${css(site)}${hasSys || visible.some((s) => s.type === 'apphome') ? F.sys.CSS : ''}${needRt ? F.sysRuntimeCss : ''}${edit ? EDIT_CSS : ''}</style>
+<style>${css(site)}${hasSys || visible.some((s) => s.type === 'apphome') ? F.sys.CSS : ''}${needRt ? F.sysRuntimeCss : ''}${SO ? F.socialRuntimeCss : ''}${edit ? EDIT_CSS : ''}</style>
 </head>
 <body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}${m.appStyle ? ' has-tabs' : ''}">
 ${extras}
@@ -6012,6 +6039,7 @@ ${Array.from(usedMedia).map((id) => `<script type="text/plain" id="media-${id}" 
 <script>(${F.runtime.toString()})(${JSON.stringify(cfg)});<\/script>
 ${share && F.QR_SRC ? `<script>${F.QR_SRC}<\/script>` : ''}
 ${needRt ? `<script>(${F.sysRuntime.toString()})(${JSON.stringify(sysCfg).replace(/</g, '\\u003c')});<\/script>` : ''}
+${SO ? `<script>(${F.socialRuntime.toString()})(${JSON.stringify({ db: dbUrl, site: site.id, name: m.name, edit, lang, tx: SOCIAL_TX[lang === 'en' || lang === 'es' ? lang : 'pt-BR'], f: SO, cfg: { chatModo: SO.chatModo || 'todos', gruposQuem: SO.gruposQuem || 'admin', postarQuem: SO.postarQuem || 'todos' }, roles: (authCfg(site, lang) || {}).roles }).replace(/</g, '\\u003c')});<\/script>` : ''}
 ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
 ${prod && protect.images ? `<script>document.addEventListener('contextmenu',function(e){var t=e.target;if(t&&t.closest&&t.closest('img,video,.media,.film-media'))e.preventDefault()});document.addEventListener('dragstart',function(e){if(e.target&&(e.target.tagName==='IMG'||e.target.tagName==='VIDEO'))e.preventDefault()})<\/script>` : ''}
 </body>
@@ -6043,6 +6071,7 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
       es: { cliente: 'Cliente', equipe: 'Equipo', admin: 'Administración' },
     }[L3];
     const staff = site.meta.loginMode === 'staff';
+    if (site.meta.roleCliente && L3 === 'pt-BR') roles.cliente = site.meta.roleCliente;
     const tx = Object.assign({}, AUTH_TX[L3], AUTH_TX2[L3]);
     if (staff) tx.myArea = tx.myAreaStaff;
     const tables = (site.meta.tables || []).filter((t) => t && t.name && (t.fields || []).length).map((t) => ({ name: String(t.name).slice(0, 60), fields: t.fields.slice(0, 30).map((f) => ({ label: String(f.label || '').slice(0, 60), type: f.type || 'texto', options: f.options || '' })).filter((f) => f.label) }));
@@ -6050,7 +6079,29 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
   }
 
   // barra de navegação de app (celular): Início + seções principais + WhatsApp/Contato
+  // o que o app social tem ligado (conversas, grupos, mural…)
+  function socialOf(site) {
+    const s = site.meta.social;
+    if (!s || !(s.chat || s.feed)) return null;
+    return Object.assign({ chat: false, groups: false, photos: true, feed: false, likes: true, comments: true, notifs: !!s.feed }, s);
+  }
+  const SOCIAL_TX = {
+    'pt-BR': { you: 'Você', youShort: 'Você', chats: 'Conversas', feed: 'Mural', notifs: 'Notificações', profile: 'Perfil', back: 'Voltar', close: 'Fechar', loading: 'Carregando…', enter: 'Entrar', loginT: 'Entre na sua conta', loginP: 'As conversas, o mural e as notificações são para quem tem conta.', newChat: 'Nova conversa', newGroup: 'Novo grupo', pickPerson: 'Escolha com quem conversar', search: 'Buscar pessoa…', nobody: 'Ninguém encontrado.', noChats: 'Nenhuma conversa ainda', noChatsP: 'Toque em + para conversar com alguém.', groupNew: 'Grupo criado', groupName: 'Nome do grupo', groupPh: 'Ex.: Turma do 5º ano', members: 'Participantes', membersShort: 'participantes', createGroup: 'Criar grupo', groupNameErr: 'Escreva o nome do grupo.', groupMemErr: 'Escolha pelo menos uma pessoa.', leave: 'Sair', leaveQ: 'Sair deste grupo?', photo: 'Foto', msgPh: 'Mensagem', send: 'Enviar', sending: 'enviando…', sayHi: 'Mande a primeira mensagem 👋', noAccess: 'Você não tem acesso a esta conversa.', yesterday: 'Ontem', postPh: 'O que você quer compartilhar?', publish: 'Publicar', postEmpty: 'Escreva algo ou escolha uma foto.', posted: 'Publicado ✓', del: 'Apagar', delQ: 'Apagar esta publicação?', comment: 'Comentar', comments: 'Comentários', cmtPh: 'Escreva um comentário…', noCmts: 'Seja o primeiro a comentar.', more: 'Ver mais', noPosts: 'Nada no mural ainda', noPostsP: 'Publique a primeira novidade.', noPostsP2: 'As novidades aparecem aqui.', noNotifs: 'Nenhuma notificação', noNotifsP: 'Quando curtirem ou comentarem suas publicações, aparece aqui.', likedYou: 'curtiu sua publicação', commentedYou: 'comentou', changePhoto: 'Trocar foto', yourName: 'Seu nome', bio: 'Sobre você', bioPh: 'Uma frase sobre você', save: 'Salvar', saved: 'Salvo ✓', account: 'Minha conta', photoErr: 'Não consegui usar essa foto.', errGen: 'Não deu certo. Tente de novo.', err: { rede: 'Sem conexão. Confira a internet.', limite: 'Muitas mensagens seguidas. Espere um pouco.', permissao: 'Você não tem permissão para isso.', sessao: 'Sua sessão acabou. Entre de novo.', acao: 'O banco de dados deste app precisa ser atualizado (código versão 4).', dados: 'Confira o que foi escrito.' }, demo1: 'Oi! Tudo bem?', demo2: 'Tudo ótimo! Em que posso ajudar?', demo3: 'Queria saber os horários de amanhã.', demo4: 'Bom dia, pessoal!', demoGroup: 'Grupo da equipe', demoPost1: 'Bem-vindos ao nosso app! Aqui saem as novidades, fotos e avisos.', demoPost2: 'Obrigado a todos que participaram esta semana.', demoCmt: 'Que legal!' },
+    en: { you: 'You', youShort: 'You', chats: 'Chats', feed: 'Feed', notifs: 'Notifications', profile: 'Profile', back: 'Back', close: 'Close', loading: 'Loading…', enter: 'Sign in', loginT: 'Sign in to your account', loginP: 'Chats, the feed and notifications are for members.', newChat: 'New chat', newGroup: 'New group', pickPerson: 'Choose who to talk to', search: 'Search people…', nobody: 'Nobody found.', noChats: 'No chats yet', noChatsP: 'Tap + to talk to someone.', groupNew: 'Group created', groupName: 'Group name', groupPh: 'E.g.: Class of 2027', members: 'Members', membersShort: 'members', createGroup: 'Create group', groupNameErr: 'Type the group name.', groupMemErr: 'Pick at least one person.', leave: 'Leave', leaveQ: 'Leave this group?', photo: 'Photo', msgPh: 'Message', send: 'Send', sending: 'sending…', sayHi: 'Send the first message 👋', noAccess: 'You do not have access to this chat.', yesterday: 'Yesterday', postPh: 'What do you want to share?', publish: 'Post', postEmpty: 'Write something or pick a photo.', posted: 'Posted ✓', del: 'Delete', delQ: 'Delete this post?', comment: 'Comment', comments: 'Comments', cmtPh: 'Write a comment…', noCmts: 'Be the first to comment.', more: 'See more', noPosts: 'Nothing here yet', noPostsP: 'Post the first update.', noPostsP2: 'Updates show up here.', noNotifs: 'No notifications', noNotifsP: 'Likes and comments on your posts show up here.', likedYou: 'liked your post', commentedYou: 'commented', changePhoto: 'Change photo', yourName: 'Your name', bio: 'About you', bioPh: 'A line about you', save: 'Save', saved: 'Saved ✓', account: 'My account', photoErr: 'Could not use this photo.', errGen: 'Something went wrong. Try again.', err: { rede: 'No connection.', limite: 'Too many messages. Wait a bit.', permissao: 'You are not allowed to do this.', sessao: 'Your session ended. Sign in again.', acao: 'This app database needs an update (code version 4).', dados: 'Check what you typed.' }, demo1: 'Hi! How are you?', demo2: 'Great! How can I help?', demo3: 'What are the hours tomorrow?', demo4: 'Good morning, everyone!', demoGroup: 'Team group', demoPost1: 'Welcome to our app! News, photos and notices show up here.', demoPost2: 'Thanks to everyone who joined this week.', demoCmt: 'Nice!' },
+    es: { you: 'Tú', youShort: 'Tú', chats: 'Chats', feed: 'Muro', notifs: 'Notificaciones', profile: 'Perfil', back: 'Volver', close: 'Cerrar', loading: 'Cargando…', enter: 'Entrar', loginT: 'Entra en tu cuenta', loginP: 'Los chats, el muro y las notificaciones son para quien tiene cuenta.', newChat: 'Nuevo chat', newGroup: 'Nuevo grupo', pickPerson: 'Elige con quién hablar', search: 'Buscar persona…', nobody: 'Nadie encontrado.', noChats: 'Ningún chat aún', noChatsP: 'Toca + para hablar con alguien.', groupNew: 'Grupo creado', groupName: 'Nombre del grupo', groupPh: 'Ej.: Clase de 5º', members: 'Participantes', membersShort: 'participantes', createGroup: 'Crear grupo', groupNameErr: 'Escribe el nombre del grupo.', groupMemErr: 'Elige al menos una persona.', leave: 'Salir', leaveQ: '¿Salir de este grupo?', photo: 'Foto', msgPh: 'Mensaje', send: 'Enviar', sending: 'enviando…', sayHi: 'Envía el primer mensaje 👋', noAccess: 'No tienes acceso a este chat.', yesterday: 'Ayer', postPh: '¿Qué quieres compartir?', publish: 'Publicar', postEmpty: 'Escribe algo o elige una foto.', posted: 'Publicado ✓', del: 'Borrar', delQ: '¿Borrar esta publicación?', comment: 'Comentar', comments: 'Comentarios', cmtPh: 'Escribe un comentario…', noCmts: 'Sé el primero en comentar.', more: 'Ver más', noPosts: 'Nada en el muro aún', noPostsP: 'Publica la primera novedad.', noPostsP2: 'Las novedades aparecen aquí.', noNotifs: 'Ninguna notificación', noNotifsP: 'Cuando den me gusta o comenten tus publicaciones, aparece aquí.', likedYou: 'le gustó tu publicación', commentedYou: 'comentó', changePhoto: 'Cambiar foto', yourName: 'Tu nombre', bio: 'Sobre ti', bioPh: 'Una frase sobre ti', save: 'Guardar', saved: 'Guardado ✓', account: 'Mi cuenta', photoErr: 'No pude usar esa foto.', errGen: 'No funcionó. Inténtalo de nuevo.', err: { rede: 'Sin conexión.', limite: 'Demasiados mensajes seguidos. Espera un poco.', permissao: 'No tienes permiso para esto.', sessao: 'Tu sesión terminó. Entra de nuevo.', acao: 'La base de datos de esta app necesita actualizarse (código versión 4).', dados: 'Revisa lo que escribiste.' }, demo1: '¡Hola! ¿Qué tal?', demo2: '¡Muy bien! ¿En qué te ayudo?', demo3: '¿Cuál es el horario de mañana?', demo4: '¡Buenos días a todos!', demoGroup: 'Grupo del equipo', demoPost1: '¡Bienvenidos a nuestra app! Aquí salen las novedades, fotos y avisos.', demoPost2: 'Gracias a todos los que participaron esta semana.', demoCmt: '¡Qué bien!' },
+  };
   function appTabs(site, c) {
+    const SO = socialOf(site);
+    if (SO) {
+      const tx = SOCIAL_TX[c.lang === 'en' || c.lang === 'es' ? c.lang : 'pt-BR'];
+      const it = [{ href: '#top', icon: 'home', label: L(c, 'home') }];
+      if (SO.chat) it.push({ sx: 'chats', icon: 'message', label: tx.chats, badge: 'chats' });
+      if (SO.feed) it.push({ sx: 'feed', icon: 'layers', label: tx.feed });
+      if (SO.notifs) it.push({ sx: 'notifs', icon: 'bell', label: tx.notifs, badge: 'notifs' });
+      else if (site.meta.notices) it.push({ av: true, icon: 'bell', label: F.i18n.t(c.lang, 'notices') });
+      it.push({ sx: 'me', icon: 'user', label: tx.profile });
+      return `<nav class="app-tabs" aria-label="${esc(L(c, 'mainNav'))}" style="grid-template-columns:repeat(${it.length},1fr)">${it.map((x) => (x.sx ? `<button type="button" data-sx="${x.sx}">${I(x.icon)}<span>${esc(x.label)}</span>${x.badge ? `<i class="sx-bd" data-sx-badge="${x.badge}" hidden></i>` : ''}</button>` : x.av ? `<button type="button" data-av-open>${I(x.icon)}<span>${esc(x.label)}</span><i class="ah-b tab-b" data-av-badge hidden></i></button>` : `<a href="${esc(x.href)}" data-tab-link>${I(x.icon)}<span>${esc(x.label)}</span></a>`)).join('')}</nav>`;
+    }
     const ICON = { pages: 'film', story: 'film', about: 'star', manifesto: 'star', services: 'layers', selector: 'sliders', gallery: 'image', gallery3d: 'image', team: 'users', choice: 'edit', form: 'edit', booking: 'calendar', order: 'bag', shop: 'bag', quote: 'edit', calc: 'sliders', catalog: 'book', pricing: 'book', process: 'compass', faq: 'book', testimonials: 'message' };
     const wa = waLink(site.meta);
     const goal = c.goal ? (c.navLinks.find((l) => l.id === c.goal) || { id: c.goal, label: (site.sections.find((s) => s._anchor === c.goal) || { data: {} }).data.nav || '' }) : null;
@@ -7247,7 +7298,12 @@ body.has-demo .chatw{bottom:150px}
     var KEYA = 'forja-auth:' + S.site;
     var sess = null;
     try { sess = JSON.parse(localStorage.getItem(KEYA) || 'null'); } catch (e) { sess = null; }
-    var saveSess = function (v) { sess = v; try { if (v) localStorage.setItem(KEYA, JSON.stringify(v)); else localStorage.removeItem(KEYA); } catch (e) {} };
+    var saveSess = function (v) {
+      var was = sess && sess.token;
+      sess = v;
+      try { if (v) localStorage.setItem(KEYA, JSON.stringify(v)); else localStorage.removeItem(KEYA); } catch (e) {}
+      if (was !== (v && v.token)) try { w.dispatchEvent(new Event('forja-auth')); } catch (e) {}
+    };
     var api = function (action, body) {
       if (!S.db || S.edit) return Promise.resolve({ ok: false, erro: 'offline' });
       var b = { action: action, site: S.site, siteName: S.name };
@@ -7452,6 +7508,7 @@ body.has-demo .chatw{bottom:150px}
         }
       };
       $$('[data-auth-open]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); d.body.classList.remove('menu-open'); open(); }); });
+      w.forjaAuth = { open: open, close: close, reset: function () { saveSess(null); view = 'in'; syncBtns(); }, sess: function () { return sess; } };
       d.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
       syncBtns();
       // aberto pelo link "#conta"
@@ -7590,6 +7647,721 @@ body.au-open{overflow:hidden}
 body.has-demo .wa,body.has-demo .shr-b{bottom:84px}
 body.has-demo{padding-bottom:64px}
 @media(max-width:640px){.demo-bar{flex-wrap:wrap}.demo-tx{flex-basis:calc(100% - 90px);font-size:12.5px}.demo-bar a{order:3;flex:1;text-align:center}body.has-demo .wa,body.has-demo .shr-b{bottom:128px}body.has-demo{padding-bottom:110px}}
+`;
+})();
+
+</script>
+<script>
+/* js/socialrt.js */
+/* Forja — parte social que roda DENTRO do app publicado (vai embutida no HTML):
+   conversas (pessoa a pessoa e grupos, com foto e "visto"), mural (publicar, curtir,
+   comentar), notificações, pessoas e perfil com foto. Fala com a planilha (código v4).
+   Na prévia do Forja (ou sem banco de dados) funciona com dados de demonstração.
+   Escrito em JavaScript simples (ES5) para rodar em qualquer celular. */
+(function () {
+  'use strict';
+  const F = (window.F = window.F || {});
+
+  F.socialRuntime = function (X) {
+    var d = document, w = window;
+    var $ = function (s, r) { return (r || d).querySelector(s); };
+    var $$ = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); };
+    var T = X.tx || {};
+    var FE = X.f || {};
+    var CF = X.cfg || {};
+    var esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var DEMO = !X.db || !!X.edit;
+    var KEYA = 'forja-auth:' + X.site;
+    var ICO = {
+      back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+      x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+      send: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>',
+      pic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>',
+      plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+      group: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+      cmt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+      trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+      check2: '<svg viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 8 4 4 8-9M12 12l1 1 8-10"/></svg>',
+      check: '<svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8 4 4 9-9"/></svg>',
+    };
+
+    /* ---------- conta (a mesma do login do app) ---------- */
+    var sess = function () {
+      if (DEMO) return { token: 'demo', nome: T.you || 'Você', papel: 'admin' };
+      try { return JSON.parse(localStorage.getItem(KEYA) || 'null'); } catch (e) { return null; }
+    };
+    var me = null;
+
+    /* ---------- dados de demonstração (prévia do Forja) ---------- */
+    function makeDemo() {
+      var t0 = Date.now();
+      var id = function (min) { return String(t0 - min * 60000) + String(100 + Math.floor(Math.random() * 800)); };
+      var ME = { id: 'me', nome: T.you || 'Você', papel: 'admin', foto: '', bio: '' };
+      var P = [{ id: 'p1', nome: 'Ana Souza', papel: 'cliente', bio: '', fv: '' }, { id: 'p2', nome: 'Carlos Lima', papel: 'equipe', bio: '', fv: '' }, { id: 'p3', nome: 'Juliana Rocha', papel: 'cliente', bio: '', fv: '' }];
+      var nm = function (pid) { if (pid === 'me') return ME.nome; for (var i = 0; i < P.length; i++) if (P[i].id === pid) return P[i].nome; return '—'; };
+      var M = {}, G = {}, RD = {};
+      M.d_me_p1 = [{ id: id(42), de: 'p1', nome: 'Ana Souza', texto: T.demo1 || 'Oi! Tudo bem?' }, { id: id(40), de: 'me', nome: ME.nome, texto: T.demo2 || 'Tudo ótimo! Em que posso ajudar?' }, { id: id(3), de: 'p1', nome: 'Ana Souza', texto: T.demo3 || 'Queria saber os horários de amanhã.' }];
+      G.g_demo = { nome: T.demoGroup || 'Grupo da equipe', membros: ['me', 'p1', 'p2'], dono: 'me' };
+      M.g_demo = [{ id: id(25), de: 'p2', nome: 'Carlos Lima', texto: T.demo4 || 'Bom dia, pessoal!' }];
+      RD.d_me_p1 = id(41);
+      var POSTS = [
+        { id: id(18), autor: 'p2', nome: 'Carlos Lima', texto: T.demoPost1 || 'Bem-vindos ao nosso app! Aqui saem as novidades, fotos e avisos.', img: '', likes: 4, curti: false, cmts: 1 },
+        { id: id(90), autor: 'me', nome: ME.nome, texto: T.demoPost2 || 'Obrigado a todos que participaram esta semana.', img: '', likes: 9, curti: true, cmts: 0 },
+      ];
+      var CM = {};
+      CM[POSTS[0].id] = [{ id: id(15), autor: 'p1', nome: 'Ana Souza', texto: T.demoCmt || 'Que legal!' }];
+      var last = function (c) { var l = M[c] || []; return l[l.length - 1] || null; };
+      return function (a, b) {
+        if (a === 'eu') return { ok: true, id: 'me', nome: ME.nome, papel: 'admin', foto: ME.foto, bio: ME.bio };
+        if (a === 'pessoas') return { ok: true, pessoas: P };
+        if (a === 'fotos') return { ok: true, fotos: {} };
+        if (a === 'perfil') { if (b.foto != null) ME.foto = b.foto; if (b.bio != null) ME.bio = b.bio; if (b.nome) ME.nome = b.nome; return { ok: true }; }
+        if (a === 'conversas') {
+          var out = [];
+          for (var c in M) {
+            var u = last(c), n = 0;
+            (M[c] || []).forEach(function (m) { if (m.de !== 'me' && m.id > (RD['me' + c] || '')) n++; });
+            if (c.indexOf('g_') === 0) out.push({ id: c, grupo: true, nome: G[c].nome, membros: G[c].membros.length, dono: true, n: n, ultima: u ? { de: u.de, nome: u.nome, texto: u.texto || '[foto]', id: u.id } : null });
+            else { var o = c.split('_').filter(function (x, i) { return i > 0 && x !== 'me'; })[0]; out.push({ id: c, pessoa: o, nome: nm(o), n: n, ultima: u ? { de: u.de, nome: u.nome, texto: u.texto || '[foto]', id: u.id } : null }); }
+          }
+          for (var g in G) if (!M[g]) out.push({ id: g, grupo: true, nome: G[g].nome, membros: G[g].membros.length, dono: true, n: 0, ultima: null });
+          out.sort(function (x, y) { return String((y.ultima || {}).id || '0') > String((x.ultima || {}).id || '0') ? 1 : -1; });
+          return { ok: true, conversas: out, eu: 'me' };
+        }
+        if (a === 'msgs') { var l = (M[b.conv] || []).filter(function (m) { return !b.desde || m.id > b.desde; }); return { ok: true, msgs: l, lido: RD[b.conv] || '' }; }
+        if (a === 'enviar') { var nid = id(0); (M[b.conv] = M[b.conv] || []).push({ id: nid, de: 'me', nome: ME.nome, texto: b.texto || '', img: b.img || '' }); return { ok: true, id: nid }; }
+        if (a === 'lido') { RD['me' + b.conv] = b.ate; return { ok: true }; }
+        if (a === 'grupo') { var gid = 'g_' + Math.random().toString(36).slice(2, 10); G[gid] = { nome: b.nome, membros: ['me'].concat(b.membros || []), dono: 'me' }; return { ok: true, id: gid }; }
+        if (a === 'sairGrupo') { delete G[b.id]; delete M[b.id]; return { ok: true }; }
+        if (a === 'mural') return { ok: true, eu: 'me', posts: POSTS, mais: false };
+        if (a === 'postar') { POSTS.unshift({ id: id(0), autor: 'me', nome: ME.nome, texto: b.texto || '', img: b.img || '', likes: 0, curti: false, cmts: 0 }); return { ok: true }; }
+        if (a === 'curtir') { for (var i = 0; i < POSTS.length; i++) if (POSTS[i].id === b.post) { POSTS[i].curti = !POSTS[i].curti; POSTS[i].likes += POSTS[i].curti ? 1 : -1; return { ok: true, curti: POSTS[i].curti }; } return { ok: false }; }
+        if (a === 'comentarios') return { ok: true, comentarios: CM[b.post] || [], eu: 'me' };
+        if (a === 'comentar') { (CM[b.post] = CM[b.post] || []).push({ id: id(0), autor: 'me', nome: ME.nome, texto: b.texto }); POSTS.forEach(function (p) { if (p.id === b.post) p.cmts++; }); return { ok: true }; }
+        if (a === 'apagarPost') { POSTS = POSTS.filter(function (p) { return p.id !== b.post; }); return { ok: true }; }
+        if (a === 'notifs') return { ok: true, lista: [{ tipo: 'comentario', post: POSTS[0].id, de: 'p1', nome: 'Ana Souza', texto: T.demoCmt || 'Que legal!', id: id(15) }, { tipo: 'curtida', post: POSTS[POSTS.length - 1].id, de: 'p2', nome: 'Carlos Lima', id: id(60) }], ate: '' };
+        if (a === 'pulso') return { ok: true, conversas: 1, notifs: 2 };
+        return { ok: true };
+      };
+    }
+    var demo = DEMO ? makeDemo() : null;
+    function api(action, body) {
+      if (DEMO) return Promise.resolve(demo(action, body || {}));
+      var s = sess();
+      if (!s) return Promise.resolve({ ok: false, erro: 'sessao' });
+      var b = { action: action, site: X.site, siteName: X.name, token: s.token };
+      for (var k in body || {}) b[k] = body[k];
+      return fetch(X.db, { method: 'POST', body: JSON.stringify(b) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, erro: 'rede' }; });
+    }
+    var ERR = function (e) { return (T.err || {})[e] || T.errGen || 'Não deu certo. Tente de novo.'; };
+
+    /* ---------- fotos dos perfis (guardadas no aparelho) ---------- */
+    var KF = 'forja-fotos:' + X.site, FOT = {};
+    try { FOT = JSON.parse(localStorage.getItem(KF) || '{}') || {}; } catch (e) { FOT = {}; }
+    var PEO = {};
+    var hue = function (s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; };
+    var ini = function (n) { var p = String(n || '?').trim().split(/\s+/); return ((p[0] || '?').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase(); };
+    function av(id, nome, cls) {
+      var f = id === (me && me.id) && me.foto ? me.foto : FOT[id] && FOT[id].src;
+      return '<span class="sx-av ' + (cls || '') + '" data-av="' + esc(id) + '" style="' + (f ? 'background-image:url(' + f + ')' : 'background:hsl(' + hue(id) + ',42%,46%)') + '">' + (f ? '' : esc(ini(nome))) + '</span>';
+    }
+    function wantFotos(list) {
+      if (DEMO) return;
+      var ids = list.filter(function (p) { return p.fv && (!FOT[p.id] || FOT[p.id].fv !== p.fv); }).map(function (p) { return p.id; });
+      if (!ids.length) return;
+      api('fotos', { ids: ids.slice(0, 60) }).then(function (r) {
+        if (!r || !r.ok) return;
+        list.forEach(function (p) { if (r.fotos[p.id]) FOT[p.id] = { fv: p.fv, src: r.fotos[p.id] }; });
+        try { localStorage.setItem(KF, JSON.stringify(FOT)); } catch (e) {}
+        for (var k in r.fotos) $$('[data-av="' + k + '"]').forEach(function (el) { el.style.background = ''; el.style.backgroundImage = 'url(' + r.fotos[k] + ')'; el.textContent = ''; });
+      });
+    }
+    function people() {
+      return api('pessoas').then(function (r) {
+        if (r && r.ok) { r.pessoas.forEach(function (p) { PEO[p.id] = p; }); wantFotos(r.pessoas); }
+        return r;
+      });
+    }
+
+    /* ---------- foto do aparelho → imagem leve (cabe na planilha) ---------- */
+    function shrink(file, max, cb) {
+      if (!file || !/^image\//.test(file.type)) return cb('');
+      var rd = new FileReader();
+      rd.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var q = 0.78, s = Math.min(1, max / Math.max(im.width, im.height)), c = d.createElement('canvas'), n = 0;
+          (function go() {
+            c.width = Math.max(1, Math.round(im.width * s)); c.height = Math.max(1, Math.round(im.height * s));
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+            var url = c.toDataURL('image/jpeg', q);
+            if (url.length > 46000 && n++ < 9) { q = Math.max(0.35, q - 0.1); s *= 0.85; go(); } else cb(url.length <= 46000 ? url : '');
+          })();
+        };
+        im.onerror = function () { cb(''); };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(file);
+    }
+    function pickPhoto(max, cb) {
+      var i = d.createElement('input');
+      i.type = 'file'; i.accept = 'image/*';
+      i.onchange = function () { shrink(i.files && i.files[0], max, function (u) { if (!u) toast(T.photoErr || 'Não consegui usar essa foto.'); cb(u); }); };
+      i.click();
+    }
+
+    /* ---------- tempo ---------- */
+    var when = function (id, full) {
+      var t = Number(String(id || '').slice(0, 13));
+      if (!t) return '';
+      var a = new Date(t), now = new Date();
+      var hm = pad(a.getHours()) + ':' + pad(a.getMinutes());
+      if (a.toDateString() === now.toDateString()) return hm;
+      var y = new Date(now.getTime() - 864e5);
+      if (a.toDateString() === y.toDateString()) return (T.yesterday || 'Ontem') + (full ? ' ' + hm : '');
+      return pad(a.getDate()) + '/' + pad(a.getMonth() + 1) + (full ? ' ' + hm : '');
+    };
+    var toastT = null;
+    function toast(t) {
+      var el = $('.sx-toast', box) || (function () { var x = d.createElement('div'); x.className = 'sx-toast'; box.appendChild(x); return x; })();
+      el.textContent = t; el.classList.add('on');
+      clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('on'); }, 2600);
+    }
+
+    /* ---------- a janela do app social ---------- */
+    var box = null, stack = [], poll = null, view = null, useHist = !X.edit;
+    var team = function () { return me && (me.papel === 'admin' || me.papel === 'equipe'); };
+    var canGroup = function () { var q = CF.gruposQuem || 'admin'; return FE.groups && me && q !== 'nao' && (q === 'todos' || (q === 'equipe' && team()) || me.papel === 'admin'); };
+    var canPost = function () { var q = CF.postarQuem || 'todos'; return me && (q === 'todos' || (q === 'equipe' && team()) || me.papel === 'admin'); };
+    var TABS = [];
+    if (FE.chat) TABS.push(['chats', T.chats || 'Conversas', ICO.cmt]);
+    if (FE.feed) TABS.push(['feed', T.feed || 'Mural', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>']);
+    if (FE.notifs) TABS.push(['notifs', T.notifs || 'Notificações', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>']);
+    TABS.push(['me', T.profile || 'Perfil', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>']);
+
+    function shell() {
+      if (box) return box;
+      box = d.createElement('div');
+      box.className = 'sx';
+      box.hidden = true;
+      box.innerHTML = '<div class="sx-app" role="dialog" aria-modal="true"><header class="sx-h"><button type="button" class="sx-ib" data-sx-back aria-label="' + esc(T.back || 'Voltar') + '">' + ICO.back + '</button><div class="sx-tt" data-sx-head></div><div class="sx-act" data-sx-act></div><button type="button" class="sx-ib" data-sx-close aria-label="' + esc(T.close || 'Fechar') + '">' + ICO.x + '</button></header><main class="sx-b" data-sx-body></main><footer class="sx-f" data-sx-foot hidden></footer>' +
+        (TABS.length > 1 ? '<nav class="sx-nav">' + TABS.map(function (t) { return '<button type="button" data-sx-tab="' + t[0] + '">' + t[2] + '<span>' + esc(t[1]) + '</span>' + (t[0] === 'chats' || t[0] === 'notifs' ? '<i class="sx-bd" data-sx-badge="' + t[0] + '" hidden></i>' : '') + '</button>'; }).join('') + '</nav>' : '') + '</div>';
+      d.body.appendChild(box);
+      box.addEventListener('click', function (e) {
+        if (e.target === box) return close();
+        var t = e.target.closest ? e.target : null;
+        if (!t) return;
+        if (t.closest('[data-sx-close]')) return close();
+        if (t.closest('[data-sx-back]')) return back();
+        var tb = t.closest('[data-sx-tab]');
+        if (tb) { stack = [{ v: tb.getAttribute('data-sx-tab') }]; render(); return; }
+      });
+      if (useHist) w.addEventListener('popstate', function () {
+        if (!box || box.hidden) return;
+        stack.pop();
+        if (!stack.length) hide(); else render();
+      });
+      return box;
+    }
+    function hide() {
+      stopPoll();
+      if (box) box.hidden = true;
+      d.body.classList.remove('sx-open');
+      badges();
+    }
+    function close() {
+      var n = stack.length;
+      stack = [];
+      hide();
+      if (useHist && n) try { history.go(-n); } catch (e) {}
+    }
+    function back() {
+      if (useHist) { try { history.back(); return; } catch (e) {} }
+      stack.pop();
+      if (!stack.length) hide(); else render();
+    }
+    function go(v, arg) {
+      stack.push({ v: v, a: arg });
+      if (useHist) try { history.pushState({ sx: stack.length }, ''); } catch (e) {}
+      render();
+    }
+    function open(v) {
+      shell();
+      box.hidden = false;
+      d.body.classList.add('sx-open');
+      d.body.classList.remove('menu-open');
+      stack = [];
+      go(v || (TABS[0] || ['me'])[0]);
+    }
+    function stopPoll() { if (poll) { clearTimeout(poll); poll = null; } }
+    function head(title, sub, avHtml) {
+      $('[data-sx-head]', box).innerHTML = (avHtml || '') + '<div><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>';
+    }
+    function foot(html) {
+      var f = $('[data-sx-foot]', box);
+      f.hidden = !html;
+      f.innerHTML = html || '';
+      return f;
+    }
+    function act(html) { $('[data-sx-act]', box).innerHTML = html || ''; }
+    function body(html) { var b = $('[data-sx-body]', box); b.innerHTML = html; return b; }
+
+    var pending = null;
+    function needLogin() {
+      head(X.name, '');
+      act('');
+      foot('');
+      body('<div class="sx-empty"><div class="sx-big">' + ICO.cmt + '</div><b>' + esc(T.loginT || 'Entre na sua conta') + '</b><p>' + esc(T.loginP || 'As conversas, o mural e as notificações são para quem tem conta.') + '</p><button type="button" class="sx-btn" data-sx-login>' + esc(T.enter || 'Entrar') + '</button></div>');
+      $('[data-sx-login]', box).onclick = function () { pending = (stack[0] || {}).v || 'chats'; close(); if (w.forjaAuth) w.forjaAuth.open(); };
+    }
+    function ensureMe() {
+      if (me) return Promise.resolve(me);
+      return api('eu').then(function (r) {
+        if (r && r.ok) { me = r; return me; }
+        if (r && r.erro === 'sessao' && w.forjaAuth) w.forjaAuth.reset();
+        return null;
+      });
+    }
+    function render() {
+      stopPoll();
+      if (!box || box.hidden) return;
+      var cur = stack[stack.length - 1] || { v: 'chats' };
+      view = cur;
+      $$('[data-sx-tab]', box).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sx-tab') === (stack[0] || {}).v); });
+      $('[data-sx-back]', box).style.visibility = stack.length > 1 ? 'visible' : 'hidden';
+      box.setAttribute('data-view', cur.v);
+      if (!sess()) return needLogin();
+      body('<p class="sx-load">' + esc(T.loading || 'Carregando…') + '</p>');
+      foot('');
+      act('');
+      ensureMe().then(function (m) {
+        if (!m) return needLogin();
+        if (view !== cur) return;
+        (V[cur.v] || V.chats)(cur.a);
+      });
+    }
+
+    /* ---------- telas ---------- */
+    var V = {};
+    V.chats = function () {
+      head(T.chats || 'Conversas', X.name);
+      act('<button type="button" class="sx-ib" data-sx-new aria-label="' + esc(T.newChat || 'Nova conversa') + '">' + ICO.plus + '</button>' + (canGroup() ? '<button type="button" class="sx-ib" data-sx-newg aria-label="' + esc(T.newGroup || 'Novo grupo') + '">' + ICO.group + '</button>' : ''));
+      $('[data-sx-new]', box).onclick = function () { go('people'); };
+      var ng = $('[data-sx-newg]', box);
+      if (ng) ng.onclick = function () { go('newgroup'); };
+      var cur = view;
+      var load = function () {
+        api('conversas').then(function (r) {
+          if (view !== cur) return;
+          if (!r || !r.ok) return body('<p class="sx-load">' + esc(ERR(r && r.erro)) + '</p>');
+          var L = r.conversas;
+          var bd = body(L.length ? '<div class="sx-list">' + L.map(function (c, i) {
+            var u = c.ultima, pre = u && u.de === me.id ? (T.youShort || 'Você') + ': ' : u && c.grupo ? String(u.nome || '').split(' ')[0] + ': ' : '';
+            return '<button type="button" class="sx-row" data-i="' + i + '">' + (c.grupo ? '<span class="sx-av sx-grp" style="background:hsl(' + hue(c.id) + ',38%,44%)">' + ICO.group + '</span>' : av(c.pessoa, c.nome)) + '<span class="sx-rt"><b>' + esc(c.nome) + '</b><small>' + esc(u ? pre + u.texto : c.grupo ? (T.groupNew || 'Grupo criado') : '') + '</small></span><span class="sx-rm"><small>' + esc(u ? when(u.id) : '') + '</small>' + (c.n ? '<i class="sx-bd">' + (c.n > 99 ? '99+' : c.n) + '</i>' : '') + '</span></button>';
+          }).join('') + '</div>' : '<div class="sx-empty"><div class="sx-big">' + ICO.cmt + '</div><b>' + esc(T.noChats || 'Nenhuma conversa ainda') + '</b><p>' + esc(T.noChatsP || 'Toque em + para conversar com alguém.') + '</p><button type="button" class="sx-btn" data-sx-new2>' + esc(T.newChat || 'Nova conversa') + '</button></div>');
+          var n2 = $('[data-sx-new2]', bd);
+          if (n2) n2.onclick = function () { go('people'); };
+          $$('[data-i]', bd).forEach(function (b) { b.onclick = function () { var c = L[+b.getAttribute('data-i')]; go('conv', c); }; });
+          wantFotos(L.filter(function (c) { return c.pessoa; }).map(function (c) { return { id: c.pessoa, fv: c.fv }; }));
+          badges();
+          poll = setTimeout(function () { if (view === cur && !d.hidden) load(); }, 12000);
+        });
+      };
+      load();
+    };
+    V.people = function () {
+      head(T.newChat || 'Nova conversa', T.pickPerson || 'Escolha com quem conversar');
+      var cur = view;
+      people().then(function (r) {
+        if (view !== cur) return;
+        if (!r || !r.ok) return body('<p class="sx-load">' + esc(ERR(r && r.erro)) + '</p>');
+        var L = r.pessoas.slice().sort(function (a, b) { return a.nome > b.nome ? 1 : -1; });
+        var bd = body('<div class="sx-srch"><input type="search" data-sx-q placeholder="' + esc(T.search || 'Buscar pessoa…') + '"></div><div class="sx-list" data-sx-l></div>');
+        var paint = function () {
+          var q = String($('[data-sx-q]', bd).value || '').toLowerCase();
+          var l = L.filter(function (p) { return !q || p.nome.toLowerCase().indexOf(q) >= 0; });
+          $('[data-sx-l]', bd).innerHTML = l.length ? l.map(function (p) { return '<button type="button" class="sx-row" data-p="' + esc(p.id) + '">' + av(p.id, p.nome) + '<span class="sx-rt"><b>' + esc(p.nome) + '</b><small>' + esc(p.bio || (X.roles || {})[p.papel] || '') + '</small></span></button>'; }).join('') : '<p class="sx-load">' + esc(T.nobody || 'Ninguém encontrado.') + '</p>';
+          $$('[data-p]', bd).forEach(function (b) { b.onclick = function () { var p = PEO[b.getAttribute('data-p')]; stack.pop(); go('conv', { id: 'd_' + [me.id, p.id].sort().join('_'), pessoa: p.id, nome: p.nome, papel: p.papel }); }; });
+        };
+        $('[data-sx-q]', bd).oninput = paint;
+        paint();
+      });
+    };
+    V.newgroup = function () {
+      head(T.newGroup || 'Novo grupo', '');
+      var cur = view;
+      people().then(function (r) {
+        if (view !== cur || !r || !r.ok) return;
+        var L = r.pessoas.slice().sort(function (a, b) { return a.nome > b.nome ? 1 : -1; });
+        var bd = body('<div class="sx-form"><label>' + esc(T.groupName || 'Nome do grupo') + '<input data-sx-gn maxlength="60" placeholder="' + esc(T.groupPh || 'Ex.: Turma do 5º ano') + '"></label><p class="sx-hint">' + esc(T.members || 'Participantes') + '</p></div><div class="sx-list">' + L.map(function (p) { return '<label class="sx-row sx-chk"><input type="checkbox" value="' + esc(p.id) + '">' + av(p.id, p.nome) + '<span class="sx-rt"><b>' + esc(p.nome) + '</b><small>' + esc((X.roles || {})[p.papel] || '') + '</small></span></label>'; }).join('') + '</div>');
+        var f = foot('<button type="button" class="sx-btn sx-wide" data-sx-gok>' + esc(T.createGroup || 'Criar grupo') + '</button>');
+        $('[data-sx-gok]', f).onclick = function () {
+          var nome = $('[data-sx-gn]', bd).value.trim();
+          var ms = $$('input[type=checkbox]:checked', bd).map(function (x) { return x.value; });
+          if (nome.length < 2) return toast(T.groupNameErr || 'Escreva o nome do grupo.');
+          if (!ms.length) return toast(T.groupMemErr || 'Escolha pelo menos uma pessoa.');
+          api('grupo', { nome: nome, membros: ms }).then(function (q) {
+            if (!q || !q.ok) return toast(ERR(q && q.erro));
+            stack.pop();
+            go('conv', { id: q.id, grupo: true, nome: nome, membros: ms.length + 1 });
+          });
+        };
+      });
+    };
+    V.conv = function (c) {
+      var cur = view;
+      var pinfo = c.pessoa && PEO[c.pessoa];
+      head(c.nome, c.grupo ? (c.membros || '') + ' ' + (T.membersShort || 'participantes') : pinfo && pinfo.bio ? pinfo.bio : (X.roles || {})[c.papel || (pinfo || {}).papel] || '', c.grupo ? '<span class="sx-av sx-grp sx-sm" style="background:hsl(' + hue(c.id) + ',38%,44%)">' + ICO.group + '</span>' : av(c.pessoa, c.nome, 'sx-sm'));
+      if (c.grupo) {
+        act('<button type="button" class="sx-ib sx-txtb" data-sx-leave>' + esc(T.leave || 'Sair') + '</button>');
+        $('[data-sx-leave]', box).onclick = function () { if (!w.confirm(T.leaveQ || 'Sair deste grupo?')) return; api('sairGrupo', { id: c.id }).then(function () { back(); }); };
+      }
+      var bd = body('<div class="sx-msgs" data-sx-m></div>');
+      bd.classList.add('sx-chat');
+      var list = $('[data-sx-m]', bd), lastId = '', lido = '', pend = null;
+      var f = foot('<div class="sx-comp">' + (FE.photos !== false ? '<button type="button" class="sx-ib" data-sx-pic aria-label="' + esc(T.photo || 'Foto') + '">' + ICO.pic + '</button>' : '') + '<div class="sx-inw"><div class="sx-prev" data-sx-prev hidden></div><textarea rows="1" maxlength="2000" data-sx-in placeholder="' + esc(T.msgPh || 'Mensagem') + '"></textarea></div><button type="button" class="sx-send" data-sx-send aria-label="' + esc(T.send || 'Enviar') + '">' + ICO.send + '</button></div>');
+      var ta = $('[data-sx-in]', f);
+      var bubble = function (m) {
+        var mine = m.de === me.id;
+        var seen = mine && !c.grupo && lido && String(m.id) <= String(lido);
+        return '<div class="sx-msg' + (mine ? ' me' : '') + (m._p ? ' pend' : '') + '" data-mid="' + esc(m.id) + '">' + (c.grupo && !mine ? '<b class="sx-who" style="color:hsl(' + hue(m.de) + ',55%,42%)">' + esc(m.nome) + '</b>' : '') + (m.img ? '<img src="' + m.img + '" alt="" loading="lazy" data-sx-zoom>' : '') + (m.texto ? '<p>' + esc(m.texto).replace(/\n/g, '<br>') + '</p>' : '') + '<small>' + esc(m._p ? (T.sending || 'enviando…') : when(m.id)) + (mine && !c.grupo ? '<i class="sx-tick' + (seen ? ' seen' : '') + '">' + (m._p ? '' : seen ? ICO.check2 : ICO.check) + '</i>' : '') + '</small></div>';
+      };
+      var add = function (msgs) {
+        var atEnd = bd.scrollHeight - bd.scrollTop - bd.clientHeight < 80;
+        msgs.forEach(function (m) {
+          if ($('[data-mid="' + m.id + '"]', list)) return;
+          var day = when(m.id) === when(Date.now() + '000') ? '' : '';
+          list.insertAdjacentHTML('beforeend', bubble(m));
+          if (String(m.id) > lastId) lastId = String(m.id);
+        });
+        if (atEnd || msgs.some(function (m) { return m.de === me.id; })) bd.scrollTop = bd.scrollHeight;
+      };
+      var markRead = function () { if (lastId && !d.hidden) api('lido', { conv: c.id, ate: lastId }).then(function () { badges(); }); };
+      var paintSeen = function () { if (c.grupo) return; $$('.sx-msg.me', list).forEach(function (el) { var s = lido && el.getAttribute('data-mid') <= lido; var i = $('.sx-tick', el); if (i && s && !i.classList.contains('seen')) { i.classList.add('seen'); i.innerHTML = ICO.check2; } }); };
+      var tick = function () {
+        if (view !== cur) return;
+        if (d.hidden) { poll = setTimeout(tick, 4000); return; }
+        api('msgs', { conv: c.id, desde: lastId }).then(function (r) {
+          if (view !== cur) return;
+          if (r && r.ok) {
+            if (r.lido) { lido = r.lido; paintSeen(); }
+            if (r.msgs.length) { add(r.msgs); if (r.msgs.some(function (m) { return m.de !== me.id; })) markRead(); }
+          }
+          poll = setTimeout(tick, 3000);
+        });
+      };
+      api('msgs', { conv: c.id }).then(function (r) {
+        if (view !== cur) return;
+        if (!r || !r.ok) { list.innerHTML = '<p class="sx-load">' + esc(r && r.erro === 'permissao' ? (T.noAccess || 'Você não tem acesso a esta conversa.') : ERR(r && r.erro)) + '</p>'; return; }
+        lido = r.lido || '';
+        if (!r.msgs.length) list.innerHTML = '<p class="sx-hello">' + esc(T.sayHi || 'Mande a primeira mensagem 👋') + '</p>';
+        add(r.msgs);
+        bd.scrollTop = bd.scrollHeight;
+        markRead();
+        poll = setTimeout(tick, 3000);
+      });
+      var grow = function () { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; };
+      ta.oninput = grow;
+      var send = function () {
+        var txt = ta.value.trim();
+        if (!txt && !pend) return;
+        var hi = $('.sx-hello', list);
+        if (hi) hi.remove();
+        var tmp = { id: String(Date.now()) + '999', de: me.id, nome: me.nome, texto: txt, img: pend || '', _p: 1 };
+        list.insertAdjacentHTML('beforeend', bubble(tmp));
+        var el = list.lastElementChild;
+        bd.scrollTop = bd.scrollHeight;
+        var img = pend;
+        ta.value = ''; grow(); pend = null; $('[data-sx-prev]', f).hidden = true;
+        api('enviar', { conv: c.id, texto: txt, img: img || '' }).then(function (q) {
+          if (!q || !q.ok) { el.classList.add('err'); $('small', el).textContent = ERR(q && q.erro); return; }
+          tmp._p = 0; tmp.id = q.id;
+          el.outerHTML = bubble(tmp);
+          if (String(q.id) > lastId) lastId = String(q.id);
+        });
+      };
+      $('[data-sx-send]', f).onclick = send;
+      ta.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in w)) { e.preventDefault(); send(); } };
+      var pb = $('[data-sx-pic]', f);
+      if (pb) pb.onclick = function () { pickPhoto(900, function (u) { if (!u) return; pend = u; var pv = $('[data-sx-prev]', f); pv.hidden = false; pv.innerHTML = '<img src="' + u + '" alt=""><button type="button" aria-label="x">×</button>'; $('button', pv).onclick = function () { pend = null; pv.hidden = true; }; }); };
+    };
+    V.feed = function () {
+      head(T.feed || 'Mural', X.name);
+      var cur = view, posts = [], more = false;
+      var bd = body('<div class="sx-feed"><div data-sx-comp></div><div data-sx-posts><p class="sx-load">' + esc(T.loading || 'Carregando…') + '</p></div><button type="button" class="sx-btn sx-ghost" data-sx-more hidden>' + esc(T.more || 'Ver mais') + '</button></div>');
+      var pend = null;
+      if (canPost()) {
+        var cp = $('[data-sx-comp]', bd);
+        cp.innerHTML = '<div class="sx-card sx-newp"><div class="sx-ph">' + av(me.id, me.nome) + '<textarea rows="2" maxlength="3000" data-sx-pt placeholder="' + esc(T.postPh || 'O que você quer compartilhar?') + '"></textarea></div><div class="sx-prev" data-sx-pp hidden></div><div class="sx-pa">' + (FE.photos !== false ? '<button type="button" class="sx-chip" data-sx-ppic>' + ICO.pic + esc(T.photo || 'Foto') + '</button>' : '<span></span>') + '<button type="button" class="sx-btn" data-sx-pub>' + esc(T.publish || 'Publicar') + '</button></div></div>';
+        var pbtn = $('[data-sx-ppic]', cp);
+        if (pbtn) pbtn.onclick = function () { pickPhoto(1080, function (u) { if (!u) return; pend = u; var pv = $('[data-sx-pp]', cp); pv.hidden = false; pv.innerHTML = '<img src="' + u + '" alt=""><button type="button" aria-label="x">×</button>'; $('button', pv).onclick = function () { pend = null; pv.hidden = true; }; }); };
+        $('[data-sx-pub]', cp).onclick = function () {
+          var t = $('[data-sx-pt]', cp).value.trim();
+          if (!t && !pend) return toast(T.postEmpty || 'Escreva algo ou escolha uma foto.');
+          var b = $('[data-sx-pub]', cp);
+          b.disabled = true;
+          api('postar', { texto: t, img: pend || '' }).then(function (q) {
+            b.disabled = false;
+            if (!q || !q.ok) return toast(ERR(q && q.erro));
+            $('[data-sx-pt]', cp).value = ''; pend = null; $('[data-sx-pp]', cp).hidden = true;
+            toast(T.posted || 'Publicado ✓');
+            load('');
+          });
+        };
+      }
+      var card = function (p, i) {
+        return '<article class="sx-card sx-post" data-i="' + i + '"><header>' + av(p.autor, p.nome) + '<span class="sx-rt"><b>' + esc(p.nome) + '</b><small>' + esc(when(p.id, true)) + '</small></span>' + (p.autor === me.id || me.papel === 'admin' ? '<button type="button" class="sx-ib sx-del" data-del aria-label="' + esc(T.del || 'Apagar') + '">' + ICO.trash + '</button>' : '') + '</header>' + (p.texto ? '<p>' + esc(p.texto).replace(/\n/g, '<br>') + '</p>' : '') + (p.img ? '<img src="' + p.img + '" alt="" loading="lazy" data-sx-zoom>' : '') +
+          '<footer>' + (FE.likes !== false ? '<button type="button" class="sx-like' + (p.curti ? ' on' : '') + '" data-like>' + ICO.heart + '<span>' + (p.likes || '') + '</span></button>' : '') + (FE.comments !== false ? '<button type="button" data-cmts>' + ICO.cmt + '<span>' + (p.cmts ? p.cmts + ' ' : '') + esc(T.comment || 'Comentar') + '</span></button>' : '') + '</footer></article>';
+      };
+      var paint = function () {
+        var box2 = $('[data-sx-posts]', bd);
+        box2.innerHTML = posts.length ? posts.map(card).join('') : '<div class="sx-empty"><div class="sx-big">' + ICO.heart + '</div><b>' + esc(T.noPosts || 'Nada no mural ainda') + '</b><p>' + esc(canPost() ? (T.noPostsP || 'Publique a primeira novidade.') : (T.noPostsP2 || 'As novidades aparecem aqui.')) + '</p></div>';
+        $('[data-sx-more]', bd).hidden = !more;
+        $$('.sx-post', box2).forEach(function (el) {
+          var p = posts[+el.getAttribute('data-i')];
+          var lk = $('[data-like]', el);
+          if (lk) lk.onclick = function () {
+            p.curti = !p.curti; p.likes = (p.likes || 0) + (p.curti ? 1 : -1);
+            lk.classList.toggle('on', p.curti); $('span', lk).textContent = p.likes || '';
+            api('curtir', { post: p.id }).then(function (q) { if (!q || !q.ok) toast(ERR(q && q.erro)); });
+          };
+          var cm = $('[data-cmts]', el);
+          if (cm) cm.onclick = function () { go('post', p); };
+          var dl = $('[data-del]', el);
+          if (dl) dl.onclick = function () { if (!w.confirm(T.delQ || 'Apagar esta publicação?')) return; api('apagarPost', { post: p.id }).then(function (q) { if (!q || !q.ok) return toast(ERR(q && q.erro)); posts = posts.filter(function (x) { return x !== p; }); paint(); }); };
+        });
+        var ids = {};
+        posts.forEach(function (p) { ids[p.autor] = 1; });
+        people().then(function () { wantFotos(Object.keys(ids).map(function (k) { return PEO[k] || { id: k }; })); });
+      };
+      var load = function (antes) {
+        api('mural', { antes: antes || '' }).then(function (r) {
+          if (view !== cur) return;
+          if (!r || !r.ok) { $('[data-sx-posts]', bd).innerHTML = '<p class="sx-load">' + esc(ERR(r && r.erro)) + '</p>'; return; }
+          posts = antes ? posts.concat(r.posts) : r.posts;
+          more = !!r.mais;
+          paint();
+        });
+      };
+      $('[data-sx-more]', bd).onclick = function () { load(posts.length ? posts[posts.length - 1].id : ''); };
+      load('');
+    };
+    V.post = function (p) {
+      head(T.comments || 'Comentários', p.nome);
+      var cur = view;
+      var bd = body('<div class="sx-feed"><article class="sx-card sx-post"><header>' + av(p.autor, p.nome) + '<span class="sx-rt"><b>' + esc(p.nome) + '</b><small>' + esc(when(p.id, true)) + '</small></span></header>' + (p.texto ? '<p>' + esc(p.texto).replace(/\n/g, '<br>') + '</p>' : '') + (p.img ? '<img src="' + p.img + '" alt="" data-sx-zoom>' : '') + '</article><div data-sx-cl><p class="sx-load">' + esc(T.loading || 'Carregando…') + '</p></div></div>');
+      var f = foot('<div class="sx-comp"><div class="sx-inw"><textarea rows="1" maxlength="1000" data-sx-in placeholder="' + esc(T.cmtPh || 'Escreva um comentário…') + '"></textarea></div><button type="button" class="sx-send" data-sx-send aria-label="' + esc(T.send || 'Enviar') + '">' + ICO.send + '</button></div>');
+      var load = function () {
+        api('comentarios', { post: p.id }).then(function (r) {
+          if (view !== cur || !r || !r.ok) return;
+          $('[data-sx-cl]', bd).innerHTML = r.comentarios.length ? r.comentarios.map(function (c) { return '<div class="sx-cmt">' + av(c.autor, c.nome, 'sx-sm') + '<div><b>' + esc(c.nome) + '</b><p>' + esc(c.texto) + '</p><small>' + esc(when(c.id, true)) + '</small></div></div>'; }).join('') : '<p class="sx-load">' + esc(T.noCmts || 'Seja o primeiro a comentar.') + '</p>';
+        });
+      };
+      var ta = $('[data-sx-in]', f);
+      $('[data-sx-send]', f).onclick = function () {
+        var t = ta.value.trim();
+        if (!t) return;
+        ta.value = '';
+        api('comentar', { post: p.id, texto: t }).then(function (q) { if (!q || !q.ok) return toast(ERR(q && q.erro)); p.cmts = (p.cmts || 0) + 1; load(); });
+      };
+      load();
+    };
+    V.notifs = function () {
+      head(T.notifs || 'Notificações', X.name);
+      var cur = view;
+      api('notifs').then(function (r) {
+        if (view !== cur) return;
+        if (!r || !r.ok) return body('<p class="sx-load">' + esc(ERR(r && r.erro)) + '</p>');
+        var L = r.lista;
+        var bd = body(L.length ? '<div class="sx-list">' + L.map(function (n, i) { var novo = String(n.id) > String(r.ate || ''); return '<button type="button" class="sx-row' + (novo ? ' sx-new' : '') + '" data-i="' + i + '">' + av(n.de, n.nome) + '<span class="sx-rt"><b>' + esc(n.nome) + '</b><small>' + esc(n.tipo === 'curtida' ? (T.likedYou || 'curtiu sua publicação') : (T.commentedYou || 'comentou') + ': ' + (n.texto || '')) + '</small></span><span class="sx-rm"><small>' + esc(when(n.id)) + '</small></span></button>'; }).join('') + '</div>' : '<div class="sx-empty"><div class="sx-big">' + ICO.heart + '</div><b>' + esc(T.noNotifs || 'Nenhuma notificação') + '</b><p>' + esc(T.noNotifsP || 'Quando curtirem ou comentarem suas publicações, aparece aqui.') + '</p></div>');
+        $$('[data-i]', bd).forEach(function (b) { b.onclick = function () { stack = [{ v: 'feed' }]; render(); }; });
+        if (L.length && String(L[0].id) > String(r.ate || '')) api('lido', { conv: 'notif', ate: L[0].id }).then(function () { setTimeout(badges, 600); });
+        wantFotos(L.map(function (n) { return PEO[n.de] || { id: n.de }; }));
+      });
+    };
+    V.me = function () {
+      head(T.profile || 'Perfil', X.name);
+      var foto = me.foto || '';
+      var bd = body('<div class="sx-prof"><button type="button" class="sx-pav" data-sx-fp>' + av(me.id, me.nome, 'sx-xl') + '<span>' + esc(T.changePhoto || 'Trocar foto') + '</span></button><div class="sx-form"><label>' + esc(T.yourName || 'Seu nome') + '<input data-sx-nm maxlength="80" value="' + esc(me.nome) + '"></label><label>' + esc(T.bio || 'Sobre você') + '<textarea data-sx-bio rows="3" maxlength="300" placeholder="' + esc(T.bioPh || 'Uma frase sobre você') + '">' + esc(me.bio || '') + '</textarea></label><p class="sx-hint">' + esc((X.roles || {})[me.papel] || me.papel) + '</p></div><button type="button" class="sx-btn sx-wide" data-sx-save>' + esc(T.save || 'Salvar') + '</button><button type="button" class="sx-btn sx-ghost sx-wide" data-sx-acc>' + esc(T.account || 'Minha conta') + '</button></div>');
+      $('[data-sx-fp]', bd).onclick = function () {
+        pickPhoto(240, function (u) { if (!u) return; foto = u; me.foto = u; $('[data-sx-fp] .sx-av', bd).outerHTML = av(me.id, me.nome, 'sx-xl'); });
+      };
+      $('[data-sx-save]', bd).onclick = function () {
+        var b = $('[data-sx-save]', bd);
+        b.disabled = true;
+        var nm = $('[data-sx-nm]', bd).value.trim();
+        api('perfil', { foto: foto, bio: $('[data-sx-bio]', bd).value, nome: nm }).then(function (q) {
+          b.disabled = false;
+          if (!q || !q.ok) return toast(ERR(q && q.erro));
+          if (nm.length >= 2) me.nome = nm;
+          me.bio = $('[data-sx-bio]', bd).value;
+          toast(T.saved || 'Salvo ✓');
+        });
+      };
+      $('[data-sx-acc]', bd).onclick = function () { close(); if (w.forjaAuth) w.forjaAuth.open(); };
+    };
+
+    /* ---------- foto em tela cheia ---------- */
+    d.addEventListener('click', function (e) {
+      var im = e.target && e.target.closest && e.target.closest('[data-sx-zoom]');
+      if (!im) return;
+      var z = d.createElement('div');
+      z.className = 'sx-zoom';
+      z.innerHTML = '<img src="' + im.getAttribute('src') + '" alt="">';
+      z.onclick = function () { z.remove(); };
+      d.body.appendChild(z);
+    });
+
+    /* ---------- números de não lidas (conversas e notificações) ---------- */
+    var pulseT = null;
+    function setBadge(k, n) { $$('[data-sx-badge="' + k + '"]').forEach(function (b) { b.textContent = n > 99 ? '99+' : String(n || ''); b.hidden = !n; }); }
+    function badges() {
+      clearTimeout(pulseT);
+      if (!sess()) { setBadge('chats', 0); setBadge('notifs', 0); return; }
+      if (d.hidden) { pulseT = setTimeout(badges, 25000); return; }
+      api('pulso').then(function (r) {
+        if (r && r.ok) { setBadge('chats', r.conversas); setBadge('notifs', r.notifs); }
+        pulseT = setTimeout(badges, 25000);
+      });
+    }
+    d.addEventListener('visibilitychange', function () { if (!d.hidden) badges(); });
+    w.addEventListener('forja-auth', function () {
+      me = null;
+      badges();
+      var s = sess();
+      // a administração leva as regras do app para a planilha (quem conversa, quem cria grupo, quem posta)
+      if (s && s.papel === 'admin' && !DEMO) {
+        var key = 'forja-cfg:' + X.site, val = JSON.stringify(CF);
+        var old = '';
+        try { old = localStorage.getItem(key) || ''; } catch (e) {}
+        if (old !== val + s.token) api('cfgset', { cfg: CF }).then(function (q) { if (q && q.ok) try { localStorage.setItem(key, val + s.token); } catch (e) {} });
+      }
+      if (box && !box.hidden) render();
+      // entrou depois de tocar em Conversas/Mural: volta direto para lá
+      if (s && pending) { var pv = pending; pending = null; if (w.forjaAuth && w.forjaAuth.close) w.forjaAuth.close(); open(pv); }
+    });
+
+    /* ---------- botões do app (abas, atalhos) ---------- */
+    d.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('[data-sx]');
+      if (!b) return;
+      e.preventDefault();
+      open(b.getAttribute('data-sx'));
+    });
+    if (location.hash === '#conversas' && FE.chat) setTimeout(function () { open('chats'); }, 300);
+    if (location.hash === '#mural' && FE.feed) setTimeout(function () { open('feed'); }, 300);
+    badges();
+    w.forjaSocial = { open: open };
+  };
+
+  F.socialRuntimeCss = `
+.sx{position:fixed;inset:0;z-index:9850;display:grid;place-items:center;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sx[hidden]{display:none}
+body.sx-open{overflow:hidden}
+.sx-app{position:relative;width:min(560px,100%);height:min(860px,100dvh);display:flex;flex-direction:column;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:24px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.6)}
+.sx-h{display:flex;align-items:center;gap:6px;padding:10px 10px 10px 6px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--surface);border-bottom:1px solid var(--border);min-height:62px}
+.sx-tt{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.sx-tt b{display:block;font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-tt small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-tt>div{min-width:0}
+.sx-act{display:flex;gap:2px}
+.sx-ib{width:42px;height:42px;flex:none;border:0;border-radius:50%;background:transparent;color:var(--text);display:grid;place-items:center;cursor:pointer;font:inherit}
+.sx-ib:hover{background:color-mix(in srgb,var(--text) 8%,transparent)}
+.sx-ib svg{width:22px;height:22px}
+.sx-txtb{width:auto;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600}
+.sx-b{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sx-f{border-top:1px solid var(--border);background:var(--surface);padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+.sx-nav{display:flex;border-top:1px solid var(--border);background:var(--surface);padding-bottom:env(safe-area-inset-bottom,0px)}
+.sx-nav button{position:relative;flex:1;display:grid;justify-items:center;gap:3px;padding:9px 4px 10px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.sx-nav button svg{width:23px;height:23px}
+.sx-nav button.on{color:var(--primary)}
+.sx-bd{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font:700 11.5px/20px system-ui,sans-serif;text-align:center;font-style:normal}
+.sx-nav .sx-bd{position:absolute;top:4px;left:calc(50% + 6px)}
+.sx-bd[hidden]{display:none}
+.sx-load,.sx-hint{color:var(--muted);font-size:14px;padding:22px;text-align:center;margin:0}
+.sx-hint{padding:4px 0;text-align:left;font-size:13px}
+.sx-empty{display:grid;justify-items:center;gap:10px;text-align:center;padding:60px 28px}
+.sx-empty b{font-size:18px}
+.sx-empty p{color:var(--muted);margin:0;max-width:320px;line-height:1.5}
+.sx-big{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary)}
+.sx-big svg{width:34px;height:34px}
+.sx-btn{padding:12px 20px;border:0;border-radius:999px;background:var(--primary);color:var(--on-primary,#fff);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.sx-btn:disabled{opacity:.6}
+.sx-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.sx-wide{width:100%}
+.sx-list{display:grid}
+.sx-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:0;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent);background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.sx-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
+.sx-row.sx-new{background:color-mix(in srgb,var(--primary) 7%,transparent)}
+.sx-rt{flex:1;min-width:0;display:grid;gap:2px}
+.sx-rt b{font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-rt small{color:var(--muted);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx-rm{display:grid;justify-items:end;gap:5px;flex:none}
+.sx-rm small{color:var(--muted);font-size:12px}
+.sx-chk input{width:20px;height:20px;accent-color:var(--primary);flex:none}
+.sx-av{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 16px/1 system-ui,sans-serif;background-size:cover;background-position:center}
+.sx-av.sx-sm{width:38px;height:38px;font-size:13.5px}
+.sx-av.sx-xl{width:110px;height:110px;font-size:36px}
+.sx-grp svg{width:24px;height:24px}
+.sx-sm.sx-grp svg{width:19px;height:19px}
+.sx-srch{padding:10px 14px;position:sticky;top:0;background:var(--bg);z-index:1}
+.sx-srch input,.sx-form input,.sx-form textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:15px}
+.sx-form{display:grid;gap:12px;padding:16px}
+.sx-form label{display:grid;gap:6px;font-size:13.5px;font-weight:600}
+.sx-chat{background:color-mix(in srgb,var(--primary) 4%,var(--bg))}
+.sx-msgs{display:flex;flex-direction:column;gap:4px;padding:14px 12px 18px}
+.sx-hello{align-self:center;color:var(--muted);font-size:14px;margin:30px 0}
+.sx-msg{align-self:flex-start;max-width:min(82%,420px);padding:7px 10px 5px;border-radius:14px 14px 14px 4px;background:var(--surface);border:1px solid color-mix(in srgb,var(--border) 70%,transparent);box-shadow:0 1px 1px rgba(0,0,0,.05)}
+.sx-msg.me{align-self:flex-end;border-radius:14px 14px 4px 14px;background:color-mix(in srgb,var(--primary) 16%,var(--surface));border-color:color-mix(in srgb,var(--primary) 22%,transparent)}
+.sx-msg p{margin:0;font-size:15px;line-height:1.42;white-space:normal;word-wrap:break-word;overflow-wrap:anywhere}
+.sx-msg img{display:block;max-width:100%;border-radius:10px;margin:2px 0 4px;cursor:zoom-in}
+.sx-msg small{display:flex;justify-content:flex-end;align-items:center;gap:4px;color:var(--muted);font-size:11px;margin-top:2px}
+.sx-msg.pend{opacity:.7}
+.sx-msg.err{border-color:#e5484d}
+.sx-who{display:block;font-size:12.5px;margin-bottom:2px}
+.sx-tick svg{width:16px;height:11px;display:block}
+.sx-tick.seen{color:#3b82f6}
+.sx-comp{display:flex;align-items:flex-end;gap:6px}
+.sx-inw{flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:22px;padding:4px 6px}
+.sx-inw textarea{width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:15.5px;padding:7px 8px;resize:none;outline:0;max-height:120px;display:block}
+.sx-send{width:46px;height:46px;flex:none;border:0;border-radius:50%;background:var(--primary);color:var(--on-primary,#fff);display:grid;place-items:center;cursor:pointer}
+.sx-send svg{width:21px;height:21px}
+.sx-prev{position:relative;padding:6px 6px 2px}
+.sx-prev img{max-height:140px;max-width:100%;border-radius:12px;display:block}
+.sx-prev button{position:absolute;top:10px;left:10px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;cursor:pointer}
+.sx-feed{display:grid;gap:12px;padding:12px}
+.sx-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.sx-newp{padding:12px;display:grid;gap:10px}
+.sx-ph{display:flex;gap:10px;align-items:flex-start}
+.sx-ph textarea{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:inherit;font-size:15.5px;resize:vertical;outline:0;padding:10px 0}
+.sx-pa{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sx-chip{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.sx-chip svg{width:18px;height:18px}
+.sx-post header{display:flex;align-items:center;gap:10px;padding:12px 12px 6px}
+.sx-post>p{margin:0;padding:4px 14px 12px;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
+.sx-post>img{display:block;width:100%;max-height:560px;object-fit:cover;cursor:zoom-in}
+.sx-post footer{display:flex;gap:4px;padding:6px 8px;border-top:1px solid color-mix(in srgb,var(--border) 60%,transparent)}
+.sx-post footer button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.sx-post footer button:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
+.sx-post footer svg{width:20px;height:20px}
+.sx-like.on{color:#e5484d}
+.sx-like.on svg{fill:#e5484d}
+.sx-del{margin-left:auto;width:36px;height:36px;color:var(--muted)}
+.sx-cmt{display:flex;gap:10px;padding:10px 4px}
+.sx-cmt>div{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:8px 12px;min-width:0}
+.sx-cmt b{font-size:13.5px}
+.sx-cmt p{margin:2px 0;font-size:14.5px;overflow-wrap:anywhere}
+.sx-cmt small{color:var(--muted);font-size:11.5px}
+.sx-prof{display:grid;gap:10px;padding:20px 16px}
+.sx-pav{justify-self:center;display:grid;justify-items:center;gap:8px;border:0;background:transparent;color:var(--primary);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.sx-toast{position:absolute;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1f1f22;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;transition:.3s;max-width:90%;text-align:center}
+.sx-toast.on{opacity:1;transform:translate(-50%,0)}
+.sx-zoom{position:fixed;inset:0;z-index:9900;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+.sx-zoom img{max-width:100%;max-height:100%;border-radius:8px}
+.app-tabs .sx-bd{position:absolute;top:2px;left:calc(50% + 6px)}
+@media (max-width:640px){.sx{place-items:stretch;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}.sx-app{width:100%;height:100%;border-radius:0;border:0}}
 `;
 })();
 
@@ -7847,19 +8619,46 @@ body.has-demo{padding-bottom:64px}
     [/duvidas|perguntas frequentes|faq/, 'faq'],
     [/instalar|baixar o app/, 'install'],
   ];
+  const REF = /(?:nivel|estilo|tipo|igual(?: ao)?|como o|parecido com(?: o)?|jeito do?|cara de|inspirado no)\s+(?:o\s+|do\s+)?(whats\s?app|zap|facebook|instagram|face|insta)/g;
+  function socialOf(t) {
+    const s = {};
+    const refs = (t.match(REF) || []).join(' ');
+    const wa = /whats|zap/.test(refs);
+    const fb = /face|insta/.test(refs) || /rede social|redes sociais internas/.test(t);
+    if (wa || /\bchat\b|bate-?papo|conversas?\b(?! (?:no|pelo) whats)|mensage(?:m|ns) (?:entre|privad|diret|no app|pelo app)|mandar mensage|trocar mensage|troca de mensage|\bdirect\b|\bdm\b/.test(t)) s.chat = true;
+    if (s.chat && (wa || /\bgrupos?\b/.test(t))) s.groups = true;
+    if (fb || /\bmural\b|\bfeed\b|postage(?:m|ns)|publicac(?:ao|oes)|\bpostar\b|\bpublicar\b|linha do tempo|\btimeline\b|\bstories\b/.test(t)) s.feed = true;
+    if (!s.chat && !s.feed) return null;
+    s.photos = !/sem fotos?\b/.test(t);
+    s.likes = !/sem curtid/.test(t);
+    s.comments = !/sem comentar/.test(t);
+    s.notifs = !!s.feed || /notifica/.test(t);
+    s.chatModo = /(?:so|apenas|somente) (?:a |para a )?equipe (?:conversa|fala|usa o chat)|chat interno|conversas? interna/.test(t) ? 'interno' : /(?:clientes?|alunos?|pais|responsaveis|pacientes?) (?:so |apenas )?(?:fala|conversa)\w* (?:so |apenas )?com a (?:equipe|escola|secretaria|empresa|loja|clinica)|so com a equipe|chat de atendimento|atendimento pelo chat/.test(t) ? 'equipe' : 'todos';
+    s.gruposQuem = /(?:qualquer um|qualquer pessoa|todos|todo mundo|usuarios) (?:pode(?:m)? )?cri(?:a|ar|am) (?:os |seus )?grupos?/.test(t) ? 'todos' : /equipe (?:pode )?cri(?:a|ar) (?:os )?grupos?/.test(t) ? 'equipe' : 'admin';
+    s.postarQuem = /(?:so|apenas|somente) (?:a )?(?:administracao|direcao|admin|escola|empresa|dono) (?:pode )?(?:post|public)/.test(t) ? 'admin' : /(?:so|apenas|somente) (?:a )?equipe (?:pode )?(?:post|public)/.test(t) ? 'equipe' : 'todos';
+    return s;
+  }
   function parseApp(text) {
     const raw = String(text || '');
-    const t = nrm(raw);
-    const r = { login: null, staff: false, notices: false, tiles: [], name: '', sys: [] };
-    if (!t.trim()) return r;
+    const t0 = nrm(raw);
+    const r = { login: null, staff: false, notices: false, tiles: [], name: '', sys: [], social: null };
+    if (!t0.trim()) return r;
+    r.social = socialOf(t0);
+    // "nível WhatsApp" é o jeito do app (não o botão de WhatsApp)
+    const t = t0.replace(REF, ' ');
     if (/\bsem login\b|sem conta\b|sem senha\b|nao precisa (?:de )?(?:login|conta|senha)/.test(t)) r.login = false;
     else if (/\blogin\b|\bentrar com\b|criar conta|\bcontas? (?:de|dos|das|para)|area (?:do|da|dos|das) (?:cliente|aluno|responsav|paciente|associad|membro|socio|pais)|area restrita|minha area|minha conta|acompanh\w* (?:o |os |a |as |seus |suas )?(?:pedido|solicitac|matricul|agendamento|reserva|andamento|status)|\bsenha\b|perfis de acesso|painel administrativo/.test(t)) r.login = true;
     if (/(?:so|somente|apenas|exclusivo|uso) (?:para )?(?:a |os |as )?(?:equipe|funcionarios|colaboradores|professores|secretaria|interno)|uso interno|equipe interna|nao (?:e|eh) para (?:os )?clientes/.test(t)) {
       r.login = true;
       r.staff = true;
     }
-    if (/aviso|comunicad|notifica|novidade|noticia|recado|mural|promoc/.test(t)) r.notices = true;
+    if ((r.social ? /aviso|comunicad|recado|promoc/ : /aviso|comunicad|notifica|novidade|noticia|recado|mural|promoc/).test(t)) r.notices = true;
     const hits = [];
+    if (r.social) {
+      if (r.social.chat) hits.push([-3, 'chats']);
+      if (r.social.feed) hits.push([-2, 'feed']);
+      if (r.social.notifs) hits.push([-1, 'snotifs']);
+    }
     TILE_WORDS.forEach(([re, k]) => {
       const m = t.match(re);
       if (m) hits.push([m.index, k]);
@@ -7868,7 +8667,9 @@ body.has-demo{padding-bottom:64px}
       .sort((a, b) => a[0] - b[0])
       .map((x) => x[1])
       .filter((k, i, a) => a.indexOf(k) === i)
-      .filter((k) => !(k === 'auth' && r.login === false) && !(k === 'team' && r.staff));
+      .filter((k) => !(k === 'auth' && (r.login === false || r.social)) && !(k === 'team' && r.staff) && !(k === 'notices' && !r.notices));
+    // conversas e mural precisam de conta (cada pessoa tem o seu perfil)
+    if (r.social && r.login !== false) r.login = true;
     const nm = raw.match(/(?:nome do app(?:licativo)?|app(?:licativo)? (?:chamado|com o nome))\s*(?::|é|e|-)?\s*["“']?([^"”'\n,.]{2,30})/i);
     if (nm) r.name = nm[1].trim();
     r.sys = sysKinds(raw).filter((k) => k !== 'chat' && k !== 'form-livre');
@@ -7995,6 +8796,10 @@ body.has-demo{padding-bottom:64px}
     faq: ['Dúvidas', 'FAQ', 'Dudas'],
     contact: ['Contato', 'Contact', 'Contacto'],
     panel: ['Painel', 'Dashboard', 'Panel'],
+    chats: ['Conversas', 'Chats', 'Chats'],
+    feed: ['Mural', 'Feed', 'Muro'],
+    snotifs: ['Notificações', 'Notifications', 'Notificaciones'],
+    sprofile: ['Meu perfil', 'My profile', 'Mi perfil'],
   };
   const ICON = { booking: 'calendar', mesa: 'utensils', estadia: 'bed', order: 'bag', shop: 'bag', quote: 'edit', calc: 'sliders', form: 'edit', notices: 'bell', auth: 'user', staff: 'lock', wa: 'whatsapp', call: 'phone', map: 'map-pin', insta: 'instagram', share: 'share', install: 'download', gallery: 'image', catalog: 'book', services: 'layers', team: 'users', faq: 'message', contact: 'phone' };
   const li = (site) => ({ 'pt-BR': 0, en: 1, es: 2 }[F.i18n.code(site.meta.lang)] || 0);
@@ -8016,7 +8821,12 @@ body.has-demo{padding-bottom:64px}
       return { label: s.type === 'booking' ? (k === 'agenda' ? s.data.nav && s.data.nav.length <= 14 ? s.data.nav : tx('booking') : tx(k)) : tx(k), icon: ICON[k] || ICON[s.type] || 'layers', to: '#' + s.id };
     };
     const login = m.login;
+    const so = m.social || {};
     const one = (k) => {
+      if (k === 'chats') return so.chat ? { label: tx('chats'), icon: 'message', to: 'sx:chats' } : null;
+      if (k === 'feed') return so.feed ? { label: tx('feed'), icon: 'layers', to: 'sx:feed' } : null;
+      if (k === 'snotifs') return so.notifs ? { label: tx('snotifs'), icon: 'bell', to: 'sx:notifs' } : null;
+      if (k === 'sprofile') return so.chat || so.feed ? { label: tx('sprofile'), icon: 'user', to: 'sx:me' } : null;
       if (k === 'notices') return m.notices ? { label: tx('notices'), icon: 'bell', to: 'notices' } : null;
       if (k === 'auth') return login ? { label: tx(m.loginMode === 'staff' ? 'staff' : 'auth'), icon: m.loginMode === 'staff' ? 'lock' : 'user', to: 'auth' } : null;
       if (k === 'wa') return m.whatsapp ? { label: tx('wa'), icon: 'whatsapp', to: 'wa' } : null;
@@ -8035,10 +8845,12 @@ body.has-demo{padding-bottom:64px}
       }
       return null;
     };
+    if (so.chat || so.feed) ['chats', 'feed', 'snotifs'].forEach((k) => push(one(k)));
     (prefer || []).forEach((k) => push(one(k)));
+    if (so.chat || so.feed) push(one('sprofile'));
     site.sections.filter((s) => !s.hidden && F.sys.TYPES.includes(s.type)).forEach((s) => push(sysTile(s)));
     // área só da equipe: não vira atalho para o cliente (fica no rodapé), a não ser no painel da equipe
-    ['notices', m.loginMode === 'staff' ? '' : 'auth', 'wa', 'map', 'call', 'insta'].forEach((k) => k && push(one(k)));
+    ['notices', m.loginMode === 'staff' || so.chat || so.feed ? '' : 'auth', 'wa', 'map', 'call', 'insta'].forEach((k) => k && push(one(k)));
     if (out.length < 6) ['catalog', 'services', 'gallery', 'team', 'faq'].forEach((k) => push(one(k)));
     if (out.length < 8) push(one('share'));
     return out;
@@ -8090,9 +8902,18 @@ body.has-demo{padding-bottom:64px}
     m.login = !!login || m.tables.length > 0 || !!D.login;
     m.loginMode = (login && (P.staff || A.staff)) || (!login && m.login) || D.staff ? 'staff' : 'all';
     m.notices = !!(parts.app && (A.notices || login)) || (m.login && m.loginMode === 'staff' && parts.app);
+    m.social = parts.app && A.social ? Object.assign({}, A.social, P.social || {}) : null;
+    if (m.social) {
+      m.login = true;
+      if (!(P.staff || A.staff)) m.loginMode = 'all';
+      if (m.loginMode === 'staff') m.social.chatModo = 'interno';
+      // o mural já dá as novidades: os avisos só entram se o prompt pedir
+      if (!A.notices) m.notices = false;
+    }
     // avisos precisam de alguém para publicar: a administração entra pela área da equipe
     if (m.notices && !m.login) Object.assign(m, { login: true, loginMode: 'staff' });
     if (A.name) m.appName = A.name.slice(0, 30);
+    if (P.roleCliente) m.roleCliente = P.roleCliente;
     // 4) só app / só sistema / só banco: uma página enxuta, sem a parte "site"
     const lean = !parts.site;
     if (lean) {
@@ -8143,6 +8964,7 @@ body.has-demo{padding-bottom:64px}
         const to = String(t.to || '');
         if (to === 'auth') return m.login ? `<button type="button" class="ah-t" data-auth-open>${lab}</button>` : '';
         if (to === 'notices') return `<button type="button" class="ah-t" data-av-open>${lab}<i class="ah-b" data-av-badge hidden></i></button>`;
+        if (/^sx:/.test(to)) return `<button type="button" class="ah-t" data-sx="${esc(to.slice(3))}">${lab}${to === 'sx:chats' || to === 'sx:notifs' ? `<i class="ah-b sx-bd" data-sx-badge="${esc(to.slice(3))}" hidden></i>` : ''}</button>`;
         if (to === 'share') return `<button type="button" class="ah-t" data-app-share>${lab}</button>`;
         if (to === 'install') return c.pwa ? `<button type="button" class="ah-t" data-install>${lab}</button>` : '';
         if (to === 'wa') return wa ? `<a class="ah-t" href="${esc(wa)}" target="_blank" rel="noopener">${lab}</a>` : '';
@@ -10570,13 +11392,21 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     return `${brand}<div class="ph">Predefinições</div>${pre}<p class="hint">Escolha uma base e ajuste cada efeito abaixo. Role a prévia para ver. Cursor, botões magnéticos, cartões 3D e rolagem suave aparecem no computador.</p>${groups}${rest ? `<div class="fxl">${rest}</div>` : ''}`;
   }
 
+  // conversas, grupos e mural do app (estilo WhatsApp e Facebook)
+  function socialPanel() {
+    const so = E.site.meta.social || {};
+    const tg = (k, txt, on) => `<label class="tog" style="font-size:13px"><input type="checkbox" data-so="${k}"${on ? ' checked' : ''}><span></span>${txt}</label>`;
+    const seg = (k, lb, ops, cur) => `<div class="fld">${lb}<div class="seg">${ops.map(([v, n]) => `<button type="button" data-soset="${k}" data-v="${v}" class="${cur === v ? 'on' : ''}">${n}</button>`).join('')}</div></div>`;
+    const on = so.chat || so.feed;
+    return `<div class="sep"></div><div class="ph">Conversas e mural</div>${tg('chat', 'Conversas pessoa a pessoa (como o WhatsApp), com “visto”', so.chat)}${so.chat ? tg('groups', 'Grupos', so.groups) : ''}${tg('feed', 'Mural com publicações (como o Facebook)', so.feed)}${so.feed ? tg('likes', 'Curtidas', so.likes !== false) + tg('comments', 'Comentários', so.comments !== false) : ''}${on ? tg('photos', 'Fotos nas conversas e no mural', so.photos !== false) : ''}${so.chat ? seg('chatModo', 'Quem conversa com quem', [['todos', 'Todos'], ['equipe', 'Clientes ↔ equipe'], ['interno', 'Só a equipe']], so.chatModo || 'todos') : ''}${so.chat && so.groups ? seg('gruposQuem', 'Quem cria grupos', [['admin', 'Administração'], ['equipe', 'Equipe'], ['todos', 'Todos']], so.gruposQuem || 'admin') : ''}${so.feed ? seg('postarQuem', 'Quem publica no mural', [['todos', 'Todos'], ['equipe', 'Equipe'], ['admin', 'Administração']], so.postarQuem || 'todos') : ''}<p class="hint">${on ? 'Usa o login e o banco de dados (código da planilha versão 4). Na prévia aparece com conversas de exemplo.' : 'Liga o login junto: cada pessoa tem conta, foto e perfil.'}</p>`;
+  }
   function panelBiz() {
     const m = E.site.meta;
     const f = (k, n, ph, type) => `<label class="fld">${n}<input data-meta="${k}" value="${esc(m[k] || '')}" placeholder="${esc(ph || '')}"${type ? ` type="${type}"` : ''}></label>`;
     const langs = Object.entries({ 'pt-BR': 'Português (Brasil)', en: 'English (inglês)', es: 'Español (espanhol)', 'pt-PT': 'Português (Portugal)', fr: 'Français', it: 'Italiano', de: 'Deutsch' });
     const cur = m.lang || 'pt-BR';
     const lang = `<label class="fld">Idioma do site<select data-lang>${langs.map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${v}</option>`).join('')}</select></label><p class="hint">Troca menus, botões, formulários e sistemas na hora. Para trocar também os textos prontos (títulos, serviços, perguntas…), use o botão abaixo — com IA, peça “traduza o site para inglês” na aba Comandos.</p><button type="button" class="btn-s" data-retext>${I('languages')}Reescrever os textos prontos neste idioma</button>`;
-    const extra = `<div class="sep"></div><div class="ph">Link e compartilhar</div>${f('url', 'Endereço do site (o link publicado)', 'https://…')}<label class="tog" style="font-size:13px"><input type="checkbox" data-share${E.site.share !== false ? ' checked' : ''}><span></span>Botão “Compartilhar” no site (link, WhatsApp e QR code)</label><div class="sep"></div><div class="ph">Aplicativo</div><label class="tog" style="font-size:13px"><input type="checkbox" data-appon${E.site.meta.app !== false ? ' checked' : ''}><span></span>O site também vira aplicativo: quem visita instala no celular (ícone na tela, tela cheia, abre sem internet)</label><label class="tog" style="font-size:13px"><input type="checkbox" data-appstyle${E.site.meta.appStyle ? ' checked' : ''}><span></span>Jeito de app no celular: barra de navegação embaixo (Início, seções, WhatsApp)</label><label class="tog" style="font-size:13px"><input type="checkbox" data-loginon${E.site.meta.login ? ' checked' : ''}><span></span>Login no app: clientes criam conta e acompanham pedidos; equipe muda status; administração publica comunicados</label><p class="hint">${E.site.meta.login ? (E.site.db && E.site.db.admin ? `Login ligado à planilha · administrador: <b>${esc(E.site.db.admin)}</b>` : '<b>Falta ligar:</b> Sistemas → Banco de dados (com o e-mail do administrador).') : 'O login usa o banco de dados (a planilha guarda as contas, com as senhas protegidas).'}</p>${E.site.meta.login ? `<div class="fld">Quem cria conta<div class="seg"><button type="button" data-loginmode="all" class="${E.site.meta.loginMode !== 'staff' ? 'on' : ''}">Clientes e equipe</button><button type="button" data-loginmode="staff" class="${E.site.meta.loginMode === 'staff' ? 'on' : ''}">Só a equipe</button></div></div>` : ''}<label class="tog" style="font-size:13px"><input type="checkbox" data-noticeson${E.site.meta.notices ? ' checked' : ''}><span></span>Avisos para todos no app: a administração publica e quem tem o app vê (com o número de não lidos)</label><p class="hint">Funciona no site publicado (GitHub Pages, Netlify ou .zip). Para colocar na Play Store, use o link publicado no PWABuilder (grátis).</p><div class="sep"></div><div class="ph">Proteção</div><p class="hint">Todo site publicado já sai protegido: cadeado HTTPS, bloqueio de códigos de fora, não pode ser colocado dentro de outro site e formulários com proteção contra robôs.</p><label class="tog" style="font-size:13px"><input type="checkbox" data-protimg${(E.site.protect || {}).images !== false ? ' checked' : ''}><span></span>Proteger as fotos (bloqueia “salvar imagem”)</label><div class="sep"></div><div class="ph">Sistemas e banco de dados</div><div class="row2"><button type="button" class="btn-s" data-quick-sys>${I('calendar')}Adicionar sistema</button><button type="button" class="btn-s" data-quick-db>${I('database')}Banco de dados${E.site.db ? ' ✓' : ''}</button></div><label class="tog" style="font-size:13px"><input type="checkbox" data-notifyon${E.site.meta.notify ? ' checked' : ''}><span></span>Avisar no e-mail do administrador quando chegar pedido, agendamento ou formulário</label><label class="fld">Cadastros do banco de dados <small>(um por linha — ex.: Alunos: Nome, Série, Turno (Manhã, Tarde), Telefone)</small><textarea data-tables rows="4" placeholder="Clientes: Nome, Telefone, E-mail, Observações">${esc((E.site.meta.tables || []).map((t) => t.name + ': ' + t.fields.map((f) => f.label + (f.options ? ' (' + f.options + ')' : '')).join(', ')).join('\n'))}</textarea></label><p class="hint">Cada cadastro vira uma aba na planilha e aparece na área da equipe do app (com login), para cadastrar, buscar e editar.</p>`;
+    const extra = `<div class="sep"></div><div class="ph">Link e compartilhar</div>${f('url', 'Endereço do site (o link publicado)', 'https://…')}<label class="tog" style="font-size:13px"><input type="checkbox" data-share${E.site.share !== false ? ' checked' : ''}><span></span>Botão “Compartilhar” no site (link, WhatsApp e QR code)</label><div class="sep"></div><div class="ph">Aplicativo</div><label class="tog" style="font-size:13px"><input type="checkbox" data-appon${E.site.meta.app !== false ? ' checked' : ''}><span></span>O site também vira aplicativo: quem visita instala no celular (ícone na tela, tela cheia, abre sem internet)</label><label class="tog" style="font-size:13px"><input type="checkbox" data-appstyle${E.site.meta.appStyle ? ' checked' : ''}><span></span>Jeito de app no celular: barra de navegação embaixo (Início, seções, WhatsApp)</label><label class="tog" style="font-size:13px"><input type="checkbox" data-loginon${E.site.meta.login ? ' checked' : ''}><span></span>Login no app: clientes criam conta e acompanham pedidos; equipe muda status; administração publica comunicados</label><p class="hint">${E.site.meta.login ? (E.site.db && E.site.db.admin ? `Login ligado à planilha · administrador: <b>${esc(E.site.db.admin)}</b>` : '<b>Falta ligar:</b> Sistemas → Banco de dados (com o e-mail do administrador).') : 'O login usa o banco de dados (a planilha guarda as contas, com as senhas protegidas).'}</p>${E.site.meta.login ? `<div class="fld">Quem cria conta<div class="seg"><button type="button" data-loginmode="all" class="${E.site.meta.loginMode !== 'staff' ? 'on' : ''}">Clientes e equipe</button><button type="button" data-loginmode="staff" class="${E.site.meta.loginMode === 'staff' ? 'on' : ''}">Só a equipe</button></div></div>` : ''}<label class="tog" style="font-size:13px"><input type="checkbox" data-noticeson${E.site.meta.notices ? ' checked' : ''}><span></span>Avisos para todos no app: a administração publica e quem tem o app vê (com o número de não lidos)</label>${socialPanel()}<p class="hint">Funciona no site publicado (GitHub Pages, Netlify ou .zip). Para colocar na Play Store, use o link publicado no PWABuilder (grátis).</p><div class="sep"></div><div class="ph">Proteção</div><p class="hint">Todo site publicado já sai protegido: cadeado HTTPS, bloqueio de códigos de fora, não pode ser colocado dentro de outro site e formulários com proteção contra robôs.</p><label class="tog" style="font-size:13px"><input type="checkbox" data-protimg${(E.site.protect || {}).images !== false ? ' checked' : ''}><span></span>Proteger as fotos (bloqueia “salvar imagem”)</label><div class="sep"></div><div class="ph">Sistemas e banco de dados</div><div class="row2"><button type="button" class="btn-s" data-quick-sys>${I('calendar')}Adicionar sistema</button><button type="button" class="btn-s" data-quick-db>${I('database')}Banco de dados${E.site.db ? ' ✓' : ''}</button></div><label class="tog" style="font-size:13px"><input type="checkbox" data-notifyon${E.site.meta.notify ? ' checked' : ''}><span></span>Avisar no e-mail do administrador quando chegar pedido, agendamento ou formulário</label><label class="fld">Cadastros do banco de dados <small>(um por linha — ex.: Alunos: Nome, Série, Turno (Manhã, Tarde), Telefone)</small><textarea data-tables rows="4" placeholder="Clientes: Nome, Telefone, E-mail, Observações">${esc((E.site.meta.tables || []).map((t) => t.name + ': ' + t.fields.map((f) => f.label + (f.options ? ' (' + f.options + ')' : '')).join(', ')).join('\n'))}</textarea></label><p class="hint">Cada cadastro vira uma aba na planilha e aparece na área da equipe do app (com login), para cadastrar, buscar e editar.</p>`;
     return `<p class="hint">Esses dados alimentam os botões de WhatsApp, o formulário, o mapa e o rodapé.</p>${lang}${f('name', 'Nome do negócio')}${f('nicheLabel', 'Nicho (como aparece no site)')}${f('city', 'Cidade / região')}${f('whatsapp', 'WhatsApp', '(11) 99999-8888 ou +351 …')}${f('phone', 'Telefone')}${f('email', 'E-mail', '', 'email')}${f('instagram', 'Instagram', 'seuperfil')}${f('address', 'Endereço (mostra o mapa)')}${extra}`;
   }
 
@@ -10762,6 +11592,21 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
         }
         return;
       }
+      if (el.dataset.so) {
+        snap('social');
+        const so = Object.assign({ chat: false, groups: false, feed: false, likes: true, comments: true, photos: true, chatModo: 'todos', gruposQuem: 'admin', postarQuem: 'todos' }, E.site.meta.social || {});
+        so[el.dataset.so] = el.checked;
+        so.notifs = !!so.feed;
+        E.site.meta.social = so.chat || so.feed ? so : null;
+        if (E.site.meta.social) {
+          if (!E.site.meta.login) Object.assign(E.site.meta, { login: true, loginMode: 'all' });
+          if (E.site.meta.app === false) E.site.meta.app = true;
+          E.site.meta.appStyle = true;
+        }
+        after(true);
+        if (E.site.meta.social && !(E.site.db && E.site.db.url && E.site.db.admin)) u.toast('Para funcionar no app publicado: Sistemas → Banco de dados (com o e-mail do administrador e o código novo).', 'ok', 6000);
+        return;
+      }
       if (el.hasAttribute('data-noticeson')) {
         snap('notices');
         E.site.meta.notices = el.checked;
@@ -10944,6 +11789,11 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       const sid = item && item.dataset.sid;
       const act = t.dataset.act;
       if (t.dataset.open === 'settings') return F.app.openSettings();
+      if (t.dataset.soset && E.site.meta.social) {
+        snap('soset');
+        E.site.meta.social[t.dataset.soset] = t.dataset.v;
+        return after(true);
+      }
       if (t.dataset.loginmode) {
         snap('loginmode');
         E.site.meta.loginMode = t.dataset.loginmode === 'staff' ? 'staff' : 'all';
@@ -11706,6 +12556,364 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
 
 </script>
 <script>
+/* js/social-gs.js */
+/* Forja — parte "social" do código da planilha (Apps Script): perfis, conversas,
+   grupos, mural, curtidas, comentários e notificações. Vai junto com o código
+   do banco de dados (js/sysui.js → script). Texto puro: não usa crase nem ${}. */
+(function () {
+  'use strict';
+  const F = (window.F = window.F || {});
+  F.socialGs = String.raw`
+// ---------- social: perfis, conversas, grupos, mural, curtidas, comentários ----------
+function perfis_() { return folha_('Perfis', ['Site', 'Pessoa', 'E-mail', 'Foto', 'Bio', 'Atualizado']); }
+function msgs_() { return folha_('Mensagens', ['Quando', 'Site', 'Conversa', 'De', 'Nome', 'Texto', 'Imagem', 'ID']); }
+function leituras_() { return folha_('Leituras', ['Site', 'Conversa', 'Pessoa', 'Até']); }
+function gruposF_() { return folha_('Grupos', ['Site', 'ID', 'Nome', 'Membros', 'Dono', 'Quando']); }
+function mural_() { return folha_('Mural', ['Quando', 'Site', 'ID', 'Autor', 'Nome', 'Texto', 'Imagem']); }
+function curtidas_() { return folha_('Curtidas', ['Quando', 'Site', 'Post', 'Pessoa', 'Autor do post', 'ID', 'Nome']); }
+function coments_() { return folha_('Comentários', ['Quando', 'Site', 'Post', 'ID', 'Autor', 'Nome', 'Texto', 'Autor do post']); }
+function config_() { return folha_('Config', ['Site', 'Configuração', 'Atualizado']); }
+
+function pid_(site, email) {
+  return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, site + '|' + email, Utilities.Charset.UTF_8)).slice(0, 12);
+}
+function novoId_() { return String(Date.now()) + String(Math.floor(Math.random() * 900) + 100); }
+function img_(v) {
+  v = String(v || '');
+  return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v) && v.length <= 48000 ? v : '';
+}
+function ultimas_(sh, ncol, n) {
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const ini = Math.max(2, last - n + 1);
+  return sh.getRange(ini, 1, last - ini + 1, ncol).getDisplayValues();
+}
+function cache_() { return CacheService.getScriptCache(); }
+function cfgDe_(site) {
+  const k = 'cf_' + site, v = cache_().get(k);
+  if (v) return JSON.parse(v);
+  let cfg = {};
+  valores_(config_(), 3).forEach(function (r) { if (r[0] === site) { try { cfg = JSON.parse(r[1]); } catch (e) {} } });
+  cache_().put(k, JSON.stringify(cfg), 600);
+  return cfg;
+}
+// pessoas do app (contas ativas + perfil), sem e-mail
+function pessoas_(site) {
+  const k = 'pp_' + site, v = cache_().get(k);
+  if (v) return JSON.parse(v);
+  const pf = {};
+  valores_(perfis_(), 6).forEach(function (r) { if (r[0] === site) pf[r[1]] = { bio: r[4], fv: r[3] ? r[5] + '|' + r[3].length : '' }; });
+  const lista = contas_(site).filter(function (x) { return x.ativo; }).map(function (x) {
+    const id = pid_(site, x.email);
+    return { id: id, nome: x.nome, papel: x.papel, bio: (pf[id] || {}).bio || '', fv: (pf[id] || {}).fv || '' };
+  });
+  try { cache_().put(k, JSON.stringify(lista), 120); } catch (e) {}
+  return lista;
+}
+function pessoa_(site, id) { return pessoas_(site).filter(function (x) { return x.id === id; })[0] || null; }
+function gruposDe_(site) {
+  return valores_(gruposF_(), 6).map(function (r, i) {
+    let m = [];
+    try { m = JSON.parse(r[3] || '[]'); } catch (e) {}
+    return { linha: i + 2, site: r[0], id: r[1], nome: r[2], membros: m, dono: r[4] };
+  }).filter(function (g) { return g.site === site; });
+}
+function grupo_(site, id) { return gruposDe_(site).filter(function (g) { return g.id === id; })[0] || null; }
+function membro_(site, conv, eu) {
+  if (conv.indexOf('d_') === 0) return conv.split('_').indexOf(eu) > 0;
+  if (conv.indexOf('g_') === 0) { const g = grupo_(site, conv); return !!g && g.membros.indexOf(eu) >= 0; }
+  return false;
+}
+function podeDm_(u, outro, cfg) {
+  if (!outro) return false;
+  const time = function (p) { return p === 'admin' || p === 'equipe'; };
+  if (cfg.chatModo === 'interno') return equipe_(u) && time(outro.papel);
+  if (cfg.chatModo === 'equipe') return equipe_(u) || time(outro.papel);
+  return true;
+}
+function marcas_(site, eu) {
+  const m = {};
+  valores_(leituras_(), 4).forEach(function (r) { if (r[0] === site && r[2] === eu) m[r[1]] = r[3]; });
+  return m;
+}
+function marcar_(site, conv, eu, ate) {
+  const sh = leituras_();
+  const rows = valores_(sh, 4);
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i][0] === site && rows[i][1] === conv && rows[i][2] === eu) {
+      if (String(ate) > String(rows[i][3])) sh.getRange(i + 2, 4).setValue(t_(ate));
+      cache_().put('rd_' + site + '_' + conv + '_' + eu, String(ate), 21600);
+      return;
+    }
+  }
+  sh.appendRow([t_(site), t_(conv), t_(eu), t_(ate)]);
+  cache_().put('rd_' + site + '_' + conv + '_' + eu, String(ate), 21600);
+}
+function marcaDe_(site, conv, quem) {
+  const v = cache_().get('rd_' + site + '_' + conv + '_' + quem);
+  if (v != null) return v;
+  const m = marcas_(site, quem)[conv] || '';
+  cache_().put('rd_' + site + '_' + conv + '_' + quem, String(m), 21600);
+  return m;
+}
+// minhas conversas: última mensagem e quantas não li
+function minhas_(site, eu) {
+  const gs = gruposDe_(site).filter(function (g) { return g.membros.indexOf(eu) >= 0; });
+  const gid = {};
+  gs.forEach(function (g) { gid[g.id] = g; });
+  const mk = marcas_(site, eu);
+  const conv = {};
+  ultimas_(msgs_(), 8, 5000).forEach(function (r) {
+    if (r[1] !== site) return;
+    const c = r[2];
+    if (!(c.indexOf('d_') === 0 ? c.split('_').indexOf(eu) > 0 : gid[c])) return;
+    const x = conv[c] || (conv[c] = { id: c, n: 0 });
+    x.ultima = { de: r[3], nome: r[4], texto: r[5] || (r[6] ? '[foto]' : ''), id: r[7] };
+    if (r[3] !== eu && String(r[7]) > String(mk[c] || '')) x.n++;
+  });
+  gs.forEach(function (g) { if (!conv[g.id]) conv[g.id] = { id: g.id, n: 0 }; });
+  return { conv: conv, gid: gid, mk: mk };
+}
+function naoLidas_(site, eu) {
+  const k = 'un_' + site + '_' + eu, v = cache_().get(k);
+  if (v != null) return Number(v);
+  const c = minhas_(site, eu).conv;
+  let n = 0;
+  for (const id in c) n += c[id].n;
+  cache_().put(k, String(n), 60);
+  return n;
+}
+function notifsDe_(site, eu) {
+  const ate = marcaDe_(site, 'notif', eu);
+  const lista = [];
+  ultimas_(curtidas_(), 7, 5000).forEach(function (r) {
+    if (r[1] === site && r[4] === eu && r[3] !== eu) lista.push({ tipo: 'curtida', post: r[2], de: r[3], nome: r[6], id: r[5] });
+  });
+  ultimas_(coments_(), 8, 5000).forEach(function (r) {
+    if (r[1] === site && r[7] === eu && r[4] !== eu) lista.push({ tipo: 'comentario', post: r[2], de: r[4], nome: r[5], texto: String(r[6]).slice(0, 80), id: r[3] });
+  });
+  lista.sort(function (a, b) { return String(b.id) > String(a.id) ? 1 : -1; });
+  return { lista: lista.slice(0, 40), novas: lista.filter(function (x) { return String(x.id) > String(ate || ''); }).length, ate: ate };
+}
+
+const SOCIAL_ = {
+  eu: function (p, site, u) {
+    const id = pid_(site, u.email), pp = pessoa_(site, id) || {};
+    let foto = '';
+    valores_(perfis_(), 6).forEach(function (r) { if (r[0] === site && r[1] === id) foto = r[3]; });
+    return json_({ ok: true, id: id, nome: u.nome, papel: u.papel, bio: pp.bio || '', foto: foto });
+  },
+  pessoas: function (p, site, u) {
+    const cfg = cfgDe_(site), eu = pid_(site, u.email);
+    const l = pessoas_(site).filter(function (x) { return x.id !== eu && podeDm_(u, x, cfg); });
+    return json_({ ok: true, pessoas: l, cfg: cfg });
+  },
+  fotos: function (p, site, u) {
+    const ids = (Array.isArray(p.ids) ? p.ids : []).slice(0, 80).map(String), out = {};
+    valores_(perfis_(), 6).forEach(function (r) { if (r[0] === site && ids.indexOf(r[1]) >= 0 && r[3]) out[r[1]] = r[3]; });
+    return json_({ ok: true, fotos: out });
+  },
+  perfil: function (p, site, u) {
+    const id = pid_(site, u.email), sh = perfis_(), rows = valores_(sh, 6);
+    const foto = p.foto === '' ? '' : img_(p.foto), bio = String(p.bio == null ? '' : p.bio).slice(0, 300);
+    let ln = -1;
+    rows.forEach(function (r, i) { if (r[0] === site && r[1] === id) ln = i + 2; });
+    if (ln < 0) sh.appendRow([t_(site), t_(id), t_(u.email), p.foto != null ? foto : '', t_(bio), new Date()]);
+    else {
+      if (p.foto != null) sh.getRange(ln, 4).setValue(foto);
+      if (p.bio != null) sh.getRange(ln, 5).setValue(t_(bio));
+      sh.getRange(ln, 6).setValue(new Date());
+    }
+    const nome = String(p.nome || '').trim().slice(0, 80);
+    if (nome.length >= 2 && nome !== u.nome) usuarios_().getRange(u.linha, 3).setValue(t_(nome));
+    cache_().remove('pp_' + site);
+    return json_({ ok: true });
+  },
+  conversas: function (p, site, u) {
+    const eu = pid_(site, u.email), m = minhas_(site, eu), ps = {};
+    pessoas_(site).forEach(function (x) { ps[x.id] = x; });
+    const out = [];
+    for (const id in m.conv) {
+      const c = m.conv[id];
+      if (id.indexOf('g_') === 0) out.push({ id: id, grupo: true, nome: m.gid[id].nome, membros: m.gid[id].membros.length, dono: m.gid[id].dono === eu, n: c.n, ultima: c.ultima || null });
+      else {
+        const outro = id.split('_').filter(function (x, i) { return i > 0 && x !== eu; })[0] || eu;
+        const o = ps[outro];
+        out.push({ id: id, pessoa: outro, nome: o ? o.nome : '—', papel: o ? o.papel : '', fv: o ? o.fv : '', n: c.n, ultima: c.ultima || null });
+      }
+    }
+    out.sort(function (a, b) { return String((b.ultima || {}).id || '0') > String((a.ultima || {}).id || '0') ? 1 : -1; });
+    cache_().put('un_' + site + '_' + eu, String(out.reduce(function (s, c) { return s + c.n; }, 0)), 60);
+    return json_({ ok: true, conversas: out, eu: eu });
+  },
+  msgs: function (p, site, u) {
+    const eu = pid_(site, u.email), conv = String(p.conv || ''), desde = String(p.desde || '');
+    if (!membro_(site, conv, eu)) return nega_();
+    const ult = cache_().get('cv_' + site + '_' + conv);
+    let lido = '';
+    if (conv.indexOf('d_') === 0) {
+      const outro = conv.split('_').filter(function (x, i) { return i > 0 && x !== eu; })[0];
+      lido = outro ? marcaDe_(site, conv, outro) : '';
+    }
+    if (desde && ult != null && String(ult) <= desde) return json_({ ok: true, msgs: [], lido: lido });
+    const out = [];
+    ultimas_(msgs_(), 8, 5000).forEach(function (r) {
+      if (r[1] === site && r[2] === conv && (!desde || String(r[7]) > desde)) out.push({ id: r[7], de: r[3], nome: r[4], texto: r[5], img: r[6] });
+    });
+    const lista = out.slice(-80);
+    if (!desde) cache_().put('cv_' + site + '_' + conv, lista.length ? String(lista[lista.length - 1].id) : '0', 21600);
+    return json_({ ok: true, msgs: lista, lido: lido });
+  },
+  enviar: function (p, site, u) {
+    const eu = pid_(site, u.email), conv = String(p.conv || '');
+    if (limite_('se' + eu + Math.floor(Date.now() / 60000), 40, 120)) return json_({ ok: false, erro: 'limite' });
+    const texto = String(p.texto || '').trim().slice(0, 2000), img = img_(p.img);
+    if (!texto && !img) return json_({ ok: false, erro: 'dados' });
+    let para = [];
+    if (conv.indexOf('d_') === 0) {
+      const ids = conv.split('_').slice(1);
+      if (ids.length !== 2 || ids.indexOf(eu) < 0 || conv !== 'd_' + ids.slice().sort().join('_')) return json_({ ok: false, erro: 'dados' });
+      const outro = ids[0] === eu ? ids[1] : ids[0];
+      if (!podeDm_(u, pessoa_(site, outro), cfgDe_(site))) return nega_();
+      para = [outro];
+    } else {
+      const g = grupo_(site, conv);
+      if (!g || g.membros.indexOf(eu) < 0) return nega_();
+      para = g.membros.filter(function (x) { return x !== eu; });
+    }
+    const id = novoId_();
+    msgs_().appendRow([new Date(), t_(site), t_(conv), t_(eu), t_(u.nome), t_(texto), img, t_(id)]);
+    cache_().put('cv_' + site + '_' + conv, id, 21600);
+    para.forEach(function (x) { cache_().remove('un_' + site + '_' + x); });
+    marcar_(site, conv, eu, id);
+    return json_({ ok: true, id: id });
+  },
+  lido: function (p, site, u) {
+    const eu = pid_(site, u.email), conv = String(p.conv || ''), ate = String(p.ate || '');
+    if (!ate || (conv !== 'notif' && !membro_(site, conv, eu))) return json_({ ok: false, erro: 'dados' });
+    marcar_(site, conv, eu, ate);
+    cache_().remove('un_' + site + '_' + eu);
+    cache_().remove('nf_' + site + '_' + eu);
+    return json_({ ok: true });
+  },
+  grupo: function (p, site, u) {
+    const cfg = cfgDe_(site), eu = pid_(site, u.email), quem = cfg.gruposQuem || 'admin';
+    if (quem === 'nao' || (quem === 'admin' && u.papel !== 'admin') || (quem === 'equipe' && !equipe_(u))) return nega_();
+    const nome = String(p.nome || '').trim().slice(0, 60);
+    if (nome.length < 2) return json_({ ok: false, erro: 'nome' });
+    const validos = {};
+    pessoas_(site).forEach(function (x) { validos[x.id] = 1; });
+    const membros = [eu].concat((Array.isArray(p.membros) ? p.membros : []).map(String).filter(function (x) { return validos[x] && x !== eu; })).slice(0, 300);
+    const id = 'g_' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+    gruposF_().appendRow([t_(site), t_(id), t_(nome), JSON.stringify(membros), t_(eu), new Date()]);
+    membros.forEach(function (x) { cache_().remove('un_' + site + '_' + x); });
+    return json_({ ok: true, id: id });
+  },
+  grupoMembros: function (p, site, u) {
+    const eu = pid_(site, u.email), g = grupo_(site, String(p.id || ''));
+    if (!g || (g.dono !== eu && u.papel !== 'admin')) return nega_();
+    const validos = {};
+    pessoas_(site).forEach(function (x) { validos[x.id] = 1; });
+    const membros = [g.dono].concat((Array.isArray(p.membros) ? p.membros : []).map(String).filter(function (x) { return validos[x] && x !== g.dono; })).slice(0, 300);
+    gruposF_().getRange(g.linha, 4).setValue(JSON.stringify(membros));
+    return json_({ ok: true });
+  },
+  sairGrupo: function (p, site, u) {
+    const eu = pid_(site, u.email), g = grupo_(site, String(p.id || ''));
+    if (!g || g.membros.indexOf(eu) < 0) return json_({ ok: false, erro: 'dados' });
+    gruposF_().getRange(g.linha, 4).setValue(JSON.stringify(g.membros.filter(function (x) { return x !== eu; })));
+    return json_({ ok: true });
+  },
+  mural: function (p, site, u) {
+    const eu = pid_(site, u.email), antes = String(p.antes || '');
+    const todos = ultimas_(mural_(), 7, 3000).filter(function (r) { return r[1] === site; }).reverse();
+    const pg = todos.filter(function (r) { return !antes || String(r[2]) < antes; }).slice(0, 12);
+    const info = {};
+    pg.forEach(function (r) { info[r[2]] = { likes: 0, curti: false, cmts: 0 }; });
+    ultimas_(curtidas_(), 7, 20000).forEach(function (r) { if (r[1] === site && info[r[2]]) { info[r[2]].likes++; if (r[3] === eu) info[r[2]].curti = true; } });
+    ultimas_(coments_(), 8, 20000).forEach(function (r) { if (r[1] === site && info[r[2]]) info[r[2]].cmts++; });
+    return json_({ ok: true, eu: eu, posts: pg.map(function (r) { const x = info[r[2]]; return { id: r[2], autor: r[3], nome: r[4], texto: r[5], img: r[6], likes: x.likes, curti: x.curti, cmts: x.cmts }; }), mais: todos.filter(function (r) { return !antes || String(r[2]) < antes; }).length > pg.length });
+  },
+  postar: function (p, site, u) {
+    const cfg = cfgDe_(site), quem = cfg.postarQuem || 'todos', eu = pid_(site, u.email);
+    if ((quem === 'admin' && u.papel !== 'admin') || (quem === 'equipe' && !equipe_(u))) return nega_();
+    if (limite_('po' + eu + Math.floor(Date.now() / 600000), 10, 700)) return json_({ ok: false, erro: 'limite' });
+    const texto = String(p.texto || '').trim().slice(0, 3000), img = img_(p.img);
+    if (!texto && !img) return json_({ ok: false, erro: 'dados' });
+    const id = novoId_();
+    mural_().appendRow([new Date(), t_(site), t_(id), t_(eu), t_(u.nome), t_(texto), img]);
+    return json_({ ok: true, id: id });
+  },
+  curtir: function (p, site, u) {
+    const eu = pid_(site, u.email), post = String(p.post || '');
+    const alvo = ultimas_(mural_(), 7, 3000).filter(function (r) { return r[1] === site && r[2] === post; })[0];
+    if (!alvo) return json_({ ok: false, erro: 'dados' });
+    const sh = curtidas_(), rows = valores_(sh, 7);
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (rows[i][1] === site && rows[i][2] === post && rows[i][3] === eu) { sh.deleteRow(i + 2); return json_({ ok: true, curti: false }); }
+    }
+    sh.appendRow([new Date(), t_(site), t_(post), t_(eu), t_(alvo[3]), t_(novoId_()), t_(u.nome)]);
+    cache_().remove('nf_' + site + '_' + alvo[3]);
+    return json_({ ok: true, curti: true });
+  },
+  comentarios: function (p, site, u) {
+    const post = String(p.post || ''), out = [];
+    ultimas_(coments_(), 8, 20000).forEach(function (r) { if (r[1] === site && r[2] === post) out.push({ id: r[3], autor: r[4], nome: r[5], texto: r[6] }); });
+    return json_({ ok: true, comentarios: out.slice(-200), eu: pid_(site, u.email) });
+  },
+  comentar: function (p, site, u) {
+    const eu = pid_(site, u.email), post = String(p.post || ''), texto = String(p.texto || '').trim().slice(0, 1000);
+    if (!texto) return json_({ ok: false, erro: 'dados' });
+    if (limite_('co' + eu + Math.floor(Date.now() / 60000), 30, 120)) return json_({ ok: false, erro: 'limite' });
+    const alvo = ultimas_(mural_(), 7, 3000).filter(function (r) { return r[1] === site && r[2] === post; })[0];
+    if (!alvo) return json_({ ok: false, erro: 'dados' });
+    const id = novoId_();
+    coments_().appendRow([new Date(), t_(site), t_(post), t_(id), t_(eu), t_(u.nome), t_(texto), t_(alvo[3])]);
+    cache_().remove('nf_' + site + '_' + alvo[3]);
+    return json_({ ok: true, id: id });
+  },
+  apagarPost: function (p, site, u) {
+    const eu = pid_(site, u.email), post = String(p.post || ''), sh = mural_(), rows = valores_(sh, 7);
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (rows[i][1] === site && rows[i][2] === post) {
+        if (rows[i][3] !== eu && u.papel !== 'admin') return nega_();
+        sh.deleteRow(i + 2);
+        return json_({ ok: true });
+      }
+    }
+    return json_({ ok: false, erro: 'dados' });
+  },
+  notifs: function (p, site, u) {
+    const n = notifsDe_(site, pid_(site, u.email));
+    return json_({ ok: true, lista: n.lista, ate: n.ate });
+  },
+  pulso: function (p, site, u) {
+    const eu = pid_(site, u.email);
+    const k = 'nf_' + site + '_' + eu;
+    let nf = cache_().get(k);
+    if (nf == null) { nf = String(notifsDe_(site, eu).novas); cache_().put(k, nf, 45); }
+    return json_({ ok: true, conversas: naoLidas_(site, eu), notifs: Number(nf) });
+  },
+  cfgset: function (p, site, u) {
+    if (u.papel !== 'admin') return nega_();
+    const c = p.cfg || {};
+    const cfg = { chatModo: ['todos', 'equipe', 'interno'].indexOf(c.chatModo) >= 0 ? c.chatModo : 'todos', gruposQuem: ['admin', 'equipe', 'todos', 'nao'].indexOf(c.gruposQuem) >= 0 ? c.gruposQuem : 'admin', postarQuem: ['todos', 'equipe', 'admin'].indexOf(c.postarQuem) >= 0 ? c.postarQuem : 'todos' };
+    const sh = config_(), rows = valores_(sh, 3);
+    let ln = -1;
+    rows.forEach(function (r, i) { if (r[0] === site) ln = i + 2; });
+    if (ln < 0) sh.appendRow([t_(site), JSON.stringify(cfg), new Date()]);
+    else sh.getRange(ln, 2, 1, 2).setValues([[JSON.stringify(cfg), new Date()]]);
+    cache_().remove('cf_' + site);
+    return json_({ ok: true, cfg: cfg });
+  },
+};
+// quem escreve na planilha espera a vez (as leituras não esperam)
+const ESCREVE = { add: 1, register: 1, status: 1, role: 1, reset: 1, active: 1, notice: 1, unnotice: 1, invite: 1, tsave: 1, tdel: 1, perfil: 1, enviar: 1, lido: 1, grupo: 1, grupoMembros: 1, sairGrupo: 1, postar: 1, curtir: 1, comentar: 1, apagarPost: 1, cfgset: 1 };
+`;
+})();
+
+</script>
+<script>
 /* js/sysui.js */
 /* Forja — os dois botões especiais do estúdio:
    "Adicionar sistema" (agendamento, reservas, pedidos, orçamento) e
@@ -11735,16 +12943,55 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     }
     return k;
   }
+  /* ---------- vários bancos de dados salvos (cada um com um nome) ---------- */
+  function dbs() {
+    let L = u.store.get('dbList', null);
+    if (!Array.isArray(L)) L = [];
+    // o banco que já existia (versões antigas do Forja) entra na lista como "Banco 1"
+    const d0 = u.store.get('dbDefault', null);
+    if (d0 && d0.url && !L.some((x) => x.url === d0.url)) {
+      L.forEach((x) => (x.def = false));
+      L.unshift({ id: 'db' + (L.length + 1), name: 'Banco ' + (L.length + 1), url: d0.url, key: d0.key, admin: d0.admin || '', def: true });
+      u.store.set('dbList', L);
+    } else if (!u.store.get('dbList', null)) u.store.set('dbList', L);
+    return L;
+  }
+  function dbsSave(L) {
+    u.store.set('dbList', L);
+    const d0 = L.find((x) => x.def);
+    if (d0) u.store.set('dbDefault', { url: d0.url, key: d0.key, admin: d0.admin || '' });
+    else u.store.del('dbDefault');
+  }
+  function dbUpsert(e) {
+    const L = dbs();
+    let x = L.find((y) => y.url === e.url);
+    if (!x) {
+      x = { id: 'db' + Date.now().toString(36), name: '' };
+      L.push(x);
+    }
+    Object.assign(x, { url: e.url, key: e.key, admin: e.admin || '' });
+    x.name = (e.name || x.name || 'Banco ' + L.length).slice(0, 40);
+    if (e.def || L.length === 1) L.forEach((y) => (y.def = y === x));
+    dbsSave(L);
+    return x;
+  }
+  // o banco escolhido (pelo id), ou o padrão
+  function dbPick(id) {
+    const L = dbs();
+    return L.find((x) => x.id === id) || L.find((x) => x.def) || null;
+  }
+  const dbOf = (x) => (x ? Object.assign({ url: x.url, key: x.key, dbId: x.id }, x.admin ? { admin: x.admin } : {}) : null);
   const validUrl = (v) => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/(exec|dev)$/.test(String(v || '').trim());
 
   function script(key, admin) {
     const adm = String(admin || '').toLowerCase().replace(/[^a-z0-9@._+-]/g, '');
-    return `// Forja — banco de dados dos seus sites e apps (Google Planilhas) · versão 3
+    return `// Forja — banco de dados dos seus sites e apps (Google Planilhas) · versão 4
 // Guarda agendamentos, reservas, pedidos, orçamentos e formulários,
-// os cadastros (alunos, clientes, produtos…), os avisos do app
+// os cadastros (alunos, clientes, produtos…), os avisos do app,
+// as conversas, os grupos, o mural (curtidas e comentários) e os perfis,
 // e cuida do login dos apps: contas, senhas protegidas e permissões.
 // Cole em Extensões → Apps Script e publique como "App da Web" (Qualquer pessoa).
-const VERSAO = 3;
+const VERSAO = 4;
 const CHAVE = '${key}'; // senha do painel do Forja — não mostre para ninguém
 const ADMIN = '${adm}'; // e-mail do administrador dos apps (vira "admin" ao criar a conta)
 const ABA = 'Registros';
@@ -11911,11 +13158,16 @@ function registro_(r, i) {
 }
 
 function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
+  let p;
   try {
-    if (!e.postData || String(e.postData.contents || '').length > 20000) return json_({ ok: false, erro: 'grande' });
-    const p = JSON.parse(e.postData.contents);
+    if (!e.postData || String(e.postData.contents || '').length > 120000) return json_({ ok: false, erro: 'grande' });
+    p = JSON.parse(e.postData.contents);
+  } catch (err) {
+    return json_({ ok: false, erro: 'dados' });
+  }
+  const lock = ESCREVE[String(p.action || '')] ? LockService.getScriptLock() : null;
+  if (lock) lock.waitLock(20000);
+  try {
     const site = String(p.site || '').slice(0, 80);
     const a = String(p.action || '');
     if (a === 'add') return add_(p, site);
@@ -11931,6 +13183,7 @@ function doPost(e) {
       const sal = Utilities.getUuid();
       const papel = ADMIN && email === ADMIN ? 'admin' : 'cliente';
       usuarios_().appendRow([new Date(), t_(site), t_(nome), t_(email), papel, t_(sal), t_(hash_(sal, senha)), 'sim']);
+      CacheService.getScriptCache().remove('pp_' + site); // a lista de pessoas do app muda
       return json_(abrir_({ email: email, nome: nome, papel: papel }, site));
     }
     if (a === 'login') {
@@ -11949,6 +13202,7 @@ function doPost(e) {
     const u = quem_(p);
     if (!u) return json_({ ok: false, erro: 'sessao' });
     if (a === 'me') return json_({ ok: true, nome: u.nome, papel: u.papel, email: u.email });
+    if (SOCIAL_.hasOwnProperty(a)) return SOCIAL_[a](p, site, u);
 
     if (a === 'mine') {
       const mine = [];
@@ -11987,11 +13241,13 @@ function doPost(e) {
       if (a === 'role') {
         if (PAPEIS.indexOf(String(p.papel)) < 0 || alvo.email === ADMIN) return json_({ ok: false, erro: 'dados' });
         sh.getRange(alvo.linha, 5).setValue(String(p.papel));
+        CacheService.getScriptCache().remove('pp_' + site); // a lista de pessoas do app muda
         return json_({ ok: true });
       }
       if (a === 'active') {
         if (alvo.email === ADMIN) return json_({ ok: false, erro: 'dados' });
         sh.getRange(alvo.linha, 8).setValue(p.ativo ? 'sim' : 'não');
+        CacheService.getScriptCache().remove('pp_' + site); // a lista de pessoas do app muda
         return json_({ ok: true });
       }
       const nova = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
@@ -12008,6 +13264,7 @@ function doPost(e) {
       const nova = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
       const sal = Utilities.getUuid();
       usuarios_().appendRow([new Date(), t_(site), t_(nome), t_(email), papel, t_(sal), t_(hash_(sal, nova)), 'sim']);
+      CacheService.getScriptCache().remove('pp_' + site); // a lista de pessoas do app muda
       return json_({ ok: true, senha: nova });
     }
     if (a === 'tlist' || a === 'tsave' || a === 'tdel') {
@@ -12067,7 +13324,7 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, erro: String(err) });
   } finally {
-    lock.releaseLock();
+    if (lock) lock.releaseLock();
   }
 }
 
@@ -12093,9 +13350,9 @@ function doGet(e) {
     });
     return json_({ ok: true, rows: rows, planilha: SpreadsheetApp.getActiveSpreadsheet().getUrl() });
   }
-  return json_({ ok: true, forja: 1, versao: VERSAO, login: !!ADMIN, cadastros: true, avisos: true, dono: dono, planilha: dono ? SpreadsheetApp.getActiveSpreadsheet().getUrl() : '' });
+  return json_({ ok: true, forja: 1, versao: VERSAO, login: !!ADMIN, cadastros: true, avisos: true, social: true, dono: dono, planilha: dono ? SpreadsheetApp.getActiveSpreadsheet().getUrl() : '' });
 }
-`;
+` + (F.socialGs || '');
   }
   const q = (url, params) => url + (url.includes('?') ? '&' : '?') + new URLSearchParams(params).toString();
   async function ping(url, key) {
@@ -12118,10 +13375,11 @@ function doGet(e) {
 <header><h2>${I('database')}Banco de dados</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
 <p class="hint">Guarda os <b>agendamentos, reservas, pedidos, orçamentos e mensagens</b> do site numa planilha do Google. É grátis, não usa créditos e não tem limite de sites. Com ele ligado, os horários já marcados somem sozinhos da agenda do site.</p>
 <div class="db-st" id="db-status"></div>
+<section id="db-list-box"><h3>Seus bancos de dados</h3><p class="hint">Você pode ter vários (ex.: um da escola e outro da loja). Escolha qual este app usa.</p><div id="db-list" class="db-list"></div><button type="button" class="btn-s" id="db-addnew">${I('plus')}Ligar outro banco de dados</button></section>
 <section><h3>1. Crie uma planilha</h3><p class="hint">Entre na sua conta Google e abra <b>sheets.new</b>. Pode dar o nome do cliente (ex.: “Agenda Navalha de Ouro”). Uma planilha pode servir vários sites.</p><div class="row-btns"><a class="btn-s" href="https://sheets.new" target="_blank" rel="noopener">${I('external')}Abrir sheets.new</a></div></section>
 <section><h3>2. Cole o código</h3><p class="hint">Na planilha, toque em <b>Extensões → Apps Script</b>. Apague o que estiver escrito, cole o código abaixo e clique no disquete (Salvar).</p><label class="fld" style="margin-bottom:8px">E-mail do administrador <small>(para o login dos apps — quem criar a conta com este e-mail vira administrador)</small><input id="db-admin" class="inp" type="email" placeholder="direcao@escola.com" autocomplete="off"></label><textarea id="db-code" class="code" readonly rows="5"></textarea><div class="row2"><button type="button" class="btn-s" id="db-copy">${I('copy')}Copiar código</button><button type="button" class="btn-s" id="db-dl">${I('download')}Baixar código</button></div></section>
 <section><h3>3. Publique</h3><p class="hint">No Apps Script: <b>Implantar → Nova implantação</b> → na engrenagem escolha <b>App da Web</b> → “Executar como”: <b>Eu</b> → “Quem pode acessar”: <b>Qualquer pessoa</b> → <b>Implantar</b>. O Google pede autorização: escolha sua conta → <b>Avançado</b> → <b>Acessar</b> (o código é seu).</p></section>
-<section><h3>4. Cole o link aqui</h3><p class="hint">Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>).</p><input id="db-url" class="inp" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><label class="tog" style="margin-top:10px"><input type="checkbox" id="db-all"><span></span>Usar esta planilha também nos próximos sites</label><div class="row2"><button type="button" class="btn-s" id="db-test">${I('zap')}Testar</button><button type="button" class="btn-s primary" id="db-save">${I('check')}Ligar neste site</button></div><p class="test-out" id="db-out"></p></section>
+<section><h3>4. Cole o link aqui</h3><p class="hint">Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>).</p><label class="fld" style="margin-bottom:8px">Nome deste banco <small>(para escolher depois)</small><input id="db-name" class="inp" maxlength="40" placeholder="Ex.: Banco da escola" autocomplete="off"></label><input id="db-url" class="inp" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><label class="tog" style="margin-top:10px"><input type="checkbox" id="db-all"><span></span>Usar esta planilha também nos próximos sites</label><div class="row2"><button type="button" class="btn-s" id="db-test">${I('zap')}Testar</button><button type="button" class="btn-s primary" id="db-save">${I('check')}Ligar neste site</button></div><p class="test-out" id="db-out"></p></section>
 <section id="db-rows-box"><h3>Recebidos</h3><div class="row2"><button type="button" class="btn-s" id="db-refresh">${I('redo')}Atualizar</button><a class="btn-s" id="db-sheet" target="_blank" rel="noopener" hidden>${I('external')}Abrir planilha</a></div><div id="db-rows" class="db-rows"></div></section>
 <div class="row-btns"><button type="button" class="btn-s danger" id="db-off">${I('x')}Desligar deste site</button></div>
 </div>`;
@@ -12161,6 +13419,9 @@ function doGet(e) {
         if (!r || !r.forja) return out('Respondeu, mas não é o código do Forja. Cole o código do passo 2 e publique de novo.');
         if (!r.dono) return out('Funciona, mas a senha é de outro código. Copie o código do passo 2 de novo, cole e faça uma nova implantação.');
         if (E().site.meta.login && (Number(r.versao) || 1) < 2) return out('Funciona, mas o código da planilha é antigo e não tem login. Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
+        const ver = Number(r.versao) || 1;
+        if (E().site.meta.social && ver < 4) return out('Funciona, mas o código da planilha é antigo e não tem conversas nem mural. Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
+        if ((E().site.meta.tables || []).length && ver < 3) return out('Funciona, mas o código da planilha é antigo e não tem cadastros. Copie o código do passo 2 de novo e publique uma nova versão.');
         if (E().site.meta.login && !r.login) return out('Funciona, mas falta o e-mail do administrador no código. Escreva o e-mail acima, copie o código de novo e publique uma nova versão.');
         out('Funcionando ✓ Planilha encontrada.' + (E().site.meta.login ? ' Login pronto: publique o app e crie a conta com o e-mail do administrador.' : ''), true);
       } catch (e) {
@@ -12173,9 +13434,8 @@ function doGet(e) {
       const key = keyFor(E().site);
       const admin = $('#db-admin', d).value.trim().toLowerCase();
       if (E().site.meta.login && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(admin)) return out('O app tem login: escreva o e-mail do administrador, copie o código de novo e publique uma nova versão na planilha.');
-      E().change(() => (E().site.db = { url, key, admin }), '', true);
-      if ($('#db-all', d).checked) u.store.set('dbDefault', { url, key, admin });
-      else if ((u.store.get('dbDefault', null) || {}).url === url) u.store.del('dbDefault');
+      const x = dbUpsert({ url, key, admin, name: $('#db-name', d).value.trim(), def: $('#db-all', d).checked });
+      E().change(() => (E().site.db = dbOf(x)), '', true);
       fill();
       out('Ligado neste site ✓ Agendamentos, pedidos e mensagens vão para a planilha.', true);
       rows();
@@ -12186,7 +13446,64 @@ function doGet(e) {
       fill();
     };
     $('#db-refresh', d).onclick = () => rows();
+    // lista dos bancos: usar neste site, deixar como padrão, renomear, tirar da lista
+    $('#db-list', d).addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const L = dbs();
+      const x = L.find((y) => y.id === b.dataset.id);
+      if (!x) return;
+      if (b.dataset.do === 'use') {
+        E().change(() => (E().site.db = dbOf(x)), '', true);
+        u.toast(`Este app agora usa “${x.name}” ✓`, 'ok', 3000);
+        fill();
+        rows();
+      }
+      if (b.dataset.do === 'def') {
+        L.forEach((y) => (y.def = y === x));
+        dbsSave(L);
+        u.toast(`“${x.name}” é o padrão dos próximos apps e sites.`, 'ok', 3000);
+        fill();
+      }
+      if (b.dataset.do === 'del') {
+        if (!confirm(`Tirar “${x.name}” da lista? A planilha continua no Google; os apps que já usam este banco continuam funcionando.`)) return;
+        const rest = L.filter((y) => y !== x);
+        if (x.def && rest.length) rest[0].def = true;
+        dbsSave(rest);
+        fill();
+      }
+    });
+    $('#db-list', d).addEventListener('change', (e) => {
+      const i = e.target.closest('[data-name]');
+      if (!i) return;
+      const L = dbs();
+      const x = L.find((y) => y.id === i.dataset.name);
+      if (!x || !i.value.trim()) return;
+      x.name = i.value.trim().slice(0, 40);
+      dbsSave(L);
+      if (E().site.db && E().site.db.url === x.url) E().change(() => (E().site.db.dbId = x.id), '', true);
+      u.toast('Nome salvo ✓', 'ok', 1800);
+    });
+    $('#db-addnew', d).onclick = () => {
+      $('#db-url', d).value = '';
+      $('#db-name', d).value = 'Banco ' + (dbs().length + 1);
+      $('#db-all', d).checked = false;
+      $('#db-out', d).textContent = '';
+      $('#db-code', d).closest('section').previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      u.toast('Siga os passos 1 a 4 com a planilha nova. A antiga continua salva.', 'ok', 4500);
+    };
     return d;
+  }
+  function paintList() {
+    const d = dbDialog();
+    const L = dbs();
+    const site = E().site;
+    const cur = site && site.db && site.db.url;
+    $('#db-list-box', d).hidden = !L.length;
+    $('#db-list', d).innerHTML = L.map(
+      (x) =>
+        `<div class="db-it${x.url === cur ? ' on' : ''}"><div class="db-it-t"><input class="inp" data-name="${esc(x.id)}" value="${esc(x.name)}" maxlength="40" aria-label="Nome do banco"><small>${esc(x.url.replace(/^https:\/\/script\.google\.com\/macros\/s\//, '').slice(0, 14))}…${x.admin ? ' · admin: ' + esc(x.admin) : ''}${x.def ? ' · <b>padrão</b>' : ''}</small></div><div class="db-it-b">${x.url === cur ? `<span class="pill ok">${I('check')}Neste app</span>` : `<button type="button" class="btn-s primary" data-do="use" data-id="${esc(x.id)}">Usar neste app</button>`}${x.def ? '' : `<button type="button" class="btn-s" data-do="def" data-id="${esc(x.id)}" title="Usar nos próximos apps e sites">Padrão</button>`}<button type="button" class="ib" data-do="del" data-id="${esc(x.id)}" title="Tirar da lista">${I('trash')}</button></div></div>`
+    ).join('');
   }
   const TIPO = { agendamento: 'Agendamento', reserva: 'Reserva', pedido: 'Pedido', orcamento: 'Orçamento', contato: 'Mensagem' };
   async function rows() {
@@ -12218,6 +13535,9 @@ function doGet(e) {
     const site = E().site;
     const key = keyFor(site);
     const def = u.store.get('dbDefault', null);
+    paintList();
+    const mine = site && site.db && dbs().find((x) => x.url === site.db.url);
+    $('#db-name', d).value = mine ? mine.name : dbs().length ? 'Banco ' + (dbs().length + 1) : 'Banco 1';
     // cada site mostra o próprio administrador (ou o da planilha de todos os sites)
     $('#db-admin', d).value = (site && site.db && site.db.admin) || (def && def.admin) || '';
     $('#db-code', d).value = script(key, $('#db-admin', d).value);
@@ -12228,10 +13548,12 @@ function doGet(e) {
     $('#db-off', d).hidden = !(site && site.db);
     $('#db-out', d).textContent = '';
   }
-  function openDb() {
+  function openDb(opts) {
     const d = dbDialog();
     fill();
     d.showModal();
+    // "Novo banco": já abre pronto para ligar outra planilha
+    if (opts && opts.novo) setTimeout(() => $('#db-addnew', d).click(), 50);
     if (E().site && E().site.db) rows();
   }
 
@@ -12344,7 +13666,7 @@ ${!site.meta.whatsapp ? `<p class="hint warn">${I('whatsapp')}Coloque o WhatsApp
     if (s) ed.change(() => (s.data.items || []).forEach((p) => (p.isNew = false)), '', true);
   });
 
-  F.sysui = { openDb, openSys, script, keyFor, validUrl, ping, shopPanel };
+  F.sysui = { openDb, openSys, script, keyFor, validUrl, ping, shopPanel, dbs, dbPick, dbOf, dbUpsert };
 })();
 
 // atalhos que aparecem dentro do painel (aba Dados)
@@ -14040,6 +15362,175 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
 
 </script>
 <script>
+/* js/ask.js */
+/* Forja — perguntas antes de criar.
+   Quando os prompts não dizem algo importante (nome, quem usa, login, conversas,
+   grupos, mural, visual, banco de dados, horários, perguntas dos formulários),
+   o Forja pergunta. Tudo é opcional: o que ficar sem resposta ele decide sozinho. */
+(function () {
+  'use strict';
+  const F = (window.F = window.F || {});
+  const u = F.u;
+  const esc = u.esc;
+  const I = (n) => F.icon(n);
+  const yes = [['sim', 'Sim'], ['nao', 'Não']];
+
+  // ctx: { P (partes), main, app, sys, db (textos), I0 (prompt do site entendido), plan, state }
+  function list(ctx) {
+    const { P, I0, plan, state } = ctx;
+    const A = plan.app,
+      S = plan.sys,
+      D = plan.db,
+      so = A.social;
+    const Q = [];
+    const add = (g, q) => Q.push(Object.assign({ g }, q));
+    // ---- sobre o app ----
+    if (!I0.name) add('Sobre o projeto', { id: 'name', kind: 'text', q: P.app && !P.site ? 'Qual é o nome do app?' : 'Qual é o nome do negócio?', ph: 'Ex.: Vila Verde Conecta', why: 'Aparece no topo, no ícone do celular e no título.' });
+    if (P.app && !so && A.login == null)
+      add('Sobre o projeto', { id: 'login', kind: 'one', q: 'O app vai ter login (conta com e-mail e senha)?', why: 'Com login, cada pessoa acompanha os próprios pedidos e a equipe cuida de tudo.', opts: [['sim', 'Sim, para os clientes'], ['equipe', 'Só para a equipe'], ['nao', 'Não precisa']], def: state.login ? (state.who === 'staff' ? 'equipe' : 'sim') : 'nao' });
+    if (P.app && so && !A.staff)
+      add('Sobre o projeto', { id: 'who', kind: 'one', q: 'Quem vai usar o app?', why: 'Muda os nomes na área de conta e quem conversa com quem.', opts: [['membros', 'Membros (comunidade, escola, empresa)'], ['clientes', 'Clientes e a equipe'], ['equipe', 'Só a equipe interna']], def: so.chatModo === 'equipe' ? 'clientes' : 'membros' });
+    // ---- conversas e mural ----
+    if (so && so.chat) {
+      add('Conversas e mural', { id: 'chatWho', kind: 'one', q: 'Quem pode conversar com quem?', opts: [['todos', 'Todo mundo com todo mundo (como o WhatsApp)'], ['equipe', 'Cada cliente só com a equipe (atendimento)'], ['interno', 'Só a equipe entre si']], def: so.chatModo || 'todos' });
+      add('Conversas e mural', { id: 'groups', kind: 'one', q: 'Quem pode criar grupos?', opts: [['admin', 'Só a administração'], ['equipe', 'A equipe'], ['todos', 'Qualquer pessoa'], ['nao', 'Sem grupos']], def: so.groups ? so.gruposQuem || 'admin' : 'nao' });
+    }
+    if (so && so.chat && !so.feed) add('Conversas e mural', { id: 'addFeed', kind: 'one', q: 'Quer também um mural (como o Facebook), com publicações, curtidas e comentários?', opts: yes, def: 'nao' });
+    if (so && so.feed && !so.chat) add('Conversas e mural', { id: 'addChat', kind: 'one', q: 'Quer também conversas (como o WhatsApp), pessoa a pessoa e em grupo?', opts: yes, def: 'nao' });
+    if (so && so.feed) add('Conversas e mural', { id: 'postWho', kind: 'one', q: 'Quem pode publicar no mural?', opts: [['todos', 'Todo mundo'], ['equipe', 'Só a equipe'], ['admin', 'Só a administração']], def: so.postarQuem || 'todos' });
+    if (so) add('Conversas e mural', { id: 'photos', kind: 'one', q: 'Pode mandar fotos nas conversas e no mural?', opts: yes, def: so.photos === false ? 'nao' : 'sim' });
+    if (P.app && !so && !A.notices) add('Conversas e mural', { id: 'notices', kind: 'one', q: 'Quer avisos para todos? (a administração publica e aparece um número de não lidos)', opts: yes, def: 'nao' });
+    // ---- visual ----
+    if (P.app && state.style === 'auto') add('Visual', { id: 'style', kind: 'one', q: 'Qual o visual?', opts: [['auto', 'O Forja escolhe']].concat(Object.entries(F.styles.STYLES).map(([k, v]) => [k, v.name])), def: 'auto' });
+    if (P.app) add('Visual', { id: 'color', kind: 'color', q: 'Cor principal', opts: [['auto', 'O Forja escolhe'], ['#16a34a', 'Verde'], ['#2563eb', 'Azul'], ['#7c3aed', 'Roxo'], ['#db2777', 'Rosa'], ['#ea580c', 'Laranja'], ['#dc2626', 'Vermelho'], ['#0f766e', 'Petróleo'], ['#111111', 'Preto']], def: 'auto' });
+    if (P.app) add('Visual', { id: 'mode', kind: 'one', q: 'Tema claro ou escuro?', opts: [['auto', 'O Forja escolhe'], ['claro', 'Claro'], ['escuro', 'Escuro']], def: 'auto' });
+    // ---- banco de dados ----
+    const L = F.sysui.dbs();
+    const needDb = P.db || state.login || !!so;
+    if (needDb && L.length >= 2 && !plan.dbId) add('Banco de dados', { id: 'dbId', kind: 'one', q: 'Qual banco de dados este app vai usar?', opts: L.map((x) => [x.id, x.name]).concat([['new', '+ Um banco novo']]), def: state.dbId || (L.find((x) => x.def) || L[0]).id });
+    if (needDb && !D.notify) add('Banco de dados', { id: 'notify', kind: 'one', q: 'Quer receber um e-mail a cada pedido, agendamento ou formulário novo?', opts: yes, def: 'nao' });
+    if (P.db && !D.tables.length && (P.app || !P.site)) add('Banco de dados', { id: 'tables', kind: 'text', q: 'Quer cadastros na área da equipe? (um por linha)', ph: 'Clientes: nome, telefone, e-mail\nProdutos: produto, preço, estoque', why: 'Cada cadastro vira uma aba na planilha. Pode deixar em branco.', long: true });
+    // ---- sistema ----
+    const k = S.kinds;
+    if (P.sys && k.some((x) => x === 'agenda' || x === 'mesa') && !S.cfg.open) add('Sistema', { id: 'hours', kind: 'text', q: 'Quais dias e horários da agenda?', ph: 'Ex.: segunda a sexta das 8h às 18h, a cada 30 minutos' });
+    if (P.sys && k.includes('agenda') && !S.cfg.services) add('Sistema', { id: 'services', kind: 'text', q: 'Quais serviços aparecem na agenda? (com preço, se quiser)', ph: 'Ex.: consulta (R$ 120), retorno, avaliação' });
+    if (P.sys && k.some((x) => /^form-/.test(x)) && !S.cfg.fields) add('Sistema', { id: 'fields', kind: 'text', q: 'Quais perguntas no formulário?', ph: 'Ex.: nome, telefone, data de nascimento, turno (manhã, tarde)', why: 'Em branco = perguntas prontas para o tipo de formulário.' });
+    return Q;
+  }
+
+  // abre a janela de perguntas; devolve as respostas (ou null se fechar)
+  function open(Q, prev) {
+    return new Promise((res) => {
+      let d = document.getElementById('dlg-perguntas');
+      if (!d) {
+        d = document.createElement('dialog');
+        d.id = 'dlg-perguntas';
+        d.className = 'dlg dlg-perg';
+        document.body.appendChild(d);
+      }
+      const val = Object.assign({}, prev || {});
+      Q.forEach((q) => {
+        if (val[q.id] == null && q.def != null) val[q.id] = q.def;
+      });
+      const groups = [];
+      Q.forEach((q) => {
+        if (!groups.includes(q.g)) groups.push(q.g);
+      });
+      const card = (q) => {
+        let inner = '';
+        if (q.kind === 'text') inner = q.long ? `<textarea class="inp" data-q="${q.id}" rows="3" placeholder="${esc(q.ph || '')}">${esc(val[q.id] || '')}</textarea>` : `<input class="inp" data-q="${q.id}" placeholder="${esc(q.ph || '')}" value="${esc(val[q.id] || '')}">`;
+        else if (q.kind === 'color') inner = `<div class="ask-ops">${q.opts.map(([v, l]) => `<button type="button" class="ask-op${val[q.id] === v ? ' on' : ''}" data-q="${q.id}" data-v="${esc(v)}">${v === 'auto' ? '' : `<i class="ask-sw" style="background:${esc(v)}"></i>`}${esc(l)}</button>`).join('')}<label class="ask-op ask-pick"><input type="color" data-q="${q.id}" data-pick value="${/^#/.test(val[q.id] || '') ? esc(val[q.id]) : '#16a34a'}">Outra cor</label></div>`;
+        else inner = `<div class="ask-ops">${q.opts.map(([v, l]) => `<button type="button" class="ask-op${val[q.id] === v ? ' on' : ''}" data-q="${q.id}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
+        return `<div class="ask-q"><b>${esc(q.q)}</b>${q.why ? `<small>${esc(q.why)}</small>` : ''}${inner}</div>`;
+      };
+      d.innerHTML = `<div class="dlg-in"><header><h2>${I('message')}O Forja quer saber mais</h2><button class="ib" data-x title="Fechar">${I('x')}</button></header><p class="hint">Responda o que quiser. O que ficar sem resposta, o Forja decide sozinho — e tudo dá para mudar depois no editor.</p>${groups.map((g) => `<section class="ask-g"><h3>${esc(g)}</h3>${Q.filter((q) => q.g === g).map(card).join('')}</section>`).join('')}<div class="ask-foot"><button type="button" class="btn-s" data-skip>Pular perguntas</button><button type="button" class="btn-s primary" data-ok>${I('sparkles')}Criar com estas respostas</button></div></div>`;
+      const done = (v) => {
+        d.close();
+        res(v);
+      };
+      d.onclick = (e) => {
+        if (e.target === d || e.target.closest('[data-x]')) return done(null);
+        if (e.target.closest('[data-skip]')) return done({});
+        if (e.target.closest('[data-ok]')) {
+          d.querySelectorAll('input[data-q]:not([data-pick]),textarea[data-q]').forEach((x) => (val[x.dataset.q] = x.value.trim()));
+          return done(val);
+        }
+        const b = e.target.closest('.ask-op[data-v]');
+        if (!b) return;
+        val[b.dataset.q] = b.dataset.v;
+        d.querySelectorAll(`.ask-op[data-q="${b.dataset.q}"]`).forEach((x) => x.classList.toggle('on', x === b));
+        d.querySelectorAll(`.ask-pick input[data-q="${b.dataset.q}"]`).forEach((x) => x.parentElement.classList.remove('on'));
+      };
+      d.oninput = (e) => {
+        const x = e.target;
+        if (!x.hasAttribute('data-pick')) return;
+        val[x.dataset.q] = x.value;
+        d.querySelectorAll(`.ask-op[data-q="${x.dataset.q}"]`).forEach((o) => o.classList.remove('on'));
+        x.parentElement.classList.add('on');
+      };
+      d.addEventListener('cancel', () => res(null), { once: true });
+      d.showModal();
+      d.scrollTop = 0;
+    });
+  }
+
+  // respostas que mudam o plano (chamado a cada vez que o Forja monta o que vai criar)
+  function apply(a, plan) {
+    if (!a || !plan) return plan;
+    const so = plan.app.social;
+    if (a.login === 'sim') Object.assign(plan, { login: true, staff: false });
+    if (a.login === 'equipe') Object.assign(plan, { login: true, staff: true });
+    if (a.login === 'nao') plan.login = false;
+    if (so) {
+      if (a.who === 'equipe') Object.assign(plan, { staff: true }), (so.chatModo = 'interno');
+      // "Membros": é assim que a conta de cada pessoa aparece no app
+      if (a.who === 'membros') plan.roleCliente = 'Membro';
+      if (a.chatWho) so.chatModo = a.chatWho;
+      if (a.groups) Object.assign(so, { groups: a.groups !== 'nao', gruposQuem: a.groups === 'nao' ? 'admin' : a.groups });
+      if (a.addFeed === 'sim') Object.assign(so, { feed: true, notifs: true, likes: true, comments: true });
+      if (a.addChat === 'sim') Object.assign(so, { chat: true });
+      if (a.postWho) so.postarQuem = a.postWho;
+      if (a.photos) so.photos = a.photos !== 'nao';
+    }
+    if (a.notices === 'sim') plan.app.notices = true;
+    if (a.notify === 'sim') plan.db.notify = true;
+    if (a.dbId) plan.dbId = a.dbId;
+    if (a.tables) plan.db.tables = plan.db.tables.concat(F.parts.parseDb(a.tables.split('\n').filter((l) => l.includes(':')).join('\n') || 'cadastro de ' + a.tables).tables);
+    const cfg = plan.sys.cfg;
+    if (a.hours) {
+      const c = F.parts.parseSys(a.hours).cfg;
+      ['open', 'close', 'days', 'step', 'capacity', 'advance'].forEach((k) => c[k] != null && (cfg[k] = c[k]));
+    }
+    if (a.services) {
+      const c = F.parts.parseSys('serviços: ' + a.services).cfg;
+      if (c.services) cfg.services = c.services;
+    }
+    if (a.fields) {
+      const c = F.parts.parseSys('campos: ' + a.fields).cfg;
+      if (c.fields) cfg.fields = c.fields;
+    }
+    return plan;
+  }
+
+  // cor principal e tema claro/escuro (depois de criar)
+  function design(site, a) {
+    if (!a || !site) return;
+    const c = site.theme.colors;
+    if (a.mode === 'escuro' && !u.isDark(c.bg)) Object.assign(c, { bg: '#0f1012', text: '#f2f1ee' });
+    if (a.mode === 'claro' && u.isDark(c.bg)) Object.assign(c, { bg: '#f7f5f0', text: '#17171a' });
+    if (a.mode === 'escuro' || a.mode === 'claro') Object.assign(c, { surface: u.mix(c.bg, c.text, 0.06), muted: u.mix(c.text, c.bg, 0.42), border: u.mix(c.bg, c.text, 0.14) });
+    if (/^#[0-9a-f]{6}$/i.test(a.color || '')) {
+      c.primary = a.color;
+      c.accent = u.mix(a.color, c.text, 0.25);
+      if (c.shift) c.shift = [a.color, c.accent];
+    }
+  }
+
+  F.ask = { list, open, apply, design };
+})();
+
+</script>
+<script>
 /* js/app.js */
 /* Forja — aplicação: assistente de criação, geração, meus sites, configurações e exportação */
 (function () {
@@ -14074,6 +15565,8 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     $$('.top-nav [data-go]').forEach((b) => b.classList.toggle('on', b.dataset.go === view || (view === 'studio' && b.dataset.go === 'create' && false)));
     document.body.dataset.view = view;
     if (view === 'sites') renderSites();
+    // voltou para Criar: a lista de bancos de dados pode ter mudado
+    if (view === 'create' && $('#q-parts')) renderQopts();
     if (view === 'studio') requestAnimationFrame(() => E.fit());
     if (view !== 'studio') window.scrollTo(0, 0);
     try {
@@ -14098,7 +15591,9 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const A = F.parts.parseApp(P.app ? ptxt('app') : '');
     const S = F.parts.parseSys(P.sys ? ptxt('sys') : '');
     const D = F.parts.parseDb(P.db ? ptxt('db') : '');
-    return { parts: Object.assign({}, P), app: A, sys: S, db: D, login: P.app ? state.login : false, staff: state.who === 'staff' };
+    const dbt = u.norm(P.db ? ptxt('db') : '');
+    const named = dbt && F.sysui.dbs().find((x) => x.name && dbt.includes(u.norm(x.name)));
+    return { parts: Object.assign({}, P), app: A, sys: S, db: D, login: P.app ? state.login : false, staff: state.who === 'staff', dbId: named ? named.id : '' };
   }
   function renderQopts() {
     const g = $('#q-parts');
@@ -14133,15 +15628,21 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const lb = on.length === 4 ? 'Criar os 4 juntos' : 'Criar ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' e ' + names[names.length - 1] : names[0]);
     $('#quick-go-lb').textContent = lb.replace('Criar banco de dados', 'Criar o banco de dados');
     if ($('#btn-generate-lb')) $('#btn-generate-lb').textContent = on.length === 1 && P.site ? 'Gerar site' : $('#quick-go-lb').textContent;
-    const has = !!(u.store.get('dbDefault', null) || {}).url;
+    // qual banco de dados (quando tem mais de um salvo)
+    const L = F.sysui.dbs();
+    const has = L.length > 0;
+    if (state.dbId && state.dbId !== 'new' && !L.some((x) => x.id === state.dbId)) state.dbId = '';
+    const curDb = state.dbId || (L.find((x) => x.def) || L[0] || {}).id || 'new';
+    $('#q-dbsel-box').hidden = !L.length || !(P.db || state.login);
+    $('#q-dbsel').innerHTML = L.map((x) => `<button type="button" data-dbsel="${esc(x.id)}" class="${x.id === curDb ? 'on' : ''}" aria-checked="${x.id === curDb}">${esc(x.name)}</button>`).join('') + `<button type="button" data-dbsel="new" class="${curDb === 'new' ? 'on' : ''}" aria-checked="${curDb === 'new'}">+ Novo banco</button>`;
     const needDb = P.db || state.login;
     $('#q-hint').innerHTML = [
       P.site ? '<b>Site:</b> as páginas do negócio, para o Google e o navegador.' : '<b>Sem site:</b> sai só uma página enxuta com o que você marcou.',
       P.app ? `<b>Aplicativo:</b> ícone na tela do celular, tela inicial com atalhos, barra embaixo e abre sem internet${state.login ? (state.who === 'staff' ? '; <b>login só da equipe</b>' : '; <b>login</b> para os clientes acompanharem os pedidos') : ''}.` : '',
       P.sys ? '<b>Sistema:</b> ' + (ptxt('sys') ? 'faz o que o prompt do sistema pedir.' : 'o Forja escolhe pelo tipo de negócio (ou escreva o prompt).') : '<b>Sem sistema:</b> nada de agenda nem formulários extras (a não ser o que o app precisar).',
-      needDb ? `<b>Banco de dados:</b> tudo vai também para a sua planilha${has ? ' (já ligada)' : ' — depois de criar, a janela para ligar abre sozinha'}.` : '<b>Sem banco de dados:</b> tudo chega no WhatsApp.',
+      needDb ? `<b>Banco de dados:</b> tudo vai também para a sua planilha${has && curDb !== 'new' ? ` (“${esc((L.find((x) => x.id === curDb) || {}).name || '')}”, já ligada)` : ' — depois de criar, a janela para ligar abre sozinha'}.` : '<b>Sem banco de dados:</b> tudo chega no WhatsApp.',
     ].filter(Boolean).join(' ');
-    u.store.set('qopts', { parts: P, login: state.login, who: state.who });
+    u.store.set('qopts', { parts: P, login: state.login, who: state.who, dbId: state.dbId || '' });
     if ($('#gen-summary')) summary();
   }
   // categorias da criação por prompt (o mesmo nível do modo manual)
@@ -14264,7 +15765,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     input.level = state.level;
     if (state.videoQ) input.videoQ = state.videoQ;
     if (state.wantDb) input.wantDb = true;
-    const plan = partsPlan();
+    const plan = F.ask.apply(state.answers, partsPlan());
     input.plan = plan;
     input.kind = plan.parts.app ? 'app' : 'site';
     input.login = !!plan.login || plan.db.tables.length > 0 || !!plan.db.login || (plan.parts.app && plan.app.notices) || (!plan.parts.site && !plan.parts.app && !plan.parts.sys);
@@ -14327,8 +15828,10 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       await wait(350);
       ov(true, 1);
       let site = await F.gen.generate(Object.assign({}, input, { skipImages: true }));
-      const dbd = u.store.get('dbDefault', null);
-      if (input.db && dbd && dbd.url) site.db = Object.assign({ url: dbd.url, key: dbd.key }, dbd.admin ? { admin: dbd.admin } : {});
+      // o banco escolhido (ou o padrão); "Novo banco" = liga depois de criar
+      const pickId = (input.plan && input.plan.dbId) || state.dbId;
+      const dbd = pickId === 'new' ? null : F.sysui.dbPick(pickId);
+      if (input.db && dbd && dbd.url) site.db = F.sysui.dbOf(dbd);
       // sistemas que o Forja colocou sozinho (pelo tipo de negócio)
       const autoIds = site.sections.filter((s) => F.sys.TYPES.includes(s.type) && !(input.systems || []).includes(F.sys.kindOf(s))).map((s) => s.id);
       await wait(300);
@@ -14345,6 +15848,8 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       // as 4 partes: o que o prompt do app, do sistema e do banco de dados pediram
       const keepKinds = actions.filter((a) => /^sys-/.test(a.type || '')).map((a) => a.type.slice(4));
       F.parts.apply(site, Object.assign({ autoIds, keepKinds }, input.plan || partsPlan()));
+      // visual escolhido nas perguntas (cor principal, claro/escuro)
+      F.ask.design(site, state.answers);
       if (state.uploads.length) applyUploads(site);
       // mandou fotos? o site usa só elas (também nas seções que entrarem depois)
       const ownRefs = state.uploads.filter((x) => !x.video).map((x) => x.ref);
@@ -14414,7 +15919,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
         setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast((site.meta.tables || []).length ? 'Cadastros e login: coloque o e-mail do administrador, cole o código na planilha e ligue (uma vez só).' : 'Login no app: coloque o e-mail do administrador, cole o código na planilha e ligue (uma vez só).', 'ok', 8000); }, 900);
       } else if (input.wantDb) {
         if (site.db && site.db.url) setTimeout(() => u.toast(site.meta.login ? 'Banco de dados e login ligados ✓ Publique o app e crie a conta com o e-mail do administrador.' : 'Banco de dados ligado ✓ Cada pedido, agendamento e formulário também vai para a sua planilha.', 'ok', 5500), 1200);
-        else setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast('Falta só ligar a planilha: siga os passos da janela (uma vez só, depois vale para todos os sites).', 'ok', 7000); }, 900);
+        else setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb({ novo: pickId === 'new' && F.sysui.dbs().length > 0 }); u.toast('Falta só ligar a planilha: siga os passos da janela (uma vez só, depois vale para todos os sites).', 'ok', 7000); }, 900);
       }
       if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: ferramenta Páginas.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: ferramenta Páginas.', 'ok', 7000);
       else u.toast(window.innerWidth <= 760 ? 'Site criado! Use as ferramentas embaixo para ajustar qualquer coisa.' : 'Site criado! Use as ferramentas à esquerda ou peça uma mudança na barra de baixo.', 'ok', 4000);
@@ -14722,6 +16227,32 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const ctx = { name: m.name, niche: m.nicheLabel.toLowerCase(), Niche: m.nicheLabel, city: m.city, em_city: m.city ? ' em ' + m.city : '', q: m.q };
     while (ps.data.pages.length <= Math.max(...keys)) ps.data.pages.push(F.gen.pageContent(pack, (v) => u.fill(v, ctx), ps.data.pages.length));
     keys.forEach((k) => (ps.data.pages[k].images = byPage[k]));
+  }
+
+  // ---------------- perguntas do Forja (quando falta informação) ----------------
+  async function askFirst(r) {
+    const P = state.parts;
+    const key = u.hash([$('#quick-cmd').value, ptxt('app'), ptxt('sys'), ptxt('db'), JSON.stringify(P)].join('\u0001'));
+    if (state.askKey !== key) state.answers = null;
+    const Q = F.ask.list({ P, I0: r.input, plan: partsPlan(), state });
+    if (!Q.length || (state.askKey === key && state.answers)) return true;
+    const a = await F.ask.open(Q, state.answers);
+    if (!a) return false;
+    state.answers = a;
+    state.askKey = key;
+    // respostas que mudam a tela de criar
+    const nm = $('#wizard').elements.namedItem('name');
+    if (a.name && nm) nm.value = r.input.name = a.name;
+    if (a.style && a.style !== 'auto' && F.styles.STYLES[a.style]) {
+      state.style = a.style;
+      renderStyles();
+    }
+    if (a.login) Object.assign(state, { login: a.login !== 'nao', who: a.login === 'equipe' ? 'staff' : 'all' });
+    if (a.who === 'equipe') state.who = 'staff';
+    if (a.dbId) state.dbId = a.dbId;
+    if (a.notify === 'sim' || a.tables) P.db = true;
+    renderQopts();
+    return true;
   }
 
   // ---------------- criar por comando de texto ----------------
@@ -15063,7 +16594,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       if ($('#in-niche').value.trim() || !hasPrompt) return;
       e.preventDefault();
       const r = quickParse();
-      if (r) generate(null, r);
+      if (r) askFirst(r).then((ok) => ok && generate(null, r));
     });
     $('#wizard').addEventListener('submit', generate);
     $('#chat-photos').addEventListener('click', (e) => {
@@ -15091,7 +16622,14 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const qo = u.store.get('qopts', null);
     if (qo && qo.parts) Object.assign(state, { parts: Object.assign({ site: true, app: false, sys: true, db: false }, qo.parts), login: !!qo.login, who: qo.who === 'staff' ? 'staff' : 'all' });
     else if (qo) Object.assign(state, { parts: { site: true, app: qo.kind === 'app', sys: true, db: !!qo.db || !!qo.login }, login: !!qo.login });
-    else state.parts.db = !!(u.store.get('dbDefault', null) || {}).url;
+    else state.parts.db = F.sysui.dbs().length > 0;
+    if (qo && qo.dbId) state.dbId = qo.dbId;
+    $('#q-dbsel').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-dbsel]');
+      if (!b) return;
+      state.dbId = b.dataset.dbsel;
+      renderQopts();
+    });
     renderQopts();
     $('#q-parts').addEventListener('click', (e) => {
       const b = e.target.closest('[data-part]');
@@ -15159,9 +16697,9 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     $('#quick-fill').addEventListener('click', () => {
       if (quickParse()) $('#st-niche').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-    $('#quick-go').addEventListener('click', () => {
+    $('#quick-go').addEventListener('click', async () => {
       const r = quickParse();
-      if (r) generate(null, r);
+      if (r && (await askFirst(r))) generate(null, r);
     });
     $('#quick-cmd').addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#quick-go').click();
