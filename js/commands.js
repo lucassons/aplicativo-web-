@@ -726,6 +726,7 @@
     if (/banco de dados|base de dados|planilha|supabase/.test(t) && !/\b(?:sem|nao) (?:usar )?(?:o |um )?(?:banco de dados|planilha)\b/.test(t)) r.input.wantDb = true;
     if (/\b(?:sem|nao) (?:usar )?(?:o |um )?(?:banco de dados|planilha)\b/.test(t)) r.input.noDb = true;
     if (/\b(?:aplicativo|app)\b/.test(t) && !/\b(?:sem|nao) (?:app|aplicativo)\b/.test(t)) r.input.kind = 'app';
+    if (/\b(?:login|autenticacao|area (?:do cliente|do aluno|dos professores|restrita|administrativa)|painel administrativo|perfis de acesso)\b/.test(t) && !/\bsem login\b/.test(t)) Object.assign(r.input, { login: true, kind: 'app', wantDb: true });
     const em = String(raw).match(/[\w.+-]+@[\w-]+\.[\w.]+/);
     if (em) r.input.email = em[0];
     const wa = String(raw).match(/whats\s?app[^\d(+\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
@@ -765,6 +766,12 @@
     let rest = ' ' + raw + ' ';
     const cut = (s) => s && (rest = rest.replace(s, ' '));
 
+    // "com login", "área do cliente/aluno", "área restrita": app com login (precisa de banco de dados)
+    if (/\b(?:com |e )?(?:login|área do (?:cliente|aluno|responsável|paciente)|area do (?:cliente|aluno|responsavel|paciente)|área restrita|area restrita|cadastro de usu[aá]rios|entrar com senha)\b/i.test(raw) && !/\bsem login\b/i.test(raw)) {
+      input.login = true;
+      input.kind = 'app';
+      input.wantDb = true;
+    }
     // "app"/"aplicativo": cria como app; "sem banco de dados": sem planilha
     if (/\b(?:um |o |em |como |e )?(?:app|aplicativo)\b/i.test(raw) && !/\b(?:sem|nao|não) (?:app|aplicativo)\b/i.test(raw)) input.kind = 'app';
     const nodb = /\b(?:sem|nao|não)\s+(?:usar\s+)?(?:o\s+|um\s+)?(?:banco de dados|planilha)\b/i;

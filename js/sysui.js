@@ -28,25 +28,37 @@
   }
   const validUrl = (v) => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/(exec|dev)$/.test(String(v || '').trim());
 
-  function script(key) {
-    return `// Forja — banco de dados dos seus sites (Google Planilhas)
-// Guarda agendamentos, reservas, pedidos, orçamentos e mensagens.
+  function script(key, admin) {
+    const adm = String(admin || '').toLowerCase().replace(/[^a-z0-9@._+-]/g, '');
+    return `// Forja — banco de dados dos seus sites e apps (Google Planilhas) · versão 2
+// Guarda agendamentos, reservas, pedidos, orçamentos e formulários
+// e cuida do login dos apps: contas, senhas protegidas e permissões.
 // Cole em Extensões → Apps Script e publique como "App da Web" (Qualquer pessoa).
+const VERSAO = 2;
 const CHAVE = '${key}'; // senha do painel do Forja — não mostre para ninguém
+const ADMIN = '${adm}'; // e-mail do administrador dos apps (vira "admin" ao criar a conta)
 const ABA = 'Registros';
-const COLS = ['Recebido em', 'Site', 'Tipo', 'Nome', 'Contato', 'Serviço / itens', 'Data', 'Hora', 'Duração (min)', 'Pessoas', 'Total', 'Observações', 'Status', 'Resumo', 'ID do site', 'Saída'];
+const COLS = ['Recebido em', 'Site', 'Tipo', 'Nome', 'Contato', 'Serviço / itens', 'Data', 'Hora', 'Duração (min)', 'Pessoas', 'Total', 'Observações', 'Status', 'Resumo', 'ID do site', 'Saída', 'Usuário'];
+const STATUS = ['novo', 'em análise', 'aguardando documentação', 'aprovado', 'recusado', 'concluído', 'cancelado'];
+const PAPEIS = ['cliente', 'equipe', 'admin'];
 
-function aba_() {
+function folha_(nome, cols) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName(ABA);
+  let sh = ss.getSheetByName(nome);
   if (!sh) {
-    sh = ss.insertSheet(ABA);
-    sh.appendRow(COLS);
+    sh = ss.insertSheet(nome);
+    sh.appendRow(cols);
     sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, COLS.length).setFontWeight('bold');
+    sh.getRange(1, 1, 1, cols.length).setFontWeight('bold');
+  } else if (sh.getLastColumn() < cols.length) {
+    sh.getRange(1, 1, 1, cols.length).setValues([cols]);
   }
   return sh;
 }
+function aba_() { return folha_(ABA, COLS); }
+function usuarios_() { return folha_('Usuários', ['Criado em', 'Site', 'Nome', 'E-mail', 'Papel', 'Sal', 'Senha (protegida)', 'Ativo']); }
+function avisos_() { return folha_('Comunicados', ['Publicado em', 'Site', 'Título', 'Texto', 'Para', 'Autor']); }
+function historico_() { return folha_('Histórico', ['Quando', 'Site', 'Linha', 'De', 'Para', 'Por']); }
 function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -55,11 +67,11 @@ function t_(v) {
   v = v == null ? '' : String(v).slice(0, 3000);
   return v === '' ? '' : "'" + v;
 }
-function linhas_() {
-  const sh = aba_();
+function valores_(sh, ncol) {
   const n = sh.getLastRow();
-  return n < 2 ? [] : sh.getRange(2, 1, n - 1, COLS.length).getDisplayValues();
+  return n < 2 ? [] : sh.getRange(2, 1, n - 1, ncol).getDisplayValues();
 }
+function linhas_() { return valores_(aba_(), COLS.length); }
 function min_(h) {
   const p = String(h || '').split(':');
   return (Number(p[0]) || 0) * 60 + (Number(p[1]) || 0);
@@ -69,6 +81,74 @@ function ocupados_(site, dia) {
     return r[14] === site && r[6] === dia && r[7] && /agendamento|reserva/.test(r[2]) && r[12] !== 'cancelado';
   });
 }
+function limite_(chave, max, seg) {
+  const c = CacheService.getScriptCache();
+  const n = Number(c.get(chave) || 0);
+  if (n >= max) return true;
+  c.put(chave, String(n + 1), seg);
+  return false;
+}
+
+// ---------- login: contas, senhas protegidas e sessões ----------
+function hex_(b) {
+  return b.map(function (x) { return ('0' + ((x + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+function hash_(sal, senha) {
+  let h = sal + '|' + senha;
+  for (let i = 0; i < 300; i++) h = hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h + sal, Utilities.Charset.UTF_8));
+  return h;
+}
+function email_(v) {
+  v = String(v || '').trim().toLowerCase();
+  return /^[^@\\s]{1,64}@[^@\\s]{1,190}\\.[a-z]{2,}$/.test(v) ? v : '';
+}
+function contas_(site) {
+  return valores_(usuarios_(), 8).map(function (r, i) {
+    return { linha: i + 2, site: r[1], nome: r[2], email: r[3], papel: r[4], sal: r[5], hash: r[6], ativo: r[7] !== 'não' };
+  }).filter(function (u) { return u.site === site; });
+}
+function conta_(site, email) {
+  return contas_(site).filter(function (u) { return u.email === email; })[0] || null;
+}
+function abrir_(u, site) {
+  const tk = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  CacheService.getScriptCache().put('s_' + tk, JSON.stringify({ email: u.email, site: site }), 21600);
+  return { ok: true, token: tk, nome: u.nome, papel: u.papel, email: u.email };
+}
+// quem está logado (o papel é lido de novo da planilha a cada pedido)
+function quem_(p) {
+  const tk = String(p.token || '');
+  if (tk.length < 30) return null;
+  const raw = CacheService.getScriptCache().get('s_' + tk);
+  if (!raw) return null;
+  const s = JSON.parse(raw);
+  if (s.site !== String(p.site || '')) return null;
+  const u = conta_(s.site, s.email);
+  return u && u.ativo ? u : null;
+}
+function equipe_(u) { return !!u && (u.papel === 'admin' || u.papel === 'equipe'); }
+function nega_() { return json_({ ok: false, erro: 'permissao' }); }
+
+function add_(p, site) {
+  if (['agendamento', 'reserva', 'pedido', 'orcamento', 'contato', 'formulario'].indexOf(String(p.type)) < 0) return json_({ ok: false, erro: 'tipo' });
+  // no máximo 40 registros por minuto (protege contra robôs)
+  if (limite_('rl' + Math.floor(Date.now() / 60000), 40, 120)) return json_({ ok: false, erro: 'limite' });
+  const d = p.data || {};
+  if (d.data && d.hora) {
+    const ini = min_(d.hora), fim = ini + (Number(d.dur) || 30);
+    const n = ocupados_(site, String(d.data)).filter(function (r) {
+      const a = min_(r[7]), b = a + (Number(r[8]) || 30);
+      return ini < b && a < fim;
+    }).length;
+    if (n >= (Number(d.cap) || 1)) return json_({ ok: false, erro: 'ocupado' });
+  }
+  const u = quem_(p);
+  aba_().appendRow([new Date(), t_(p.siteName), t_(p.type), t_(d.nome), t_(d.contato), t_(d.servico || d.itens || d.servicos), t_(d.data), t_(d.hora), t_(d.dur), t_(d.pessoas), t_(d.total), t_(d.obs || d.descricao || d.prazo), 'novo', t_(d.resumo), t_(site), t_(d.saida), u ? t_(u.email) : '']);
+  return json_({ ok: true });
+}
+function registro_(r, i) {
+  return { linha: i + 2, quando: r[0], tipo: r[2], nome: r[3], contato: r[4], item: r[5], data: r[6], hora: r[7], pessoas: r[9], total: r[10], obs: r[11], status: r[12], usuario: r[16] };
+}
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -76,25 +156,114 @@ function doPost(e) {
   try {
     if (!e.postData || String(e.postData.contents || '').length > 20000) return json_({ ok: false, erro: 'grande' });
     const p = JSON.parse(e.postData.contents);
-    if (p.action !== 'add') return json_({ ok: false, erro: 'acao' });
-    if (['agendamento', 'reserva', 'pedido', 'orcamento', 'contato', 'formulario'].indexOf(String(p.type)) < 0) return json_({ ok: false, erro: 'tipo' });
-    // no máximo 40 registros por minuto (protege contra robôs)
-    const cache = CacheService.getScriptCache();
-    const slot = 'rl' + Math.floor(Date.now() / 60000);
-    const n0 = Number(cache.get(slot) || 0);
-    if (n0 >= 40) return json_({ ok: false, erro: 'limite' });
-    cache.put(slot, String(n0 + 1), 120);
-    const d = p.data || {};
-    if (d.data && d.hora) {
-      const ini = min_(d.hora), fim = ini + (Number(d.dur) || 30);
-      const n = ocupados_(String(p.site), String(d.data)).filter(function (r) {
-        const a = min_(r[7]), b = a + (Number(r[8]) || 30);
-        return ini < b && a < fim;
-      }).length;
-      if (n >= (Number(d.cap) || 1)) return json_({ ok: false, erro: 'ocupado' });
+    const site = String(p.site || '').slice(0, 80);
+    const a = String(p.action || '');
+    if (a === 'add') return add_(p, site);
+
+    if (a === 'register') {
+      if (limite_('rg' + Math.floor(Date.now() / 600000), 30, 700)) return json_({ ok: false, erro: 'limite' });
+      const email = email_(p.email), nome = String(p.nome || '').trim().slice(0, 80), senha = String(p.senha || '');
+      if (!site) return json_({ ok: false, erro: 'dados' });
+      if (!email) return json_({ ok: false, erro: 'email' });
+      if (nome.length < 2) return json_({ ok: false, erro: 'nome' });
+      if (senha.length < 6 || senha.length > 100) return json_({ ok: false, erro: 'senha_curta' });
+      if (conta_(site, email)) return json_({ ok: false, erro: 'existe' });
+      const sal = Utilities.getUuid();
+      const papel = ADMIN && email === ADMIN ? 'admin' : 'cliente';
+      usuarios_().appendRow([new Date(), t_(site), t_(nome), t_(email), papel, t_(sal), t_(hash_(sal, senha)), 'sim']);
+      return json_(abrir_({ email: email, nome: nome, papel: papel }, site));
     }
-    aba_().appendRow([new Date(), t_(p.siteName), t_(p.type), t_(d.nome), t_(d.contato), t_(d.servico || d.itens || d.servicos), t_(d.data), t_(d.hora), t_(d.dur), t_(d.pessoas), t_(d.total), t_(d.obs || d.descricao || d.prazo), 'novo', t_(d.resumo), t_(p.site), t_(d.saida)]);
-    return json_({ ok: true });
+    if (a === 'login') {
+      const email = email_(p.email);
+      if (!email || !site) return json_({ ok: false, erro: 'senha' });
+      if (limite_('lg_' + site + '_' + email, 8, 900)) return json_({ ok: false, erro: 'limite' });
+      const u = conta_(site, email);
+      if (!u || !u.ativo || u.hash !== hash_(u.sal, String(p.senha || ''))) return json_({ ok: false, erro: 'senha' });
+      return json_(abrir_(u, site));
+    }
+    if (a === 'logout') {
+      CacheService.getScriptCache().remove('s_' + String(p.token || ''));
+      return json_({ ok: true });
+    }
+
+    const u = quem_(p);
+    if (!u) return json_({ ok: false, erro: 'sessao' });
+    if (a === 'me') return json_({ ok: true, nome: u.nome, papel: u.papel, email: u.email });
+
+    if (a === 'mine') {
+      const mine = [];
+      linhas_().forEach(function (r, i) {
+        if (r[14] === site && (r[16] === u.email || String(r[4]).trim().toLowerCase() === u.email)) mine.push(registro_(r, i));
+      });
+      return json_({ ok: true, rows: mine.slice(-100).reverse().map(function (r) { return { quando: r.quando, tipo: r.tipo, item: r.item, data: r.data, hora: r.hora, status: r.status }; }) });
+    }
+    if (a === 'all') {
+      if (!equipe_(u)) return nega_();
+      const all = [];
+      linhas_().forEach(function (r, i) { if (r[14] === site) all.push(registro_(r, i)); });
+      return json_({ ok: true, rows: all.slice(-300).reverse(), status: STATUS });
+    }
+    if (a === 'status') {
+      if (!equipe_(u)) return nega_();
+      const sh = aba_();
+      const ln = Number(p.linha);
+      const novo = String(p.status || '');
+      if (!(ln >= 2 && ln <= sh.getLastRow()) || STATUS.indexOf(novo) < 0) return json_({ ok: false, erro: 'dados' });
+      const r = sh.getRange(ln, 1, 1, COLS.length).getDisplayValues()[0];
+      if (r[14] !== site) return nega_();
+      sh.getRange(ln, 13).setValue(novo);
+      historico_().appendRow([new Date(), t_(site), ln, t_(r[12]), t_(novo), t_(u.email)]);
+      return json_({ ok: true });
+    }
+    if (a === 'users') {
+      if (u.papel !== 'admin') return nega_();
+      return json_({ ok: true, users: contas_(site).map(function (c) { return { nome: c.nome, email: c.email, papel: c.papel, ativo: c.ativo, dono: c.email === ADMIN }; }) });
+    }
+    if (a === 'role' || a === 'reset' || a === 'active') {
+      if (u.papel !== 'admin') return nega_();
+      const alvo = conta_(site, email_(p.email));
+      if (!alvo) return json_({ ok: false, erro: 'dados' });
+      const sh = usuarios_();
+      if (a === 'role') {
+        if (PAPEIS.indexOf(String(p.papel)) < 0 || alvo.email === ADMIN) return json_({ ok: false, erro: 'dados' });
+        sh.getRange(alvo.linha, 5).setValue(String(p.papel));
+        return json_({ ok: true });
+      }
+      if (a === 'active') {
+        if (alvo.email === ADMIN) return json_({ ok: false, erro: 'dados' });
+        sh.getRange(alvo.linha, 8).setValue(p.ativo ? 'sim' : 'não');
+        return json_({ ok: true });
+      }
+      const nova = Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+      const sal = Utilities.getUuid();
+      sh.getRange(alvo.linha, 6, 1, 2).setValues([[t_(sal), t_(hash_(sal, nova))]]);
+      return json_({ ok: true, senha: nova });
+    }
+    if (a === 'notices') {
+      const lista = [];
+      valores_(avisos_(), 6).forEach(function (r, i) {
+        if (r[1] === site && (r[4] === 'todos' || equipe_(u))) lista.push({ linha: i + 2, quando: r[0], titulo: r[2], texto: r[3], para: r[4] });
+      });
+      return json_({ ok: true, rows: lista.slice(-50).reverse() });
+    }
+    if (a === 'notice') {
+      if (u.papel !== 'admin') return nega_();
+      const titulo = String(p.titulo || '').trim().slice(0, 120), texto = String(p.texto || '').trim().slice(0, 2000);
+      const para = p.para === 'equipe' ? 'equipe' : 'todos';
+      if (!titulo || !texto) return json_({ ok: false, erro: 'dados' });
+      avisos_().appendRow([new Date(), t_(site), t_(titulo), t_(texto), para, t_(u.email)]);
+      return json_({ ok: true });
+    }
+    if (a === 'unnotice') {
+      if (u.papel !== 'admin') return nega_();
+      const sh = avisos_();
+      const ln = Number(p.linha);
+      if (!(ln >= 2 && ln <= sh.getLastRow())) return json_({ ok: false, erro: 'dados' });
+      if (sh.getRange(ln, 1, 1, 6).getDisplayValues()[0][1] !== site) return nega_();
+      sh.deleteRow(ln);
+      return json_({ ok: true });
+    }
+    return json_({ ok: false, erro: 'acao' });
   } catch (err) {
     return json_({ ok: false, erro: String(err) });
   } finally {
@@ -115,7 +284,7 @@ function doGet(e) {
     });
     return json_({ ok: true, rows: rows, planilha: SpreadsheetApp.getActiveSpreadsheet().getUrl() });
   }
-  return json_({ ok: true, forja: 1, dono: dono, planilha: dono ? SpreadsheetApp.getActiveSpreadsheet().getUrl() : '' });
+  return json_({ ok: true, forja: 1, versao: VERSAO, login: !!ADMIN, dono: dono, planilha: dono ? SpreadsheetApp.getActiveSpreadsheet().getUrl() : '' });
 }
 `;
   }
@@ -141,7 +310,7 @@ function doGet(e) {
 <p class="hint">Guarda os <b>agendamentos, reservas, pedidos, orçamentos e mensagens</b> do site numa planilha do Google. É grátis, não usa créditos e não tem limite de sites. Com ele ligado, os horários já marcados somem sozinhos da agenda do site.</p>
 <div class="db-st" id="db-status"></div>
 <section><h3>1. Crie uma planilha</h3><p class="hint">Entre na sua conta Google e abra <b>sheets.new</b>. Pode dar o nome do cliente (ex.: “Agenda Navalha de Ouro”). Uma planilha pode servir vários sites.</p><div class="row-btns"><a class="btn-s" href="https://sheets.new" target="_blank" rel="noopener">${I('external')}Abrir sheets.new</a></div></section>
-<section><h3>2. Cole o código</h3><p class="hint">Na planilha, toque em <b>Extensões → Apps Script</b>. Apague o que estiver escrito, cole o código abaixo e clique no disquete (Salvar).</p><textarea id="db-code" class="code" readonly rows="5"></textarea><div class="row2"><button type="button" class="btn-s" id="db-copy">${I('copy')}Copiar código</button><button type="button" class="btn-s" id="db-dl">${I('download')}Baixar código</button></div></section>
+<section><h3>2. Cole o código</h3><p class="hint">Na planilha, toque em <b>Extensões → Apps Script</b>. Apague o que estiver escrito, cole o código abaixo e clique no disquete (Salvar).</p><label class="fld" style="margin-bottom:8px">E-mail do administrador <small>(para o login dos apps — quem criar a conta com este e-mail vira administrador)</small><input id="db-admin" class="inp" type="email" placeholder="direcao@escola.com" autocomplete="off"></label><textarea id="db-code" class="code" readonly rows="5"></textarea><div class="row2"><button type="button" class="btn-s" id="db-copy">${I('copy')}Copiar código</button><button type="button" class="btn-s" id="db-dl">${I('download')}Baixar código</button></div></section>
 <section><h3>3. Publique</h3><p class="hint">No Apps Script: <b>Implantar → Nova implantação</b> → na engrenagem escolha <b>App da Web</b> → “Executar como”: <b>Eu</b> → “Quem pode acessar”: <b>Qualquer pessoa</b> → <b>Implantar</b>. O Google pede autorização: escolha sua conta → <b>Avançado</b> → <b>Acessar</b> (o código é seu).</p></section>
 <section><h3>4. Cole o link aqui</h3><p class="hint">Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>).</p><input id="db-url" class="inp" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><label class="tog" style="margin-top:10px"><input type="checkbox" id="db-all"><span></span>Usar esta planilha também nos próximos sites</label><div class="row2"><button type="button" class="btn-s" id="db-test">${I('zap')}Testar</button><button type="button" class="btn-s primary" id="db-save">${I('check')}Ligar neste site</button></div><p class="test-out" id="db-out"></p></section>
 <section id="db-rows-box"><h3>Recebidos</h3><div class="row2"><button type="button" class="btn-s" id="db-refresh">${I('redo')}Atualizar</button><a class="btn-s" id="db-sheet" target="_blank" rel="noopener" hidden>${I('external')}Abrir planilha</a></div><div id="db-rows" class="db-rows"></div></section>
@@ -171,6 +340,8 @@ function doGet(e) {
         }
       }
     };
+    // o código muda com o e-mail do administrador
+    $('#db-admin', d).addEventListener('input', () => ($('#db-code', d).value = script(keyFor(E().site), $('#db-admin', d).value)));
     $('#db-dl', d).onclick = () => u.saveFile('forja-banco-de-dados.gs.txt', $('#db-code', d).value, 'text/plain');
     $('#db-test', d).onclick = async () => {
       const url = $('#db-url', d).value.trim();
@@ -180,7 +351,9 @@ function doGet(e) {
         const r = await ping(url, keyFor(E().site));
         if (!r || !r.forja) return out('Respondeu, mas não é o código do Forja. Cole o código do passo 2 e publique de novo.');
         if (!r.dono) return out('Funciona, mas a senha é de outro código. Copie o código do passo 2 de novo, cole e faça uma nova implantação.');
-        out('Funcionando ✓ Planilha encontrada.', true);
+        if (E().site.meta.login && (Number(r.versao) || 1) < 2) return out('Funciona, mas o código da planilha é antigo e não tem login. Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
+        if (E().site.meta.login && !r.login) return out('Funciona, mas falta o e-mail do administrador no código. Escreva o e-mail acima, copie o código de novo e publique uma nova versão.');
+        out('Funcionando ✓ Planilha encontrada.' + (E().site.meta.login ? ' Login pronto: publique o app e crie a conta com o e-mail do administrador.' : ''), true);
       } catch (e) {
         out('Não consegui falar com a planilha.' + (blocked() || ' Confira se escolheu “Qualquer pessoa” em “Quem pode acessar”.'));
       }
@@ -189,8 +362,10 @@ function doGet(e) {
       const url = $('#db-url', d).value.trim();
       if (!validUrl(url)) return out('Cole o link do App da Web (termina em /exec).');
       const key = keyFor(E().site);
-      E().change(() => (E().site.db = { url, key }), '', true);
-      if ($('#db-all', d).checked) u.store.set('dbDefault', { url, key });
+      const admin = $('#db-admin', d).value.trim().toLowerCase();
+      if (E().site.meta.login && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(admin)) return out('O app tem login: escreva o e-mail do administrador, copie o código de novo e publique uma nova versão na planilha.');
+      E().change(() => (E().site.db = { url, key, admin }), '', true);
+      if ($('#db-all', d).checked) u.store.set('dbDefault', { url, key, admin });
       else if ((u.store.get('dbDefault', null) || {}).url === url) u.store.del('dbDefault');
       fill();
       out('Ligado neste site ✓ Agendamentos, pedidos e mensagens vão para a planilha.', true);
@@ -233,7 +408,9 @@ function doGet(e) {
     const d = dbDialog();
     const site = E().site;
     const key = keyFor(site);
-    $('#db-code', d).value = script(key);
+    const defA = (site && site.db && site.db.admin) || (def && def.admin) || '';
+    if (!$('#db-admin', d).value) $('#db-admin', d).value = defA;
+    $('#db-code', d).value = script(key, $('#db-admin', d).value);
     const def = u.store.get('dbDefault', null);
     $('#db-url', d).value = (site && site.db && site.db.url) || (def && def.url) || '';
     $('#db-all', d).checked = !!(def && def.url && def.url === $('#db-url', d).value);

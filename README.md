@@ -163,6 +163,18 @@ Na tela de criar, embaixo das categorias:
 
 O prompt também escolhe: "app", "aplicativo", "com banco de dados", "sem banco de dados". A escolha fica lembrada para o próximo site. Depois de criar, dá para mudar em **Dados → Aplicativo**.
 
+### Login no app (opcional)
+
+Quando escolhe **App**, aparece **Login no app: Não | Sim** (o login liga o banco de dados junto, porque é a planilha que guarda as contas). Com login, o app ganha o botão **Entrar** (no menu, no menu do celular e na barra de baixo) e a **Minha área**:
+
+- **Cliente / responsável**: cria conta com nome, e-mail e senha; vê **as próprias solicitações com o andamento** (recebida, em análise, aguardando documentação, aprovada, recusada…) e os comunicados.
+- **Equipe**: vê todas as solicitações do site, filtra, busca e **muda o status** (fica registrado no histórico).
+- **Administração** (quem criar a conta com o **e-mail do administrador** informado na janela do banco de dados): tudo da equipe, mais **usuários** (transformar em equipe, gerar senha nova, bloquear) e **comunicados** (para todos ou só para a equipe).
+
+Segurança: senhas guardadas protegidas (com sal e hash, nunca em texto), sessão que expira em 6 horas, permissões checadas na planilha a cada pedido (um cliente nunca vê dados de outro), limite de tentativas de senha e de cadastros. Quem já tem a planilha ligada precisa **copiar o código novo** (Sistemas → Banco de dados → passo 2) e publicar uma **nova versão** no Apps Script; o código novo continua funcionando com os sites antigos.
+
+O que ainda não tem: recuperar senha por e-mail (a administração gera uma senha nova), login com Google e painel com gráficos.
+
 ### Aplicativo do site
 
 Todo site publicado (GitHub Pages, Netlify ou .zip) também é um **aplicativo**: tem ícone com a inicial na cor do site, abre em tela cheia, funciona sem internet e mostra "Instale o app" para quem visita no celular (Android: botão Instalar; iPhone: instrução de "Adicionar à Tela de Início"). No rodapé também aparece "Instalar app". Dá para desligar em **Dados → Aplicativo**. Para colocar na Play Store: cole o link publicado no **PWABuilder** (grátis) e envie o pacote com uma conta de desenvolvedor do Google Play.

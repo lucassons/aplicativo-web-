@@ -103,9 +103,9 @@ button,input,textarea,select{font:inherit;color:inherit}
 .app-tabs{display:none}
 @media (max-width:760px){
 .app-tabs{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--border)}
-.app-tabs a{display:grid;justify-items:center;gap:3px;padding:4px 2px;color:var(--muted);font-size:10.5px;font-weight:600;text-decoration:none;letter-spacing:.01em;min-width:0}
-.app-tabs a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.app-tabs a svg{width:21px;height:21px}
+.app-tabs a,.app-tabs button{display:grid;justify-items:center;gap:3px;padding:4px 2px;color:var(--muted);font:inherit;font-size:10.5px;font-weight:600;text-decoration:none;letter-spacing:.01em;min-width:0;background:none;border:0;cursor:pointer}
+.app-tabs a span,.app-tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-tabs a svg,.app-tabs button svg{width:21px;height:21px}
 .app-tabs a.on{color:var(--text)}
 .app-tabs a.on svg{color:var(--primary)}
 body.has-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
@@ -635,9 +635,9 @@ ${site.customCss || ''}`;
     return `<header class="nav${c.heroOver ? ' over' : ''}" data-sid="${s.id}"><div class="wrap nav-in">
 <a href="#top" class="brand">${T(c, 'brand', s.data.brand || site.meta.name)}</a>
 <nav aria-label="${esc(L(c, 'mainNav'))}"><ul class="links">${links}</ul></nav>
-<div style="display:flex;align-items:center;gap:8px"><a class="btn btn-primary" href="${esc(href)}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta', s.data.cta || L(c, 'contact'))}</a>
+<div style="display:flex;align-items:center;gap:8px">${c.login ? `<button type="button" class="nav-acc" data-auth-open aria-label="${esc(F.i18n.t(c.lang, 'auEnter'))}">${I('user')}<span data-auth-lb>${esc(F.i18n.t(c.lang, 'auEnter'))}</span></button>` : ''}<a class="btn btn-primary" href="${esc(href)}"${wa && !c.goal ? ' target="_blank" rel="noopener"' : ''}>${T(c, 'cta', s.data.cta || L(c, 'contact'))}</a>
 <button class="burger" aria-label="${esc(L(c, 'openMenu'))}"><span></span><span></span></button></div></div></header>
-<div class="mnav">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}</div>`;
+<div class="mnav">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}${c.login ? `<button type="button" class="mnav-acc" data-auth-open><span data-auth-lb>${esc(F.i18n.t(c.lang, 'auEnter'))}</span></button>` : ''}</div>`;
   };
 
   function heroCtas(s, site, c, light) {
@@ -997,7 +997,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     // botões principais vão para a pré-matrícula quando o site tem (escolas)
     const goalSec = visible.find((s) => s.type === 'choice') || visible.find((s) => s.type === 'form' && s.variant === 'matricula');
     const goal = goalSec && goalSec._anchor;
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, pwa: !!opts.pwa && !edit, stills: [] };
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, pwa: !!opts.pwa && !edit, login: !!(site.meta.login && site.db && site.db.url), stills: [] };
     // imagens que viram "vídeo" quando a capa scroll não tem vídeo
     base.stills = [hero && hero.data.image].concat(bdImgs, ...visible.map((s) => [s.data.image].concat(((s.data.pages || [])[0] || {}).images || []))).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 5);
 
@@ -1037,6 +1037,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const needRt = hasSys || share || !!demo || !!dbUrl;
     const info = F.i18n.info(lang);
     const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
+    if (sysCfg && base.login) sysCfg.auth = authCfg(site, lang);
 
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
     if (opts.pwa && !edit) cfg.app = { t: F.i18n.t(lang, 'appBar', { name: m.name }), go: F.i18n.t(lang, 'appInstall'), ios: F.i18n.t(lang, 'appIos'), other: F.i18n.t(lang, 'appOther'), x: F.i18n.t(lang, 'close') };
@@ -1094,18 +1095,36 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
 </html>`.replace(/rel="noopener"/g, 'rel="noopener noreferrer"');
   }
 
+  // textos da área de login (pt, en, es) e nomes dos papéis por tipo de negócio
+  const AUTH_TX = {
+    'pt-BR': { enter: 'Entrar', myArea: 'Minha área', newAccount: 'Criar conta', create: 'Criar conta', name: 'Nome completo', email: 'E-mail', pass: 'Senha', passHint: 'Mínimo de 6 caracteres.', forgot: 'Esqueceu a senha? Peça uma senha nova para a administração.', forgotWa: 'Olá! Esqueci a senha da minha conta no app.', priv: 'Seus dados ficam protegidos e são usados só para o seu atendimento (LGPD).', close: 'Fechar', hello: 'Olá', loading: 'Carregando…', logout: 'Sair da conta', mine: 'Minhas solicitações', news: 'Comunicados', all: 'Solicitações', users: 'Usuários', post: 'Publicar', mineEmpty: 'Nada ainda. Os pedidos e formulários que você enviar com a conta aberta aparecem aqui, com o andamento.', newsEmpty: 'Nenhum comunicado por enquanto.', allEmpty: 'Nada encontrado.', allStatus: 'Todos os status', search: 'Buscar por nome, telefone…', total: 'no total', status: 'Status', details: 'Ver respostas', internal: 'Equipe', blocked: 'bloqueada', newPass: 'Senha nova', tempPass: 'Senha nova:', block: 'Bloquear', unblock: 'Desbloquear', title: 'Título', text: 'Texto', to: 'Para', toAll: 'Todos', toTeam: 'Só a equipe', publish: 'Publicar comunicado', del: 'Apagar', stNovo: 'Recebida', stAnalise: 'Em análise', stDoc: 'Aguardando documentação', stOk: 'Aprovada', stNo: 'Recusada', stDone: 'Concluída', stCancel: 'Cancelada', errGen: 'Não deu certo. Tente de novo.', err: { senha: 'E-mail ou senha incorretos.', existe: 'Já existe uma conta com esse e-mail. Toque em Entrar.', email: 'Confira o e-mail.', nome: 'Escreva o seu nome.', senha_curta: 'A senha precisa ter pelo menos 6 caracteres.', limite: 'Muitas tentativas. Espere alguns minutos e tente de novo.', rede: 'Sem conexão. Confira a internet e tente de novo.', acao: 'O banco de dados deste app precisa ser atualizado. Avise a administração.', permissao: 'Você não tem permissão para isso.', sessao: 'Sua sessão acabou. Entre de novo.', dados: 'Confira os dados.', offline: 'O login funciona no app publicado.' } },
+    en: { enter: 'Sign in', myArea: 'My account', newAccount: 'Create account', create: 'Create account', name: 'Full name', email: 'Email', pass: 'Password', passHint: 'At least 6 characters.', forgot: 'Forgot your password? Ask the team for a new one.', forgotWa: 'Hi! I forgot my app password.', priv: 'Your data is protected and only used to serve you.', close: 'Close', hello: 'Hi', loading: 'Loading…', logout: 'Sign out', mine: 'My requests', news: 'Notices', all: 'Requests', users: 'Users', post: 'Publish', mineEmpty: 'Nothing yet. Requests you send while signed in show up here with their status.', newsEmpty: 'No notices yet.', allEmpty: 'Nothing found.', allStatus: 'All statuses', search: 'Search by name, phone…', total: 'in total', status: 'Status', details: 'See answers', internal: 'Team', blocked: 'blocked', newPass: 'New password', tempPass: 'New password:', block: 'Block', unblock: 'Unblock', title: 'Title', text: 'Text', to: 'To', toAll: 'Everyone', toTeam: 'Team only', publish: 'Publish notice', del: 'Delete', stNovo: 'Received', stAnalise: 'In review', stDoc: 'Waiting for documents', stOk: 'Approved', stNo: 'Declined', stDone: 'Done', stCancel: 'Cancelled', errGen: 'Something went wrong. Try again.', err: { senha: 'Wrong email or password.', existe: 'There is already an account with this email. Sign in.', email: 'Check the email.', nome: 'Type your name.', senha_curta: 'The password needs at least 6 characters.', limite: 'Too many attempts. Wait a few minutes.', rede: 'No connection. Try again.', acao: 'This app database needs an update. Tell the team.', permissao: 'You are not allowed to do this.', sessao: 'Your session ended. Sign in again.', dados: 'Check the data.', offline: 'Sign-in works on the published app.' } },
+    es: { enter: 'Entrar', myArea: 'Mi cuenta', newAccount: 'Crear cuenta', create: 'Crear cuenta', name: 'Nombre completo', email: 'Correo', pass: 'Contraseña', passHint: 'Mínimo 6 caracteres.', forgot: '¿Olvidaste la contraseña? Pide una nueva a la administración.', forgotWa: '¡Hola! Olvidé la contraseña de la app.', priv: 'Tus datos están protegidos y solo se usan para atenderte.', close: 'Cerrar', hello: 'Hola', loading: 'Cargando…', logout: 'Cerrar sesión', mine: 'Mis solicitudes', news: 'Avisos', all: 'Solicitudes', users: 'Usuarios', post: 'Publicar', mineEmpty: 'Nada aún. Lo que envíes con la sesión abierta aparece aquí con su estado.', newsEmpty: 'Ningún aviso por ahora.', allEmpty: 'Nada encontrado.', allStatus: 'Todos los estados', search: 'Buscar por nombre, teléfono…', total: 'en total', status: 'Estado', details: 'Ver respuestas', internal: 'Equipo', blocked: 'bloqueada', newPass: 'Contraseña nueva', tempPass: 'Contraseña nueva:', block: 'Bloquear', unblock: 'Desbloquear', title: 'Título', text: 'Texto', to: 'Para', toAll: 'Todos', toTeam: 'Solo el equipo', publish: 'Publicar aviso', del: 'Borrar', stNovo: 'Recibida', stAnalise: 'En análisis', stDoc: 'Esperando documentos', stOk: 'Aprobada', stNo: 'Rechazada', stDone: 'Concluida', stCancel: 'Cancelada', errGen: 'No funcionó. Inténtalo de nuevo.', err: { senha: 'Correo o contraseña incorrectos.', existe: 'Ya existe una cuenta con ese correo. Entra.', email: 'Revisa el correo.', nome: 'Escribe tu nombre.', senha_curta: 'La contraseña necesita al menos 6 caracteres.', limite: 'Demasiados intentos. Espera unos minutos.', rede: 'Sin conexión. Inténtalo de nuevo.', acao: 'La base de datos de esta app necesita actualizarse.', permissao: 'No tienes permiso para esto.', sessao: 'Tu sesión terminó. Entra de nuevo.', dados: 'Revisa los datos.', offline: 'El acceso funciona en la app publicada.' } },
+  };
+  function authCfg(site, lang) {
+    const L3 = lang === 'en' || lang === 'es' ? lang : 'pt-BR';
+    const edu = site.meta.archetype === 'education';
+    const roles = {
+      'pt-BR': edu ? { cliente: 'Responsável / aluno', equipe: 'Equipe escolar', admin: 'Direção' } : { cliente: 'Cliente', equipe: 'Equipe', admin: 'Administração' },
+      en: { cliente: 'Customer', equipe: 'Team', admin: 'Admin' },
+      es: { cliente: 'Cliente', equipe: 'Equipo', admin: 'Administración' },
+    }[L3];
+    return { tx: AUTH_TX[L3], roles };
+  }
+
   // barra de navegação de app (celular): Início + seções principais + WhatsApp/Contato
   function appTabs(site, c) {
     const ICON = { pages: 'film', story: 'film', about: 'star', manifesto: 'star', services: 'layers', selector: 'sliders', gallery: 'image', gallery3d: 'image', team: 'users', choice: 'edit', form: 'edit', booking: 'calendar', order: 'bag', shop: 'bag', quote: 'edit', calc: 'sliders', catalog: 'book', pricing: 'book', process: 'compass', faq: 'book', testimonials: 'message' };
     const wa = waLink(site.meta);
     const goal = c.goal ? (c.navLinks.find((l) => l.id === c.goal) || { id: c.goal, label: (site.sections.find((s) => s._anchor === c.goal) || { data: {} }).data.nav || '' }) : null;
     let mid = c.navLinks.filter((l) => l.id !== (c.anchor.contact || 'contato') && (!goal || l.id !== goal.id));
-    mid = mid.slice(0, goal && goal.label ? 2 : 3);
+    mid = mid.slice(0, (goal && goal.label ? 2 : 3) - (c.login ? 1 : 0));
     if (goal && goal.label) mid.push(Object.assign({ type: 'choice' }, goal));
     const items = [{ href: '#top', icon: 'home', label: L(c, 'home') }]
       .concat(mid.map((l) => ({ href: '#' + l.id, icon: ICON[l.type] || 'layers', label: l.label })))
+      .concat(c.login ? [{ auth: true, icon: 'user', label: F.i18n.t(c.lang, 'auEnter') }] : [])
       .concat([wa ? { href: wa, icon: 'whatsapp', label: 'WhatsApp', ext: true } : { href: '#' + (c.anchor.contact || 'contato'), icon: 'phone', label: F.i18n.nav(c.lang, 'contact') }]);
-    return `<nav class="app-tabs" aria-label="${esc(L(c, 'mainNav'))}" style="grid-template-columns:repeat(${items.length},1fr)">${items.map((it) => `<a href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ''} data-tab-link>${I(it.icon)}<span>${esc(it.label)}</span></a>`).join('')}</nav>`;
+    return `<nav class="app-tabs" aria-label="${esc(L(c, 'mainNav'))}" style="grid-template-columns:repeat(${items.length},1fr)">${items.map((it) => (it.auth ? `<button type="button" data-auth-open>${I(it.icon)}<span data-auth-lb>${esc(it.label)}</span></button>` : `<a href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ''} data-tab-link>${I(it.icon)}<span>${esc(it.label)}</span></a>`)).join('')}</nav>`;
   }
 
   // ícone da aba do navegador: a inicial do nome na cor do site (sem arquivo extra)

@@ -9,7 +9,7 @@
   const esc = u.esc;
   const E = F.editor;
 
-  const state = { level: 'avancado', style: 'auto', uploads: [], kind: 'site', db: false };
+  const state = { level: 'avancado', style: 'auto', uploads: [], kind: 'site', db: false, login: false };
 
   function icons(root = document) {
     $$('[data-icon]', root).forEach((el) => {
@@ -56,16 +56,25 @@
       b.classList.toggle('on', b.dataset.kind === state.kind);
       b.setAttribute('aria-checked', b.dataset.kind === state.kind);
     });
+    if (state.kind !== 'app') state.login = false;
+    if (state.login) state.db = true;
     $$('#q-db [data-db]').forEach((b) => {
       const on = (b.dataset.db === '1') === !!state.db;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on);
+    });
+    $('#q-login-box').hidden = state.kind !== 'app';
+    $$('#q-login [data-login]').forEach((b) => {
+      const on = (b.dataset.login === '1') === !!state.login;
       b.classList.toggle('on', on);
       b.setAttribute('aria-checked', on);
     });
     const has = !!(u.store.get('dbDefault', null) || {}).url;
     $('#q-hint').innerHTML =
       (state.kind === 'app' ? '<b>App:</b> o site vira aplicativo — ícone na tela do celular, barra de navegação embaixo e funciona sem internet. ' : '<b>Site:</b> site para abrir no navegador e no Google. ') +
+      (state.login ? '<b>Com login:</b> clientes criam conta e acompanham as próprias solicitações; a equipe muda o status; a administração publica comunicados e cuida das contas. O login precisa do banco de dados (ele guarda as contas). ' : '') +
       (state.db ? `<b>Com banco de dados:</b> pedidos, agendamentos e formulários também vão para a sua planilha${has ? ' (já ligada)' : ' — depois de criar, a janela para ligar abre sozinha'}.` : '<b>Sem banco de dados:</b> tudo chega no WhatsApp.');
-    u.store.set('qopts', { kind: state.kind, db: state.db });
+    u.store.set('qopts', { kind: state.kind, db: state.db, login: state.login });
     if ($('#gen-summary')) summary();
   }
   // categorias da criação por prompt (o mesmo nível do modo manual)
@@ -157,7 +166,7 @@
     const lv = F.gen.LEVELS[state.level].name;
     const st = state.style === 'auto' ? 'estilo automático' : F.styles.STYLES[state.style].name;
     const ai = ($('#use-ai').checked ? ' · com IA' : '') + (state.uploads.length ? ` · ${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}` : '');
-    $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · ${state.kind === 'app' ? 'app' : 'site'} · nível ${esc(lv)} · ${esc(st)}${state.db ? ' · com banco de dados' : ''}${ai}` : 'Escolha um nicho para começar';
+    $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · ${state.kind === 'app' ? (state.login ? 'app com login' : 'app') : 'site'} · nível ${esc(lv)} · ${esc(st)}${state.db ? ' · com banco de dados' : ''}${ai}` : 'Escolha um nicho para começar';
   }
 
   function updAIStatus() {
@@ -187,7 +196,8 @@
     if (state.videoQ) input.videoQ = state.videoQ;
     if (state.wantDb) input.wantDb = true;
     input.kind = state.kind;
-    input.db = state.db;
+    input.login = state.kind === 'app' && state.login;
+    input.db = state.db || input.login;
     if (state.db) input.wantDb = true;
     if (state.brief) input.brief = state.brief;
     input.style = state.style;
@@ -245,10 +255,11 @@
       ov(true, 1);
       let site = await F.gen.generate(Object.assign({}, input, { skipImages: true }));
       const dbd = u.store.get('dbDefault', null);
-      if (input.db && dbd && dbd.url) site.db = { url: dbd.url, key: dbd.key };
+      if (input.db && dbd && dbd.url) site.db = Object.assign({ url: dbd.url, key: dbd.key }, dbd.admin ? { admin: dbd.admin } : {});
       // site ou app: o app instala no celular e ganha a barra de navegação embaixo
       site.meta.app = input.kind === 'app';
       site.meta.appStyle = input.kind === 'app';
+      site.meta.login = !!input.login;
       await wait(300);
       ov(true, 2, useAi ? 'A IA está escrevendo… isso leva de 20 a 60 segundos.' : '');
       if (useAi) {
@@ -325,8 +336,10 @@
       go('studio');
       E.open(site);
       // pediu banco de dados: já liga com a planilha salva ou abre a janela para ligar
-      if (input.wantDb) {
-        if (site.db && site.db.url) setTimeout(() => u.toast('Banco de dados ligado ✓ Cada pedido, agendamento e formulário também vai para a sua planilha.', 'ok', 5000), 1200);
+      if (input.login && !(site.db && site.db.url && site.db.admin)) {
+        setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast('Login no app: coloque o e-mail do administrador, cole o código na planilha e ligue (uma vez só).', 'ok', 8000); }, 900);
+      } else if (input.wantDb) {
+        if (site.db && site.db.url) setTimeout(() => u.toast(input.login ? 'Banco de dados e login ligados ✓ Publique o app e crie a conta com o e-mail do administrador.' : 'Banco de dados ligado ✓ Cada pedido, agendamento e formulário também vai para a sua planilha.', 'ok', 5500), 1200);
         else setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast('Falta só ligar a planilha: siga os passos da janela (uma vez só, depois vale para todos os sites).', 'ok', 7000); }, 900);
       }
       if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: ferramenta Páginas.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: ferramenta Páginas.', 'ok', 7000);
@@ -663,6 +676,7 @@
     if (I0.kind) state.kind = I0.kind;
     if (I0.wantDb) state.db = true;
     if (I0.noDb) state.db = false;
+    if (I0.login) Object.assign(state, { kind: 'app', login: true, db: true });
     renderQopts();
     if (I0.pages && f.pages) f.pages.value = I0.pages;
     renderLevels();
@@ -937,7 +951,7 @@
       renderWizThumbs();
     });
     const qo = u.store.get('qopts', null);
-    if (qo) Object.assign(state, { kind: qo.kind === 'app' ? 'app' : 'site', db: !!qo.db });
+    if (qo) Object.assign(state, { kind: qo.kind === 'app' ? 'app' : 'site', db: !!qo.db, login: !!qo.login });
     else state.db = !!(u.store.get('dbDefault', null) || {}).url;
     renderQopts();
     $('#q-kind').addEventListener('click', (e) => {
@@ -950,6 +964,16 @@
       const b = e.target.closest('[data-db]');
       if (!b) return;
       state.db = b.dataset.db === '1';
+      if (!state.db && state.login) {
+        state.login = false;
+        u.toast('Login desligado: ele precisa do banco de dados para guardar as contas.', 'warn', 4000);
+      }
+      renderQopts();
+    });
+    $('#q-login').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-login]');
+      if (!b) return;
+      state.login = b.dataset.login === '1';
       renderQopts();
     });
     renderQuickLv();
