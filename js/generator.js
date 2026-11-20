@@ -579,7 +579,7 @@
       return sec;
     };
     const join = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0] || '');
-    const fem = /^(escola|faculdade|creche|universidade|academia|cl[ií]nica|igreja|loja)/i.test(name);
+    const fem = /^(escola|faculdade|creche|universidade|academia|cl[ií]nica|igreja|loja|casa|pizzaria|padaria|hamburgueria|cafeteria|barbearia|ag[eê]ncia|construtora|imobili[aá]ria|oficina|farm[aá]cia|pousada|confeitaria|doceria|livraria|lanchonete|cantina|tratoria|trattoria|boutique|marca|empresa)\b/i.test(name);
     const de = fem ? 'da' : 'do';
     const edu = site.meta.archetype === 'education' || B.grades.length > 0;
     const turnos = (B.turnos || []).filter((x) => !(B.noNight && /noturno/i.test(x)));
@@ -640,44 +640,53 @@
       const tm = S('team') || put(buildSection('team', pack, ctx, r));
       const list = (B.disciplines || []).length ? B.disciplines : ['Disciplina 1', 'Disciplina 2', 'Disciplina 3', 'Disciplina 4'];
       Object.assign(tm.data, { label: 'Professores', title: 'Conheça nossos professores', nav: 'Professores', items: list.slice(0, 8).map((dsc) => ({ name: dsc, role: B.noInvent ? 'Professor(a) · dados de demonstração' : 'Professor(a)', image: '' })) });
+    } else if (B.team) {
+      const tm = S('team') || put(buildSection('team', pack, ctx, r));
+      if (B.noInvent || /demonstra/.test(JSON.stringify(B))) Object.assign(tm.data, { title: 'Nossa equipe', items: [1, 2, 3, 4].map((n) => ({ name: 'Profissional ' + n, role: 'Especialidade · dados de demonstração', image: '' })) });
     }
+    // serviços/tratamentos listados no briefing
+    if (sv && !B.grades.length && B.services && B.services.length) sv.data.items = B.services.slice(0, 9).map((t, i) => ({ icon: (sv.data.items[i] || {}).icon || ['star', 'check', 'heart', 'sparkles', 'shield', 'sun'][i % 6], title: t, text: (sv.data.items[i] && sv.data.items[i].title === t && sv.data.items[i].text) || '' }));
     // formulários pedidos + cartões "Faça parte"
     if (B.forms && B.forms.length && F.sys) {
       site.sections = site.sections.filter((s) => !(s.type === 'form' && /^(matricula|inscricao)$/.test(s.variant || '')));
       const KIND = { matricula: 'form-matricula', renovacao: 'form-renovacao', transferencia: 'form-transferencia' };
       const made = B.forms.map((f) => {
         const s = F.sys.addTo(site, KIND[f.kind] || 'form-livre');
-        Object.assign(s.data, { label: f.title, title: f.title, nav: '', subtitle: `Preencha e envie. A equipe ${de} ${name} analisa cada solicitação: nenhuma matrícula é confirmada automaticamente.`, waTitle: 'Solicitação: ' + f.title, button: 'Enviar solicitação', fields: f.fields.map((x) => Object.assign({}, x)) });
+        Object.assign(s.data, { label: f.title, title: f.title, nav: B.forms.length === 1 ? f.title : '', subtitle: edu ? `Preencha e envie. A equipe ${de} ${name} analisa cada solicitação: nenhuma matrícula é confirmada automaticamente.` : `Preencha e envie. A equipe ${de} ${name} responde pelo contato informado.`, waTitle: (edu ? 'Solicitação: ' : '') + f.title, button: edu ? 'Enviar solicitação' : 'Enviar', fields: f.fields.map((x) => Object.assign({}, x)) });
         return s;
       });
       const desc = { matricula: 'Para novos estudantes.', renovacao: `Para quem já estuda no ${name}.`, transferencia: 'Para quem vem de outra instituição.' };
-      const ch = buildSection('choice', pack, ctx, r);
-      Object.assign(ch.data, { label: 'Matrículas', nav: 'Matrículas', title: B.choiceTitle || `Faça parte ${de} ${name}`, subtitle: B.comingSoon || 'Escolha uma opção e envie a sua solicitação.', items: made.map((s, i) => ({ title: B.forms[i].title, text: desc[B.forms[i].kind] || '', button: 'Abrir formulário', target: s.id })) });
-      site.sections.splice(site.sections.indexOf(made[0]), 0, ch);
+      // com 2 ou mais formulários: cartões para escolher
+      const ch = made.length > 1 ? buildSection('choice', pack, ctx, r) : null;
+      if (ch) {
+        Object.assign(ch.data, { label: edu ? 'Matrículas' : 'Comece por aqui', nav: edu ? 'Matrículas' : 'Começar', title: B.choiceTitle || (edu ? `Faça parte ${de} ${name}` : 'Como podemos ajudar?'), subtitle: B.comingSoon || 'Escolha uma opção e envie a sua solicitação.', items: made.map((s, i) => ({ title: B.forms[i].title, text: desc[B.forms[i].kind] || '', button: 'Abrir formulário', target: s.id })) });
+        site.sections.splice(site.sections.indexOf(made[0]), 0, ch);
+      }
+      const anchorSec = ch || made[0];
       // dúvidas logo depois dos formulários (e "Matrículas" ganha o lugar no menu)
       const fqs = S('faq');
-      if (fqs && site.sections.indexOf(fqs) < site.sections.indexOf(ch)) {
+      if (fqs && site.sections.indexOf(fqs) < site.sections.indexOf(anchorSec)) {
         site.sections.splice(site.sections.indexOf(fqs), 1);
         site.sections.splice(site.sections.indexOf(made[made.length - 1]) + 1, 0, fqs);
       }
       const pr = S('process');
-      if (pr) Object.assign(pr.data, { title: 'Como funciona a solicitação', steps: [{ title: 'Escolha a opção', text: join(B.forms.map((f) => f.title.toLowerCase())) + '.' }, { title: 'Envie o formulário', text: 'Leva poucos minutos e não pede documentos nesta etapa.' }, { title: 'Análise da equipe', text: 'A equipe responsável analisa cada solicitação.' }, { title: 'Resposta', text: 'A secretaria entra em contato com o responsável.' }] });
+      if (pr && edu) Object.assign(pr.data, { title: 'Como funciona a solicitação', steps: [{ title: 'Escolha a opção', text: join(B.forms.map((f) => f.title.toLowerCase())) + '.' }, { title: 'Envie o formulário', text: 'Leva poucos minutos e não pede documentos nesta etapa.' }, { title: 'Análise da equipe', text: 'A equipe responsável analisa cada solicitação.' }, { title: 'Resposta', text: 'A secretaria entra em contato com o responsável.' }] });
     }
     // perguntas frequentes só com o que foi informado
     const fq = S('faq');
     if (fq && (B.noInvent || turnos.length)) {
       const items = [];
       if (B.comingSoon) items.push({ q: 'Quando abrem as matrículas?', a: B.comingSoon });
-      if (B.forms && B.forms.length) items.push({ q: 'Como faço a solicitação?', a: `Escolha ${join(B.forms.map((f) => f.title.toLowerCase()))} e envie o formulário. A equipe ${de} ${name} analisa cada pedido; nenhuma matrícula é confirmada automaticamente.` });
+      if (B.forms && B.forms.length) items.push(edu ? { q: 'Como faço a solicitação?', a: `Escolha ${join(B.forms.map((f) => f.title.toLowerCase()))} e envie o formulário. A equipe ${de} ${name} analisa cada pedido; nenhuma matrícula é confirmada automaticamente.` } : { q: 'Como faço o meu pedido?', a: `Preencha o formulário de ${join(B.forms.map((f) => f.title.toLowerCase()))} aqui no site. A equipe ${de} ${name} responde pelo contato informado.` });
       if (B.grades.length) items.push({ q: 'Quais anos escolares são atendidos?', a: join(B.grades) + '.' });
       if (turnos.length) items.push({ q: 'Quais são os turnos?', a: `${join(turnos)}.${B.noNight ? ' A instituição não oferece turno noturno.' : ''} Os horários são informados pela secretaria.` });
-      if (B.forms && B.forms.length) items.push({ q: 'Preciso enviar documentos agora?', a: 'Não. Nesta primeira etapa não pedimos documentos; a secretaria informa o que for necessário depois da análise.' });
+      if (edu && B.forms && B.forms.length) items.push({ q: 'Preciso enviar documentos agora?', a: 'Não. Nesta primeira etapa não pedimos documentos; a secretaria informa o que for necessário depois da análise.' });
       if (items.length) fq.data.items = items.slice(0, 6);
     }
     // menu: o que importa (Instituição, Ensino, Estrutura, Professores, Matrículas)
     if (S('pages') && B.pages && B.pages.length) S('pages').data.nav = edu ? 'Instituição' : 'Sobre';
     ['manifesto', 'selector', 'process'].forEach((t) => S(t) && (S(t).data.nav = ''));
-    if (S('nav') && B.forms && B.forms.length) S('nav').data.cta = 'Matrículas';
+    if (S('nav') && B.forms && B.forms.length && edu) S('nav').data.cta = 'Matrículas';
     // legendas animadas só com o que foi informado
     if (B.noInvent) {
       del('scrub');

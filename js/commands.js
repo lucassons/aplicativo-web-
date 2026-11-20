@@ -570,17 +570,18 @@
   const NAME_STOP = /^(ensino|l[ií]ngua|educa[cç][aã]o|nova|p[aá]gina|row|diretor|coordena|nossa|nosso|conhe[cç]a|fa[cç]a|google|react|tailwind|supabase|gsap|scroll|demais|aulas|estrutura|quadra|espa[cç]os?|ambiente|atividades|desenvolvimento|identidade|design|tipografia|imagens|transi[cç]|anima|elementos|microintera|navega|bot[aã]o|telefone|whats|e-?mail|endere[cç]o|localiza|formul[aá]rio|logo|links|redes|pol[ií]tica|direitos|matr[ií]cul|renova|transfer|dashboard|painel|perfis|total|novas)/i;
   function nameOf(raw) {
     // 1) depois de uma palavra do tipo de negócio: "instituição de ensino Dom Fernando I", "escola Horizonte"
-    const kw = /(institui[cç][aã]o de ensino|institui[cç][aã]o|escola|col[eé]gio|instituto|creche|empresa|marca|loja|cl[ií]nica|restaurante|academia|hotel|pousada|igreja|consult[oó]rio|escrit[oó]rio|est[uú]dio|barbearia|sal[aã]o)\s+(?:chamad[oa]\s+|de nome\s+)?/gi;
-    const seq = new RegExp('^((?:' + CAPW + '|' + ROMAN + ')(?:\\s+(?:(?:de|da|do|dos|das|e)\\s+)?(?:' + CAPW + '|' + ROMAN + '|\\d{1,3}))*)');
+    const kw = /(institui[cç][aã]o de ensino|institui[cç][aã]o|escola|col[eé]gio|instituto|creche|empresa|marca|loja|cl[ií]nica|restaurante|pizzaria|hamburgueria|cafeteria|padaria|academia|hotel|pousada|igreja|consult[oó]rio|escrit[oó]rio|est[uú]dio|barbearia|sal[aã]o|ag[eê]ncia|construtora|imobili[aá]ria|oficina|farm[aá]cia|pet ?shop)[ \t]+(?:chamad[oa][ \t]+|de nome[ \t]+)?/gi;
+    const seq = new RegExp('^((?:' + CAPW + '|' + ROMAN + ')(?:[ \\t]+(?:(?:de|da|do|dos|das|e|di|del|della|du|des|la|le|van|von)[ \\t]+)?(?:' + CAPW + '|' + ROMAN + '|\\d{1,3}))*)');
     const found = {};
     let m;
     while ((m = kw.exec(raw))) {
-      const after = raw.slice(m.index + m[0].length, m.index + m[0].length + 80);
-      const s = after.match(seq);
+      const after = raw.slice(m.index + m[0].length, m.index + m[0].length + 90);
+      // "restaurante italiano Casa di Nonna": pula até 2 palavras minúsculas antes do nome (sem ignorar maiúsculas)
+      const s = after.match(seq) || after.replace(/^(?:[a-záéíóúâêôãõç][a-záéíóúâêôãõç-]*[ \t]+){1,2}/, '').match(seq);
       if (s && !NAME_STOP.test(s[1])) found[s[1].trim()] = (found[s[1].trim()] || 0) + 3;
     }
     // 2) nomes próprios que se repetem no texto ("Dom Fernando I" aparece várias vezes)
-    const rep = new RegExp('(?:^|[^\\wÀ-ÿ])(' + CAPW + '(?:\\s+(?:(?:de|da|do|dos|das|e)\\s+)?(?:' + CAPW + '|' + ROMAN + '\\b))+)', 'g');
+    const rep = new RegExp('(?:^|[^\\wÀ-ÿ])(' + CAPW + '(?:[ \\t]+(?:(?:de|da|do|dos|das|e|di|del|della|du|des|la|le)[ \\t]+)?(?:' + CAPW + '|' + ROMAN + '\\b))+)', 'g');
     while ((m = rep.exec(raw))) {
       const nm = m[1].trim();
       if (!NAME_STOP.test(nm) && nm.split(/\s+/).length <= 5) found[nm] = (found[nm] || 0) + 1;
@@ -685,6 +686,9 @@
     });
     // professores
     brief.teachers = /professores|corpo docente|equipe pedag/.test(t);
+    brief.team = brief.teachers || heads.some((h) => /equipe|time|profissionais|dentistas|medicos|especialistas|nossos (?:barbeiros|advogados|corretores)/.test(N(h))) || /apresentar (?:os|as|a|o) (?:dentistas|medicos|profissionais|especialistas|advogados|barbeiros|corretores|equipe)/.test(t);
+    // serviços/tratamentos/cursos listados viram os cartões de serviços
+    brief.services = brief.grades.length ? [] : uniq(items((b) => /servic|tratamento|especialidade|procedimento|produto|curso|modalidade|solucoes|o que fazemos/.test(N(b.head) + ' ' + N(b.label))));
     brief.noInvent = /nao inventar|ficticio|demonstrativ|demonstrac/.test(t);
     const soon = String(raw).match(/["“]([^"”]{10,160}em breve[^"”]*)["”]/i);
     brief.comingSoon = soon ? soon[1].trim() : /data de abertura .{0,40}nao (esta )?definida/.test(t) ? 'As informações sobre a abertura das matrículas serão divulgadas em breve.' : '';
@@ -700,7 +704,8 @@
       ctx.choices = B.filter((b) => (b.sub || b.head) === sub && /op[cç][oõ]es|alternativas/.test(N(b.label)) && b.text).map((b) => b.text);
       const ns = N(sub);
       const kind = /renova/.test(ns) ? 'renovacao' : /transfer/.test(ns) ? 'transferencia' : /matricul|inscri/.test(ns) ? 'matricula' : 'livre';
-      forms.push({ kind, title: sub, fields: fields.map((f) => fieldOf(f, ctx)) });
+      const nice = sub === sub.toUpperCase() ? sub.charAt(0) + sub.slice(1).toLowerCase() : sub;
+      forms.push({ kind, title: nice, fields: fields.map((f) => fieldOf(f, ctx)) });
     });
     brief.forms = forms.filter((f) => f.fields.length);
     brief.wantContactForm = /formulario de contato/.test(t);
@@ -721,9 +726,9 @@
     if (/banco de dados|base de dados|planilha|supabase/.test(t)) r.input.wantDb = true;
     const em = String(raw).match(/[\w.+-]+@[\w-]+\.[\w.]+/);
     if (em) r.input.email = em[0];
-    const wa = String(raw).match(/whats\s?app[^\d\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
+    const wa = String(raw).match(/whats\s?app[^\d(+\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
     if (wa) r.input.whatsapp = wa[1].trim();
-    const tel = String(raw).match(/telefone[^\d\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
+    const tel = String(raw).match(/telefone[^\d(+\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
     if (tel) r.input.phone = tel[1].trim();
     const ig = String(raw).match(/instagram[^@\n]{0,15}@([a-z0-9_.]{2,30})/i);
     if (ig) r.input.instagram = ig[1];
@@ -739,7 +744,7 @@
     r.input.long = true;
     // seções pedidas no briefing
     const add = (type, desc) => r.actions.some((a) => a.type === type) || r.actions.push({ a: 'addSec', type, desc });
-    if (brief.teachers) add('team', 'Com “Professores”');
+    if (brief.team) add('team', brief.teachers ? 'Com “Professores”' : 'Com “Equipe”');
     if (/galeria/.test(t) || brief.spaces.length) add('gallery', 'Com “Galeria”');
     if (/perguntas frequentes|duvidas frequentes|\bfaq\b/.test(t)) add('faq', 'Com “Perguntas frequentes”');
     if (/agendamento|agendar visita/.test(t)) add('sys-agenda', 'Com “Agendamento”');

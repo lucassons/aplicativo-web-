@@ -100,6 +100,15 @@ button,input,textarea,select{font:inherit;color:inherit}
 .media img{width:100%;height:100%;object-fit:cover;filter:var(--imgf);transition:opacity .8s}
 .media img.fail{opacity:0}
 .foot-priv{opacity:.8}
+.foot-app{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.foot-app svg{width:14px;height:14px}
+.app-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9500;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 24px 60px -16px rgba(0,0,0,.55);transform:translateY(140%);transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.app-bar.on{transform:none}
+.app-bar .ab-ic{width:44px;height:44px;border-radius:12px;flex:none;background-size:cover;background-position:center}
+.app-bar .ab-t{flex:1;min-width:0;font-size:14px;line-height:1.35}
+.app-bar .ab-t small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.app-bar .ab-go{flex:none;padding:10px 16px;border-radius:999px;border:0;background:var(--primary);color:var(--on-primary,#fff);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.app-bar .ab-x{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
 .choice-sub{max-width:620px;margin-top:14px;color:var(--muted);font-size:clamp(15px,1.4vw,18px);line-height:1.6}
 .choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(12px,2vw,20px)}
 .choice-card{position:relative;display:grid;gap:12px;align-content:start;min-height:220px;padding:clamp(22px,3vw,34px);border-radius:calc(var(--r) + 6px);border:1px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;transition:transform .5s cubic-bezier(.16,1,.3,1),border-color .3s,background .3s}
@@ -907,7 +916,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     if (m.whatsapp) soc.push(`<a href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="WhatsApp">${I('whatsapp')}</a>`);
     if (m.email) soc.push(`<a href="mailto:${esc(m.email)}" aria-label="E-mail">${I('mail')}</a>`);
     return `<footer class="foot" data-sid="${s.id}"><div class="wrap"><div class="foot-top"><div><a href="#top" class="brand">${esc(m.name)}</a>${T(c, 'text', s.data.text || '', 'p', '', ' style="margin-top:16px"')}</div><div class="foot-links">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}</div></div>
-<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. ${esc(L(c, 'rights'))}${site.sections.some((x) => !x.hidden && ['form', 'booking', 'order', 'quote', 'shop', 'calc', 'contact'].includes(x.type)) ? ` <span class="foot-priv">· ${esc(F.i18n.t(c.lang, 'privacyFoot'))}</span>` : ''}</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
+<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. ${esc(L(c, 'rights'))}${c.pwa ? ` <button type="button" class="foot-app" data-install>${I('download')} ${esc(L(c, 'appInstallFull'))}</button>` : ''}${site.sections.some((x) => !x.hidden && ['form', 'booking', 'order', 'quote', 'shop', 'calc', 'contact'].includes(x.type)) ? ` <span class="foot-priv">· ${esc(F.i18n.t(c.lang, 'privacyFoot'))}</span>` : ''}</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
   };
 
   // ---------- documento ----------
@@ -975,7 +984,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     // botões principais vão para a pré-matrícula quando o site tem (escolas)
     const goalSec = visible.find((s) => s.type === 'choice') || visible.find((s) => s.type === 'form' && s.variant === 'matricula');
     const goal = goalSec && goalSec._anchor;
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, stills: [] };
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, pwa: !!opts.pwa && !edit, stills: [] };
     // imagens que viram "vídeo" quando a capa scroll não tem vídeo
     base.stills = [hero && hero.data.image].concat(bdImgs, ...visible.map((s) => [s.data.image].concat(((s.data.pages || [])[0] || {}).images || []))).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 5);
 
@@ -1017,6 +1026,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
 
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
+    if (opts.pwa && !edit) cfg.app = { t: F.i18n.t(lang, 'appBar', { name: m.name }), go: F.i18n.t(lang, 'appInstall'), ios: F.i18n.t(lang, 'appIos'), other: F.i18n.t(lang, 'appOther'), x: F.i18n.t(lang, 'close') };
     // proteção: só no site de verdade (não na pré-visualização do editor)
     const prod = !edit && !opts.preview;
     const protect = Object.assign({ images: true }, site.protect || {});
@@ -1046,6 +1056,7 @@ ${pubUrl ? `<link rel="canonical" href="${esc(pubUrl)}"><meta property="og:url" 
 ${demo || opts.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <meta name="theme-color" content="${esc(site.theme.colors.bg)}">
 <link rel="icon" href="${favicon(site)}">
+${opts.pwa ? `<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${esc(m.name)}">` : ''}
 <meta name="generator" content="Forja — gerador de sites">
 ${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <meta name="referrer" content="strict-origin-when-cross-origin">

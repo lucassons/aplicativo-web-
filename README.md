@@ -150,6 +150,12 @@ Pode colar um briefing inteiro, com títulos e listas (até 30.000 caracteres). 
 - os **formulários com os campos exatos** que você listar (ex.: nova matrícula, renovação, transferência), cada um com validação e envio para o WhatsApp e para o banco de dados (planilha com coluna Status), mais a seção "Faça parte de …" com um cartão para cada formulário;
 - "não inventar": sem números, depoimentos, datas ou documentos inventados.
 
+Funciona para qualquer negócio (escola, restaurante, clínica…): nome ("restaurante italiano Casa di Nonna"), contatos, listas de serviços/tratamentos, equipe com dados de demonstração e formulários com os campos que você listar. O que o briefing não disser vem do modelo do nicho e pode ser editado. Testado com briefings de até ~95 mil caracteres (lê em cerca de 1 segundo).
+
+### Aplicativo do site
+
+Todo site publicado (GitHub Pages, Netlify ou .zip) também é um **aplicativo**: tem ícone com a inicial na cor do site, abre em tela cheia, funciona sem internet e mostra "Instale o app" para quem visita no celular (Android: botão Instalar; iPhone: instrução de "Adicionar à Tela de Início"). No rodapé também aparece "Instalar app". Dá para desligar em **Dados → Aplicativo**. Para colocar na Play Store: cole o link publicado no **PWABuilder** (grátis) e envie o pacote com uma conta de desenvolvedor do Google Play.
+
 O que o Forja **não** cria: sistemas com login, painel administrativo com perfis, gráficos, Supabase/RLS ou código em React. Isso é um aplicativo à parte; o site da Forja guarda as solicitações na planilha, onde a equipe acompanha e muda o status.
 
 ### Detalhes de qualidade

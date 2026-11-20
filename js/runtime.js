@@ -121,6 +121,50 @@
     if (burger) burger.addEventListener('click', function () { B.classList.toggle('menu-open'); });
     $$('.mnav a').forEach(function (a) { a.addEventListener('click', function () { B.classList.remove('menu-open'); }); });
 
+    /* ---------- aplicativo do site: funciona sem internet e pode ser instalado ---------- */
+    if (C.app && !C.edit) {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register('sw.js').catch(function () {});
+      var AP = C.app, ainst = null, abar = null, AKEY = 'forja-app-bar';
+      var astand = (w.matchMedia && w.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+      var aios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      var aoff = false;
+      try { aoff = !!localStorage.getItem(AKEY); } catch (er) {}
+      var aicon = $('link[rel=apple-touch-icon]') || $('link[rel=icon]');
+      var ashow = function (msg, force) {
+        if (astand || (aoff && !force)) return;
+        if (!abar) {
+          abar = d.createElement('div');
+          abar.className = 'app-bar';
+          abar.setAttribute('role', 'dialog');
+          var aic = d.createElement('span'); aic.className = 'ab-ic'; if (aicon) aic.style.backgroundImage = 'url("' + aicon.href + '")';
+          var atx = d.createElement('div'); atx.className = 'ab-t';
+          var ab1 = d.createElement('b'); ab1.textContent = AP.t;
+          var asm = d.createElement('small');
+          atx.appendChild(ab1); atx.appendChild(asm);
+          var ago = d.createElement('button'); ago.type = 'button'; ago.className = 'ab-go'; ago.textContent = AP.go;
+          var ax = d.createElement('button'); ax.type = 'button'; ax.className = 'ab-x'; ax.setAttribute('aria-label', AP.x || 'x'); ax.textContent = '×';
+          ago.addEventListener('click', function () { if (ainst) { ainst.prompt(); ainst = null; ahide(); } });
+          ax.addEventListener('click', function () { try { localStorage.setItem(AKEY, '1'); } catch (er) {} ahide(); });
+          abar.appendChild(aic); abar.appendChild(atx); abar.appendChild(ago); abar.appendChild(ax);
+          B.appendChild(abar);
+        }
+        $('small', abar).textContent = msg || '';
+        $('.ab-go', abar).style.display = ainst ? '' : 'none';
+        requestAnimationFrame(function () { abar.classList.add('on'); });
+      };
+      var ahide = function () { if (abar) abar.classList.remove('on'); };
+      w.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ainst = e; setTimeout(function () { ashow(''); }, 3000); });
+      w.addEventListener('appinstalled', function () { ainst = null; ahide(); });
+      if (aios && !astand) setTimeout(function () { ashow(AP.ios); }, 5000);
+      $$('[data-install]').forEach(function (b) {
+        if (astand) { b.style.display = 'none'; return; }
+        b.addEventListener('click', function () {
+          if (ainst) { ainst.prompt(); ainst = null; ahide(); return; }
+          ashow(aios ? AP.ios : AP.other, true);
+        });
+      });
+    }
+
     /* ---------- rolagem suave com inércia (estilo Lenis, sem biblioteca) ---------- */
     var smoothTo = null, de = d.documentElement;
     if (fx.smooth && fine && !reduce && !C.edit) {

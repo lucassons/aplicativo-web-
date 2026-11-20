@@ -120,7 +120,8 @@
       const id = String(v).replace(/^media:/, '');
       if (map[id] && /^image/.test(types[id]) && o.url) { ogImage = o.url + map[id]; break; }
     }
-    const html = F.render(site, { edit: false, mediaFiles: map, url: o.url || '', ogImage, demo: o.demo ? { agency: o.agency, wa: o.agencyWa } : null });
+    const app = site.meta.app !== false;
+    const html = F.render(site, { edit: false, mediaFiles: map, url: o.url || '', ogImage, pwa: app, demo: o.demo ? { agency: o.agency, wa: o.agencyWa } : null });
     for (let i = files.length - 1; i >= 0; i--) if (!html.includes(files[i].name)) files.splice(i, 1);
     files.unshift({ name: 'index.html', data: html });
     if (o.demo) files.push({ name: 'robots.txt', data: 'User-agent: *\nDisallow: /\n' });
@@ -128,9 +129,77 @@
       files.push({ name: 'robots.txt', data: `User-agent: *\nAllow: /\n${o.url ? `Sitemap: ${o.url}sitemap.xml\n` : ''}` });
       if (o.url) files.push({ name: 'sitemap.xml', data: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${esc(o.url)}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url></urlset>\n` });
     }
+    if (app) (await appFiles(site)).forEach((f) => files.push(f));
     if (o.domain && o.host === 'github') files.push({ name: 'CNAME', data: o.domain + '\n' });
     if (o.host === 'github') files.push({ name: '.nojekyll', data: 'forja\n' });
     return files;
+  }
+
+  /* ---------- aplicativo do site (PWA): ícones, manifesto e funcionamento sem internet ---------- */
+  async function appIcon(site, size, maskable) {
+    const c = site.theme.colors;
+    const bg = c.primary || c.text || '#111111';
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = size;
+    const x = cv.getContext('2d');
+    x.fillStyle = bg;
+    if (maskable) x.fillRect(0, 0, size, size);
+    else {
+      const r = size * 0.22;
+      x.beginPath();
+      x.moveTo(r, 0);
+      x.arcTo(size, 0, size, size, r);
+      x.arcTo(size, size, 0, size, r);
+      x.arcTo(0, size, 0, 0, r);
+      x.arcTo(0, 0, size, 0, r);
+      x.closePath();
+      x.fill();
+    }
+    x.fillStyle = u.onColor(bg);
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.font = `${Math.round(size * (maskable ? 0.42 : 0.56))}px Georgia, 'Times New Roman', serif`;
+    x.fillText(String(site.meta.name || 'S').trim().charAt(0).toUpperCase() || 'S', size / 2, size * 0.53);
+    const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+  async function appFiles(site) {
+    const m = site.meta;
+    const c = site.theme.colors;
+    const hero = site.sections.find((s) => s.type === 'hero');
+    const manifest = {
+      name: m.name,
+      short_name: String(m.name).length > 14 ? String(m.name).split(/\s+/).slice(0, 2).join(' ').slice(0, 14) : m.name,
+      description: String((hero && hero.data.subtitle) || m.description || '').slice(0, 140),
+      lang: m.lang || 'pt-BR',
+      start_url: './',
+      scope: './',
+      display: 'standalone',
+      background_color: c.bg,
+      theme_color: c.bg,
+      icons: [
+        { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+    };
+    const sw = `/* ${m.name}: aplicativo do site (feito com a Forja). Abre rápido e funciona sem internet. */
+const V = 'site-${Date.now().toString(36)}';
+self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'])).catch(() => {}).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', (e) => {
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  e.respondWith(fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(V).then((c) => c.put(r, cp)); } return res; }).catch(() => caches.match(r).then((x) => x || (r.mode === 'navigate' ? caches.match('index.html') : undefined))));
+});
+`;
+    return [
+      { name: 'manifest.webmanifest', data: JSON.stringify(manifest, null, 2) },
+      { name: 'sw.js', data: sw },
+      { name: 'icon-192.png', data: await appIcon(site, 192) },
+      { name: 'icon-512.png', data: await appIcon(site, 512) },
+      { name: 'icon-maskable-512.png', data: await appIcon(site, 512, true) },
+    ];
   }
 
   /* ---------- GitHub Pages ---------- */
@@ -509,7 +578,7 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
       : '';
     const google = demo ? '' : `<div class="pb-dns"><b>${I('search')}Aparecer no Google</b><p class="hint">O site já sai com título, descrição, dados do negócio e mapa do site. Para o Google achar mais rápido: abra o <a href="https://search.google.com/search-console" target="_blank" rel="noopener"><b>Google Search Console</b></a> → Adicionar propriedade → cole o link → em “Sitemaps” envie <b>sitemap.xml</b>. Também vale cadastrar o link no <b>Perfil da Empresa no Google</b> (Google Maps) do cliente.</p></div>`;
     const shield = `<div class="pb-dns"><b>${I('shield')}Proteção ligada</b><p class="hint">Cadeado HTTPS · bloqueio de códigos de fora (CSP) · não pode ser colocado dentro de outro site · links seguros · campo-armadilha e limite de envios contra robôs nos formulários · senha do banco de dados fora do site${(E().site.protect || {}).images !== false ? ' · fotos protegidas contra “salvar imagem”' : ''}.${r.domain ? ' Num domínio novo, o cadeado liga sozinho quando o DNS estiver apontado.' : ''}</p></div>`;
-    res.innerHTML = `<div class="pb-ok"><b>${I('check')}${demo ? 'Demonstração publicada!' : 'Site publicado!'}</b>${r.wait ? '<p class="hint">O GitHub leva de 1 a 2 minutos para deixar o link no ar na primeira vez.</p>' : ''}
+    res.innerHTML = `<div class="pb-ok"><b>${I('check')}${demo ? 'Demonstração publicada!' : 'Site publicado!'}</b>${r.wait ? '<p class="hint">O GitHub leva de 1 a 2 minutos para deixar o link no ar na primeira vez.</p>' : ''}${E().site && E().site.meta.app !== false ? '<p class="hint"><b>Também é um aplicativo:</b> quem abrir o link no celular vê “Instalar app” (Android) ou “Adicionar à Tela de Início” (iPhone). O ícone fica na tela e abre em tela cheia.</p>' : ''}
 <div class="pb-link"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a></div>
 <div class="row-btns"><button type="button" class="btn-s" data-copyurl="${esc(r.url)}">${I('copy')}Copiar link</button><button type="button" class="btn-s primary" data-sharewa="${esc('https://wa.me/?text=' + encodeURIComponent(msg))}">${I('whatsapp')}${demo ? 'Mandar para o cliente' : 'Compartilhar no WhatsApp'}</button><a class="btn-s" href="${esc(r.url)}" target="_blank" rel="noopener">${I('external')}Abrir</a></div>
 ${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}${shield}</div>`;

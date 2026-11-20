@@ -900,7 +900,7 @@ body[data-view="studio"] .toast.in{transform:none}
       <header><span class="n"><span data-icon="message"></span></span><div><h2>Criar por prompt <small>(sem IA, grátis)</small></h2><p><b>1.</b> Toque na categoria. <b>2.</b> Abra o <b>Gerador de prompt</b>: ele escreve o prompt e coloca na caixa. <b>3.</b> Toque em <b>Criar site</b>.</p></div></header>
       <div class="qlv" id="quick-lv" role="radiogroup" aria-label="Categoria do site"></div>
       <button type="button" class="btn-s btn-wide qgp" id="quick-gp" data-fpopen="1"><span data-icon="wand"></span>Gerador de prompt</button>
-      <textarea id="quick-cmd" class="quick-in" rows="3" maxlength="30000" placeholder="O prompt do Gerador de prompt aparece aqui. Se quiser, escreva ou cole o seu."></textarea>
+      <textarea id="quick-cmd" class="quick-in" rows="3" maxlength="300000" placeholder="O prompt do Gerador de prompt aparece aqui. Se quiser, escreva ou cole o seu."></textarea>
       <div class="quick-out" id="quick-out"></div>
       <div class="row-btns quick-btns"><button type="button" class="btn-s" id="quick-fill"><span data-icon="edit"></span>Só preencher os campos</button><button type="button" class="btn-gen" id="quick-go"><span data-icon="sparkles"></span>Criar site</button></div>
     </section>
@@ -1656,6 +1656,11 @@ body[data-view="studio"] .toast.in{transform:none}
     calcDoneTxt: ['Vamos confirmar os detalhes e o valor final com você.', 'We will confirm the details and final price with you.', 'Confirmaremos los detalles y el precio final contigo.'],
     newForm: ['Novo formulário', 'New form', 'Nuevo formulario'],
     formDone: ['Enviado! Obrigado.', 'Sent! Thank you.', '¡Enviado! Gracias.'],
+    appBar: ['Instale o app {name} no seu celular.', 'Install the {name} app on your phone.', 'Instala la app {name} en tu celular.'],
+    appInstall: ['Instalar', 'Install', 'Instalar'],
+    appInstallFull: ['Instalar app', 'Install app', 'Instalar app'],
+    appIos: ['No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.', 'On iPhone: tap Share, then “Add to Home Screen”.', 'En iPhone: toca Compartir y luego “Agregar a inicio”.'],
+    appOther: ['No Chrome: menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”.', 'In Chrome: menu ⋮ → “Install app” or “Add to Home screen”.', 'En Chrome: menú ⋮ → “Instalar app” o “Agregar a inicio”.'],
     privacyFoot: ['Privacidade: os dados enviados pelo site são usados só para responder a sua solicitação (LGPD).', 'Privacy: data sent through this site is only used to answer your request.', 'Privacidad: los datos enviados solo se usan para responder tu solicitud.'],
     privacy: ['Seus dados são usados só para responder você.', 'Your details are only used to reply to you.', 'Tus datos solo se usan para responderte.'],
     formDoneTxt: ['Recebemos suas respostas e vamos falar com você em breve.', 'We got your answers and will get back to you soon.', 'Recibimos tus respuestas y te contactaremos pronto.'],
@@ -3725,7 +3730,7 @@ body[data-view="studio"] .toast.in{transform:none}
       return sec;
     };
     const join = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0] || '');
-    const fem = /^(escola|faculdade|creche|universidade|academia|cl[ií]nica|igreja|loja)/i.test(name);
+    const fem = /^(escola|faculdade|creche|universidade|academia|cl[ií]nica|igreja|loja|casa|pizzaria|padaria|hamburgueria|cafeteria|barbearia|ag[eê]ncia|construtora|imobili[aá]ria|oficina|farm[aá]cia|pousada|confeitaria|doceria|livraria|lanchonete|cantina|tratoria|trattoria|boutique|marca|empresa)\b/i.test(name);
     const de = fem ? 'da' : 'do';
     const edu = site.meta.archetype === 'education' || B.grades.length > 0;
     const turnos = (B.turnos || []).filter((x) => !(B.noNight && /noturno/i.test(x)));
@@ -3786,44 +3791,53 @@ body[data-view="studio"] .toast.in{transform:none}
       const tm = S('team') || put(buildSection('team', pack, ctx, r));
       const list = (B.disciplines || []).length ? B.disciplines : ['Disciplina 1', 'Disciplina 2', 'Disciplina 3', 'Disciplina 4'];
       Object.assign(tm.data, { label: 'Professores', title: 'Conheça nossos professores', nav: 'Professores', items: list.slice(0, 8).map((dsc) => ({ name: dsc, role: B.noInvent ? 'Professor(a) · dados de demonstração' : 'Professor(a)', image: '' })) });
+    } else if (B.team) {
+      const tm = S('team') || put(buildSection('team', pack, ctx, r));
+      if (B.noInvent || /demonstra/.test(JSON.stringify(B))) Object.assign(tm.data, { title: 'Nossa equipe', items: [1, 2, 3, 4].map((n) => ({ name: 'Profissional ' + n, role: 'Especialidade · dados de demonstração', image: '' })) });
     }
+    // serviços/tratamentos listados no briefing
+    if (sv && !B.grades.length && B.services && B.services.length) sv.data.items = B.services.slice(0, 9).map((t, i) => ({ icon: (sv.data.items[i] || {}).icon || ['star', 'check', 'heart', 'sparkles', 'shield', 'sun'][i % 6], title: t, text: (sv.data.items[i] && sv.data.items[i].title === t && sv.data.items[i].text) || '' }));
     // formulários pedidos + cartões "Faça parte"
     if (B.forms && B.forms.length && F.sys) {
       site.sections = site.sections.filter((s) => !(s.type === 'form' && /^(matricula|inscricao)$/.test(s.variant || '')));
       const KIND = { matricula: 'form-matricula', renovacao: 'form-renovacao', transferencia: 'form-transferencia' };
       const made = B.forms.map((f) => {
         const s = F.sys.addTo(site, KIND[f.kind] || 'form-livre');
-        Object.assign(s.data, { label: f.title, title: f.title, nav: '', subtitle: `Preencha e envie. A equipe ${de} ${name} analisa cada solicitação: nenhuma matrícula é confirmada automaticamente.`, waTitle: 'Solicitação: ' + f.title, button: 'Enviar solicitação', fields: f.fields.map((x) => Object.assign({}, x)) });
+        Object.assign(s.data, { label: f.title, title: f.title, nav: B.forms.length === 1 ? f.title : '', subtitle: edu ? `Preencha e envie. A equipe ${de} ${name} analisa cada solicitação: nenhuma matrícula é confirmada automaticamente.` : `Preencha e envie. A equipe ${de} ${name} responde pelo contato informado.`, waTitle: (edu ? 'Solicitação: ' : '') + f.title, button: edu ? 'Enviar solicitação' : 'Enviar', fields: f.fields.map((x) => Object.assign({}, x)) });
         return s;
       });
       const desc = { matricula: 'Para novos estudantes.', renovacao: `Para quem já estuda no ${name}.`, transferencia: 'Para quem vem de outra instituição.' };
-      const ch = buildSection('choice', pack, ctx, r);
-      Object.assign(ch.data, { label: 'Matrículas', nav: 'Matrículas', title: B.choiceTitle || `Faça parte ${de} ${name}`, subtitle: B.comingSoon || 'Escolha uma opção e envie a sua solicitação.', items: made.map((s, i) => ({ title: B.forms[i].title, text: desc[B.forms[i].kind] || '', button: 'Abrir formulário', target: s.id })) });
-      site.sections.splice(site.sections.indexOf(made[0]), 0, ch);
+      // com 2 ou mais formulários: cartões para escolher
+      const ch = made.length > 1 ? buildSection('choice', pack, ctx, r) : null;
+      if (ch) {
+        Object.assign(ch.data, { label: edu ? 'Matrículas' : 'Comece por aqui', nav: edu ? 'Matrículas' : 'Começar', title: B.choiceTitle || (edu ? `Faça parte ${de} ${name}` : 'Como podemos ajudar?'), subtitle: B.comingSoon || 'Escolha uma opção e envie a sua solicitação.', items: made.map((s, i) => ({ title: B.forms[i].title, text: desc[B.forms[i].kind] || '', button: 'Abrir formulário', target: s.id })) });
+        site.sections.splice(site.sections.indexOf(made[0]), 0, ch);
+      }
+      const anchorSec = ch || made[0];
       // dúvidas logo depois dos formulários (e "Matrículas" ganha o lugar no menu)
       const fqs = S('faq');
-      if (fqs && site.sections.indexOf(fqs) < site.sections.indexOf(ch)) {
+      if (fqs && site.sections.indexOf(fqs) < site.sections.indexOf(anchorSec)) {
         site.sections.splice(site.sections.indexOf(fqs), 1);
         site.sections.splice(site.sections.indexOf(made[made.length - 1]) + 1, 0, fqs);
       }
       const pr = S('process');
-      if (pr) Object.assign(pr.data, { title: 'Como funciona a solicitação', steps: [{ title: 'Escolha a opção', text: join(B.forms.map((f) => f.title.toLowerCase())) + '.' }, { title: 'Envie o formulário', text: 'Leva poucos minutos e não pede documentos nesta etapa.' }, { title: 'Análise da equipe', text: 'A equipe responsável analisa cada solicitação.' }, { title: 'Resposta', text: 'A secretaria entra em contato com o responsável.' }] });
+      if (pr && edu) Object.assign(pr.data, { title: 'Como funciona a solicitação', steps: [{ title: 'Escolha a opção', text: join(B.forms.map((f) => f.title.toLowerCase())) + '.' }, { title: 'Envie o formulário', text: 'Leva poucos minutos e não pede documentos nesta etapa.' }, { title: 'Análise da equipe', text: 'A equipe responsável analisa cada solicitação.' }, { title: 'Resposta', text: 'A secretaria entra em contato com o responsável.' }] });
     }
     // perguntas frequentes só com o que foi informado
     const fq = S('faq');
     if (fq && (B.noInvent || turnos.length)) {
       const items = [];
       if (B.comingSoon) items.push({ q: 'Quando abrem as matrículas?', a: B.comingSoon });
-      if (B.forms && B.forms.length) items.push({ q: 'Como faço a solicitação?', a: `Escolha ${join(B.forms.map((f) => f.title.toLowerCase()))} e envie o formulário. A equipe ${de} ${name} analisa cada pedido; nenhuma matrícula é confirmada automaticamente.` });
+      if (B.forms && B.forms.length) items.push(edu ? { q: 'Como faço a solicitação?', a: `Escolha ${join(B.forms.map((f) => f.title.toLowerCase()))} e envie o formulário. A equipe ${de} ${name} analisa cada pedido; nenhuma matrícula é confirmada automaticamente.` } : { q: 'Como faço o meu pedido?', a: `Preencha o formulário de ${join(B.forms.map((f) => f.title.toLowerCase()))} aqui no site. A equipe ${de} ${name} responde pelo contato informado.` });
       if (B.grades.length) items.push({ q: 'Quais anos escolares são atendidos?', a: join(B.grades) + '.' });
       if (turnos.length) items.push({ q: 'Quais são os turnos?', a: `${join(turnos)}.${B.noNight ? ' A instituição não oferece turno noturno.' : ''} Os horários são informados pela secretaria.` });
-      if (B.forms && B.forms.length) items.push({ q: 'Preciso enviar documentos agora?', a: 'Não. Nesta primeira etapa não pedimos documentos; a secretaria informa o que for necessário depois da análise.' });
+      if (edu && B.forms && B.forms.length) items.push({ q: 'Preciso enviar documentos agora?', a: 'Não. Nesta primeira etapa não pedimos documentos; a secretaria informa o que for necessário depois da análise.' });
       if (items.length) fq.data.items = items.slice(0, 6);
     }
     // menu: o que importa (Instituição, Ensino, Estrutura, Professores, Matrículas)
     if (S('pages') && B.pages && B.pages.length) S('pages').data.nav = edu ? 'Instituição' : 'Sobre';
     ['manifesto', 'selector', 'process'].forEach((t) => S(t) && (S(t).data.nav = ''));
-    if (S('nav') && B.forms && B.forms.length) S('nav').data.cta = 'Matrículas';
+    if (S('nav') && B.forms && B.forms.length && edu) S('nav').data.cta = 'Matrículas';
     // legendas animadas só com o que foi informado
     if (B.noInvent) {
       del('scrub');
@@ -4115,6 +4129,50 @@ body[data-view="studio"] .toast.in{transform:none}
     var burger = $('.burger');
     if (burger) burger.addEventListener('click', function () { B.classList.toggle('menu-open'); });
     $$('.mnav a').forEach(function (a) { a.addEventListener('click', function () { B.classList.remove('menu-open'); }); });
+
+    /* ---------- aplicativo do site: funciona sem internet e pode ser instalado ---------- */
+    if (C.app && !C.edit) {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) navigator.serviceWorker.register('sw.js').catch(function () {});
+      var AP = C.app, ainst = null, abar = null, AKEY = 'forja-app-bar';
+      var astand = (w.matchMedia && w.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+      var aios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      var aoff = false;
+      try { aoff = !!localStorage.getItem(AKEY); } catch (er) {}
+      var aicon = $('link[rel=apple-touch-icon]') || $('link[rel=icon]');
+      var ashow = function (msg, force) {
+        if (astand || (aoff && !force)) return;
+        if (!abar) {
+          abar = d.createElement('div');
+          abar.className = 'app-bar';
+          abar.setAttribute('role', 'dialog');
+          var aic = d.createElement('span'); aic.className = 'ab-ic'; if (aicon) aic.style.backgroundImage = 'url("' + aicon.href + '")';
+          var atx = d.createElement('div'); atx.className = 'ab-t';
+          var ab1 = d.createElement('b'); ab1.textContent = AP.t;
+          var asm = d.createElement('small');
+          atx.appendChild(ab1); atx.appendChild(asm);
+          var ago = d.createElement('button'); ago.type = 'button'; ago.className = 'ab-go'; ago.textContent = AP.go;
+          var ax = d.createElement('button'); ax.type = 'button'; ax.className = 'ab-x'; ax.setAttribute('aria-label', AP.x || 'x'); ax.textContent = '×';
+          ago.addEventListener('click', function () { if (ainst) { ainst.prompt(); ainst = null; ahide(); } });
+          ax.addEventListener('click', function () { try { localStorage.setItem(AKEY, '1'); } catch (er) {} ahide(); });
+          abar.appendChild(aic); abar.appendChild(atx); abar.appendChild(ago); abar.appendChild(ax);
+          B.appendChild(abar);
+        }
+        $('small', abar).textContent = msg || '';
+        $('.ab-go', abar).style.display = ainst ? '' : 'none';
+        requestAnimationFrame(function () { abar.classList.add('on'); });
+      };
+      var ahide = function () { if (abar) abar.classList.remove('on'); };
+      w.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ainst = e; setTimeout(function () { ashow(''); }, 3000); });
+      w.addEventListener('appinstalled', function () { ainst = null; ahide(); });
+      if (aios && !astand) setTimeout(function () { ashow(AP.ios); }, 5000);
+      $$('[data-install]').forEach(function (b) {
+        if (astand) { b.style.display = 'none'; return; }
+        b.addEventListener('click', function () {
+          if (ainst) { ainst.prompt(); ainst = null; ahide(); return; }
+          ashow(aios ? AP.ios : AP.other, true);
+        });
+      });
+    }
 
     /* ---------- rolagem suave com inércia (estilo Lenis, sem biblioteca) ---------- */
     var smoothTo = null, de = d.documentElement;
@@ -4856,6 +4914,15 @@ button,input,textarea,select{font:inherit;color:inherit}
 .media img{width:100%;height:100%;object-fit:cover;filter:var(--imgf);transition:opacity .8s}
 .media img.fail{opacity:0}
 .foot-priv{opacity:.8}
+.foot-app{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.foot-app svg{width:14px;height:14px}
+.app-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9500;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 24px 60px -16px rgba(0,0,0,.55);transform:translateY(140%);transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.app-bar.on{transform:none}
+.app-bar .ab-ic{width:44px;height:44px;border-radius:12px;flex:none;background-size:cover;background-position:center}
+.app-bar .ab-t{flex:1;min-width:0;font-size:14px;line-height:1.35}
+.app-bar .ab-t small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.app-bar .ab-go{flex:none;padding:10px 16px;border-radius:999px;border:0;background:var(--primary);color:var(--on-primary,#fff);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.app-bar .ab-x{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
 .choice-sub{max-width:620px;margin-top:14px;color:var(--muted);font-size:clamp(15px,1.4vw,18px);line-height:1.6}
 .choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(12px,2vw,20px)}
 .choice-card{position:relative;display:grid;gap:12px;align-content:start;min-height:220px;padding:clamp(22px,3vw,34px);border-radius:calc(var(--r) + 6px);border:1px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;transition:transform .5s cubic-bezier(.16,1,.3,1),border-color .3s,background .3s}
@@ -5663,7 +5730,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     if (m.whatsapp) soc.push(`<a href="${esc(waLink(m))}" target="_blank" rel="noopener" aria-label="WhatsApp">${I('whatsapp')}</a>`);
     if (m.email) soc.push(`<a href="mailto:${esc(m.email)}" aria-label="E-mail">${I('mail')}</a>`);
     return `<footer class="foot" data-sid="${s.id}"><div class="wrap"><div class="foot-top"><div><a href="#top" class="brand">${esc(m.name)}</a>${T(c, 'text', s.data.text || '', 'p', '', ' style="margin-top:16px"')}</div><div class="foot-links">${c.navLinks.map((l) => `<a href="#${l.id}">${esc(l.label)}</a>`).join('')}</div></div>
-<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. ${esc(L(c, 'rights'))}${site.sections.some((x) => !x.hidden && ['form', 'booking', 'order', 'quote', 'shop', 'calc', 'contact'].includes(x.type)) ? ` <span class="foot-priv">· ${esc(F.i18n.t(c.lang, 'privacyFoot'))}</span>` : ''}</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
+<div class="wordmark" aria-hidden="true" style="font-size:min(300px,17vw,calc((min(100vw,1240px) - 48px) / ${Math.max(4, String(m.name).length * 0.74).toFixed(2)}))">${esc(m.name)}</div><div class="foot-bot"><span>© ${new Date().getFullYear()} ${esc(m.name)}. ${esc(L(c, 'rights'))}${c.pwa ? ` <button type="button" class="foot-app" data-install>${I('download')} ${esc(L(c, 'appInstallFull'))}</button>` : ''}${site.sections.some((x) => !x.hidden && ['form', 'booking', 'order', 'quote', 'shop', 'calc', 'contact'].includes(x.type)) ? ` <span class="foot-priv">· ${esc(F.i18n.t(c.lang, 'privacyFoot'))}</span>` : ''}</span><div class="socials">${soc.join('')}</div></div></div></footer>`;
   };
 
   // ---------- documento ----------
@@ -5731,7 +5798,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     // botões principais vão para a pré-matrícula quando o site tem (escolas)
     const goalSec = visible.find((s) => s.type === 'choice') || visible.find((s) => s.type === 'form' && s.variant === 'matricula');
     const goal = goalSec && goalSec._anchor;
-    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, stills: [] };
+    const base = { edit, fx, anchor, navLinks, heroOver, firstAnchor, badge, chips, mres, bd, lang, seq, goal, pwa: !!opts.pwa && !edit, stills: [] };
     // imagens que viram "vídeo" quando a capa scroll não tem vídeo
     base.stills = [hero && hero.data.image].concat(bdImgs, ...visible.map((s) => [s.data.image].concat(((s.data.pages || [])[0] || {}).images || []))).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 5);
 
@@ -5773,6 +5840,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
 
     const cfg = { edit, fx, name: m.name, preview: !!opts.preview };
+    if (opts.pwa && !edit) cfg.app = { t: F.i18n.t(lang, 'appBar', { name: m.name }), go: F.i18n.t(lang, 'appInstall'), ios: F.i18n.t(lang, 'appIos'), other: F.i18n.t(lang, 'appOther'), x: F.i18n.t(lang, 'close') };
     // proteção: só no site de verdade (não na pré-visualização do editor)
     const prod = !edit && !opts.preview;
     const protect = Object.assign({ images: true }, site.protect || {});
@@ -5802,6 +5870,7 @@ ${pubUrl ? `<link rel="canonical" href="${esc(pubUrl)}"><meta property="og:url" 
 ${demo || opts.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <meta name="theme-color" content="${esc(site.theme.colors.bg)}">
 <link rel="icon" href="${favicon(site)}">
+${opts.pwa ? `<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${esc(m.name)}">` : ''}
 <meta name="generator" content="Forja — gerador de sites">
 ${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -7619,17 +7688,18 @@ body.has-demo{padding-bottom:64px}
   const NAME_STOP = /^(ensino|l[ií]ngua|educa[cç][aã]o|nova|p[aá]gina|row|diretor|coordena|nossa|nosso|conhe[cç]a|fa[cç]a|google|react|tailwind|supabase|gsap|scroll|demais|aulas|estrutura|quadra|espa[cç]os?|ambiente|atividades|desenvolvimento|identidade|design|tipografia|imagens|transi[cç]|anima|elementos|microintera|navega|bot[aã]o|telefone|whats|e-?mail|endere[cç]o|localiza|formul[aá]rio|logo|links|redes|pol[ií]tica|direitos|matr[ií]cul|renova|transfer|dashboard|painel|perfis|total|novas)/i;
   function nameOf(raw) {
     // 1) depois de uma palavra do tipo de negócio: "instituição de ensino Dom Fernando I", "escola Horizonte"
-    const kw = /(institui[cç][aã]o de ensino|institui[cç][aã]o|escola|col[eé]gio|instituto|creche|empresa|marca|loja|cl[ií]nica|restaurante|academia|hotel|pousada|igreja|consult[oó]rio|escrit[oó]rio|est[uú]dio|barbearia|sal[aã]o)\s+(?:chamad[oa]\s+|de nome\s+)?/gi;
-    const seq = new RegExp('^((?:' + CAPW + '|' + ROMAN + ')(?:\\s+(?:(?:de|da|do|dos|das|e)\\s+)?(?:' + CAPW + '|' + ROMAN + '|\\d{1,3}))*)');
+    const kw = /(institui[cç][aã]o de ensino|institui[cç][aã]o|escola|col[eé]gio|instituto|creche|empresa|marca|loja|cl[ií]nica|restaurante|pizzaria|hamburgueria|cafeteria|padaria|academia|hotel|pousada|igreja|consult[oó]rio|escrit[oó]rio|est[uú]dio|barbearia|sal[aã]o|ag[eê]ncia|construtora|imobili[aá]ria|oficina|farm[aá]cia|pet ?shop)[ \t]+(?:chamad[oa][ \t]+|de nome[ \t]+)?/gi;
+    const seq = new RegExp('^((?:' + CAPW + '|' + ROMAN + ')(?:[ \\t]+(?:(?:de|da|do|dos|das|e|di|del|della|du|des|la|le|van|von)[ \\t]+)?(?:' + CAPW + '|' + ROMAN + '|\\d{1,3}))*)');
     const found = {};
     let m;
     while ((m = kw.exec(raw))) {
-      const after = raw.slice(m.index + m[0].length, m.index + m[0].length + 80);
-      const s = after.match(seq);
+      const after = raw.slice(m.index + m[0].length, m.index + m[0].length + 90);
+      // "restaurante italiano Casa di Nonna": pula até 2 palavras minúsculas antes do nome (sem ignorar maiúsculas)
+      const s = after.match(seq) || after.replace(/^(?:[a-záéíóúâêôãõç][a-záéíóúâêôãõç-]*[ \t]+){1,2}/, '').match(seq);
       if (s && !NAME_STOP.test(s[1])) found[s[1].trim()] = (found[s[1].trim()] || 0) + 3;
     }
     // 2) nomes próprios que se repetem no texto ("Dom Fernando I" aparece várias vezes)
-    const rep = new RegExp('(?:^|[^\\wÀ-ÿ])(' + CAPW + '(?:\\s+(?:(?:de|da|do|dos|das|e)\\s+)?(?:' + CAPW + '|' + ROMAN + '\\b))+)', 'g');
+    const rep = new RegExp('(?:^|[^\\wÀ-ÿ])(' + CAPW + '(?:[ \\t]+(?:(?:de|da|do|dos|das|e|di|del|della|du|des|la|le)[ \\t]+)?(?:' + CAPW + '|' + ROMAN + '\\b))+)', 'g');
     while ((m = rep.exec(raw))) {
       const nm = m[1].trim();
       if (!NAME_STOP.test(nm) && nm.split(/\s+/).length <= 5) found[nm] = (found[nm] || 0) + 1;
@@ -7734,6 +7804,9 @@ body.has-demo{padding-bottom:64px}
     });
     // professores
     brief.teachers = /professores|corpo docente|equipe pedag/.test(t);
+    brief.team = brief.teachers || heads.some((h) => /equipe|time|profissionais|dentistas|medicos|especialistas|nossos (?:barbeiros|advogados|corretores)/.test(N(h))) || /apresentar (?:os|as|a|o) (?:dentistas|medicos|profissionais|especialistas|advogados|barbeiros|corretores|equipe)/.test(t);
+    // serviços/tratamentos/cursos listados viram os cartões de serviços
+    brief.services = brief.grades.length ? [] : uniq(items((b) => /servic|tratamento|especialidade|procedimento|produto|curso|modalidade|solucoes|o que fazemos/.test(N(b.head) + ' ' + N(b.label))));
     brief.noInvent = /nao inventar|ficticio|demonstrativ|demonstrac/.test(t);
     const soon = String(raw).match(/["“]([^"”]{10,160}em breve[^"”]*)["”]/i);
     brief.comingSoon = soon ? soon[1].trim() : /data de abertura .{0,40}nao (esta )?definida/.test(t) ? 'As informações sobre a abertura das matrículas serão divulgadas em breve.' : '';
@@ -7749,7 +7822,8 @@ body.has-demo{padding-bottom:64px}
       ctx.choices = B.filter((b) => (b.sub || b.head) === sub && /op[cç][oõ]es|alternativas/.test(N(b.label)) && b.text).map((b) => b.text);
       const ns = N(sub);
       const kind = /renova/.test(ns) ? 'renovacao' : /transfer/.test(ns) ? 'transferencia' : /matricul|inscri/.test(ns) ? 'matricula' : 'livre';
-      forms.push({ kind, title: sub, fields: fields.map((f) => fieldOf(f, ctx)) });
+      const nice = sub === sub.toUpperCase() ? sub.charAt(0) + sub.slice(1).toLowerCase() : sub;
+      forms.push({ kind, title: nice, fields: fields.map((f) => fieldOf(f, ctx)) });
     });
     brief.forms = forms.filter((f) => f.fields.length);
     brief.wantContactForm = /formulario de contato/.test(t);
@@ -7770,9 +7844,9 @@ body.has-demo{padding-bottom:64px}
     if (/banco de dados|base de dados|planilha|supabase/.test(t)) r.input.wantDb = true;
     const em = String(raw).match(/[\w.+-]+@[\w-]+\.[\w.]+/);
     if (em) r.input.email = em[0];
-    const wa = String(raw).match(/whats\s?app[^\d\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
+    const wa = String(raw).match(/whats\s?app[^\d(+\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
     if (wa) r.input.whatsapp = wa[1].trim();
-    const tel = String(raw).match(/telefone[^\d\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
+    const tel = String(raw).match(/telefone[^\d(+\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
     if (tel) r.input.phone = tel[1].trim();
     const ig = String(raw).match(/instagram[^@\n]{0,15}@([a-z0-9_.]{2,30})/i);
     if (ig) r.input.instagram = ig[1];
@@ -7788,7 +7862,7 @@ body.has-demo{padding-bottom:64px}
     r.input.long = true;
     // seções pedidas no briefing
     const add = (type, desc) => r.actions.some((a) => a.type === type) || r.actions.push({ a: 'addSec', type, desc });
-    if (brief.teachers) add('team', 'Com “Professores”');
+    if (brief.team) add('team', brief.teachers ? 'Com “Professores”' : 'Com “Equipe”');
     if (/galeria/.test(t) || brief.spaces.length) add('gallery', 'Com “Galeria”');
     if (/perguntas frequentes|duvidas frequentes|\bfaq\b/.test(t)) add('faq', 'Com “Perguntas frequentes”');
     if (/agendamento|agendar visita/.test(t)) add('sys-agenda', 'Com “Agendamento”');
@@ -9386,7 +9460,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     const langs = Object.entries({ 'pt-BR': 'Português (Brasil)', en: 'English (inglês)', es: 'Español (espanhol)', 'pt-PT': 'Português (Portugal)', fr: 'Français', it: 'Italiano', de: 'Deutsch' });
     const cur = m.lang || 'pt-BR';
     const lang = `<label class="fld">Idioma do site<select data-lang>${langs.map(([k, v]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${v}</option>`).join('')}</select></label><p class="hint">Troca menus, botões, formulários e sistemas na hora. Para trocar também os textos prontos (títulos, serviços, perguntas…), use o botão abaixo — com IA, peça “traduza o site para inglês” na aba Comandos.</p><button type="button" class="btn-s" data-retext>${I('languages')}Reescrever os textos prontos neste idioma</button>`;
-    const extra = `<div class="sep"></div><div class="ph">Link e compartilhar</div>${f('url', 'Endereço do site (o link publicado)', 'https://…')}<label class="tog" style="font-size:13px"><input type="checkbox" data-share${E.site.share !== false ? ' checked' : ''}><span></span>Botão “Compartilhar” no site (link, WhatsApp e QR code)</label><div class="sep"></div><div class="ph">Proteção</div><p class="hint">Todo site publicado já sai protegido: cadeado HTTPS, bloqueio de códigos de fora, não pode ser colocado dentro de outro site e formulários com proteção contra robôs.</p><label class="tog" style="font-size:13px"><input type="checkbox" data-protimg${(E.site.protect || {}).images !== false ? ' checked' : ''}><span></span>Proteger as fotos (bloqueia “salvar imagem”)</label><div class="sep"></div><div class="ph">Sistemas e banco de dados</div><div class="row2"><button type="button" class="btn-s" data-quick-sys>${I('calendar')}Adicionar sistema</button><button type="button" class="btn-s" data-quick-db>${I('database')}Banco de dados${E.site.db ? ' ✓' : ''}</button></div>`;
+    const extra = `<div class="sep"></div><div class="ph">Link e compartilhar</div>${f('url', 'Endereço do site (o link publicado)', 'https://…')}<label class="tog" style="font-size:13px"><input type="checkbox" data-share${E.site.share !== false ? ' checked' : ''}><span></span>Botão “Compartilhar” no site (link, WhatsApp e QR code)</label><div class="sep"></div><div class="ph">Aplicativo</div><label class="tog" style="font-size:13px"><input type="checkbox" data-appon${E.site.meta.app !== false ? ' checked' : ''}><span></span>O site também vira aplicativo: quem visita instala no celular (ícone na tela, tela cheia, abre sem internet)</label><p class="hint">Funciona no site publicado (GitHub Pages, Netlify ou .zip). Para colocar na Play Store, use o link publicado no PWABuilder (grátis).</p><div class="sep"></div><div class="ph">Proteção</div><p class="hint">Todo site publicado já sai protegido: cadeado HTTPS, bloqueio de códigos de fora, não pode ser colocado dentro de outro site e formulários com proteção contra robôs.</p><label class="tog" style="font-size:13px"><input type="checkbox" data-protimg${(E.site.protect || {}).images !== false ? ' checked' : ''}><span></span>Proteger as fotos (bloqueia “salvar imagem”)</label><div class="sep"></div><div class="ph">Sistemas e banco de dados</div><div class="row2"><button type="button" class="btn-s" data-quick-sys>${I('calendar')}Adicionar sistema</button><button type="button" class="btn-s" data-quick-db>${I('database')}Banco de dados${E.site.db ? ' ✓' : ''}</button></div>`;
     return `<p class="hint">Esses dados alimentam os botões de WhatsApp, o formulário, o mapa e o rodapé.</p>${lang}${f('name', 'Nome do negócio')}${f('nicheLabel', 'Nicho (como aparece no site)')}${f('city', 'Cidade / região')}${f('whatsapp', 'WhatsApp', '(11) 99999-8888 ou +351 …')}${f('phone', 'Telefone')}${f('email', 'E-mail', '', 'email')}${f('instagram', 'Instagram', 'seuperfil')}${f('address', 'Endereço (mostra o mapa)')}${extra}`;
   }
 
@@ -9560,6 +9634,11 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       if (el.hasAttribute('data-protimg')) {
         snap('protimg');
         E.site.protect = Object.assign({}, E.site.protect, { images: el.checked });
+        return after(false);
+      }
+      if (el.hasAttribute('data-appon')) {
+        snap('app');
+        E.site.meta.app = el.checked;
         return after(false);
       }
       if (el.hasAttribute('data-share')) {
@@ -10971,7 +11050,8 @@ document.addEventListener('click', (e) => {
       const id = String(v).replace(/^media:/, '');
       if (map[id] && /^image/.test(types[id]) && o.url) { ogImage = o.url + map[id]; break; }
     }
-    const html = F.render(site, { edit: false, mediaFiles: map, url: o.url || '', ogImage, demo: o.demo ? { agency: o.agency, wa: o.agencyWa } : null });
+    const app = site.meta.app !== false;
+    const html = F.render(site, { edit: false, mediaFiles: map, url: o.url || '', ogImage, pwa: app, demo: o.demo ? { agency: o.agency, wa: o.agencyWa } : null });
     for (let i = files.length - 1; i >= 0; i--) if (!html.includes(files[i].name)) files.splice(i, 1);
     files.unshift({ name: 'index.html', data: html });
     if (o.demo) files.push({ name: 'robots.txt', data: 'User-agent: *\nDisallow: /\n' });
@@ -10979,9 +11059,77 @@ document.addEventListener('click', (e) => {
       files.push({ name: 'robots.txt', data: `User-agent: *\nAllow: /\n${o.url ? `Sitemap: ${o.url}sitemap.xml\n` : ''}` });
       if (o.url) files.push({ name: 'sitemap.xml', data: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${esc(o.url)}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url></urlset>\n` });
     }
+    if (app) (await appFiles(site)).forEach((f) => files.push(f));
     if (o.domain && o.host === 'github') files.push({ name: 'CNAME', data: o.domain + '\n' });
     if (o.host === 'github') files.push({ name: '.nojekyll', data: 'forja\n' });
     return files;
+  }
+
+  /* ---------- aplicativo do site (PWA): ícones, manifesto e funcionamento sem internet ---------- */
+  async function appIcon(site, size, maskable) {
+    const c = site.theme.colors;
+    const bg = c.primary || c.text || '#111111';
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = size;
+    const x = cv.getContext('2d');
+    x.fillStyle = bg;
+    if (maskable) x.fillRect(0, 0, size, size);
+    else {
+      const r = size * 0.22;
+      x.beginPath();
+      x.moveTo(r, 0);
+      x.arcTo(size, 0, size, size, r);
+      x.arcTo(size, size, 0, size, r);
+      x.arcTo(0, size, 0, 0, r);
+      x.arcTo(0, 0, size, 0, r);
+      x.closePath();
+      x.fill();
+    }
+    x.fillStyle = u.onColor(bg);
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.font = `${Math.round(size * (maskable ? 0.42 : 0.56))}px Georgia, 'Times New Roman', serif`;
+    x.fillText(String(site.meta.name || 'S').trim().charAt(0).toUpperCase() || 'S', size / 2, size * 0.53);
+    const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+  async function appFiles(site) {
+    const m = site.meta;
+    const c = site.theme.colors;
+    const hero = site.sections.find((s) => s.type === 'hero');
+    const manifest = {
+      name: m.name,
+      short_name: String(m.name).length > 14 ? String(m.name).split(/\s+/).slice(0, 2).join(' ').slice(0, 14) : m.name,
+      description: String((hero && hero.data.subtitle) || m.description || '').slice(0, 140),
+      lang: m.lang || 'pt-BR',
+      start_url: './',
+      scope: './',
+      display: 'standalone',
+      background_color: c.bg,
+      theme_color: c.bg,
+      icons: [
+        { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+    };
+    const sw = `/* ${m.name}: aplicativo do site (feito com a Forja). Abre rápido e funciona sem internet. */
+const V = 'site-${Date.now().toString(36)}';
+self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icon-192.png'])).catch(() => {}).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', (e) => {
+  const r = e.request;
+  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  e.respondWith(fetch(r).then((res) => { if (res.ok) { const cp = res.clone(); caches.open(V).then((c) => c.put(r, cp)); } return res; }).catch(() => caches.match(r).then((x) => x || (r.mode === 'navigate' ? caches.match('index.html') : undefined))));
+});
+`;
+    return [
+      { name: 'manifest.webmanifest', data: JSON.stringify(manifest, null, 2) },
+      { name: 'sw.js', data: sw },
+      { name: 'icon-192.png', data: await appIcon(site, 192) },
+      { name: 'icon-512.png', data: await appIcon(site, 512) },
+      { name: 'icon-maskable-512.png', data: await appIcon(site, 512, true) },
+    ];
   }
 
   /* ---------- GitHub Pages ---------- */
@@ -11360,7 +11508,7 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
       : '';
     const google = demo ? '' : `<div class="pb-dns"><b>${I('search')}Aparecer no Google</b><p class="hint">O site já sai com título, descrição, dados do negócio e mapa do site. Para o Google achar mais rápido: abra o <a href="https://search.google.com/search-console" target="_blank" rel="noopener"><b>Google Search Console</b></a> → Adicionar propriedade → cole o link → em “Sitemaps” envie <b>sitemap.xml</b>. Também vale cadastrar o link no <b>Perfil da Empresa no Google</b> (Google Maps) do cliente.</p></div>`;
     const shield = `<div class="pb-dns"><b>${I('shield')}Proteção ligada</b><p class="hint">Cadeado HTTPS · bloqueio de códigos de fora (CSP) · não pode ser colocado dentro de outro site · links seguros · campo-armadilha e limite de envios contra robôs nos formulários · senha do banco de dados fora do site${(E().site.protect || {}).images !== false ? ' · fotos protegidas contra “salvar imagem”' : ''}.${r.domain ? ' Num domínio novo, o cadeado liga sozinho quando o DNS estiver apontado.' : ''}</p></div>`;
-    res.innerHTML = `<div class="pb-ok"><b>${I('check')}${demo ? 'Demonstração publicada!' : 'Site publicado!'}</b>${r.wait ? '<p class="hint">O GitHub leva de 1 a 2 minutos para deixar o link no ar na primeira vez.</p>' : ''}
+    res.innerHTML = `<div class="pb-ok"><b>${I('check')}${demo ? 'Demonstração publicada!' : 'Site publicado!'}</b>${r.wait ? '<p class="hint">O GitHub leva de 1 a 2 minutos para deixar o link no ar na primeira vez.</p>' : ''}${E().site && E().site.meta.app !== false ? '<p class="hint"><b>Também é um aplicativo:</b> quem abrir o link no celular vê “Instalar app” (Android) ou “Adicionar à Tela de Início” (iPhone). O ícone fica na tela e abre em tela cheia.</p>' : ''}
 <div class="pb-link"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a></div>
 <div class="row-btns"><button type="button" class="btn-s" data-copyurl="${esc(r.url)}">${I('copy')}Copiar link</button><button type="button" class="btn-s primary" data-sharewa="${esc('https://wa.me/?text=' + encodeURIComponent(msg))}">${I('whatsapp')}${demo ? 'Mandar para o cliente' : 'Compartilhar no WhatsApp'}</button><a class="btn-s" href="${esc(r.url)}" target="_blank" rel="noopener">${I('external')}Abrir</a></div>
 ${qr ? `<div class="pb-qr">${qr}</div>` : ''}${dns}${google}${shield}</div>`;
