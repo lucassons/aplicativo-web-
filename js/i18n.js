@@ -162,6 +162,7 @@
     formDone: ['Enviado! Obrigado.', 'Sent! Thank you.', '¡Enviado! Gracias.'],
     appBar: ['Instale o app {name} no seu celular.', 'Install the {name} app on your phone.', 'Instala la app {name} en tu celular.'],
     appInstall: ['Instalar', 'Install', 'Instalar'],
+    home: ['Início', 'Home', 'Inicio'],
     appInstallFull: ['Instalar app', 'Install app', 'Instalar app'],
     appIos: ['No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.', 'On iPhone: tap Share, then “Add to Home Screen”.', 'En iPhone: toca Compartir y luego “Agregar a inicio”.'],
     appOther: ['No Chrome: menu ⋮ → “Instalar app” ou “Adicionar à tela inicial”.', 'In Chrome: menu ⋮ → “Install app” or “Add to Home screen”.', 'En Chrome: menú ⋮ → “Instalar app” o “Agregar a inicio”.'],

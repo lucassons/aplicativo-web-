@@ -165,6 +165,19 @@
       });
     }
 
+    /* ---------- barra de app: marca a aba da parte que está na tela ---------- */
+    var tabs = $$('.app-tabs [data-tab-link]');
+    if (tabs.length) {
+      var tabSecs = tabs.map(function (a) { var h = a.getAttribute('href'); return h && h.charAt(0) === '#' ? (h === '#top' ? d.getElementById('top') || B : d.getElementById(h.slice(1))) : null; });
+      var tabOn = function () {
+        var k = 0, y = vh * 0.4;
+        tabSecs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= y) k = i; });
+        tabs.forEach(function (a, i) { a.classList.toggle('on', i === k); });
+      };
+      w.addEventListener('scroll', tabOn, { passive: true });
+      tabOn();
+    }
+
     /* ---------- rolagem suave com inércia (estilo Lenis, sem biblioteca) ---------- */
     var smoothTo = null, de = d.documentElement;
     if (fx.smooth && fine && !reduce && !C.edit) {

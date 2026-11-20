@@ -152,6 +152,17 @@ Pode colar um briefing inteiro, com títulos e listas (até 30.000 caracteres). 
 
 Funciona para qualquer negócio (escola, restaurante, clínica…): nome ("restaurante italiano Casa di Nonna"), contatos, listas de serviços/tratamentos, equipe com dados de demonstração e formulários com os campos que você listar. O que o briefing não disser vem do modelo do nicho e pode ser editado. Testado com briefings de até ~95 mil caracteres (lê em cerca de 1 segundo).
 
+### Criar: Site ou App · Banco de dados: Sim ou Não
+
+Na tela de criar, embaixo das categorias:
+
+- **Site**: site para abrir no navegador e no Google.
+- **App**: o site vira aplicativo — ícone na tela do celular, tela cheia, funciona sem internet e **barra de navegação embaixo** (Início, seções principais, matrículas/pedidos e WhatsApp), com a aba da parte que está na tela marcada.
+- **Banco de dados Sim**: pedidos, agendamentos e formulários também vão para a sua planilha do Google (se já estiver ligada, o site novo já sai ligado; senão, a janela para ligar abre sozinha depois de criar).
+- **Banco de dados Não**: tudo chega só no WhatsApp (a planilha salva não é usada).
+
+O prompt também escolhe: "app", "aplicativo", "com banco de dados", "sem banco de dados". A escolha fica lembrada para o próximo site. Depois de criar, dá para mudar em **Dados → Aplicativo**.
+
 ### Aplicativo do site
 
 Todo site publicado (GitHub Pages, Netlify ou .zip) também é um **aplicativo**: tem ícone com a inicial na cor do site, abre em tela cheia, funciona sem internet e mostra "Instale o app" para quem visita no celular (Android: botão Instalar; iPhone: instrução de "Adicionar à Tela de Início"). No rodapé também aparece "Instalar app". Dá para desligar em **Dados → Aplicativo**. Para colocar na Play Store: cole o link publicado no **PWABuilder** (grátis) e envie o pacote com uma conta de desenvolvedor do Google Play.

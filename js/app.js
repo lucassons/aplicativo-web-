@@ -9,7 +9,7 @@
   const esc = u.esc;
   const E = F.editor;
 
-  const state = { level: 'avancado', style: 'auto', uploads: [] };
+  const state = { level: 'avancado', style: 'auto', uploads: [], kind: 'site', db: false };
 
   function icons(root = document) {
     $$('[data-icon]', root).forEach((el) => {
@@ -46,6 +46,27 @@
       .join('');
     $('#st-custom').hidden = state.level !== 'personalizado';
     renderQuickLv();
+  }
+  // Site ou App · Banco de dados (sim/não)
+  function renderQopts() {
+    const k = $('#q-kind'),
+      d = $('#q-db');
+    if (!k || !d) return;
+    $$('#q-kind [data-kind]').forEach((b) => {
+      b.classList.toggle('on', b.dataset.kind === state.kind);
+      b.setAttribute('aria-checked', b.dataset.kind === state.kind);
+    });
+    $$('#q-db [data-db]').forEach((b) => {
+      const on = (b.dataset.db === '1') === !!state.db;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on);
+    });
+    const has = !!(u.store.get('dbDefault', null) || {}).url;
+    $('#q-hint').innerHTML =
+      (state.kind === 'app' ? '<b>App:</b> o site vira aplicativo — ícone na tela do celular, barra de navegação embaixo e funciona sem internet. ' : '<b>Site:</b> site para abrir no navegador e no Google. ') +
+      (state.db ? `<b>Com banco de dados:</b> pedidos, agendamentos e formulários também vão para a sua planilha${has ? ' (já ligada)' : ' — depois de criar, a janela para ligar abre sozinha'}.` : '<b>Sem banco de dados:</b> tudo chega no WhatsApp.');
+    u.store.set('qopts', { kind: state.kind, db: state.db });
+    if ($('#gen-summary')) summary();
   }
   // categorias da criação por prompt (o mesmo nível do modo manual)
   function renderQuickLv() {
@@ -136,7 +157,7 @@
     const lv = F.gen.LEVELS[state.level].name;
     const st = state.style === 'auto' ? 'estilo automático' : F.styles.STYLES[state.style].name;
     const ai = ($('#use-ai').checked ? ' · com IA' : '') + (state.uploads.length ? ` · ${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}` : '');
-    $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · nível ${esc(lv)} · ${esc(st)}${ai}` : 'Escolha um nicho para começar';
+    $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · ${state.kind === 'app' ? 'app' : 'site'} · nível ${esc(lv)} · ${esc(st)}${state.db ? ' · com banco de dados' : ''}${ai}` : 'Escolha um nicho para começar';
   }
 
   function updAIStatus() {
@@ -165,6 +186,9 @@
     input.level = state.level;
     if (state.videoQ) input.videoQ = state.videoQ;
     if (state.wantDb) input.wantDb = true;
+    input.kind = state.kind;
+    input.db = state.db;
+    if (state.db) input.wantDb = true;
     if (state.brief) input.brief = state.brief;
     input.style = state.style;
     input.systems = fd.getAll('sys');
@@ -221,7 +245,10 @@
       ov(true, 1);
       let site = await F.gen.generate(Object.assign({}, input, { skipImages: true }));
       const dbd = u.store.get('dbDefault', null);
-      if (dbd && dbd.url) site.db = { url: dbd.url, key: dbd.key };
+      if (input.db && dbd && dbd.url) site.db = { url: dbd.url, key: dbd.key };
+      // site ou app: o app instala no celular e ganha a barra de navegação embaixo
+      site.meta.app = input.kind === 'app';
+      site.meta.appStyle = input.kind === 'app';
       await wait(300);
       ov(true, 2, useAi ? 'A IA está escrevendo… isso leva de 20 a 60 segundos.' : '');
       if (useAi) {
@@ -633,6 +660,10 @@
     state.videoQ = I0.videoQ || '';
     state.wantDb = !!I0.wantDb;
     state.brief = I0.brief || null;
+    if (I0.kind) state.kind = I0.kind;
+    if (I0.wantDb) state.db = true;
+    if (I0.noDb) state.db = false;
+    renderQopts();
     if (I0.pages && f.pages) f.pages.value = I0.pages;
     renderLevels();
     renderStyles();
@@ -904,6 +935,22 @@
       if (!b) return;
       state.uploads.splice(+b.dataset.wdel, 1);
       renderWizThumbs();
+    });
+    const qo = u.store.get('qopts', null);
+    if (qo) Object.assign(state, { kind: qo.kind === 'app' ? 'app' : 'site', db: !!qo.db });
+    else state.db = !!(u.store.get('dbDefault', null) || {}).url;
+    renderQopts();
+    $('#q-kind').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-kind]');
+      if (!b) return;
+      state.kind = b.dataset.kind;
+      renderQopts();
+    });
+    $('#q-db').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-db]');
+      if (!b) return;
+      state.db = b.dataset.db === '1';
+      renderQopts();
     });
     renderQuickLv();
     $('#quick-lv').addEventListener('click', (e) => {

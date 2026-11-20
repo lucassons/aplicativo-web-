@@ -849,3 +849,13 @@ body[data-view="studio"] .toast.in{transform:none}
 .resume>span{flex:1;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .resume>span svg{width:16px;height:16px;flex:none;color:var(--muted)}
 .resume .btn-s{height:34px}
+
+/* Site/App e banco de dados na tela de criar */
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 6px}
+.qopt{display:grid;gap:6px;min-width:0}
+.qopt>span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.qopt .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line2);background:var(--bg)}
+.qopt .seg button{padding:9px 8px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
+.qopt .seg button.on{background:#f2f1ee;color:#0b0b0c}
+.qopt-hint{margin:2px 0 12px}
+@media (max-width:420px){.qopts{grid-template-columns:minmax(0,1fr)}}

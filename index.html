@@ -46,6 +46,11 @@
     <section class="step quick" id="st-quick">
       <header><span class="n"><span data-icon="message"></span></span><div><h2>Criar por prompt <small>(sem IA, grátis)</small></h2><p><b>1.</b> Toque na categoria. <b>2.</b> Abra o <b>Gerador de prompt</b>: ele escreve o prompt e coloca na caixa. <b>3.</b> Toque em <b>Criar site</b>.</p></div></header>
       <div class="qlv" id="quick-lv" role="radiogroup" aria-label="Categoria do site"></div>
+      <div class="qopts">
+        <div class="qopt"><span>Criar</span><div class="seg" id="q-kind" role="radiogroup" aria-label="Site ou app"><button type="button" data-kind="site">Site</button><button type="button" data-kind="app">App</button></div></div>
+        <div class="qopt"><span>Banco de dados</span><div class="seg" id="q-db" role="radiogroup" aria-label="Banco de dados"><button type="button" data-db="0">Não</button><button type="button" data-db="1">Sim</button></div></div>
+      </div>
+      <p class="hint qopt-hint" id="q-hint"></p>
       <button type="button" class="btn-s btn-wide qgp" id="quick-gp" data-fpopen="1"><span data-icon="wand"></span>Gerador de prompt</button>
       <textarea id="quick-cmd" class="quick-in" rows="3" maxlength="300000" placeholder="O prompt do Gerador de prompt aparece aqui. Se quiser, escreva ou cole o seu."></textarea>
       <div class="quick-out" id="quick-out"></div>

@@ -723,7 +723,9 @@
     const city = (String(raw).slice(0, 700).match(/\b(?:na cidade de|cidade:|localizad[ao] em|fica em)\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ]+(?:\s+(?:de|do|da)?\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ]+)*)/) || [])[1] || '';
     let short = `Site ${lv ? LVW[lv] + ' ' : ''}para ${niche.replace(/"/g, '')}${name ? ' "' + name.replace(/"/g, '') + '"' : ''}${city ? ' em ' + city : ''}`;
     const r = parseCreate(short);
-    if (/banco de dados|base de dados|planilha|supabase/.test(t)) r.input.wantDb = true;
+    if (/banco de dados|base de dados|planilha|supabase/.test(t) && !/\b(?:sem|nao) (?:usar )?(?:o |um )?(?:banco de dados|planilha)\b/.test(t)) r.input.wantDb = true;
+    if (/\b(?:sem|nao) (?:usar )?(?:o |um )?(?:banco de dados|planilha)\b/.test(t)) r.input.noDb = true;
+    if (/\b(?:aplicativo|app)\b/.test(t) && !/\b(?:sem|nao) (?:app|aplicativo)\b/.test(t)) r.input.kind = 'app';
     const em = String(raw).match(/[\w.+-]+@[\w-]+\.[\w.]+/);
     if (em) r.input.email = em[0];
     const wa = String(raw).match(/whats\s?app[^\d(+\n]{0,25}((?:\+?\d{2}\s?)?\(?\d{2}\)?\s?\d{4,5}[\s.-]?\d{4})/i);
@@ -763,6 +765,15 @@
     let rest = ' ' + raw + ' ';
     const cut = (s) => s && (rest = rest.replace(s, ' '));
 
+    // "app"/"aplicativo": cria como app; "sem banco de dados": sem planilha
+    if (/\b(?:um |o |em |como |e )?(?:app|aplicativo)\b/i.test(raw) && !/\b(?:sem|nao|não) (?:app|aplicativo)\b/i.test(raw)) input.kind = 'app';
+    const nodb = /\b(?:sem|nao|não)\s+(?:usar\s+)?(?:o\s+|um\s+)?(?:banco de dados|planilha)\b/i;
+    if (nodb.test(raw)) {
+      input.noDb = true;
+      raw = raw.replace(nodb, ' ');
+      t = N(raw);
+      rest = ' ' + raw + ' ';
+    }
     // "com banco de dados" / "planilha": liga o banco de dados do site
     const dbre = /(?:\s*,?\s*(?:e|com)\s+)?(?:um\s+|o\s+)?\b(banco de dados|base de dados|planilha(?: do google)?)\b/i;
     if (dbre.test(raw)) {

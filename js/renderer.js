@@ -100,6 +100,19 @@ button,input,textarea,select{font:inherit;color:inherit}
 .media img{width:100%;height:100%;object-fit:cover;filter:var(--imgf);transition:opacity .8s}
 .media img.fail{opacity:0}
 .foot-priv{opacity:.8}
+.app-tabs{display:none}
+@media (max-width:760px){
+.app-tabs{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--border)}
+.app-tabs a{display:grid;justify-items:center;gap:3px;padding:4px 2px;color:var(--muted);font-size:10.5px;font-weight:600;text-decoration:none;letter-spacing:.01em;min-width:0}
+.app-tabs a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-tabs a svg{width:21px;height:21px}
+.app-tabs a.on{color:var(--text)}
+.app-tabs a.on svg{color:var(--primary)}
+body.has-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+body.has-tabs .wa,body.has-tabs .shr-b{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+body.has-tabs .chatw{transform:translateY(-62px)}
+body.has-tabs .app-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
 .foot-app{display:inline-flex;align-items:center;gap:6px;margin-left:10px;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
 .foot-app svg{width:14px;height:14px}
 .app-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9500;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 24px 60px -16px rgba(0,0,0,.55);transform:translateY(140%);transition:transform .5s cubic-bezier(.16,1,.3,1)}
@@ -940,7 +953,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
       else used[id] = 1;
       s._anchor = id;
       if (!anchor[s.type]) anchor[s.type] = id;
-      if (s.data.nav && navLinks.length < 5 && s.type !== 'contact') navLinks.push({ id, label: s.data.nav });
+      if (s.data.nav && navLinks.length < 5 && s.type !== 'contact') navLinks.push({ id, label: s.data.nav, type: s.type });
     });
     const lang = F.i18n.code(site.meta.lang);
     if (anchor.contact) navLinks.push({ id: anchor.contact, label: F.i18n.nav(lang, 'contact') });
@@ -1067,9 +1080,10 @@ ${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self'
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 <style>${css(site)}${hasSys ? F.sys.CSS : ''}${needRt ? F.sysRuntimeCss : ''}${edit ? EDIT_CSS : ''}</style>
 </head>
-<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}">
+<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}${m.appStyle ? ' has-tabs' : ''}">
 ${extras}
 ${body}
+${m.appStyle ? appTabs(site, base) : ''}
 ${Array.from(usedMedia).map((id) => `<script type="text/plain" id="media-${id}" data-type="${esc(opts.exportMedia[id].type)}">${opts.exportMedia[id].b64}</script>`).join('\n')}
 <script>(${F.runtime.toString()})(${JSON.stringify(cfg)});</script>
 ${share && F.QR_SRC ? `<script>${F.QR_SRC}</script>` : ''}
@@ -1078,6 +1092,20 @@ ${edit ? `<script>(${F.editBridge.toString()})();</script>` : ''}
 ${prod && protect.images ? `<script>document.addEventListener('contextmenu',function(e){var t=e.target;if(t&&t.closest&&t.closest('img,video,.media,.film-media'))e.preventDefault()});document.addEventListener('dragstart',function(e){if(e.target&&(e.target.tagName==='IMG'||e.target.tagName==='VIDEO'))e.preventDefault()})</script>` : ''}
 </body>
 </html>`.replace(/rel="noopener"/g, 'rel="noopener noreferrer"');
+  }
+
+  // barra de navegação de app (celular): Início + seções principais + WhatsApp/Contato
+  function appTabs(site, c) {
+    const ICON = { pages: 'film', story: 'film', about: 'star', manifesto: 'star', services: 'layers', selector: 'sliders', gallery: 'image', gallery3d: 'image', team: 'users', choice: 'edit', form: 'edit', booking: 'calendar', order: 'bag', shop: 'bag', quote: 'edit', calc: 'sliders', catalog: 'book', pricing: 'book', process: 'compass', faq: 'book', testimonials: 'message' };
+    const wa = waLink(site.meta);
+    const goal = c.goal ? (c.navLinks.find((l) => l.id === c.goal) || { id: c.goal, label: (site.sections.find((s) => s._anchor === c.goal) || { data: {} }).data.nav || '' }) : null;
+    let mid = c.navLinks.filter((l) => l.id !== (c.anchor.contact || 'contato') && (!goal || l.id !== goal.id));
+    mid = mid.slice(0, goal && goal.label ? 2 : 3);
+    if (goal && goal.label) mid.push(Object.assign({ type: 'choice' }, goal));
+    const items = [{ href: '#top', icon: 'home', label: L(c, 'home') }]
+      .concat(mid.map((l) => ({ href: '#' + l.id, icon: ICON[l.type] || 'layers', label: l.label })))
+      .concat([wa ? { href: wa, icon: 'whatsapp', label: 'WhatsApp', ext: true } : { href: '#' + (c.anchor.contact || 'contato'), icon: 'phone', label: F.i18n.nav(c.lang, 'contact') }]);
+    return `<nav class="app-tabs" aria-label="${esc(L(c, 'mainNav'))}" style="grid-template-columns:repeat(${items.length},1fr)">${items.map((it) => `<a href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ''} data-tab-link>${I(it.icon)}<span>${esc(it.label)}</span></a>`).join('')}</nav>`;
   }
 
   // ícone da aba do navegador: a inicial do nome na cor do site (sem arquivo extra)
