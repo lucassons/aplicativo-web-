@@ -14,6 +14,10 @@ As técnicas visuais foram tiradas dos 9 vídeos de referência (sites premiados
 - **Instalar como aplicativo:** quando o Forja estiver publicado num link (GitHub Pages ou Netlify), o botão **Baixar app** do topo permite instalar no celular ou no computador, com ícone na tela inicial e funcionando offline. No iPhone: Safari → Compartilhar → "Adicionar à Tela de Início".
 - **Projeto completo:** baixe ou clone este repositório e abra o `index.html`.
 
+### "Não foi possível acessar seu arquivo" (Android)
+
+Abrindo o forja.html pelos **Downloads** do Android, o Chrome recebe uma permissão temporária (endereço `content://`). Se ele tira a aba da memória em segundo plano, ao voltar aparece "Não foi possível acessar seu arquivo". Isso é do Android, não do Forja. A solução é **instalar o Forja num endereço https** (Baixar app → App de verdade no GitHub): ele abre como app e esse erro some. Enquanto isso o Forja avisa no topo, guarda o rascunho do prompt e a categoria, e mostra **Continuar editando** com o último site aberto.
+
 ### Ícone na tela do celular
 
 O Chrome só mostra **Instalar app** quando o Forja está num endereço de internet (https); abrindo o arquivo forja.html ou o link do Claude, não aparece. Em **Baixar app → App de verdade, grátis, no seu GitHub**, escolha o arquivo forja.html: a Forja publica o app em `seu-usuario.github.io/forja-app` com manifesto, ícones e service worker. Abrindo esse endereço no Chrome, aparece **Instalar** (ícone na tela inicial, tela cheia e funciona sem internet). Para atualizar, é só fazer de novo com o forja.html novo. Sem GitHub: **Sem GitHub: baixar o app em .zip (Netlify Drop)** gera o pacote do app; arraste o .zip em `app.netlify.com/drop` e abra o link no Chrome. No app instalado aparece o botão **Instalar** no topo assim que o Chrome libera a instalação.

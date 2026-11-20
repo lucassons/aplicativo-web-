@@ -840,3 +840,12 @@ body[data-view="studio"] .toast.in{transform:none}
 .motion-card .mc-ic svg{width:18px;height:18px}
 .motion-card b{display:block;font-size:14px;letter-spacing:-.01em}
 .motion-card small{display:block;color:var(--dim);font-size:12px;line-height:1.45;margin-top:2px}
+
+/* aviso: aberto pelos Downloads do Android */
+.dl-warn{display:grid;gap:12px;margin:14px auto 0;width:min(1040px,calc(100% - 24px));padding:14px 16px;border-radius:14px;border:1px solid #6b5a2e;background:linear-gradient(180deg,rgba(226,182,92,.12),rgba(226,182,92,.05));font-size:13.5px;line-height:1.5}
+.dl-warn b{color:#f1d9a4}
+.dl-warn .row-btns{display:flex;gap:8px;flex-wrap:wrap}
+.resume{display:flex;align-items:center;gap:10px;margin:14px auto 0;width:min(1040px,calc(100% - 24px));padding:10px 10px 10px 16px;border-radius:14px;border:1px solid var(--line2);background:var(--card);font-size:14px}
+.resume>span{flex:1;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resume>span svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.resume .btn-s{height:34px}

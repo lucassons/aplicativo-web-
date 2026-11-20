@@ -1469,6 +1469,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     updTitle();
     toggleEdit(opts.edit != null ? !!opts.edit : window.innerWidth >= 1024);
     saveState(true);
+    u.store.set('lastSite', { id: site.id, at: Date.now() });
     requestAnimationFrame(fit);
   }
 

@@ -291,6 +291,7 @@
       await wait(250);
       await F.db.put(site);
       refreshCount();
+      u.store.set('draft', null);
       ov(false);
       go('studio');
       E.open(site);
@@ -646,6 +647,58 @@
     return r;
   }
 
+  // ---------------- não perder nada se o Android fechar o arquivo ----------------
+  // aberto pelos Downloads do Android (content://) ou como arquivo no celular
+  const fromDownloads = () => location.protocol === 'content:' || (location.protocol === 'file:' && /Android/i.test(navigator.userAgent));
+  function initKeep() {
+    // aviso + caminho para instalar de verdade
+    const warn = $('#dl-warn');
+    const snooze = +(u.store.get('dlWarnUntil', 0) || 0);
+    if (warn && fromDownloads() && Date.now() > snooze) warn.hidden = false;
+    $('#dl-warn-x').addEventListener('click', () => {
+      warn.hidden = true;
+      u.store.set('dlWarnUntil', Date.now() + 3 * 864e5);
+    });
+    $('#dl-warn-go').addEventListener('click', () => {
+      openAppDlg();
+      setTimeout(() => {
+        const gh = $('#app-gh-box');
+        if (gh && !gh.hidden) gh.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    });
+    // rascunho do prompt e da categoria: volta sozinho se o arquivo for reaberto
+    const q = $('#quick-cmd');
+    const d = u.store.get('draft', null);
+    if (d && d.t && Date.now() - d.at < 7 * 864e5 && !q.value) {
+      q.value = d.t;
+      if (d.level && F.gen.LEVELS[d.level]) {
+        state.level = d.level;
+        renderLevels();
+      }
+    }
+    const keep = u.debounce(() => u.store.set('draft', { t: q.value, level: state.level, at: Date.now() }), 400);
+    q.addEventListener('input', keep);
+    $('#quick-lv').addEventListener('click', () => setTimeout(keep, 50));
+    // "continuar editando" o último site aberto
+    const last = u.store.get('lastSite', null);
+    if (last && last.id && Date.now() - last.at < 14 * 864e5)
+      F.db.get(last.id).then((site) => {
+        if (!site || E.site) return;
+        const box = $('#resume');
+        box.innerHTML = `<span>${I('edit')}Continuar editando <b>${esc(site.meta.name)}</b></span><button type="button" class="btn-s primary" id="resume-go">Abrir</button><button type="button" class="ib" id="resume-x" title="Fechar">${I('x')}</button>`;
+        box.hidden = false;
+        $('#resume-go').addEventListener('click', () => {
+          box.hidden = true;
+          go('studio');
+          E.open(site);
+        });
+        $('#resume-x').addEventListener('click', () => {
+          box.hidden = true;
+          u.store.set('lastSite', null);
+        });
+      }).catch(() => {});
+  }
+
   // ---------------- baixar / instalar o app ----------------
   let installEvt = null;
   function openAppDlg() {
@@ -902,6 +955,7 @@
       $('#app-install').hidden = true;
     });
     initPWA();
+    initKeep();
     F.ai.initLink().then(() => {
       updAIStatus();
       if (E.site && E.tab === 'ai') E.renderPanel();
