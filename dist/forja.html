@@ -11257,10 +11257,10 @@ function doGet(e) {
     const d = dbDialog();
     const site = E().site;
     const key = keyFor(site);
-    const defA = (site && site.db && site.db.admin) || (def && def.admin) || '';
-    if (!$('#db-admin', d).value) $('#db-admin', d).value = defA;
-    $('#db-code', d).value = script(key, $('#db-admin', d).value);
     const def = u.store.get('dbDefault', null);
+    // cada site mostra o próprio administrador (ou o da planilha de todos os sites)
+    $('#db-admin', d).value = (site && site.db && site.db.admin) || (def && def.admin) || '';
+    $('#db-code', d).value = script(key, $('#db-admin', d).value);
     $('#db-url', d).value = (site && site.db && site.db.url) || (def && def.url) || '';
     $('#db-all', d).checked = !!(def && def.url && def.url === $('#db-url', d).value);
     $('#db-status', d).innerHTML = site && site.db ? `<span class="pill ok">${I('check')}Este site está ligado à planilha</span>` : `<span class="pill">${I('database')}Este site ainda não está ligado</span>`;
