@@ -850,6 +850,11 @@ body[data-view="studio"] .toast.in{transform:none}
 .seg-dev button svg{width:13px;height:13px}
 .only-b{display:inline-grid;place-items:center;margin-left:6px;width:20px;height:20px;border-radius:6px;background:var(--card2);color:var(--muted);font-style:normal;flex:none}
 .only-b svg{width:12px;height:12px}
+.motion-card{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.015))}
+.motion-card .mc-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#f2f1ee;color:#0b0b0c}
+.motion-card .mc-ic svg{width:18px;height:18px}
+.motion-card b{display:block;font-size:14px;letter-spacing:-.01em}
+.motion-card small{display:block;color:var(--dim);font-size:12px;line-height:1.45;margin-top:2px}
 
 </style>
 <script>window.FORJA_ICONS={i192:'data:image/png;base64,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',i512:'data:image/png;base64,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'}</script>
@@ -1637,6 +1642,7 @@ body[data-view="studio"] .toast.in{transform:none}
     calcDoneTxt: ['Vamos confirmar os detalhes e o valor final com você.', 'We will confirm the details and final price with you.', 'Confirmaremos los detalles y el precio final contigo.'],
     newForm: ['Novo formulário', 'New form', 'Nuevo formulario'],
     formDone: ['Enviado! Obrigado.', 'Sent! Thank you.', '¡Enviado! Gracias.'],
+    privacy: ['Seus dados são usados só para responder você.', 'Your details are only used to reply to you.', 'Tus datos solo se usan para responderte.'],
     formDoneTxt: ['Recebemos suas respostas e vamos falar com você em breve.', 'We got your answers and will get back to you soon.', 'Recibimos tus respuestas y te contactaremos pronto.'],
     chatTitle: ['Atendimento', 'Support', 'Atención'],
     online: ['Respondemos na hora', 'Instant answers', 'Respuestas al instante'],
@@ -2328,8 +2334,8 @@ body[data-view="studio"] .toast.in{transform:none}
       return { ok: false, msg: 'Sem conexão com o Pixabay (internet ou bloqueio do navegador).' };
     }
   }
-  async function pixabayVideos(query, n) {
-    const res = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(pixabayKey())}&q=${encodeURIComponent(String(query).slice(0, 90))}&per_page=${Math.max(3, Math.min(50, n))}&safesearch=true&video_type=film&min_width=1280`);
+  async function pixabayVideos(query, n, lang) {
+    const res = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(pixabayKey())}&q=${encodeURIComponent(String(query).slice(0, 90))}&per_page=${Math.max(3, Math.min(50, n))}&safesearch=true&video_type=film&min_width=1280${lang ? '&lang=' + encodeURIComponent(lang) : ''}`);
     if (!res.ok) throw new Error('Pixabay ' + res.status);
     const j = await res.json();
     return (j.hits || [])
@@ -2347,18 +2353,18 @@ body[data-view="studio"] .toast.in{transform:none}
   }
 
   // vídeos reais da internet (Pexels, chave grátis). Escolhe o arquivo mais perto de 1280 px.
-  async function searchVideos(query, n = 8) {
+  async function searchVideos(query, n = 8, lang) {
     if (!hasVideoSource()) return [];
     if (!pexelsKey()) {
       try {
-        return await pixabayVideos(query, n);
+        return await pixabayVideos(query, n, lang);
       } catch (e) {
         console.warn('[Forja] busca de vídeos (Pixabay) falhou:', e.message);
         return [];
       }
     }
     try {
-      const res = await fetch(`https://api.pexels.com/videos/search?per_page=${n}&orientation=landscape&size=medium&query=${encodeURIComponent(query)}`, { headers: { Authorization: pexelsKey() } });
+      const res = await fetch(`https://api.pexels.com/videos/search?per_page=${n}&orientation=landscape&size=medium&query=${encodeURIComponent(query)}${lang === 'pt' ? '&locale=pt-BR' : ''}`, { headers: { Authorization: pexelsKey() } });
       if (!res.ok) throw new Error('Pexels ' + res.status);
       const j = await res.json();
       return (j.videos || [])
@@ -2972,6 +2978,7 @@ body[data-view="studio"] .toast.in{transform:none}
     // escola: site da coordenação para trazer matrículas (sem preços, sem "planos")
     {
       label: 'Escola', a: 'education', style: 'organico', images: ['education'], q: 'school students classroom', autoSys: ['form-matricula'],
+      booking: { label: 'Visitas', nav: 'Visitas', title: 'Agende uma visita', subtitle: 'Venha conhecer a escola e conversar com a coordenação. Escolha o dia e o horário.', button: 'Confirmar visita', services: [['Visita à escola', 40], ['Conversa com a coordenação', 30], ['Entrevista de matrícula', 45]], hours: ['07:30', '17:00', 'seg ter qua qui sex'], step: 30 },
       kw: ['escola', 'colegio', 'educacao infantil', 'creche', 'professores', 'coordenacao', 'coordenacao pedagogica', 'escola publica', 'escola estadual', 'escola municipal', 'escola particular', 'ensino fundamental', 'ensino medio', 'matriculas', 'secretaria escolar'],
       over: {
         hero: { titles: ['Matrículas abertas.', 'Onde seu filho aprende e é feliz.', 'Educação que acompanha de perto.'], subs: ['Da Educação Infantil ao Ensino Médio, com professores que conhecem cada aluno pelo nome.', 'Ensino de qualidade, valores e uma escola perto da família. Venha conhecer a {name}.'], cta1: 'Fazer pré-matrícula', cta2: 'Agendar visita', eyebrow: 'Escola' },
@@ -2989,6 +2996,7 @@ body[data-view="studio"] .toast.in{transform:none}
         marquee: ['Aprender', 'Conviver', 'Descobrir', 'Crescer'],
         extras: ['process', 'selector'],
         noPrices: true,
+        mustHave: ['process'],
       },
     },
     { label: 'Escola de idiomas', a: 'education', kw: ['idiomas', 'ingles', 'espanhol', 'curso de ingles'] },
@@ -3500,7 +3508,8 @@ body[data-view="studio"] .toast.in{transform:none}
       const q = u.getPath(sec.data, sl.imgPath.replace(/image$/, 'q')) || site.meta.q || site.meta.nicheLabel;
       const short = String(q).split(/[,.;]/)[0].split(/\s+/).slice(0, 5).join(' ');
       onStep && onStep(sl.label);
-      const list = await F.images.searchVideos(short, 8);
+      let list = site.meta.videoQ ? await F.images.searchVideos(site.meta.videoQ, 12, 'pt') : [];
+      if (!list.some((v) => !used.has(v.url))) list = await F.images.searchVideos(short, 8);
       const pick = list.find((v) => !used.has(v.url));
       if (pick) {
         used.add(pick.url);
@@ -3532,10 +3541,11 @@ body[data-view="studio"] .toast.in{transform:none}
     const qs = [first].concat(FILMQ[site.meta.archetype] || [first + ' people', first + ' detail']).slice(0, 4);
     used = used || new Set();
     const refs = [];
+    if (site.meta.videoQ) qs.unshift('pt:' + site.meta.videoQ, 'pt:' + site.meta.videoQ);
     for (const q of qs) {
       if (refs.length >= 3) break;
       onStep && onStep('vídeo da capa ' + (refs.length + 1) + ' de 3');
-      const list = await F.images.searchVideos(q, 8);
+      const list = /^pt:/.test(q) ? await F.images.searchVideos(q.slice(3), 12, 'pt') : await F.images.searchVideos(q, 8);
       const pick = list.find((v) => !used.has(v.url));
       if (!pick) continue;
       used.add(pick.url);
@@ -3557,9 +3567,10 @@ body[data-view="studio"] .toast.in{transform:none}
     const rc = recipeOf(site.meta.archetype);
     const qs = [rc.q, (FILMQ[site.meta.archetype] || [])[0], String(site.meta.q || site.meta.nicheLabel).split(/\s+/).slice(0, 3).join(' ')].filter(Boolean);
     let pick = null;
+    if (site.meta.videoQ) qs.unshift('pt:' + site.meta.videoQ);
     for (const q of qs) {
       onStep && onStep('vídeo do scroll');
-      const list = await F.images.searchVideos(q, 10);
+      const list = /^pt:/.test(q) ? await F.images.searchVideos(q.slice(3), 12, 'pt') : await F.images.searchVideos(q, 10);
       pick = list.find((v) => v.w >= v.h && v.dur >= 6 && v.dur <= 40) || list[0];
       if (pick) break;
     }
@@ -3659,6 +3670,18 @@ body[data-view="studio"] .toast.in{transform:none}
   async function fillImages(site, opts) {
     const pack = opts && opts.pack;
     const slots = imageSlots(site, pack).filter((sl) => (opts && opts.force) || !u.getPath(site.sections.find((s) => s.id === sl.key.split('|')[0]).data, sl.key.split('|')[1]));
+    // o usuário mandou as fotos dele: o site usa SÓ essas (sem banco de fotos); rostos dos depoimentos ficam com as iniciais
+    const own = (site.meta && site.meta.ownRefs) || [];
+    if (own.length) {
+      let i = Math.abs(((opts && opts.seed) || 0) | 0) % own.length;
+      slots.forEach((sl) => {
+        if ((sl.sets || []).includes('portraits')) return;
+        const [sid, path] = sl.key.split('|');
+        const sec = site.sections.find((s) => s.id === sid);
+        if (sec) u.setPath(sec.data, path, own[i++ % own.length]);
+      });
+      return site;
+    }
     const map = await F.images.resolve(slots, { seed: (opts && opts.seed) || site.seed, tone: site.meta.tone });
     Object.keys(map).forEach((k) => {
       const [sid, path] = k.split('|');
@@ -3736,6 +3759,7 @@ body[data-view="studio"] .toast.in{transform:none}
         lang: input.lang || 'pt-BR',
         q: pack.q || label,
         imageSets: pack.images,
+        videoQ: (input.videoQ || '').trim(),
       },
       theme,
       effects: resolveEffects(level, style, input.custom),
@@ -3747,6 +3771,15 @@ body[data-view="studio"] .toast.in{transform:none}
     const autoSys = (det.niche && det.niche.autoSys) || [];
     (input.systems || []).concat(autoSys.filter((k) => !(input.systems || []).includes(k))).forEach((k) => F.sys && F.sys.addTo(site, k));
     // nicho sem preços (escola): nada de planos nem tabela de preços, a não ser que peçam
+    // seções que o nicho sempre precisa (ex.: escola → "Como fazer a matrícula"), no lugar natural
+    (pack.mustHave || []).forEach((ty) => {
+      if (site.sections.some((x) => x.type === ty) || !SECTIONS[ty]) return;
+      const ORD = ['hero', 'pages', 'manifesto', 'about', 'story', 'services', 'scrub', 'selector', 'product', 'stats', 'gallery', 'gallery3d', 'marquee', 'process', 'catalog', 'pricing', 'testimonials', 'team', 'faq', 'cta', 'contact'];
+      const my = ORD.indexOf(ty);
+      let at = site.sections.findIndex((x, i) => i > 0 && ORD.indexOf(x.type) > my);
+      if (at < 0) at = site.sections.length - 1;
+      site.sections.splice(at, 0, buildSection(ty, pack, ctx, r, { exact: det.exact }));
+    });
     if (pack.noPrices && !(input.custom && input.custom.sections && input.custom.sections.length && !input.custom.sectionsDefault)) site.sections = site.sections.filter((s) => !['pricing', 'catalog'].includes(s.type));
     if (!input.skipImages) await fillImages(site, { pack, seed });
     return site;
@@ -3805,7 +3838,7 @@ body[data-view="studio"] .toast.in{transform:none}
 </script>
 <script>
 /* js/runtime.js */
-/* Forja — runtime embutido em cada site gerado.
+/* Forja Motion — motor de animação e runtime embutido em cada site gerado (código próprio, sem bibliotecas de fora).
    IMPORTANTE: estas funções são serializadas com toString(), então não podem usar nada de fora delas. */
 (function () {
   'use strict';
@@ -4588,6 +4621,11 @@ body[data-view="studio"] .toast.in{transform:none}
   }
   function IMG(c, path, url, cls = '', alt = '', eager = false, extra = '') {
     const a = c.edit ? ` data-ei="${c.sid}|${path}"` : '';
+    // pessoa sem foto (depoimentos/equipe): mostra as iniciais em vez de um quadro vazio
+    if (!url && /^items\.\d+\.image$/.test(path) && alt && /^[^\d]/.test(alt)) {
+      const ini = String(alt).trim().split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+      if (ini && c.personIni) return `<div class="media ini ${cls}"${a}${extra}><span>${esc(ini)}</span>${c.edit ? '<span class="ei-badge">Enviar foto</span>' : ''}</div>`;
+    }
     const img = imgTag(c, url, alt, eager);
     return `<div class="media ${cls}"${a}${extra}>${img}${c.edit ? '<span class="ei-badge">Trocar imagem</span>' : ''}</div>`;
   }
@@ -5036,6 +5074,10 @@ body.has-bd{background:transparent!important}
 .test blockquote{font-family:var(--fd);font-size:clamp(20px,1.9vw,26px);line-height:1.3;text-transform:none;letter-spacing:-.01em;flex:1}
 .who{display:flex;align-items:center;gap:14px}
 .who .media{width:48px;height:48px;border-radius:50%;flex:none}
+.media.ini{display:grid;place-items:center;background:color-mix(in srgb,var(--text) 10%,var(--surface))!important}
+.media.ini>span:first-child{font-family:var(--fd);font-size:clamp(15px,30%,48px);color:var(--text);letter-spacing:.02em}
+.who .media.ini>span:first-child{font-size:16px}
+.member .media.ini>span:first-child{font-size:clamp(28px,5vw,56px)}
 .who b{display:block;font-size:15px}.who span{color:var(--muted);font-size:13.5px}
 /* EQUIPE */
 .team{grid-template-columns:repeat(4,1fr)}
@@ -5394,12 +5436,14 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
   R.testimonials = (s, site, c) => {
     const d = s.data;
     const star = '<svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>';
+    c = Object.assign({}, c, { personIni: true });
     const it = (d.items || []).map((t, i) => `<figure class="test" data-r style="--d:${i}"><div class="stars">${star.repeat(5)}</div>${T(c, `items.${i}.text`, '“' + String(t.text).replace(/^[“"]|[”"]$/g, '') + '”', 'blockquote')}<figcaption class="who">${IMG(c, `items.${i}.image`, t.image, '', t.name)}<div>${T(c, `items.${i}.name`, t.name, 'b')}${T(c, `items.${i}.role`, t.role)}</div></figcaption></figure>`).join('');
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Depoimentos')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div></div><div class="grid tests">${it}</div></div></section>`;
   };
 
   R.team = (s, site, c) => {
     const d = s.data;
+    c = Object.assign({}, c, { personIni: true });
     const it = (d.items || []).map((m, i) => `<div class="member" data-r style="--d:${i}">${IMG(c, `items.${i}.image`, m.image, '', m.name)}${T(c, `items.${i}.name`, m.name, 'h3', 'h3')}${T(c, `items.${i}.role`, m.role)}</div>`).join('');
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Equipe')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div></div><div class="grid team">${it}</div></div></section>`;
   };
@@ -5579,6 +5623,7 @@ ${og ? `<meta property="og:image" content="${esc(og)}">` : ''}
 ${pubUrl ? `<link rel="canonical" href="${esc(pubUrl)}"><meta property="og:url" content="${esc(pubUrl)}">` : ''}
 ${demo || opts.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <meta name="theme-color" content="${esc(site.theme.colors.bg)}">
+<link rel="icon" href="${favicon(site)}">
 <meta name="generator" content="Forja — gerador de sites">
 ${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -5600,6 +5645,17 @@ ${edit ? `<script>(${F.editBridge.toString()})();<\/script>` : ''}
 ${prod && protect.images ? `<script>document.addEventListener('contextmenu',function(e){var t=e.target;if(t&&t.closest&&t.closest('img,video,.media,.film-media'))e.preventDefault()});document.addEventListener('dragstart',function(e){if(e.target&&(e.target.tagName==='IMG'||e.target.tagName==='VIDEO'))e.preventDefault()})<\/script>` : ''}
 </body>
 </html>`.replace(/rel="noopener"/g, 'rel="noopener noreferrer"');
+  }
+
+  // ícone da aba do navegador: a inicial do nome na cor do site (sem arquivo extra)
+  function favicon(site) {
+    const c = site.theme.colors;
+    const bg = c.primary || c.text || '#111';
+    const fg = u.onColor(bg);
+    const L = String((site.meta && site.meta.name) || 'S').trim().charAt(0).toUpperCase() || 'S';
+    const ch = L.replace(/[&<>"']/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="${bg}"/><text x="32" y="45" font-family="Georgia,'Times New Roman',serif" font-size="40" text-anchor="middle" fill="${fg}">${ch}</text></svg>`;
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
   }
 
   const EDIT_CSS = `
@@ -5754,6 +5810,18 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
       }
       d.button = tx('button');
       d.nav = F.i18n.nav(lang, 'booking');
+      // nicho com agenda própria (ex.: escola → visita e conversa com a coordenação, sem preço)
+      const nb = det.niche && det.niche.booking;
+      if (nb && li === 0 && K.mode === 'agenda') {
+        Object.assign(d, { label: nb.label || d.label, title: nb.title, subtitle: nb.subtitle, button: nb.button || d.button, nav: nb.nav || d.nav });
+        d.services = nb.services.map(([name, duration]) => ({ name, duration, price: '' }));
+        if (nb.hours) {
+          d.open = nb.hours[0];
+          d.close = nb.hours[1];
+          ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'].forEach((x) => (d.days[x] = nb.hours[2].split(' ').includes(x)));
+        }
+        if (nb.step) d.step = nb.step;
+      }
       return { id: u.uid('s'), type: 'booking', variant: K.mode, hidden: false, data: d };
     }
     if (K.type === 'order') {
@@ -5810,7 +5878,7 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
     const cfg = (o) => ` data-cfg="${esc(JSON.stringify(o))}"`;
     const done = '<div class="sys-done" data-done hidden></div>';
     const who = (c, n) => `<div class="sys-step">${st(n, L(c, 'yourData'))}<div class="sys-row2"><label>${esc(L(c, 'name'))}<input name="nome" autocomplete="name" required></label><label>${esc(L(c, 'phoneWa'))}<input name="tel" type="tel" autocomplete="tel" required></label></div><label style="margin-top:12px">${esc(L(c, 'notes'))}<textarea name="obs" rows="2" placeholder="${esc(L(c, 'notesPh'))}"></textarea></label></div>`;
-    const tail = (c, btn) => `<div class="sys-sum" data-sum></div><p class="sys-err" data-err></p><button class="btn btn-primary sys-go" type="submit">${T(c, 'button', btn)}${I('arrow-right')}</button>`;
+    const tail = (c, btn) => `<div class="sys-sum" data-sum></div><p class="sys-err" data-err></p><button class="btn btn-primary sys-go" type="submit">${T(c, 'button', btn)}${I('arrow-right')}</button><p class="sys-priv">${esc(F.i18n.t(c.lang, 'privacy'))}</p>`;
 
     R.booking = (s, site, c) => {
       const d = s.data;
@@ -5913,7 +5981,7 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
 .sys-sum div{display:flex;justify-content:space-between;gap:12px}
 .sys-sum span{color:var(--muted)}
 .sys-sum .tot{font-weight:700;font-size:17px;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
-.sys-err{color:#e5484d;font-size:14px}
+.sys-err{color:#e5484d;font-size:14px}.sys-priv{margin:10px 0 0;font-size:12px;color:var(--muted);text-align:center}
 .sys-err:empty{display:none}
 .sys-go{width:100%}
 .sys-go[disabled]{opacity:.6;pointer-events:none}
@@ -6103,7 +6171,7 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
     const done = '<div class="sys-done" data-done hidden></div>';
     const hp = '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">';
     const who = (c, n, notes) => `<div class="sys-step">${st(n, L(c, 'yourData'))}<div class="sys-row2"><label>${esc(L(c, 'name'))}<input name="nome" autocomplete="name" maxlength="80" required></label><label>${esc(L(c, 'phoneWa'))}<input name="tel" type="tel" autocomplete="tel" maxlength="40" required></label></div>${notes !== false ? `<label style="margin-top:12px">${esc(L(c, 'notes'))}<textarea name="obs" rows="2" maxlength="600" placeholder="${esc(L(c, 'notesPh'))}"></textarea></label>` : ''}</div>`;
-    const tail = (c, btn) => `<div class="sys-sum" data-sum></div><p class="sys-err" data-err></p><button class="btn btn-primary sys-go" type="submit">${T(c, 'button', btn)}${I('arrow-right')}</button>`;
+    const tail = (c, btn) => `<div class="sys-sum" data-sum></div><p class="sys-err" data-err></p><button class="btn btn-primary sys-go" type="submit">${T(c, 'button', btn)}${I('arrow-right')}</button><p class="sys-priv">${esc(F.i18n.t(c.lang, 'privacy'))}</p>`;
     const fmtMoney = (c, cur, v) => cur + ' ' + Number(v).toLocaleString(F.i18n.info(c.lang).locale, { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
 
     R.shop = (s, site, c) => {
@@ -7361,6 +7429,24 @@ body.has-demo{padding-bottom:64px}
     let rest = ' ' + raw + ' ';
     const cut = (s) => s && (rest = rest.replace(s, ' '));
 
+    // "com banco de dados" / "planilha": liga o banco de dados do site
+    const dbre = /(?:\s*,?\s*(?:e|com)\s+)?(?:um\s+|o\s+)?\b(banco de dados|base de dados|planilha(?: do google)?)\b/i;
+    if (dbre.test(raw)) {
+      input.wantDb = true;
+      raw = raw.replace(dbre, ' ');
+      t = N(raw);
+      rest = ' ' + raw + ' ';
+    }
+    // "vídeo de crianças brincando no pátio": é o assunto do vídeo que a Forja vai buscar
+    const vre = /(?:com\s+(?:um\s+|o\s+|os\s+)?)?\bv[ií]deos?\s+(?:de|do|da|dos|das|sobre|mostrando)\s+(?!fundo\b|capa\b)([^,;.\n]+?)(?=\s+(?:com|sem|cor|estilo|n[ií]vel|whatsapp|instagram)\b|[,;.\n]|$)/i;
+    const vm = raw.match(vre);
+    if (vm && vm[1].trim().length > 2) {
+      input.videoQ = vm[1].trim().replace(/^(?:o|a|os|as|um|uma)\s+/i, '').slice(0, 80);
+      raw = raw.replace(vm[0], ' ');
+      t = N(raw);
+      rest = ' ' + raw + ' ';
+    }
+
     // capa: "capa com vídeo no scroll", "capa cinema", "capa normal"
     const cp = t.match(/\bcapa\s+(?:com\s+)?(?:o\s+|um\s+)?(video no scroll|video controlado pelo scroll|scroll|cinema|videos em sequencia|normal)\b/);
     if (cp) {
@@ -8591,7 +8677,7 @@ Style ids: ${'${STYLES}'}`;
     sections: ['Seções', 'Ordem, layout e conteúdo de cada parte do site'],
     pages: ['Páginas e fundo', 'Scroll-telling, capa em vídeo e fundo animado'],
     design: ['Design', 'Estilo, paleta, cores e tipografia'],
-    effects: ['Animações', 'Movimento, transições e microinterações'],
+    effects: ['Animações', 'Forja Motion: movimento, transições e microinterações'],
     media: ['Mídia', 'Imagens e vídeos de cada parte do site'],
     sys: ['Sistemas', 'Agenda, pedidos, formulários e banco de dados'],
     biz: ['Dados do negócio', 'WhatsApp, endereço, idioma e link'],
@@ -8912,7 +8998,8 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       .filter(([k]) => !known.has(k))
       .map(([k, v]) => `<label><div>${esc(v.name)}<small>${esc(v.desc)}</small></div><span class="tog"><input type="checkbox" data-fx="${k}"${fx[k] ? ' checked' : ''}><span></span></span></label>`)
       .join('');
-    return `<div class="ph">Predefinições</div>${pre}<p class="hint">Escolha uma base e ajuste cada efeito abaixo. Role a prévia para ver. Cursor, botões magnéticos, cartões 3D e rolagem suave aparecem no computador.</p>${groups}${rest ? `<div class="fxl">${rest}</div>` : ''}`;
+    const brand = `<div class="motion-card"><span class="mc-ic">${I('sparkles')}</span><div><b>Forja Motion</b><small>O motor de animação da Forja: nosso, leve, sem licença e funciona até sem internet.</small></div></div>`;
+    return `${brand}<div class="ph">Predefinições</div>${pre}<p class="hint">Escolha uma base e ajuste cada efeito abaixo. Role a prévia para ver. Cursor, botões magnéticos, cartões 3D e rolagem suave aparecem no computador.</p>${groups}${rest ? `<div class="fxl">${rest}</div>` : ''}`;
   }
 
   function panelBiz() {
@@ -9062,6 +9149,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       const f = el.closest('.sec-f');
       if (f && el.dataset.path) {
         const s = sec(f.dataset.sid);
+        if (!s) return renderPanel();
         let v = el.value;
         if (el.dataset.kind === 'num') v = parseFloat(v) || 0;
         if (el.dataset.kind === 'bool') v = el.checked;
@@ -9442,6 +9530,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       if (t.dataset.level) return changeLevel(t.dataset.level);
       if (!sid) return;
       const s = sec(sid);
+      if (!s && act !== 'open') return renderPanel();
       if (act === 'open') {
         E.openSid = E.openSid === sid ? null : sid;
         renderPanel();
@@ -9614,10 +9703,16 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
   function showGrid(urls) {
     $('#img-grid').innerHTML = urls.length ? urls.map((url) => `<button type="button" data-url="${esc(url)}" style="background-image:url('${esc(url.replace(/w=\d+/, 'w=400'))}')"></button>`).join('') : '<p class="hint">Nada encontrado. Tente outras palavras.</p>';
   }
+  function lostTarget() {
+    imgTarget = null;
+    $('#dlg-image').close();
+    u.toast('Essa parte do site mudou. Toque de novo na imagem que quer trocar.', 'warn', 4000);
+  }
   async function setImage(url) {
     if (!imgTarget) return;
     const tgt = imgTarget;
     const s = sec(tgt.sid);
+    if (!s) return lostTarget();
     if (F.images.isPixabay(url)) {
       u.toast('Baixando a foto do Pixabay…', 'ok', 1500);
       url = await F.images.keepLocal(url);
@@ -9629,6 +9724,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     if (!imgTarget || !imgTarget.vPath) return;
     const tgt = imgTarget;
     const s = sec(tgt.sid);
+    if (!s) return lostTarget();
     if (F.images.isPixabay(val)) {
       $('#vid-state').textContent = 'Baixando o vídeo do Pixabay…';
       val = await F.images.keepLocal(val);
@@ -12145,6 +12241,8 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const input = {};
     ['niche', 'name', 'tagline', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address', 'description', 'lang'].forEach((k) => (input[k] = (fd.get(k) || '').toString().trim()));
     input.level = state.level;
+    if (state.videoQ) input.videoQ = state.videoQ;
+    if (state.wantDb) input.wantDb = true;
     input.style = state.style;
     input.systems = fd.getAll('sys');
     if (state.hero) input.hero = state.hero;
@@ -12183,6 +12281,8 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     if (e && e.preventDefault) e.preventDefault();
     const input = readForm();
     state.hero = '';
+    state.videoQ = '';
+    state.wantDb = false;
     if (F.ref) F.ref.prepInput(input);
     const actions = (preset && preset.actions) || [];
     if (!input.niche) {
@@ -12210,6 +12310,9 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       } else await wait(350);
       if (actions.length) F.cmd.apply(site, actions);
       if (state.uploads.length) applyUploads(site);
+      // mandou fotos? o site usa só elas (também nas seções que entrarem depois)
+      const ownRefs = state.uploads.filter((x) => !x.video).map((x) => x.ref);
+      if (ownRefs.length) site.meta.ownRefs = ownRefs;
       if (F.ref && F.ref.cur) await F.ref.afterGenerate(site);
       ov(true, 3);
       const det = F.niches.detect(input.niche);
@@ -12223,7 +12326,10 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
           u.toast('Não consegui preparar o vídeo do scroll: ' + err.message, 'warn', 6000);
         }
       }
-      if (site.meta.level === 'personalizado' && F.images.hasVideoSource()) {
+      // vídeos da internet: no Personalizado, ou quando o prompt pede ("vídeo de…"); com fotos próprias, só se pedir
+      const wantVid = !!site.meta.videoQ;
+      if (wantVid && !F.images.hasVideoSource()) u.toast(`Para buscar “vídeo de ${site.meta.videoQ}”, coloque a chave grátis do Pixabay em Ajustes${window.FORJA_ARTIFACT ? ' e use o forja.html no Chrome' : ''}.`, 'warn', 7000);
+      if ((site.meta.level === 'personalizado' || wantVid) && !(ownRefs.length && !wantVid) && F.images.hasVideoSource()) {
         ov(true, 3, 'Buscando vídeos reais na internet…');
         try {
           const ok = heroS && heroS.variant === 'scroll' ? await F.gen.autoScroll(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…')) : await F.gen.autoFilm(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…'));
@@ -12266,6 +12372,11 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       ov(false);
       go('studio');
       E.open(site);
+      // pediu banco de dados: já liga com a planilha salva ou abre a janela para ligar
+      if (input.wantDb) {
+        if (site.db && site.db.url) setTimeout(() => u.toast('Banco de dados ligado ✓ Cada pedido, agendamento e formulário também vai para a sua planilha.', 'ok', 5000), 1200);
+        else setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast('Falta só ligar a planilha: siga os passos da janela (uma vez só, depois vale para todos os sites).', 'ok', 7000); }, 900);
+      }
       if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: ferramenta Páginas.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: ferramenta Páginas.', 'ok', 7000);
       else u.toast(window.innerWidth <= 760 ? 'Site criado! Use as ferramentas embaixo para ajustar qualquer coisa.' : 'Site criado! Use as ferramentas à esquerda ou peça uma mudança na barra de baixo.', 'ok', 4000);
     } catch (err) {
@@ -12594,6 +12705,8 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     if (I0.style) state.style = I0.style;
     if (I0.lang && f.lang) f.lang.value = I0.lang;
     state.hero = I0.hero || '';
+    state.videoQ = I0.videoQ || '';
+    state.wantDb = !!I0.wantDb;
     if (I0.pages && f.pages) f.pages.value = I0.pages;
     renderLevels();
     renderStyles();
@@ -12603,6 +12716,8 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const chips = Object.keys(lab).filter((k) => I0[k]).map((k) => `<span class="k"><b>${lab[k]}:</b>${esc(k === 'instagram' ? '@' + I0[k] : I0[k])}</span>`);
     chips.push(`<span class="k"><b>Nível:</b>${esc(LV_NAME(state.level))}</span>`);
     if (I0.lang) chips.push(`<span class="k"><b>Idioma:</b>${I0.lang === 'en' ? 'inglês' : 'espanhol'}</span>`);
+    if (I0.videoQ) chips.push(`<span class="k"><b>Vídeo:</b>${esc(I0.videoQ)}</span>`);
+    if (I0.wantDb) chips.push(`<span class="k"><b>Banco de dados:</b>sim</span>`);
     chips.push(`<span class="k"><b>Estilo:</b>${esc(state.style === 'auto' ? 'automático' : F.styles.STYLES[state.style].name)}</span>`);
     r.actions.forEach((a) => chips.push(`<span class="k">${esc(a.desc)}</span>`));
     $('#quick-out').innerHTML = `<span class="lb">Entendi assim (corrija nos campos abaixo se precisar):</span>${chips.join('')}`;

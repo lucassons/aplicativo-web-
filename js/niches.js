@@ -544,6 +544,7 @@
     // escola: site da coordenação para trazer matrículas (sem preços, sem "planos")
     {
       label: 'Escola', a: 'education', style: 'organico', images: ['education'], q: 'school students classroom', autoSys: ['form-matricula'],
+      booking: { label: 'Visitas', nav: 'Visitas', title: 'Agende uma visita', subtitle: 'Venha conhecer a escola e conversar com a coordenação. Escolha o dia e o horário.', button: 'Confirmar visita', services: [['Visita à escola', 40], ['Conversa com a coordenação', 30], ['Entrevista de matrícula', 45]], hours: ['07:30', '17:00', 'seg ter qua qui sex'], step: 30 },
       kw: ['escola', 'colegio', 'educacao infantil', 'creche', 'professores', 'coordenacao', 'coordenacao pedagogica', 'escola publica', 'escola estadual', 'escola municipal', 'escola particular', 'ensino fundamental', 'ensino medio', 'matriculas', 'secretaria escolar'],
       over: {
         hero: { titles: ['Matrículas abertas.', 'Onde seu filho aprende e é feliz.', 'Educação que acompanha de perto.'], subs: ['Da Educação Infantil ao Ensino Médio, com professores que conhecem cada aluno pelo nome.', 'Ensino de qualidade, valores e uma escola perto da família. Venha conhecer a {name}.'], cta1: 'Fazer pré-matrícula', cta2: 'Agendar visita', eyebrow: 'Escola' },
@@ -561,6 +562,7 @@
         marquee: ['Aprender', 'Conviver', 'Descobrir', 'Crescer'],
         extras: ['process', 'selector'],
         noPrices: true,
+        mustHave: ['process'],
       },
     },
     { label: 'Escola de idiomas', a: 'education', kw: ['idiomas', 'ingles', 'espanhol', 'curso de ingles'] },

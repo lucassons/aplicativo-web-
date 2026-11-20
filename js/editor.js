@@ -231,7 +231,7 @@
     sections: ['Seções', 'Ordem, layout e conteúdo de cada parte do site'],
     pages: ['Páginas e fundo', 'Scroll-telling, capa em vídeo e fundo animado'],
     design: ['Design', 'Estilo, paleta, cores e tipografia'],
-    effects: ['Animações', 'Movimento, transições e microinterações'],
+    effects: ['Animações', 'Forja Motion: movimento, transições e microinterações'],
     media: ['Mídia', 'Imagens e vídeos de cada parte do site'],
     sys: ['Sistemas', 'Agenda, pedidos, formulários e banco de dados'],
     biz: ['Dados do negócio', 'WhatsApp, endereço, idioma e link'],
@@ -552,7 +552,8 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       .filter(([k]) => !known.has(k))
       .map(([k, v]) => `<label><div>${esc(v.name)}<small>${esc(v.desc)}</small></div><span class="tog"><input type="checkbox" data-fx="${k}"${fx[k] ? ' checked' : ''}><span></span></span></label>`)
       .join('');
-    return `<div class="ph">Predefinições</div>${pre}<p class="hint">Escolha uma base e ajuste cada efeito abaixo. Role a prévia para ver. Cursor, botões magnéticos, cartões 3D e rolagem suave aparecem no computador.</p>${groups}${rest ? `<div class="fxl">${rest}</div>` : ''}`;
+    const brand = `<div class="motion-card"><span class="mc-ic">${I('sparkles')}</span><div><b>Forja Motion</b><small>O motor de animação da Forja: nosso, leve, sem licença e funciona até sem internet.</small></div></div>`;
+    return `${brand}<div class="ph">Predefinições</div>${pre}<p class="hint">Escolha uma base e ajuste cada efeito abaixo. Role a prévia para ver. Cursor, botões magnéticos, cartões 3D e rolagem suave aparecem no computador.</p>${groups}${rest ? `<div class="fxl">${rest}</div>` : ''}`;
   }
 
   function panelBiz() {
@@ -702,6 +703,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       const f = el.closest('.sec-f');
       if (f && el.dataset.path) {
         const s = sec(f.dataset.sid);
+        if (!s) return renderPanel();
         let v = el.value;
         if (el.dataset.kind === 'num') v = parseFloat(v) || 0;
         if (el.dataset.kind === 'bool') v = el.checked;
@@ -1082,6 +1084,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       if (t.dataset.level) return changeLevel(t.dataset.level);
       if (!sid) return;
       const s = sec(sid);
+      if (!s && act !== 'open') return renderPanel();
       if (act === 'open') {
         E.openSid = E.openSid === sid ? null : sid;
         renderPanel();
@@ -1254,10 +1257,16 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
   function showGrid(urls) {
     $('#img-grid').innerHTML = urls.length ? urls.map((url) => `<button type="button" data-url="${esc(url)}" style="background-image:url('${esc(url.replace(/w=\d+/, 'w=400'))}')"></button>`).join('') : '<p class="hint">Nada encontrado. Tente outras palavras.</p>';
   }
+  function lostTarget() {
+    imgTarget = null;
+    $('#dlg-image').close();
+    u.toast('Essa parte do site mudou. Toque de novo na imagem que quer trocar.', 'warn', 4000);
+  }
   async function setImage(url) {
     if (!imgTarget) return;
     const tgt = imgTarget;
     const s = sec(tgt.sid);
+    if (!s) return lostTarget();
     if (F.images.isPixabay(url)) {
       u.toast('Baixando a foto do Pixabay…', 'ok', 1500);
       url = await F.images.keepLocal(url);
@@ -1269,6 +1278,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     if (!imgTarget || !imgTarget.vPath) return;
     const tgt = imgTarget;
     const s = sec(tgt.sid);
+    if (!s) return lostTarget();
     if (F.images.isPixabay(val)) {
       $('#vid-state').textContent = 'Baixando o vídeo do Pixabay…';
       val = await F.images.keepLocal(val);

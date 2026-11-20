@@ -1,4 +1,4 @@
-/* Forja — runtime embutido em cada site gerado.
+/* Forja Motion — motor de animação e runtime embutido em cada site gerado (código próprio, sem bibliotecas de fora).
    IMPORTANTE: estas funções são serializadas com toString(), então não podem usar nada de fora delas. */
 (function () {
   'use strict';

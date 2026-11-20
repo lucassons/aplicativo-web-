@@ -20,6 +20,11 @@
   }
   function IMG(c, path, url, cls = '', alt = '', eager = false, extra = '') {
     const a = c.edit ? ` data-ei="${c.sid}|${path}"` : '';
+    // pessoa sem foto (depoimentos/equipe): mostra as iniciais em vez de um quadro vazio
+    if (!url && /^items\.\d+\.image$/.test(path) && alt && /^[^\d]/.test(alt)) {
+      const ini = String(alt).trim().split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+      if (ini && c.personIni) return `<div class="media ini ${cls}"${a}${extra}><span>${esc(ini)}</span>${c.edit ? '<span class="ei-badge">Enviar foto</span>' : ''}</div>`;
+    }
     const img = imgTag(c, url, alt, eager);
     return `<div class="media ${cls}"${a}${extra}>${img}${c.edit ? '<span class="ei-badge">Trocar imagem</span>' : ''}</div>`;
   }
@@ -468,6 +473,10 @@ body.has-bd{background:transparent!important}
 .test blockquote{font-family:var(--fd);font-size:clamp(20px,1.9vw,26px);line-height:1.3;text-transform:none;letter-spacing:-.01em;flex:1}
 .who{display:flex;align-items:center;gap:14px}
 .who .media{width:48px;height:48px;border-radius:50%;flex:none}
+.media.ini{display:grid;place-items:center;background:color-mix(in srgb,var(--text) 10%,var(--surface))!important}
+.media.ini>span:first-child{font-family:var(--fd);font-size:clamp(15px,30%,48px);color:var(--text);letter-spacing:.02em}
+.who .media.ini>span:first-child{font-size:16px}
+.member .media.ini>span:first-child{font-size:clamp(28px,5vw,56px)}
 .who b{display:block;font-size:15px}.who span{color:var(--muted);font-size:13.5px}
 /* EQUIPE */
 .team{grid-template-columns:repeat(4,1fr)}
@@ -826,12 +835,14 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
   R.testimonials = (s, site, c) => {
     const d = s.data;
     const star = '<svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>';
+    c = Object.assign({}, c, { personIni: true });
     const it = (d.items || []).map((t, i) => `<figure class="test" data-r style="--d:${i}"><div class="stars">${star.repeat(5)}</div>${T(c, `items.${i}.text`, '“' + String(t.text).replace(/^[“"]|[”"]$/g, '') + '”', 'blockquote')}<figcaption class="who">${IMG(c, `items.${i}.image`, t.image, '', t.name)}<div>${T(c, `items.${i}.name`, t.name, 'b')}${T(c, `items.${i}.role`, t.role)}</div></figcaption></figure>`).join('');
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Depoimentos')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div></div><div class="grid tests">${it}</div></div></section>`;
   };
 
   R.team = (s, site, c) => {
     const d = s.data;
+    c = Object.assign({}, c, { personIni: true });
     const it = (d.items || []).map((m, i) => `<div class="member" data-r style="--d:${i}">${IMG(c, `items.${i}.image`, m.image, '', m.name)}${T(c, `items.${i}.name`, m.name, 'h3', 'h3')}${T(c, `items.${i}.role`, m.role)}</div>`).join('');
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Equipe')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div></div><div class="grid team">${it}</div></div></section>`;
   };
@@ -1011,6 +1022,7 @@ ${og ? `<meta property="og:image" content="${esc(og)}">` : ''}
 ${pubUrl ? `<link rel="canonical" href="${esc(pubUrl)}"><meta property="og:url" content="${esc(pubUrl)}">` : ''}
 ${demo || opts.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <meta name="theme-color" content="${esc(site.theme.colors.bg)}">
+<link rel="icon" href="${favicon(site)}">
 <meta name="generator" content="Forja — gerador de sites">
 ${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -1032,6 +1044,17 @@ ${edit ? `<script>(${F.editBridge.toString()})();</script>` : ''}
 ${prod && protect.images ? `<script>document.addEventListener('contextmenu',function(e){var t=e.target;if(t&&t.closest&&t.closest('img,video,.media,.film-media'))e.preventDefault()});document.addEventListener('dragstart',function(e){if(e.target&&(e.target.tagName==='IMG'||e.target.tagName==='VIDEO'))e.preventDefault()})</script>` : ''}
 </body>
 </html>`.replace(/rel="noopener"/g, 'rel="noopener noreferrer"');
+  }
+
+  // ícone da aba do navegador: a inicial do nome na cor do site (sem arquivo extra)
+  function favicon(site) {
+    const c = site.theme.colors;
+    const bg = c.primary || c.text || '#111';
+    const fg = u.onColor(bg);
+    const L = String((site.meta && site.meta.name) || 'S').trim().charAt(0).toUpperCase() || 'S';
+    const ch = L.replace(/[&<>"']/g, (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="${bg}"/><text x="32" y="45" font-family="Georgia,'Times New Roman',serif" font-size="40" text-anchor="middle" fill="${fg}">${ch}</text></svg>`;
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
   }
 
   const EDIT_CSS = `

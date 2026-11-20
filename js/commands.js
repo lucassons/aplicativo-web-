@@ -563,6 +563,24 @@
     let rest = ' ' + raw + ' ';
     const cut = (s) => s && (rest = rest.replace(s, ' '));
 
+    // "com banco de dados" / "planilha": liga o banco de dados do site
+    const dbre = /(?:\s*,?\s*(?:e|com)\s+)?(?:um\s+|o\s+)?\b(banco de dados|base de dados|planilha(?: do google)?)\b/i;
+    if (dbre.test(raw)) {
+      input.wantDb = true;
+      raw = raw.replace(dbre, ' ');
+      t = N(raw);
+      rest = ' ' + raw + ' ';
+    }
+    // "vídeo de crianças brincando no pátio": é o assunto do vídeo que a Forja vai buscar
+    const vre = /(?:com\s+(?:um\s+|o\s+|os\s+)?)?\bv[ií]deos?\s+(?:de|do|da|dos|das|sobre|mostrando)\s+(?!fundo\b|capa\b)([^,;.\n]+?)(?=\s+(?:com|sem|cor|estilo|n[ií]vel|whatsapp|instagram)\b|[,;.\n]|$)/i;
+    const vm = raw.match(vre);
+    if (vm && vm[1].trim().length > 2) {
+      input.videoQ = vm[1].trim().replace(/^(?:o|a|os|as|um|uma)\s+/i, '').slice(0, 80);
+      raw = raw.replace(vm[0], ' ');
+      t = N(raw);
+      rest = ' ' + raw + ' ';
+    }
+
     // capa: "capa com vídeo no scroll", "capa cinema", "capa normal"
     const cp = t.match(/\bcapa\s+(?:com\s+)?(?:o\s+|um\s+)?(video no scroll|video controlado pelo scroll|scroll|cinema|videos em sequencia|normal)\b/);
     if (cp) {

@@ -377,7 +377,8 @@
       const q = u.getPath(sec.data, sl.imgPath.replace(/image$/, 'q')) || site.meta.q || site.meta.nicheLabel;
       const short = String(q).split(/[,.;]/)[0].split(/\s+/).slice(0, 5).join(' ');
       onStep && onStep(sl.label);
-      const list = await F.images.searchVideos(short, 8);
+      let list = site.meta.videoQ ? await F.images.searchVideos(site.meta.videoQ, 12, 'pt') : [];
+      if (!list.some((v) => !used.has(v.url))) list = await F.images.searchVideos(short, 8);
       const pick = list.find((v) => !used.has(v.url));
       if (pick) {
         used.add(pick.url);
@@ -409,10 +410,11 @@
     const qs = [first].concat(FILMQ[site.meta.archetype] || [first + ' people', first + ' detail']).slice(0, 4);
     used = used || new Set();
     const refs = [];
+    if (site.meta.videoQ) qs.unshift('pt:' + site.meta.videoQ, 'pt:' + site.meta.videoQ);
     for (const q of qs) {
       if (refs.length >= 3) break;
       onStep && onStep('vídeo da capa ' + (refs.length + 1) + ' de 3');
-      const list = await F.images.searchVideos(q, 8);
+      const list = /^pt:/.test(q) ? await F.images.searchVideos(q.slice(3), 12, 'pt') : await F.images.searchVideos(q, 8);
       const pick = list.find((v) => !used.has(v.url));
       if (!pick) continue;
       used.add(pick.url);
@@ -434,9 +436,10 @@
     const rc = recipeOf(site.meta.archetype);
     const qs = [rc.q, (FILMQ[site.meta.archetype] || [])[0], String(site.meta.q || site.meta.nicheLabel).split(/\s+/).slice(0, 3).join(' ')].filter(Boolean);
     let pick = null;
+    if (site.meta.videoQ) qs.unshift('pt:' + site.meta.videoQ);
     for (const q of qs) {
       onStep && onStep('vídeo do scroll');
-      const list = await F.images.searchVideos(q, 10);
+      const list = /^pt:/.test(q) ? await F.images.searchVideos(q.slice(3), 12, 'pt') : await F.images.searchVideos(q, 10);
       pick = list.find((v) => v.w >= v.h && v.dur >= 6 && v.dur <= 40) || list[0];
       if (pick) break;
     }
@@ -536,6 +539,18 @@
   async function fillImages(site, opts) {
     const pack = opts && opts.pack;
     const slots = imageSlots(site, pack).filter((sl) => (opts && opts.force) || !u.getPath(site.sections.find((s) => s.id === sl.key.split('|')[0]).data, sl.key.split('|')[1]));
+    // o usuário mandou as fotos dele: o site usa SÓ essas (sem banco de fotos); rostos dos depoimentos ficam com as iniciais
+    const own = (site.meta && site.meta.ownRefs) || [];
+    if (own.length) {
+      let i = Math.abs(((opts && opts.seed) || 0) | 0) % own.length;
+      slots.forEach((sl) => {
+        if ((sl.sets || []).includes('portraits')) return;
+        const [sid, path] = sl.key.split('|');
+        const sec = site.sections.find((s) => s.id === sid);
+        if (sec) u.setPath(sec.data, path, own[i++ % own.length]);
+      });
+      return site;
+    }
     const map = await F.images.resolve(slots, { seed: (opts && opts.seed) || site.seed, tone: site.meta.tone });
     Object.keys(map).forEach((k) => {
       const [sid, path] = k.split('|');
@@ -613,6 +628,7 @@
         lang: input.lang || 'pt-BR',
         q: pack.q || label,
         imageSets: pack.images,
+        videoQ: (input.videoQ || '').trim(),
       },
       theme,
       effects: resolveEffects(level, style, input.custom),
@@ -624,6 +640,15 @@
     const autoSys = (det.niche && det.niche.autoSys) || [];
     (input.systems || []).concat(autoSys.filter((k) => !(input.systems || []).includes(k))).forEach((k) => F.sys && F.sys.addTo(site, k));
     // nicho sem preços (escola): nada de planos nem tabela de preços, a não ser que peçam
+    // seções que o nicho sempre precisa (ex.: escola → "Como fazer a matrícula"), no lugar natural
+    (pack.mustHave || []).forEach((ty) => {
+      if (site.sections.some((x) => x.type === ty) || !SECTIONS[ty]) return;
+      const ORD = ['hero', 'pages', 'manifesto', 'about', 'story', 'services', 'scrub', 'selector', 'product', 'stats', 'gallery', 'gallery3d', 'marquee', 'process', 'catalog', 'pricing', 'testimonials', 'team', 'faq', 'cta', 'contact'];
+      const my = ORD.indexOf(ty);
+      let at = site.sections.findIndex((x, i) => i > 0 && ORD.indexOf(x.type) > my);
+      if (at < 0) at = site.sections.length - 1;
+      site.sections.splice(at, 0, buildSection(ty, pack, ctx, r, { exact: det.exact }));
+    });
     if (pack.noPrices && !(input.custom && input.custom.sections && input.custom.sections.length && !input.custom.sectionsDefault)) site.sections = site.sections.filter((s) => !['pricing', 'catalog'].includes(s.type));
     if (!input.skipImages) await fillImages(site, { pack, seed });
     return site;

@@ -165,8 +165,8 @@
       return { ok: false, msg: 'Sem conexão com o Pixabay (internet ou bloqueio do navegador).' };
     }
   }
-  async function pixabayVideos(query, n) {
-    const res = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(pixabayKey())}&q=${encodeURIComponent(String(query).slice(0, 90))}&per_page=${Math.max(3, Math.min(50, n))}&safesearch=true&video_type=film&min_width=1280`);
+  async function pixabayVideos(query, n, lang) {
+    const res = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(pixabayKey())}&q=${encodeURIComponent(String(query).slice(0, 90))}&per_page=${Math.max(3, Math.min(50, n))}&safesearch=true&video_type=film&min_width=1280${lang ? '&lang=' + encodeURIComponent(lang) : ''}`);
     if (!res.ok) throw new Error('Pixabay ' + res.status);
     const j = await res.json();
     return (j.hits || [])
@@ -184,18 +184,18 @@
   }
 
   // vídeos reais da internet (Pexels, chave grátis). Escolhe o arquivo mais perto de 1280 px.
-  async function searchVideos(query, n = 8) {
+  async function searchVideos(query, n = 8, lang) {
     if (!hasVideoSource()) return [];
     if (!pexelsKey()) {
       try {
-        return await pixabayVideos(query, n);
+        return await pixabayVideos(query, n, lang);
       } catch (e) {
         console.warn('[Forja] busca de vídeos (Pixabay) falhou:', e.message);
         return [];
       }
     }
     try {
-      const res = await fetch(`https://api.pexels.com/videos/search?per_page=${n}&orientation=landscape&size=medium&query=${encodeURIComponent(query)}`, { headers: { Authorization: pexelsKey() } });
+      const res = await fetch(`https://api.pexels.com/videos/search?per_page=${n}&orientation=landscape&size=medium&query=${encodeURIComponent(query)}${lang === 'pt' ? '&locale=pt-BR' : ''}`, { headers: { Authorization: pexelsKey() } });
       if (!res.ok) throw new Error('Pexels ' + res.status);
       const j = await res.json();
       return (j.videos || [])

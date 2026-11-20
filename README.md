@@ -122,9 +122,21 @@ O editor funciona como os editores profissionais de sites: **ferramentas à esqu
 - **Barra de comando** embaixo da prévia: escreva "fundo preto", "adicione depoimentos", "estilo luxo"… e aplica na hora.
 - **Clique em qualquer texto** do site para escrever direto nele e **em qualquer imagem** para trocar.
 
-### Animações dos sites
+### Animações dos sites: Forja Motion
 
-Os sites gerados trazem o próprio motor de animação (leve, sem depender de nada de fora, funciona offline e com a proteção ligada): animações ao rolar com atraso em sequência (stagger), títulos palavra a palavra (text reveal), **imagens que se revelam** (image reveal), parallax, zoom cinematográfico, seções fixas enquanto rola (pin), vídeo controlado pelo scroll, **rolagem suave com inércia** (estilo Lenis), **transição de cortina entre seções** ao tocar no menu, tela de abertura, números animados, cores por seção, cursor, botões magnéticos, cartões 3D, textura de filme e fibras de luz. Tudo respeita quem pede "reduzir movimento" no aparelho.
+**Forja Motion** é o motor de animação da própria Forja: código nosso, leve, sem licença, sem depender de nada de fora (funciona offline e com a proteção ligada). Ele faz: animações ao rolar com atraso em sequência (stagger), títulos palavra a palavra (text reveal), **imagens que se revelam** (image reveal), parallax, zoom cinematográfico, seções fixas enquanto rola (pin), vídeo controlado pelo scroll, **rolagem suave com inércia** (estilo Lenis), **transição de cortina entre seções** ao tocar no menu, tela de abertura, números animados, cores por seção, cursor, botões magnéticos, cartões 3D, textura de filme e fibras de luz. Tudo respeita quem pede "reduzir movimento" no aparelho.
+
+### Fotos, vídeos e banco de dados pelo prompt
+
+- **Mandou fotos?** O site usa **só as suas fotos** (nada de banco de imagens), também nas seções que você adicionar depois. Pessoas sem foto (depoimentos, equipe) aparecem com as iniciais.
+- **Pediu vídeo?** Escreva "com vídeo de crianças brincando no pátio" e a Forja busca vídeos sobre isso (em português) no Pixabay/Pexels. Precisa da chave grátis em Ajustes e do forja.html no Chrome (no link do Claude a internet fica bloqueada). Com fotos próprias e sem pedir vídeo, a Forja não coloca vídeos de banco.
+- **Pediu banco de dados?** "com banco de dados" ou "com planilha": se você já ligou sua planilha (marcando "usar em todos os sites"), o site novo já sai ligado; senão, a janela do banco de dados abre para você ligar.
+- **Escola com agendamento**: vira "Agende uma visita" (visita à escola, conversa com a coordenação, entrevista de matrícula), sem preço, de segunda a sexta.
+
+### Detalhes de qualidade
+
+- Cada site sai com **ícone na aba do navegador** (a inicial do nome na cor do site).
+- Todos os formulários mostram "Seus dados são usados só para responder você." (português, inglês e espanhol).
 
 ## IA (Claude): opcional
 

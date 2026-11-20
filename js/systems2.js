@@ -143,7 +143,7 @@
     const done = '<div class="sys-done" data-done hidden></div>';
     const hp = '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">';
     const who = (c, n, notes) => `<div class="sys-step">${st(n, L(c, 'yourData'))}<div class="sys-row2"><label>${esc(L(c, 'name'))}<input name="nome" autocomplete="name" maxlength="80" required></label><label>${esc(L(c, 'phoneWa'))}<input name="tel" type="tel" autocomplete="tel" maxlength="40" required></label></div>${notes !== false ? `<label style="margin-top:12px">${esc(L(c, 'notes'))}<textarea name="obs" rows="2" maxlength="600" placeholder="${esc(L(c, 'notesPh'))}"></textarea></label>` : ''}</div>`;
-    const tail = (c, btn) => `<div class="sys-sum" data-sum></div><p class="sys-err" data-err></p><button class="btn btn-primary sys-go" type="submit">${T(c, 'button', btn)}${I('arrow-right')}</button>`;
+    const tail = (c, btn) => `<div class="sys-sum" data-sum></div><p class="sys-err" data-err></p><button class="btn btn-primary sys-go" type="submit">${T(c, 'button', btn)}${I('arrow-right')}</button><p class="sys-priv">${esc(F.i18n.t(c.lang, 'privacy'))}</p>`;
     const fmtMoney = (c, cur, v) => cur + ' ' + Number(v).toLocaleString(F.i18n.info(c.lang).locale, { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
 
     R.shop = (s, site, c) => {

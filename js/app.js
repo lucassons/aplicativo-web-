@@ -163,6 +163,8 @@
     const input = {};
     ['niche', 'name', 'tagline', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address', 'description', 'lang'].forEach((k) => (input[k] = (fd.get(k) || '').toString().trim()));
     input.level = state.level;
+    if (state.videoQ) input.videoQ = state.videoQ;
+    if (state.wantDb) input.wantDb = true;
     input.style = state.style;
     input.systems = fd.getAll('sys');
     if (state.hero) input.hero = state.hero;
@@ -201,6 +203,8 @@
     if (e && e.preventDefault) e.preventDefault();
     const input = readForm();
     state.hero = '';
+    state.videoQ = '';
+    state.wantDb = false;
     if (F.ref) F.ref.prepInput(input);
     const actions = (preset && preset.actions) || [];
     if (!input.niche) {
@@ -228,6 +232,9 @@
       } else await wait(350);
       if (actions.length) F.cmd.apply(site, actions);
       if (state.uploads.length) applyUploads(site);
+      // mandou fotos? o site usa só elas (também nas seções que entrarem depois)
+      const ownRefs = state.uploads.filter((x) => !x.video).map((x) => x.ref);
+      if (ownRefs.length) site.meta.ownRefs = ownRefs;
       if (F.ref && F.ref.cur) await F.ref.afterGenerate(site);
       ov(true, 3);
       const det = F.niches.detect(input.niche);
@@ -241,7 +248,10 @@
           u.toast('Não consegui preparar o vídeo do scroll: ' + err.message, 'warn', 6000);
         }
       }
-      if (site.meta.level === 'personalizado' && F.images.hasVideoSource()) {
+      // vídeos da internet: no Personalizado, ou quando o prompt pede ("vídeo de…"); com fotos próprias, só se pedir
+      const wantVid = !!site.meta.videoQ;
+      if (wantVid && !F.images.hasVideoSource()) u.toast(`Para buscar “vídeo de ${site.meta.videoQ}”, coloque a chave grátis do Pixabay em Ajustes${window.FORJA_ARTIFACT ? ' e use o forja.html no Chrome' : ''}.`, 'warn', 7000);
+      if ((site.meta.level === 'personalizado' || wantVid) && !(ownRefs.length && !wantVid) && F.images.hasVideoSource()) {
         ov(true, 3, 'Buscando vídeos reais na internet…');
         try {
           const ok = heroS && heroS.variant === 'scroll' ? await F.gen.autoScroll(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…')) : await F.gen.autoFilm(site, (lab) => ov(true, 3, 'Buscando ' + lab + '…'));
@@ -284,6 +294,11 @@
       ov(false);
       go('studio');
       E.open(site);
+      // pediu banco de dados: já liga com a planilha salva ou abre a janela para ligar
+      if (input.wantDb) {
+        if (site.db && site.db.url) setTimeout(() => u.toast('Banco de dados ligado ✓ Cada pedido, agendamento e formulário também vai para a sua planilha.', 'ok', 5000), 1200);
+        else setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast('Falta só ligar a planilha: siga os passos da janela (uma vez só, depois vale para todos os sites).', 'ok', 7000); }, 900);
+      }
       if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: ferramenta Páginas.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: ferramenta Páginas.', 'ok', 7000);
       else u.toast(window.innerWidth <= 760 ? 'Site criado! Use as ferramentas embaixo para ajustar qualquer coisa.' : 'Site criado! Use as ferramentas à esquerda ou peça uma mudança na barra de baixo.', 'ok', 4000);
     } catch (err) {
@@ -612,6 +627,8 @@
     if (I0.style) state.style = I0.style;
     if (I0.lang && f.lang) f.lang.value = I0.lang;
     state.hero = I0.hero || '';
+    state.videoQ = I0.videoQ || '';
+    state.wantDb = !!I0.wantDb;
     if (I0.pages && f.pages) f.pages.value = I0.pages;
     renderLevels();
     renderStyles();
@@ -621,6 +638,8 @@
     const chips = Object.keys(lab).filter((k) => I0[k]).map((k) => `<span class="k"><b>${lab[k]}:</b>${esc(k === 'instagram' ? '@' + I0[k] : I0[k])}</span>`);
     chips.push(`<span class="k"><b>Nível:</b>${esc(LV_NAME(state.level))}</span>`);
     if (I0.lang) chips.push(`<span class="k"><b>Idioma:</b>${I0.lang === 'en' ? 'inglês' : 'espanhol'}</span>`);
+    if (I0.videoQ) chips.push(`<span class="k"><b>Vídeo:</b>${esc(I0.videoQ)}</span>`);
+    if (I0.wantDb) chips.push(`<span class="k"><b>Banco de dados:</b>sim</span>`);
     chips.push(`<span class="k"><b>Estilo:</b>${esc(state.style === 'auto' ? 'automático' : F.styles.STYLES[state.style].name)}</span>`);
     r.actions.forEach((a) => chips.push(`<span class="k">${esc(a.desc)}</span>`));
     $('#quick-out').innerHTML = `<span class="lb">Entendi assim (corrija nos campos abaixo se precisar):</span>${chips.join('')}`;

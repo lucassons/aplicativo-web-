@@ -110,6 +110,18 @@
       }
       d.button = tx('button');
       d.nav = F.i18n.nav(lang, 'booking');
+      // nicho com agenda própria (ex.: escola → visita e conversa com a coordenação, sem preço)
+      const nb = det.niche && det.niche.booking;
+      if (nb && li === 0 && K.mode === 'agenda') {
+        Object.assign(d, { label: nb.label || d.label, title: nb.title, subtitle: nb.subtitle, button: nb.button || d.button, nav: nb.nav || d.nav });
+        d.services = nb.services.map(([name, duration]) => ({ name, duration, price: '' }));
+        if (nb.hours) {
+          d.open = nb.hours[0];
+          d.close = nb.hours[1];
+          ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'].forEach((x) => (d.days[x] = nb.hours[2].split(' ').includes(x)));
+        }
+        if (nb.step) d.step = nb.step;
+      }
       return { id: u.uid('s'), type: 'booking', variant: K.mode, hidden: false, data: d };
     }
     if (K.type === 'order') {
@@ -166,7 +178,7 @@
     const cfg = (o) => ` data-cfg="${esc(JSON.stringify(o))}"`;
     const done = '<div class="sys-done" data-done hidden></div>';
     const who = (c, n) => `<div class="sys-step">${st(n, L(c, 'yourData'))}<div class="sys-row2"><label>${esc(L(c, 'name'))}<input name="nome" autocomplete="name" required></label><label>${esc(L(c, 'phoneWa'))}<input name="tel" type="tel" autocomplete="tel" required></label></div><label style="margin-top:12px">${esc(L(c, 'notes'))}<textarea name="obs" rows="2" placeholder="${esc(L(c, 'notesPh'))}"></textarea></label></div>`;
-    const tail = (c, btn) => `<div class="sys-sum" data-sum></div><p class="sys-err" data-err></p><button class="btn btn-primary sys-go" type="submit">${T(c, 'button', btn)}${I('arrow-right')}</button>`;
+    const tail = (c, btn) => `<div class="sys-sum" data-sum></div><p class="sys-err" data-err></p><button class="btn btn-primary sys-go" type="submit">${T(c, 'button', btn)}${I('arrow-right')}</button><p class="sys-priv">${esc(F.i18n.t(c.lang, 'privacy'))}</p>`;
 
     R.booking = (s, site, c) => {
       const d = s.data;
@@ -269,7 +281,7 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
 .sys-sum div{display:flex;justify-content:space-between;gap:12px}
 .sys-sum span{color:var(--muted)}
 .sys-sum .tot{font-weight:700;font-size:17px;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
-.sys-err{color:#e5484d;font-size:14px}
+.sys-err{color:#e5484d;font-size:14px}.sys-priv{margin:10px 0 0;font-size:12px;color:var(--muted);text-align:center}
 .sys-err:empty{display:none}
 .sys-go{width:100%}
 .sys-go[disabled]{opacity:.6;pointer-events:none}
