@@ -9251,6 +9251,7 @@ body.sx-open{overflow:hidden}
     creative: 'App para pedir orçamento, ver os trabalhos, receber avisos, falar no WhatsApp, o Instagram e compartilhar.',
     travel: 'App para pedir orçamento, reservar, receber as promoções e avisos, falar no WhatsApp, as perguntas frequentes e compartilhar.',
     community: 'App para receber os avisos e a agenda de eventos, falar no WhatsApp, ver como chegar, o Instagram e compartilhar.',
+    gaming: 'App para reservar, ver os campeonatos e eventos, receber avisos, falar no WhatsApp, o Instagram e compartilhar.',
     generic: 'App para ver os serviços, pedir orçamento, receber avisos, falar no WhatsApp, ligar, ver como chegar, o Instagram e compartilhar.',
   };
   const D_SYS = {
@@ -17751,6 +17752,49 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     return F.niches.detect(typed);
   }
   const nicheKey = () => u.norm([($('#quick-cmd') || {}).value, ptxt('app'), ptxt('sys'), ptxt('db')].join(' ')).slice(0, 400);
+  /* Cada criação vale só para o que foi pedido NELA.
+     1) Escreveu dois negócios diferentes (ex.: escola na caixa principal e advocacia no prompt do app)? Vale o que foi escrito por último; o outro é limpo.
+     2) Depois de criar, os campos são limpos: nada do negócio anterior vai para o próximo. */
+  const BOXES = ['#quick-cmd', '#q-p-app', '#q-p-sys', '#q-p-db'];
+  const BOX_NAME = { '#quick-cmd': 'caixa principal', '#q-p-app': 'prompt do app', '#q-p-sys': 'prompt do sistema', '#q-p-db': 'prompt do banco de dados' };
+  function resolveConflicts() {
+    const edit = state.edit || {};
+    const mp = F.maps.parse(($('#quick-cmd') || {}).value || '');
+    const items = BOXES.map((sel) => ({ sel, v: (($(sel) || {}).value || '').trim() }))
+      .filter((x) => x.v && !(x.sel === '#quick-cmd' && mp.isMaps))
+      .filter((x) => x.sel === '#quick-cmd' || state.parts[{ '#q-p-app': 'app', '#q-p-sys': 'sys', '#q-p-db': 'db' }[x.sel]])
+      .map((x) => {
+        const d = F.niches.detect(x.v.slice(0, 120));
+        return Object.assign(x, { arch: d.known && d.archetype !== 'generic' ? d.archetype : '', label: (d.niche && d.niche.label) || '' });
+      })
+      .filter((x) => x.arch);
+    if (new Set(items.map((x) => x.arch)).size < 2) return;
+    const newest = items.slice().sort((a, b) => (edit[b.sel] || 0) - (edit[a.sel] || 0))[0];
+    const stale = items.filter((x) => x.arch !== newest.arch);
+    stale.forEach((x) => ($(x.sel).value = ''));
+    u.toast(`Você escreveu negócios diferentes (${newest.label || 'um'} e ${stale.map((x) => x.label || 'outro').join(', ')}). Vale o último que você escreveu: ${newest.label || 'o mais novo'}. Limpei o outro (${stale.map((x) => BOX_NAME[x.sel]).join(', ')}).`, 'warn', 8000);
+  }
+  // depois de criar: começa limpo (os fotos só ficam se o próximo for do mesmo negócio — isso é conferido ao criar)
+  function resetCreate() {
+    BOXES.forEach((sel) => {
+      const el = $(sel);
+      if (el) el.value = '';
+    });
+    const out = $('#quick-out');
+    if (out) out.innerHTML = '';
+    const f = $('#wizard');
+    if (f) ['niche', 'name', 'city', 'whatsapp', 'phone', 'email', 'instagram', 'address', 'tagline', 'description'].forEach((k) => {
+      const el = f.elements.namedItem(k);
+      if (el) {
+        el.value = '';
+        el.dataset.manual = '';
+      }
+    });
+    Object.assign(state, { answers: null, askKey: '', autoFor: '', autoText: null, login: false, who: 'all', style: 'auto', maps: null, brief: null, hero: '', videoQ: '', wantDb: false, edit: {} });
+    renderQopts();
+    renderStyles();
+    onNiche();
+  }
   // texto de cada parte: o que a pessoa escreveu — ou, em branco, o modelo pronto do tipo de negócio
   // (para nichos que o Forja não conhece, a IA escreve, se houver uma chave)
   function partText(k) {
@@ -18114,6 +18158,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       ov(false);
       go('studio');
       E.open(site);
+      resetCreate();
       // pediu banco de dados: já liga com a planilha salva ou abre a janela para ligar
       if (site.meta.login && !(site.db && site.db.url && site.db.admin)) {
         setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb(); u.toast((site.meta.tables || []).length ? 'Cadastros e login: coloque o e-mail do administrador, cole o código na planilha e ligue (uma vez só).' : 'Login no app: coloque o e-mail do administrador, cole o código na planilha e ligue (uma vez só).', 'ok', 8000); }, 900);
@@ -18628,7 +18673,30 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
 
   // ---------------- criar por comando de texto ----------------
   const LV_NAME = (k) => (F.gen.LEVELS[k] || {}).name;
+  // acerta o que o texto diz: "app de jogos" → o negócio é "jogos"; "estúdio Pixel Games" e "Pixel Games, jogos…" → o nome é Pixel Games
+  function fixIdentity(txt, r) {
+    const I = r.input;
+    if (I.niche) I.niche = I.niche.replace(/^(?:um |uma |o |a )?(?:app(?:licativo)?|sistema|site|banco de dados|painel|plataforma)\s+(?:de |da |do |das |dos |para (?:a |o |as |os )?|pra )/i, '').trim() || I.niche;
+    if (I.name) return;
+    const t = String(txt || '').trim();
+    const CAP = "[A-ZÀ-Ý][\\p{L}&'’-]*";
+    let m = t.match(new RegExp('(?:est[úu]dio|empresa|marca|ag[êe]ncia|grupo|escrit[óo]rio|studio|loja|espa[çc]o|centro|instituto)\\s+(' + CAP + '(?:\\s+(?:' + CAP + '|e|de|da|do|dos)){0,3})', 'u'));
+    if (m) {
+      I.name = m[1].replace(/\s+(?:e|de|da|do|dos)$/i, '').trim();
+      return;
+    }
+    // "Pixel Games, jogos com ranking…": o nome vem primeiro, depois a vírgula e o tipo de negócio
+    m = t.match(new RegExp('^(' + CAP + '(?:\\s+(?:' + CAP + '|&))+),\\s+(.{4,})', 'u'));
+    if (m && !/^(?:app|aplicativo|site|sistema|banco)\b/i.test(m[1])) {
+      const rest = F.cmd.parseCreate(m[2]).input;
+      if (rest.niche && F.niches.detect(rest.niche).known) {
+        I.name = m[1].trim();
+        I.niche = rest.niche;
+      }
+    }
+  }
   function quickParse() {
+    resolveConflicts();
     const main = $('#quick-cmd').value.trim();
     const P = state.parts;
     const side = ['app', 'sys', 'db'].filter((k) => P[k]).map(ptxt).filter(Boolean).join('\n');
@@ -18648,6 +18716,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     }
     // sem nível escrito no prompt, vale a categoria escolhida nos botões
     const r = F.cmd.parseCreate(F.cmd.parseCreate(txt).input.level ? txt : setPromptLevel(txt, state.level));
+    fixIdentity(txt, r);
     // sem prompt do site: os outros prompts só dão o nome, o tipo e o contato do negócio
     // do Google Maps: nome, categoria, cidade e contatos certinhos
     if (mp.isMaps) {
@@ -18657,9 +18726,9 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     if (!main) {
       r.actions = [];
       // o tipo de negócio pode estar no meio do texto ("…receber os avisos da escola")
-      if (!F.niches.detect(r.input.niche || '').niche) {
+      if (!F.niches.detect(r.input.niche || '').known) {
         const d1 = F.niches.detect(side);
-        if (d1.niche) r.input.niche = d1.niche.label;
+        if (d1.niche && !/^(?:aplicativo|app|sistema|site)$/i.test(d1.niche.label)) r.input.niche = d1.niche.label;
       }
     }
     const f = $('#wizard');
@@ -18673,7 +18742,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       } else if (!el.dataset.manual) el.value = '';
     });
     // fotos de outro negócio não entram neste site
-    if (state.uploads.length && state.uploadsFor && I0.name && u.norm(I0.name) !== u.norm(state.uploadsFor)) {
+    if (state.uploads.length && state.uploadsFor && (!I0.name || u.norm(I0.name) !== u.norm(state.uploadsFor))) {
       state.uploads = [];
       state.uploadsFor = '';
       renderWizThumbs();
@@ -19118,6 +19187,11 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       if (!r) return;
       await enrichAuto();
       if (await askFirst(r)) generate(null, r);
+    });
+    // qual caixa foi escrita por último (se houver dois negócios diferentes, vale o mais novo)
+    BOXES.forEach((sel) => {
+      const el = $(sel);
+      if (el) el.addEventListener('input', () => ((state.edit = state.edit || {})[sel] = Date.now()));
     });
     // perguntas antes de criar: desligadas por padrão (cria direto e mostra, como o Lovable)
     const ak = $('#ask-first');

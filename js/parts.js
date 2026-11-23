@@ -714,6 +714,7 @@
     creative: 'App para pedir orçamento, ver os trabalhos, receber avisos, falar no WhatsApp, o Instagram e compartilhar.',
     travel: 'App para pedir orçamento, reservar, receber as promoções e avisos, falar no WhatsApp, as perguntas frequentes e compartilhar.',
     community: 'App para receber os avisos e a agenda de eventos, falar no WhatsApp, ver como chegar, o Instagram e compartilhar.',
+    gaming: 'App para reservar, ver os campeonatos e eventos, receber avisos, falar no WhatsApp, o Instagram e compartilhar.',
     generic: 'App para ver os serviços, pedir orçamento, receber avisos, falar no WhatsApp, ligar, ver como chegar, o Instagram e compartilhar.',
   };
   const D_SYS = {

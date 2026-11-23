@@ -91,6 +91,7 @@ FORJA_MOTOR=supabase node tests/planilha-social.cjs
 node tests/ia-varias.cjs
 node tests/trava.cjs
 node tests/modelo-pronto.cjs
+node tests/vazamento.cjs
 ```
 
 - `smoke.mjs`: gera sites de vários nichos e níveis e procura erros.
@@ -107,6 +108,7 @@ node tests/modelo-pronto.cjs
 - `supabase.cjs` / `supabase-ui.cjs`: o banco no Supabase (função, tela e app). `FORJA_MOTOR=supabase` roda os testes sociais da planilha contra o Supabase.
 - `rotulos.cjs`: cada tipo (site, app, sistema, banco) usa o texto certo nos botões e na janela de publicar.
 - `modelo-pronto.cjs`: app, sistema e banco de dados em branco saem completos pelo tipo de negócio (7 negócios, inclusive um que o Forja não conhece), criando direto e sem aviso velho.
+- `vazamento.cjs`: nada do negócio anterior vaza para o próximo (site da escola → app de advocacia; boutique, casamento, jogos, barbearia em sequência).
 - `trava.cjs`: o link real travado até o cliente pagar o Pix (só a tela de pagamento vai para o ar; liberar publica o site; a tela do cliente abre sozinha).
 - `ia-varias.cjs`: várias IAs (Gemini, Groq, OpenRouter, ChatGPT) simuladas: reconhecer a chave, escolher o modelo e passar para a reserva.
 - `banco-reserva.cjs`: o banco principal cai e o agendamento vai para o reserva (as perguntas do Forja aparecem; rode com elas puladas ou responda).

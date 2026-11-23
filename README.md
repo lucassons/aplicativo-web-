@@ -207,6 +207,13 @@ Escreva só o nome e o tipo ("Escola Dom Fernando em Recife") e toque em **Criar
 
 São 25 tipos de negócio com modelo próprio; para um nicho que o Forja **não conhece** (ex.: "criação de abelhas") ele usa um modelo genérico (serviços, orçamento, avisos, WhatsApp) e, **se você tiver uma chave de IA colocada**, a IA escreve em até 9 segundos o que o app, o sistema e o banco desse negócio devem fazer. Se você escrever o prompt, vale o que você escreveu. Também some qualquer aviso antigo (ex.: "Site criado!") quando você cria outra coisa.
 
+### Cada criação vale só para o que foi pedido nela
+
+Nada do negócio anterior vai para o próximo. Se você criou o site da escola e depois escreveu **advocacia** no prompt do aplicativo, sai o app de advocacia. Como funciona:
+- **Depois de criar, os campos são limpos** (caixa principal, prompts do app/sistema/banco, nome, nicho, cidade, contatos, respostas das perguntas, cor e estilo). As fotos que você enviou só ficam se o próximo for do **mesmo negócio** (mesmo nome).
+- **Dois negócios diferentes escritos de uma vez** (ex.: escola na caixa principal e advocacia no prompt do app): vale **o que você escreveu por último**; o outro é limpo e um aviso explica. Funciona para qualquer tipo (boutique, casamento, jogos, advocacia…).
+- O nome e o tipo são entendidos também em frases como "app de jogos, estúdio Pixel Games" (nome: Pixel Games, negócio: jogos) e "Pixel Games, jogos com ranking".
+
 ### Perguntas do Forja
 
 As perguntas vêm **desligadas** (o Forja cria direto). Para ligar, marque **Perguntar antes de criar**, logo acima do botão Criar. Com elas ligadas, ao tocar em **Criar**, se faltar algo nos prompts, o Forja abre **"O Forja quer saber mais"**. As perguntas servem para **entender melhor o que você quer criar**: o **objetivo principal** (vira o botão e o caminho do cliente: "Agendar agora", "Fazer pedido"…), **para quem é**, **quais serviços ou produtos**, **o que torna o negócio especial** e **o jeito de falar** (escolhe o visual). As respostas entram nos textos (botões, "Sobre", serviços, destaques) e ligam o sistema certo. Outras perguntas: nome, quem usa o app, login, quem conversa com quem, grupos, mural, fotos, avisos, **visual, cor principal, claro/escuro**, qual banco de dados, aviso por e-mail, cadastros, dias e horários da agenda, serviços e perguntas dos formulários. Tudo é opcional ("Pular perguntas"). Com os mesmos prompts, ele não pergunta de novo.
@@ -484,6 +491,7 @@ Testes específicos (em `tests/`, rode com `node tests/NOME.cjs` depois de `npm 
 - `supabase.cjs`: a função do Supabase com um banco de mentira que imita as regras reais — contas, login, agenda, cadastros, **25 pessoas criando conta ao mesmo tempo**, **16 pedindo o mesmo horário** (só 1 consegue), função reiniciando, tabelas faltando, CORS.
 - `supabase-ui.cjs`: a janela do Banco de dados pelo Supabase (passos, SQL, código, testar, ligar) e um app gerado conversando com ele.
 - `planilha-social.cjs`: as 40 conferências do código; com `FORJA_MOTOR=supabase node tests/planilha-social.cjs` roda as **mesmas 40 no Supabase**.
+- `vazamento.cjs`: o caso "site da escola e depois app de advocacia" e outros negócios em sequência: cada criação sai do que foi pedido nela.
 - `modelo-pronto.cjs`: sem descrever nada, app/sistema/banco saem completos pelo tipo de negócio; o caso "site da escola e depois o app"; as perguntas só aparecem se ligadas.
 - `rotulos.cjs`: cada tipo fala a sua palavra (botão de criar, janela e botão de publicar: site, app, sistema, banco de dados).
 - `trava.cjs`: a trava de pagamento de ponta a ponta com o GitHub simulado — Pix igual ao de uma biblioteca independente; publicar travado (só a tela do Pix vai para o ar, nenhum texto do site); encerrar a demonstração; atualizar mantém a trava; liberar publica o site no mesmo repositório; a tela do cliente abre o site sozinha.
