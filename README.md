@@ -470,6 +470,7 @@ Testes específicos (em `tests/`, rode com `node tests/NOME.cjs` depois de `npm 
 - `supabase.cjs`: a função do Supabase com um banco de mentira que imita as regras reais — contas, login, agenda, cadastros, **25 pessoas criando conta ao mesmo tempo**, **16 pedindo o mesmo horário** (só 1 consegue), função reiniciando, tabelas faltando, CORS.
 - `supabase-ui.cjs`: a janela do Banco de dados pelo Supabase (passos, SQL, código, testar, ligar) e um app gerado conversando com ele.
 - `planilha-social.cjs`: as 40 conferências do código; com `FORJA_MOTOR=supabase node tests/planilha-social.cjs` roda as **mesmas 40 no Supabase**.
+- `rotulos.cjs`: cada tipo fala a sua palavra (botão de criar, janela e botão de publicar: site, app, sistema, banco de dados).
 - `trava.cjs`: a trava de pagamento de ponta a ponta com o GitHub simulado — Pix igual ao de uma biblioteca independente; publicar travado (só a tela do Pix vai para o ar, nenhum texto do site); encerrar a demonstração; atualizar mantém a trava; liberar publica o site no mesmo repositório; a tela do cliente abre o site sozinha.
 - `ia-varias.cjs`: Gemini, Groq, OpenRouter, ChatGPT e chave errada, tudo simulado: reconhece a chave, descobre o modelo, passa para a próxima IA quando uma falha.
 - `ia-pedido-livre.cjs`: o pedido livre para a IA não apaga agenda nem vídeo.

@@ -18,6 +18,10 @@
   const cfg = () => Object.assign({ host: 'github', ghToken: '', nfToken: '', baseDomain: '', agency: '', agencyWa: '', pix: { type: 'tel', key: '', name: '', city: '' } }, u.store.get('pub', {}) || {});
   const saveCfg = (c) => u.store.set('pub', c);
   const rand = () => Math.random().toString(36).slice(2, 6);
+  // a palavra certa para o que está sendo publicado: site, app, sistema ou banco de dados
+  const KW = { site: 'site', app: 'app', sys: 'sistema', db: 'banco de dados' };
+  const kw = (site) => KW[(F.parts && site ? F.parts.kindOfSite(site) : 'site')] || 'site';
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const cleanDomain = (v) => String(v || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, '');
   const validDomain = (v) => /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/.test(v);
 
@@ -434,7 +438,7 @@ self.addEventListener('fetch', (e) => {
     const done = (k, label) => (pub[k] && pub[k].url ? `<div class="pb-done"><span>${label}</span><a href="${esc(pub[k].url)}" target="_blank" rel="noopener">${esc(pub[k].url)}</a><button type="button" class="btn-s" data-copyurl="${esc(pub[k].url)}">${I('copy')}Copiar</button>${auto(k) ? `<button type="button" class="btn-s primary" data-update="${k}">${I('upload')}Atualizar agora</button>` : ''}</div>` : '');
     const lk = pub.lock || {};
     const lockPanel = lk.on
-      ? `<div class="pb-lockst"><b>${I('lock')}Travado — aguardando o pagamento${lk.price ? ' de ' + esc(F.pix.brl(lk.price)) : ''}</b><p class="hint">Pedido <b>${esc(lk.txid || '')}</b>. O link só mostra a tela do Pix: <b>nada do site está no ar</b>, então ninguém leva de graça. Quando o dinheiro cair na sua conta, libere:</p><div class="row-btns"><button type="button" class="btn-gen" data-unlock>${I('check')}Cliente pagou — liberar o site</button><button type="button" class="btn-s" data-copymsg>${I('copy')}Copiar mensagem para o cliente</button></div>${pub.demo && pub.demo.url && ['github', 'netlify'].includes(pub.demo.host) && !pub.demo.closed ? `<p class="hint">${I('shield')}A <b>demonstração</b> continua no ar com o site inteiro — o cliente poderia copiar dela. Encerre quando ele fechar:</p><div class="row-btns"><button type="button" class="btn-s danger" data-closedemo>${I('x')}Encerrar a demonstração</button></div>` : pub.demo && pub.demo.closed ? `<p class="hint">${I('check')}Demonstração encerrada: o link dela agora só mostra um aviso.</p>` : ''}</div>`
+      ? `<div class="pb-lockst"><b>${I('lock')}Travado — aguardando o pagamento${lk.price ? ' de ' + esc(F.pix.brl(lk.price)) : ''}</b><p class="hint">Pedido <b>${esc(lk.txid || '')}</b>. O link só mostra a tela do Pix: <b>nada do site está no ar</b>, então ninguém leva de graça. Quando o dinheiro cair na sua conta, libere:</p><div class="row-btns"><button type="button" class="btn-gen" data-unlock>${I('check')}Cliente pagou — liberar o ${esc(kw(site))}</button><button type="button" class="btn-s" data-copymsg>${I('copy')}Copiar mensagem para o cliente</button></div>${pub.demo && pub.demo.url && ['github', 'netlify'].includes(pub.demo.host) && !pub.demo.closed ? `<p class="hint">${I('shield')}A <b>demonstração</b> continua no ar com o site inteiro — o cliente poderia copiar dela. Encerre quando ele fechar:</p><div class="row-btns"><button type="button" class="btn-s danger" data-closedemo>${I('x')}Encerrar a demonstração</button></div>` : pub.demo && pub.demo.closed ? `<p class="hint">${I('check')}Demonstração encerrada: o link dela agora só mostra um aviso.</p>` : ''}</div>`
       : lk.releasedAt
       ? `<div class="pb-lockst ok"><b>${I('check')}Liberado em ${esc(new Date(lk.releasedAt).toLocaleDateString('pt-BR'))}</b></div>`
       : '';
@@ -454,15 +458,15 @@ self.addEventListener('fetch', (e) => {
 </div></section>`
         : '';
     d.innerHTML = `<div class="dlg-in">
-<header><h2>${I('rocket')}Publicar site</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
-${done('demo', 'Demonstração:') + done('live', pub.live && pub.live.locked ? 'Site oficial (travado):' : 'Site oficial:')}${lockPanel}${pub.live && pub.live.url ? `<details class="pb-again"><summary>${I('share')}Divulgar o site oficial</summary>${shareBlock(pub.live.url, site)}</details>` : ''}
+<header><h2>${I('rocket')}Publicar ${esc(kw(site))}</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
+${done('demo', 'Demonstração:') + done('live', pub.live && pub.live.locked ? cap(kw(site)) + ' oficial (travado):' : cap(kw(site)) + ' oficial:')}${lockPanel}${pub.live && pub.live.url ? `<details class="pb-again"><summary>${I('share')}Divulgar o site oficial</summary>${shareBlock(pub.live.url, site)}</details>` : ''}
 <section><h3>1. Que link você quer?</h3>
 <div class="pb-kinds">
 <label class="pb-card${st.kind === 'demo' ? ' on' : ''}"><input type="radio" name="pb-kind" value="demo"${st.kind === 'demo' ? ' checked' : ''}><span class="pb-ic">${I('eye')}</span><span><b>Link de demonstração</b><small>O “domínio falso”: para mandar ao cliente antes de fechar (ex.: quem você achou no Google Maps). Tem uma faixa “Demonstração” com o seu WhatsApp e não aparece no Google.</small></span></label>
-<label class="pb-card${st.kind === 'live' ? ' on' : ''}"><input type="radio" name="pb-kind" value="live"${st.kind === 'live' ? ' checked' : ''}><span class="pb-ic">${I('globe')}</span><span><b>Site oficial</b><small>O “domínio real”: depois que o cliente aprovar. Sem faixa, com tudo pronto para aparecer no Google.</small></span></label>
+<label class="pb-card${st.kind === 'live' ? ' on' : ''}"><input type="radio" name="pb-kind" value="live"${st.kind === 'live' ? ' checked' : ''}><span class="pb-ic">${I('globe')}</span><span><b>${esc(cap(kw(site)))} oficial</b><small>O “domínio real”: depois que o cliente aprovar. Sem faixa, com tudo pronto para aparecer no Google.</small></span></label>
 </div></section>
 ${lockSection}<section><h3>2. Endereço</h3>
-<label class="fld">Nome do site no link<input id="pb-name" class="inp" value="${esc(slugOf(site))}" autocomplete="off"></label>
+<label class="fld">Nome do ${esc(kw(site))} no link<input id="pb-name" class="inp" value="${esc(slugOf(site))}" autocomplete="off"></label>
 ${st.kind === 'live' && pers ? `<label class="fld">Domínio próprio do cliente (site Personalizado)<input id="pb-domain" class="inp" placeholder="ex.: ${esc(u.slug(site.meta.name).replace(/-/g, ''))}.com.br" value="${esc((pub.live && pub.live.domain) || '')}" autocomplete="off"></label><p class="hint">Compre o domínio em <b>registro.br</b> (.com.br, cerca de R$ 40 por ano) ou em outro registrador. Depois de publicar, o Forja mostra o que colocar no DNS. Vazio = usa o endereço grátis.</p>` : ''}
 ${st.kind === 'live' && !pers ? (c.baseDomain ? `<p class="hint">Sites Básico, Intermediário e Avançado usam o seu domínio base: <b>nome.${esc(cleanDomain(c.baseDomain))}</b>.</p>` : `<p class="hint">Para o endereço terminar em <b>.site</b> (ex.: navalha.seusites.site), coloque um domínio base em “Configurar publicação”, lá embaixo. Sem ele, usa o endereço grátis do serviço.</p>`) : ''}
 <div class="pb-url">${I('link')}<span id="pb-url"></span></div></section>
@@ -495,7 +499,7 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
 </div>`;
     updUrl();
   }
-  const goLabel = () => (st.host === 'zip' ? (st.kind === 'live' && st.lock ? 'Baixar .zip da tela de pagamento' : 'Baixar .zip') : st.kind === 'demo' ? 'Publicar demonstração' : st.lock ? 'Publicar com trava de pagamento' : 'Publicar site oficial');
+  const goLabel = () => (st.host === 'zip' ? (st.kind === 'live' && st.lock ? 'Baixar .zip da tela de pagamento' : 'Baixar .zip') : st.kind === 'demo' ? 'Publicar demonstração' : st.lock ? 'Publicar com trava de pagamento' : 'Publicar ' + kw(E().site) + ' oficial');
   // mensagem pronta para mandar ao cliente (WhatsApp)
   function clientMsg(site, url, locked) {
     const k = F.lock.kindOf(site);
@@ -733,7 +737,7 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
       : '';
     const google = demo || locked ? '' : `<div class="pb-dns"><b>${I('search')}Aparecer no Google (e no Bing)</b><p class="hint">O site já sai com título, descrição, dados do negócio e mapa do site. Para o Google achar mais rápido: abra o <a href="https://search.google.com/search-console" target="_blank" rel="noopener"><strong>Google Search Console</strong></a> → Adicionar propriedade → cole o link → em “Sitemaps” envie <strong>sitemap.xml</strong>. Coloque o link também no <a href="https://business.google.com/" target="_blank" rel="noopener"><strong>Perfil da Empresa no Google</strong></a> do cliente (campo “Site”: aparece no Google Maps). No Bing: <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener"><strong>Bing Webmaster</strong></a> (dá para importar do Google).</p></div>`;
     const shield = `<div class="pb-dns"><b>${I('shield')}Proteção ligada</b><p class="hint">Cadeado HTTPS · bloqueio de códigos de fora (CSP) · não pode ser colocado dentro de outro site · links seguros · campo-armadilha e limite de envios contra robôs nos formulários · senha do banco de dados fora do site${(E().site.protect || {}).images !== false ? ' · fotos protegidas contra “salvar imagem”' : ''}.${r.domain ? ' Num domínio novo, o cadeado liga sozinho quando o DNS estiver apontado.' : ''}</p></div>`;
-    res.innerHTML = `<div class="pb-ok"><b>${I(locked ? 'lock' : 'check')}${demo ? 'Demonstração publicada!' : locked ? 'Link travado publicado!' : 'Site publicado!'}</b>${locked ? `<p class="hint"><b>Nada do site foi para o ar</b>: só a tela de pagamento Pix. Mande este link ao cliente. Quando o dinheiro cair, abra <b>Publicar</b> e toque em <b>Cliente pagou — liberar</b>: o site de verdade aparece no mesmo link, sozinho.</p>` : ''}${r.wait ? '<p class="hint">O GitHub leva de 1 a 2 minutos para deixar o link no ar na primeira vez.</p>' : ''}${!locked && E().site && E().site.meta.app !== false ? '<p class="hint"><b>Também é um aplicativo:</b> quem abrir o link no celular vê “Instalar app” (Android) ou “Adicionar à Tela de Início” (iPhone). O ícone fica na tela e abre em tela cheia.</p>' : ''}
+    res.innerHTML = `<div class="pb-ok"><b>${I(locked ? 'lock' : 'check')}${demo ? 'Demonstração publicada!' : locked ? 'Link travado publicado!' : cap(kw(site)) + ' publicado!'}</b>${locked ? `<p class="hint"><b>Nada do site foi para o ar</b>: só a tela de pagamento Pix. Mande este link ao cliente. Quando o dinheiro cair, abra <b>Publicar</b> e toque em <b>Cliente pagou — liberar</b>: o site de verdade aparece no mesmo link, sozinho.</p>` : ''}${r.wait ? '<p class="hint">O GitHub leva de 1 a 2 minutos para deixar o link no ar na primeira vez.</p>' : ''}${!locked && E().site && E().site.meta.app !== false ? '<p class="hint"><b>Também é um aplicativo:</b> quem abrir o link no celular vê “Instalar app” (Android) ou “Adicionar à Tela de Início” (iPhone). O ícone fica na tela e abre em tela cheia.</p>' : ''}
 <div class="pb-link"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a></div>
 <div class="row-btns"><button type="button" class="btn-s" data-copyurl="${esc(r.url)}">${I('copy')}Copiar link</button><button type="button" class="btn-s primary" data-sharewa="${esc('https://wa.me/?text=' + encodeURIComponent(msg))}">${I('whatsapp')}${demo || locked ? 'Mandar para o cliente' : 'Compartilhar no WhatsApp'}</button><a class="btn-s" href="${esc(r.url)}" target="_blank" rel="noopener">${I('external')}Abrir</a></div>
 ${qr ? `<div class="pb-qr">${qr}</div>` : ''}${demo || locked ? '' : shareBlock(r.url, site, false)}${dns}${google}${locked ? '' : shield}</div>`;
@@ -795,12 +799,12 @@ ${withGoogle === false ? '' : `<p class="hint"><strong>Google:</strong> <a href=
       }
     }
     const o = { kind, demo: kind === 'demo', name: prev.repo || prev.siteName, domain: prev.domain || '', agency: c.agency, agencyWa: c.agencyWa, ghToken: c.ghToken, nfToken: c.nfToken, lock };
-    u.toast(lock ? 'Atualizando a tela de pagamento…' : 'Atualizando o site no ar…', 'ok', 3000);
+    u.toast(lock ? 'Atualizando a tela de pagamento…' : 'Atualizando o ' + kw(site) + ' no ar…', 'ok', 3000);
     try {
       const r = prev.host === 'github' ? await publishGitHub(site, o, () => {}) : await publishNetlify(site, o, () => {});
       E().change(() => (site.publish = Object.assign({}, site.publish, { [kind]: Object.assign(r, { locked: !!lock }) })), '', false);
       if (lock) return u.toast('Tela de pagamento atualizada ✓ O site continua travado até você liberar.', 'ok', 6000);
-      u.toast(`Site atualizado ✓ ${r.wait ? 'Em 1 ou 2 minutos a versão nova aparece em ' : 'Já está em '}${r.url}`, 'ok', 7000);
+      u.toast(`${cap(kw(site))} atualizado ✓ ${r.wait ? 'Em 1 ou 2 minutos a versão nova aparece em ' : 'Já está em '}${r.url}`, 'ok', 7000);
     } catch (err) {
       u.toast('Não consegui atualizar: ' + (err.status ? err.message : 'sem conexão' + (window.FORJA_ARTIFACT ? ' (o link do Claude bloqueia a internet; use o forja.html)' : '')), 'err', 7000);
     }
@@ -868,9 +872,9 @@ ${withGoogle === false ? '' : `<p class="hint"><strong>Google:</strong> <a href=
     const site = E() && E().site;
     const live = site && site.publish && (site.publish.live || site.publish.demo);
     const b = document.getElementById('btn-publish');
-    if (b) b.querySelector('span:last-child').textContent = live ? 'Atualizar site' : 'Publicar';
+    if (b) b.querySelector('span:last-child').textContent = live ? 'Atualizar ' + kw(site) : 'Publicar';
     const q = document.querySelector('[data-quick-act=publish]');
-    if (q) q.lastChild.textContent = live ? 'Atualizar site' : 'Pronto? Publicar';
+    if (q) q.lastChild.textContent = live ? 'Atualizar ' + kw(site) : 'Pronto? Publicar';
   }
 
   // ---------- o próprio Forja com ícone no celular (GitHub Pages) ----------

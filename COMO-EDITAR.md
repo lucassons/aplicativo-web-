@@ -104,6 +104,7 @@ node tests/trava.cjs
 - `google-maps.cjs`: cola a ficha do Google Maps com fotos → site + sistema; depois outro negócio (nada do anterior passa).
 - `divulgar.cjs`: os botões de divulgar depois de publicar.
 - `supabase.cjs` / `supabase-ui.cjs`: o banco no Supabase (função, tela e app). `FORJA_MOTOR=supabase` roda os testes sociais da planilha contra o Supabase.
+- `rotulos.cjs`: cada tipo (site, app, sistema, banco) usa o texto certo nos botões e na janela de publicar.
 - `trava.cjs`: o link real travado até o cliente pagar o Pix (só a tela de pagamento vai para o ar; liberar publica o site; a tela do cliente abre sozinha).
 - `ia-varias.cjs`: várias IAs (Gemini, Groq, OpenRouter, ChatGPT) simuladas: reconhecer a chave, escolher o modelo e passar para a reserva.
 - `banco-reserva.cjs`: o banco principal cai e o agendamento vai para o reserva (as perguntas do Forja aparecem; rode com elas puladas ou responda).
