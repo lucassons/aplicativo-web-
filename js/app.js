@@ -220,7 +220,7 @@
       summary();
       return;
     }
-    $('#ai-status').innerHTML = has ? `IA pronta (${esc((u.store.get('settings', {}) || {}).model || 'claude-opus-5-5')}). Os textos serão escritos sob medida para o nicho, em qualquer idioma.` : 'Opcional. Com a sua chave da Claude (Anthropic), cada texto é escrito sob medida para o nicho — em qualquer idioma.';
+    $('#ai-status').innerHTML = has ? `IA pronta (<b>${esc(F.ai.label())}</b>). Os textos serão escritos sob medida para o nicho, em qualquer idioma.` : 'Opcional. Com a chave de <b>qualquer IA</b> (Gemini e Groq têm plano grátis; ChatGPT, Claude e outras também servem), cada texto é escrito sob medida — em qualquer idioma.';
     summary();
   }
 
@@ -265,11 +265,22 @@
   }
 
   // ---------------- overlay de progresso ----------------
-  const STEPS = ['Analisando o nicho', 'Definindo estrutura e efeitos', 'Escrevendo os textos', 'Selecionando imagens', 'Montando o site'];
+  const STEPS_BY = {
+    site: ['Analisando o nicho', 'Definindo estrutura e efeitos', 'Escrevendo os textos', 'Selecionando imagens', 'Montando o site'],
+    app: ['Entendendo o app', 'Montando as telas e os atalhos', 'Escrevendo os textos', 'Selecionando imagens', 'Ligando login, conversas e avisos'],
+    sys: ['Entendendo o sistema', 'Montando agenda, pedidos e formulários', 'Escrevendo os textos', 'Selecionando imagens', 'Deixando pronto para receber'],
+    db: ['Entendendo os dados', 'Montando os cadastros', 'Preparando o painel da equipe', 'Selecionando imagens', 'Ligando ao banco de dados'],
+  };
+  const OV_TITLE = { site: 'Forjando seu site…', app: 'Forjando seu app…', sys: 'Forjando seu sistema…', db: 'Forjando seu banco de dados…', all: 'Forjando os 4 juntos…' };
+  let STEPS = STEPS_BY.site;
   function ov(on, i, note) {
     const o = $('#gen-overlay');
     o.hidden = !on;
     if (!on) return;
+    const P = state.parts;
+    const kd = P.app ? 'app' : P.site ? 'site' : P.sys ? 'sys' : 'db';
+    STEPS = STEPS_BY[kd];
+    $('#ov-title').textContent = P.site && P.app && P.sys && P.db ? OV_TITLE.all : OV_TITLE[kd];
     $('#ov-steps').innerHTML = STEPS.map((s, k) => `<li class="${k < i ? 'done' : k === i ? 'on' : ''}"><i></i>${s}</li>`).join('');
     $('#ov-note').textContent = note || '';
   }
@@ -313,7 +324,7 @@
       ov(true, 2, useAi ? 'A IA está escrevendo… isso leva de 20 a 60 segundos.' : '');
       if (useAi) {
         try {
-          await F.ai.writeSite(site, input, (n) => ov(true, 2, `A IA está escrevendo… ${n.toLocaleString('pt-BR')} caracteres`));
+          await F.ai.writeSite(site, input, (n, who) => ov(true, 2, `${who ? 'A IA ' + who : 'A IA'} está escrevendo… ${n.toLocaleString('pt-BR')} caracteres`));
         } catch (err) {
           console.warn(err);
           u.toast('IA indisponível: ' + err.message + ' — usei os textos prontos do nicho.', 'warn', 6000);
@@ -400,7 +411,7 @@
         else setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb({ novo: pickId === 'new' && F.sysui.dbs().length > 0 }); u.toast('Falta só ligar a planilha: siga os passos da janela (uma vez só, depois vale para todos os sites).', 'ok', 7000); }, 900);
       }
       if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: ferramenta Páginas.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: ferramenta Páginas.', 'ok', 7000);
-      else u.toast(window.innerWidth <= 760 ? 'Site criado! Use as ferramentas embaixo para ajustar qualquer coisa.' : 'Site criado! Use as ferramentas à esquerda ou peça uma mudança na barra de baixo.', 'ok', 4000);
+      else u.toast((F.parts.KINDS[F.parts.kindOfSite(site)] || { label: 'Site' }).label + (window.innerWidth <= 760 ? ' criado! Use as ferramentas embaixo para ajustar qualquer coisa.' : ' criado! Use as ferramentas à esquerda ou peça uma mudança na barra de baixo.'), 'ok', 4000);
     } catch (err) {
       console.error(err);
       ov(false);
@@ -493,20 +504,42 @@
     $('#sites-count').textContent = all.length || '';
   }
   async function renderSites() {
-    const all = await F.db.all();
+    const everything = await F.db.all();
     const g = $('#sites-grid');
+    const K = F.parts.KINDS;
+    const cur = state.kindTab || u.store.get('kindTab', 'all') || 'all';
+    const count = (k) => everything.filter((s) => F.parts.kindOfSite(s) === k).length;
+    $('#kind-tabs').innerHTML = [['all', 'Tudo', 'layers', everything.length]].concat(Object.entries(K).map(([k, v]) => [k, v.many, v.icon, count(k)])).map(([k, n, ic, c]) => `<button type="button" role="tab" data-kind-tab="${k}" class="${k === cur ? 'on' : ''}" aria-selected="${k === cur}" style="${K[k] ? `--kc:${K[k].color}` : ''}">${I(ic)}<span>${esc(n)}</span><em>${c}</em></button>`).join('');
+    const all = cur === 'all' ? everything : everything.filter((s) => F.parts.kindOfSite(s) === cur);
     if (!all.length) {
-      g.innerHTML = `<div class="empty"><b>Nenhum site ainda</b>Crie o primeiro em segundos.<br><br><button class="btn-s primary" data-go="create">${I('plus')}Criar site</button></div>`;
+      const k = K[cur];
+      g.innerHTML = `<div class="empty"><b>${k ? `Nenhum ${k.label.toLowerCase()} ainda` : 'Nada criado ainda'}</b>${k ? `Os ${k.many.toLowerCase()} que você criar ficam aqui.` : 'Crie o primeiro em segundos.'}<br><br><button class="btn-s primary" data-new-kind="${k ? cur : 'site'}">${I('plus')}Criar ${k ? (cur === 'db' ? 'banco de dados' : k.label.toLowerCase()) : 'agora'}</button></div>`;
       return;
     }
     g.innerHTML = all
       .map((s) => {
+        const kd = F.parts.kindOfSite(s);
+        const KI = K[kd];
+        const parts = F.parts.partsOf(s).map((p) => K[p].label.toLowerCase().replace('banco de dados', 'banco')).join(' + ');
+        const so = s.meta.social || {};
+        const inside = kd === 'app'
+          ? [so.chat ? 'conversas' : '', so.feed ? 'mural' : '', s.meta.login ? 'login' : '', s.meta.notices ? 'avisos' : ''].filter(Boolean).join(' · ') || 'tela inicial com atalhos'
+          : kd === 'sys'
+          ? s.sections.filter((x) => F.sys.TYPES.includes(x.type)).map((x) => (F.sys.kind(F.sys.kindOf(x)) || {}).name || x.type).slice(0, 3).join(' · ') || 'sistema'
+          : kd === 'db'
+          ? (s.meta.tables || []).map((t) => t.name).join(' · ') || 'painel da equipe'
+          : (s.sections.filter((x) => !x.hidden && !['nav', 'footer'].includes(x.type)).length + ' seções');
         const hero = s.sections.find((x) => x.type === 'hero');
         const img = hero && hero.data.image ? hero.data.image : '';
         const C = s.theme.colors;
         const bg = img ? `background-image:url('${esc(img)}'),linear-gradient(135deg,${C.primary},${C.accent})` : `background-image:linear-gradient(135deg,${C.bg},${C.primary} 60%,${C.accent})`;
         const when = new Date(s.updatedAt || s.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-        return `<article class="site-card" data-id="${s.id}"><div class="sc-prev" style="${bg}" data-act="open"><b>${esc(s.meta.name)}</b></div><div class="sc-body"><div class="sc-meta"><span>${esc(s.meta.nicheLabel)}</span><span>${esc(F.gen.LEVELS[s.meta.level].name)}</span><span>${esc((F.styles.STYLES[s.theme.style] || {}).name || '')}</span><span>${esc(when)}</span></div><div class="sc-acts"><button class="btn-s primary" data-act="open">${I('edit')}Abrir</button><button class="btn-s" data-act="dup" title="Duplicar">${I('copy')}</button><button class="btn-s" data-act="dl" title="Baixar HTML">${I('download')}</button><button class="btn-s danger" data-act="del" title="Excluir">${I('trash')}</button></div></div></article>`;
+        const prev = kd === 'app'
+          ? `<div class="sc-prev sc-app" data-act="open" style="--kc:${KI.color}"><div class="sc-phone" style="${bg}"><i class="sc-ico" style="background:${esc(C.primary)}">${esc(String(s.meta.name || '?').trim().charAt(0).toUpperCase())}</i><b>${esc(s.meta.name)}</b></div></div>`
+          : kd === 'sys' || kd === 'db'
+          ? `<div class="sc-prev sc-tool" data-act="open" style="--kc:${KI.color}"><span class="sc-big">${I(KI.icon)}</span><b>${esc(s.meta.name)}</b></div>`
+          : `<div class="sc-prev" style="${bg}" data-act="open"><b>${esc(s.meta.name)}</b></div>`;
+        return `<article class="site-card kind-${kd}" data-id="${s.id}" style="--kc:${KI.color}">${prev}<div class="sc-body"><div class="sc-kind">${I(KI.icon)}<b>${esc(KI.label)}</b><small>${esc(parts)}</small></div><p class="sc-in">${esc(inside)}</p><div class="sc-meta"><span>${esc(s.meta.nicheLabel)}</span><span>${esc(F.gen.LEVELS[s.meta.level].name)}</span><span>${esc((F.styles.STYLES[s.theme.style] || {}).name || '')}</span><span>${esc(when)}</span></div><div class="sc-acts"><button class="btn-s primary" data-act="open">${I('edit')}Abrir</button><button class="btn-s" data-act="dup" title="Duplicar">${I('copy')}</button><button class="btn-s" data-act="dl" title="Baixar HTML">${I('download')}</button><button class="btn-s danger" data-act="del" title="Excluir">${I('trash')}</button></div></div></article>`;
       })
       .join('');
   }
@@ -537,8 +570,10 @@
   function openSettings() {
     const s = u.store.get('settings', {}) || {};
     const f = $('#settings-form');
-    f.apiKey.value = s.apiKey || '';
-    f.model.value = s.model || 'claude-opus-5-5';
+    renderAIList(F.ai.conf(s));
+    $('#ai-paste').value = '';
+    $('#ai-detect').textContent = '';
+    $('#ai-pick-row').hidden = true;
     f.effort.value = s.effort || 'medium';
     f.unsplashKey.value = s.unsplashKey || '';
     f.pexelsKey.value = s.pexelsKey || '';
@@ -547,10 +582,93 @@
     $('#test-out').textContent = '';
     $('#dlg-settings').showModal();
   }
+  // ---- qualquer IA: um cartão por IA (as colocadas ficam em cima, abertas) ----
+  function aiCard(p, c) {
+    const key = c.keys[p.id] || '';
+    const has = p.id === 'custom' ? !!c.customBase : !!key;
+    const tag = p.free === true ? '<span class="ai-tag free">Grátis</span>' : p.free === false ? '<span class="ai-tag">Paga</span>' : '<span class="ai-tag">Qualquer uma</span>';
+    const mods = F.ai.knownModels(p.id);
+    return `<details class="ai-p${has ? ' on' : ''}" data-prov="${p.id}"${has ? ' open' : ''}><summary><b>${esc(p.name)}</b>${tag}<span class="ai-ok">${has ? I('check') + 'colocada' : ''}</span></summary><div class="ai-p-in">${
+      p.id === 'custom'
+        ? `<label class="fld">Nome da IA<input data-aicname value="${esc(c.customName)}" placeholder="Ex.: Ollama, LM Studio, Qwen…" autocomplete="off"></label><p class="hint">Serve para qualquer IA que siga o padrão OpenAI (quase todas): Perplexity, Fireworks, Qwen, Kimi, Ollama e LM Studio no seu computador…</p><label class="fld">Endereço da API <small>(termina em /v1, quase sempre)</small><input data-aibase value="${esc(c.customBase)}" placeholder="https://…/v1" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off"></label>`
+        : ''
+    }<label class="fld">Chave${p.id === 'custom' ? ' <small>(se ela pedir)</small>' : ''}<input type="password" data-aikey="${p.id}" value="${esc(key)}" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Cole a chave"></label><label class="fld">Modelo <small>${p.id === 'custom' ? '(nome do modelo)' : '(vazio = o Forja escolhe sozinho)'}</small><input data-aimodel="${p.id}" value="${esc(c.models[p.id] || '')}" list="dl-ai-${p.id}" placeholder="${p.id === 'custom' ? 'Ex.: llama3.1' : 'Automático'}" autocapitalize="off" spellcheck="false" autocomplete="off"></label><datalist id="dl-ai-${p.id}">${mods.map((m) => `<option value="${esc(m)}"></option>`).join('')}</datalist>${p.url ? `<p class="hint">Pegue a chave em <b>${esc(p.url)}</b>.</p>` : ''}${has ? `<button type="button" class="btn-s danger" data-aidel="${p.id}">${I('trash')}Tirar esta IA</button>` : ''}</div></details>`;
+  }
+  function renderAIList(c) {
+    const has = (p) => (p.id === 'custom' ? !!c.customBase : !!c.keys[p.id]);
+    const P = F.ai.PROV.filter(has).concat(F.ai.PROV.filter((p) => !has(p)));
+    $('#ai-list').innerHTML = (P.some(has) ? '' : '<p class="hint ai-none">Nenhuma IA colocada ainda. Cole uma chave acima ou abra uma IA abaixo.</p>') + P.map((p) => aiCard(p, c)).join('');
+    renderAIPrimary(c);
+  }
+  function renderAIPrimary(c) {
+    const sel = $('#ai-primary');
+    const on = F.ai.PROV.filter((p) => (p.id === 'custom' ? !!c.customBase : !!c.keys[p.id]));
+    sel.innerHTML = `<option value="auto">Automático (a primeira que funcionar)</option>` + on.map((p) => `<option value="${p.id}">${esc(p.id === 'custom' && c.customName ? c.customName : p.name.replace(/ \(.*\)$/, ''))}</option>`).join('');
+    sel.value = on.some((p) => p.id === c.primary) ? c.primary : 'auto';
+  }
+  function readAI() {
+    const f = $('#settings-form');
+    const keys = {},
+      models = {};
+    $$('[data-aikey]', f).forEach((i) => i.value.trim() && (keys[i.dataset.aikey] = i.value.trim()));
+    $$('[data-aimodel]', f).forEach((i) => i.value.trim() && (models[i.dataset.aimodel] = i.value.trim()));
+    // chave colada e ainda não colocada na lista
+    const pv = $('#ai-paste').value.trim();
+    const d = pv && F.ai.detect(pv);
+    if (d && !d.guess && !keys[d.id]) keys[d.id] = pv;
+    const v = (sel) => ((($(sel, f) || {}).value) || '').trim();
+    return { keys, models, primary: $('#ai-primary').value || 'auto', customBase: v('[data-aibase]'), customName: v('[data-aicname]') };
+  }
+  function aiPut(id, key) {
+    const card = $(`#ai-list [data-prov="${id}"]`);
+    if (!card) return;
+    $(`[data-aikey="${id}"]`, card).value = key;
+    const c = Object.assign({}, readAI());
+    renderAIList(c);
+    const nc = $(`#ai-list [data-prov="${id}"]`);
+    if (nc) nc.open = true;
+    $('#ai-paste').value = '';
+    $('#ai-pick-row').hidden = true;
+    const p = F.ai.PROV.find((x) => x.id === id);
+    $('#ai-detect').innerHTML = `${I('check')}<b>${esc(p.name)}</b> colocada${p.free ? ' (tem plano grátis)' : ''}. Toque em <b>Testar minhas IAs</b> ou em <b>Salvar</b>.`;
+    $('#ai-detect').className = 'ai-detect ok';
+  }
+  function wireAI() {
+    const paste = $('#ai-paste');
+    $('#ai-paste-prov').innerHTML = F.ai.PROV.filter((p) => p.id !== 'custom').map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+    paste.addEventListener('input', () => {
+      const v = paste.value.trim();
+      const out = $('#ai-detect');
+      out.className = 'ai-detect';
+      $('#ai-pick-row').hidden = true;
+      if (v.length < 12) return (out.textContent = '');
+      const d = F.ai.detect(v);
+      if (d && !d.guess) return aiPut(d.id, v);
+      $('#ai-pick-row').hidden = false;
+      if (d) $('#ai-paste-prov').value = d.id;
+      out.textContent = d ? `Parece ser ${d.name}. Confira abaixo e toque em Colocar.` : 'Não deu para saber de qual IA é esta chave. Escolha abaixo e toque em Colocar.';
+    });
+    $('#ai-paste-add').addEventListener('click', () => {
+      const v = paste.value.trim();
+      if (v) aiPut($('#ai-paste-prov').value, v);
+    });
+    $('#ai-list').addEventListener('click', (e) => {
+      const del = e.target.closest('[data-aidel]');
+      if (!del) return;
+      const card = del.closest('.ai-p');
+      $$('input', card).forEach((i) => (i.value = ''));
+      renderAIList(readAI());
+      $('#ai-detect').textContent = 'IA tirada. Toque em Salvar para confirmar.';
+    });
+    $('#ai-list').addEventListener('change', (e) => {
+      if (e.target.matches('[data-aikey],[data-aibase]')) renderAIPrimary(readAI());
+    });
+  }
   function readSettings() {
     const f = $('#settings-form');
     const prov = ($('input[name=imageProvider]:checked', f) || {}).value || 'curated';
-    return { apiKey: f.apiKey.value.trim(), model: f.model.value, effort: f.effort.value, unsplashKey: f.unsplashKey.value.trim(), pexelsKey: f.pexelsKey.value.trim(), pixabayKey: f.pixabayKey.value.trim(), imageProvider: prov };
+    const ai = readAI();
+    return { ai, apiKey: ai.keys.anthropic || '', model: ai.models.anthropic || 'claude-opus-5-5', effort: f.effort.value, unsplashKey: f.unsplashKey.value.trim(), pexelsKey: f.pexelsKey.value.trim(), pixabayKey: f.pixabayKey.value.trim(), imageProvider: prov };
   }
   function bindSettings() {
     const d = $('#dlg-settings');
@@ -564,30 +682,45 @@
       updAIStatus();
       onNiche();
       if (E.site && E.tab === 'ai') E.renderPanel();
-      u.toast('Configurações salvas.');
+      u.toast('Configurações salvas.' + (F.ai.hasKey() && !window.FORJA_ARTIFACT ? ' IA: ' + F.ai.label() : ''));
     });
+    wireAI();
     $('#btn-test-ai').addEventListener('click', async () => {
       const out = $('#test-out');
+      const btn = $('#btn-test-ai');
       const prev = u.store.get('settings', {}) || {};
       u.store.set('settings', Object.assign({}, prev, readSettings()));
-      out.className = 'test-out';
-      out.textContent = 'Testando…';
-      try {
-        const m = await F.ai.test();
-        out.className = 'test-out ok';
-        out.textContent = '✓ Conectado (' + m + ')';
-      } catch (e) {
-        out.className = 'test-out err';
-        out.textContent = '✕ ' + e.message;
+      out.className = 'test-out ai-test';
+      if (!F.ai.hasKey()) {
         u.store.set('settings', prev);
+        out.textContent = 'Cole a chave de uma IA primeiro (acima).';
+        return;
+      }
+      out.textContent = 'Testando cada IA…';
+      btn.disabled = true;
+      try {
+        const r = await F.ai.testAll();
+        out.innerHTML = r.map((x) => `<div class="${x.ok ? 'ok' : 'err'}">${x.ok ? '✓' : '✕'} <b>${esc(x.name)}</b> ${x.ok ? (x.model ? '— funcionando com ' + esc(x.model) : '— funcionando') : '— ' + esc(x.msg)}</div>`).join('') + (r.some((x) => x.ok) ? (r.length > 1 ? '<small>O Forja usa a primeira que funcionar; as outras ficam de reserva.</small>' : '') : '');
+        if (!r.some((x) => x.ok)) u.store.set('settings', prev);
+        // modelos que a IA mostrou viram sugestões no campo "Modelo"
+        $$('#ai-list datalist').forEach((dl) => {
+          const id = dl.id.replace('dl-ai-', '');
+          dl.innerHTML = F.ai.knownModels(id).map((m) => `<option value="${esc(m)}"></option>`).join('');
+        });
+        updAIStatus();
+      } catch (e) {
+        out.innerHTML = `<div class="err">✕ ${esc(e.message)}</div>`;
+        u.store.set('settings', prev);
+      } finally {
+        btn.disabled = false;
       }
     });
   }
 
   // ---------------- imagens enviadas no assistente ----------------
-  function wizDestOptions(sel) {
-    const opts = [['bd', 'Plano de fundo (vídeo)'], ['hero', 'Capa do site']];
-    for (let i = 0; i < 10; i++) opts.push([String(i), 'Página ' + (i + 1)]);
+  function wizDestOptions(sel, video) {
+    const opts = video ? [['hero', 'Capa do site (vídeo de fundo)'], ['vsec', 'Seção de vídeo (com play)'], ['bd', 'Fundo do site inteiro']] : [['bd', 'Plano de fundo (vídeo)'], ['hero', 'Capa do site']];
+    for (let i = 0; i < 10; i++) opts.push([String(i), 'Página ' + (i + 1) + (video ? ' (vídeo de fundo)' : '')]);
     return opts.map(([v, n]) => `<option value="${v}"${String(sel) === v ? ' selected' : ''}>${n}</option>`).join('');
   }
   function renderWizThumbs() {
@@ -595,16 +728,29 @@
     if (!state.uploads.length) return (box.innerHTML = '');
     const nBd = state.uploads.filter((x) => x.dest === 'bd').length;
     box.innerHTML =
-      `<p class="hint">${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}. ${nBd ? `<b>${nBd} no plano de fundo</b> → viram um vídeo animado atrás do site inteiro.` : ''} Escolha onde cada uma vai:</p><div class="wt-grid">` +
+      `<p class="hint">${state.uploads.length} ${state.uploads.length > 1 ? 'arquivos' : 'arquivo'}${state.uploads.some((x) => x.video) ? ` (${state.uploads.filter((x) => x.video).length} vídeo${state.uploads.filter((x) => x.video).length > 1 ? 's' : ''})` : ''}. ${nBd ? `<b>${nBd} no plano de fundo</b> → viram um vídeo animado atrás do site inteiro.` : ''} Escolha onde cada uma vai:</p><div class="wt-grid">` +
       state.uploads
-        .map((x, i) => `<div class="wt"><div class="wt-img${x.video ? ' is-vid' : ''}" style="${x.url ? `background-image:url('${esc(x.url)}')` : ''}">${x.video ? `<span class="wt-v">${I('play')} vídeo</span>` : ''}<button type="button" data-wdel="${i}" title="Tirar">${I('x')}</button></div><select data-wdest="${i}" aria-label="Onde usar esta imagem">${wizDestOptions(x.dest)}</select></div>`)
+        .map((x, i) => `<div class="wt"><div class="wt-img${x.video ? ' is-vid' : ''}" style="${x.url && !x.video ? `background-image:url('${esc(x.url)}')` : ''}">${x.video ? `${x.url ? `<video src="${esc(x.url)}#t=0.5" muted playsinline preload="metadata"></video>` : ''}<span class="wt-v">${I('play')} vídeo${x.mb ? ' · ' + (x.mb < 1 ? '<1' : Math.round(x.mb)) + ' MB' : ''}</span>` : ''}<button type="button" data-wdel="${i}" title="Tirar">${I('x')}</button></div><select data-wdest="${i}" aria-label="Onde usar">${wizDestOptions(x.dest, x.video)}</select></div>`)
         .join('') +
       '</div>';
   }
+  const isVideo = (f) => /^video\//.test(f.type || '') || /\.(mp4|m4v|mov|webm)$/i.test(f.name || '');
   async function addWizImages(files) {
     const list = Array.from(files || []);
     for (const f of list) {
       try {
+        // vídeo MP4: vai do jeito que está (vira a capa, o fundo ou uma seção de vídeo)
+        if (isVideo(f)) {
+          const mb = f.size / 1048576;
+          if (mb > 95) {
+            u.toast(`“${f.name}” tem ${Math.round(mb)} MB: grande demais para publicar (máximo ~95 MB). Encurte ou comprima no celular e mande de novo.`, 'err', 8000);
+            continue;
+          }
+          const id = await F.media.put(f.type ? f : new Blob([f], { type: 'video/mp4' }));
+          state.uploads.push({ ref: 'media:' + id, url: F.media.url(id), dest: state.uploads.some((x) => x.video && x.dest === 'hero') ? 'vsec' : 'hero', video: true, mb });
+          if (mb > 25) u.toast(`Vídeo de ${Math.round(mb)} MB: funciona, mas o site fica mais pesado para abrir no celular. O ideal é até 20 MB.`, 'warn', 7000);
+          continue;
+        }
         const blob = await E.fileToBlob(f);
         const id = await F.media.put(blob);
         state.uploads.push({ ref: 'media:' + id, url: F.media.url(id), dest: 'bd' });
@@ -613,7 +759,9 @@
       }
     }
     renderWizThumbs();
-    if (list.length) u.toast('Imagens adicionadas ✓ — elas vão para o plano de fundo em vídeo (dá para trocar abaixo de cada uma).', 'ok', 5000);
+    const nv = list.filter(isVideo).length;
+    if (nv && nv === list.length) u.toast(nv > 1 ? 'Vídeos adicionados ✓ — o primeiro vai para a capa e os outros viram seções de vídeo (dá para trocar abaixo de cada um).' : 'Vídeo adicionado ✓ — ele vai para a capa do site (dá para trocar abaixo).', 'ok', 5500);
+    else if (list.length) u.toast('Adicionadas ✓ — as fotos vão para o plano de fundo e os vídeos para a capa (dá para trocar abaixo de cada uma).', 'ok', 5000);
   }
   // ---------------- fotos enviadas no chat (álbum do link) ----------------
   F.chat = {
@@ -691,8 +839,18 @@
       heroS.data.video = vids[0];
       if (site.meta.level !== 'avancado' && heroS.variant !== 'scroll') heroS.variant = 'film';
     }
+    // seções de vídeo com play (antes do contato)
+    state.uploads.filter((x) => x.video && x.dest === 'vsec').forEach((x) => {
+      const vs = F.gen.videoSection(site, x.ref);
+      let at = site.sections.findIndex((s) => s.type === 'cta' || s.type === 'contact');
+      if (at < 0) at = site.sections.length - 1;
+      site.sections.splice(at, 0, vs);
+    });
+    const vPage = {};
+    state.uploads.filter((x) => x.video && /^\d+$/.test(x.dest)).forEach((x) => (vPage[x.dest] = x.ref));
     const byPage = {};
-    state.uploads.filter((x) => /^\d+$/.test(x.dest)).forEach((x) => (byPage[x.dest] = byPage[x.dest] || []).push(x.ref));
+    state.uploads.filter((x) => !x.video && /^\d+$/.test(x.dest)).forEach((x) => (byPage[x.dest] = byPage[x.dest] || []).push(x.ref));
+    Object.keys(vPage).forEach((k) => (byPage[k] = byPage[k] || []));
     const keys = Object.keys(byPage).map(Number);
     if (!keys.length) return;
     let ps = site.sections.find((s) => s.type === 'pages');
@@ -704,7 +862,10 @@
     const m = site.meta;
     const ctx = { name: m.name, niche: m.nicheLabel.toLowerCase(), Niche: m.nicheLabel, city: m.city, em_city: m.city ? ' em ' + m.city : '', q: m.q };
     while (ps.data.pages.length <= Math.max(...keys)) ps.data.pages.push(F.gen.pageContent(pack, (v) => u.fill(v, ctx), ps.data.pages.length));
-    keys.forEach((k) => (ps.data.pages[k].images = byPage[k]));
+    keys.forEach((k) => {
+      if (byPage[k].length) ps.data.pages[k].images = byPage[k];
+      if (vPage[k]) ps.data.pages[k].video = vPage[k];
+    });
   }
 
   // ---------------- perguntas do Forja (quando falta informação) ----------------
@@ -712,7 +873,7 @@
     const P = state.parts;
     const key = u.hash([$('#quick-cmd').value, ptxt('app'), ptxt('sys'), ptxt('db'), JSON.stringify(P)].join('\u0001'));
     if (state.askKey !== key) state.answers = null;
-    const Q = F.ask.list({ P, I0: r.input, plan: partsPlan(), state });
+    const Q = F.ask.list({ P, I0: r.input, plan: partsPlan(), state, main: $('#quick-cmd').value, app: ptxt('app'), sys: ptxt('sys'), db: ptxt('db') });
     if (!Q.length || (state.askKey === key && state.answers)) return true;
     const a = await F.ask.open(Q, state.answers);
     if (!a) return false;
@@ -721,8 +882,10 @@
     // respostas que mudam a tela de criar
     const nm = $('#wizard').elements.namedItem('name');
     if (a.name && nm) nm.value = r.input.name = a.name;
-    if (a.style && a.style !== 'auto' && F.styles.STYLES[a.style]) {
-      state.style = a.style;
+    const TONE_STYLE = { proximo: 'organico', serio: 'corporativo', luxo: 'luxo', jovem: 'vibrante' };
+    const st = a.style && a.style !== 'auto' ? a.style : TONE_STYLE[a.tone];
+    if (st && F.styles.STYLES[st]) {
+      state.style = st;
       renderStyles();
     }
     if (a.login) Object.assign(state, { login: a.login !== 'nao', who: a.login === 'equipe' ? 'staff' : 'all' });
@@ -1041,6 +1204,21 @@
       if (eb) exp(eb.dataset.exp);
       const sc = e.target.closest('.site-card [data-act]');
       if (sc) siteAction(sc.closest('.site-card').dataset.id, sc.dataset.act);
+      // abas: Tudo, Sites, Apps, Sistemas, Bancos de dados
+      const kt = e.target.closest('[data-kind-tab]');
+      if (kt) {
+        state.kindTab = kt.dataset.kindTab;
+        u.store.set('kindTab', state.kindTab);
+        renderSites();
+      }
+      // "Criar app" / "Criar sistema"…: abre a tela de criar já marcada
+      const nk = e.target.closest('[data-new-kind]');
+      if (nk) {
+        const k = nk.dataset.newKind;
+        state.parts = { site: k === 'site', app: k === 'app', sys: k === 'site' || k === 'sys', db: k === 'db' };
+        go('create');
+        renderQopts();
+      }
       if (!e.target.closest('.niche-box')) $('#niche-suggest').classList.remove('on');
       if (e.target.closest('[data-close]')) {
         const dl = e.target.closest('dialog');

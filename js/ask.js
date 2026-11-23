@@ -19,6 +19,20 @@
       so = A.social;
     const Q = [];
     const add = (g, q) => Q.push(Object.assign({ g }, q));
+    // ---- para entender a criação ----
+    const all = [ctx.main, ctx.app, ctx.sys, ctx.db].join(' ');
+    const n = u.norm(all);
+    const short = all.replace(/\s+/g, ' ').length < 600;
+    const G = 'Para entender o que você quer criar';
+    if (!/\bobjetivo|\bmeta\b|\bquero que (?:as pessoas|o cliente|os clientes)/.test(n))
+      add(G, { id: 'goal', kind: 'one', q: P.app && !P.site ? 'O que o app precisa conseguir, acima de tudo?' : 'Qual é o objetivo principal?', why: 'Vira o botão principal e o caminho que a pessoa faz.', opts: [['contato', 'Receber contatos no WhatsApp'], ['agendar', 'Agendamentos'], ['vender', 'Vender / receber pedidos'], ['matricula', 'Matrículas ou inscrições'], ['orcamento', 'Pedidos de orçamento'], ['mostrar', 'Mostrar o trabalho'], ['comunidade', 'Reunir uma comunidade']], def: '' });
+    if (short && !/\bpublico\b|\bpara (?:pais|maes|mulheres|homens|criancas|jovens|idosos|empresas|familias|atletas|noivas|estudantes)/.test(n))
+      add(G, { id: 'audience', kind: 'text', q: 'Para quem é? (quem você quer atrair)', ph: 'Ex.: pais de crianças de 2 a 10 anos do bairro', why: 'Entra no texto “Sobre” — fala direto com quem você quer.' });
+    if (short && !/servicos?:|produtos?:|cardapio:|tratamentos?:|cursos?:|planos?:/.test(n))
+      add(G, { id: 'offer', kind: 'text', q: 'Quais são os principais serviços ou produtos?', ph: 'Ex.: musculação, funcional, pilates, avaliação física', why: 'Viram os serviços do site (e da agenda, se tiver).' });
+    if (short && !/diferencia|especial|unico|exclusiv/.test(n))
+      add(G, { id: 'diff', kind: 'text', q: 'O que torna o negócio especial? (diferenciais)', ph: 'Ex.: aberto 24 horas, estacionamento grátis, 15 anos de experiência', why: 'Aparecem em destaque no site.' });
+    if (state.style === 'auto') add(G, { id: 'tone', kind: 'one', q: 'Qual o jeito de falar com as pessoas?', why: 'Ajuda a escolher o visual e o tom.', opts: [['proximo', 'Próximo e simpático'], ['serio', 'Sério e profissional'], ['luxo', 'Sofisticado'], ['jovem', 'Jovem e descontraído']], def: '' });
     // ---- sobre o app ----
     if (!I0.name) add('Sobre o projeto', { id: 'name', kind: 'text', q: P.app && !P.site ? 'Qual é o nome do app?' : 'Qual é o nome do negócio?', ph: 'Ex.: Vila Verde Conecta', why: 'Aparece no topo, no ícone do celular e no título.' });
     if (P.app && !so && A.login == null)
@@ -134,6 +148,13 @@
     if (a.reserve && a.reserve !== 'nao') plan.reserveId = a.reserve;
     if (a.tables) plan.db.tables = plan.db.tables.concat(F.parts.parseDb(a.tables.split('\n').filter((l) => l.includes(':')).join('\n') || 'cadastro de ' + a.tables).tables);
     const cfg = plan.sys.cfg;
+    const GOAL_SYS = { agendar: 'agenda', vender: 'order', matricula: 'form-matricula', orcamento: 'quote' };
+    if (a.goal && GOAL_SYS[a.goal] && plan.parts.sys && !plan.sys.kinds.includes(GOAL_SYS[a.goal])) plan.sys.kinds = plan.sys.kinds.concat(GOAL_SYS[a.goal]);
+    if (a.goal === 'comunidade' && plan.parts.app && !plan.app.social) plan.app.social = { chat: true, groups: true, feed: true, likes: true, comments: true, photos: true, notifs: true, chatModo: 'todos', gruposQuem: 'admin', postarQuem: 'todos' };
+    if (a.offer && !cfg.services) {
+      const c = F.parts.parseSys('serviços: ' + a.offer).cfg;
+      if (c.services) cfg.services = c.services;
+    }
     if (a.hours) {
       const c = F.parts.parseSys(a.hours).cfg;
       ['open', 'close', 'days', 'step', 'capacity', 'advance'].forEach((k) => c[k] != null && (cfg[k] = c[k]));
@@ -149,9 +170,40 @@
     return plan;
   }
 
+  // depois de criar: o que a pessoa contou entra nos textos
+  const CTA = { contato: 'Fale com a gente', agendar: 'Agendar agora', vender: 'Fazer pedido', matricula: 'Fazer matrícula', orcamento: 'Pedir orçamento', mostrar: 'Ver trabalhos', comunidade: 'Entrar na comunidade' };
+  function understand(site, a) {
+    if (!a || !site) return;
+    const S = (t) => site.sections.find((s) => s.type === t);
+    const list = (v) => String(v || '').split(/\s*[,;\n]\s*|\s+e\s+(?=[^,]*$)/).map((x) => x.trim()).filter(Boolean).slice(0, 8);
+    if (a.goal && CTA[a.goal]) {
+      const h = S('hero'), nv = S('nav'), ct = S('cta');
+      if (h) h.data.cta1 = CTA[a.goal];
+      if (nv) nv.data.cta = CTA[a.goal];
+      if (ct) ct.data.button = CTA[a.goal];
+      site.meta.goalKind = a.goal;
+    }
+    if (a.audience) {
+      const ab = S('about');
+      const line = `Pensado para ${a.audience.replace(/[.!]+$/, '')}.`;
+      if (ab) ab.data.text = String(ab.data.text || '').replace(/\s*Pensado para [^.]*\.\s*$/, '') + (ab.data.text ? ' ' : '') + line;
+    }
+    if (a.offer) {
+      const items = list(a.offer).map((x) => x.replace(/^./, (c) => c.toUpperCase()));
+      const sv = S('services');
+      if (sv && items.length) sv.data.items = items.map((t, i) => Object.assign({}, sv.data.items[i % sv.data.items.length] || { icon: 'sparkles' }, { title: t, text: '' }));
+    }
+    if (a.diff) {
+      const items = list(a.diff).map((x) => x.replace(/^./, (c) => c.toUpperCase()));
+      const mq = S('marquee'), ab = S('about');
+      if (mq && items.length) mq.data.words = items;
+      if (ab && items.length && Array.isArray(ab.data.highlights)) ab.data.highlights = items.slice(0, Math.max(3, ab.data.highlights.length)).map((t, i) => (typeof ab.data.highlights[i] === 'object' ? Object.assign({}, ab.data.highlights[i], { title: t, text: t, label: t }) : t));
+    }
+  }
   // cor principal e tema claro/escuro (depois de criar)
   function design(site, a) {
     if (!a || !site) return;
+    understand(site, a);
     const c = site.theme.colors;
     if (a.mode === 'escuro' && !u.isDark(c.bg)) Object.assign(c, { bg: '#0f1012', text: '#f2f1ee' });
     if (a.mode === 'claro' && u.isDark(c.bg)) Object.assign(c, { bg: '#f7f5f0', text: '#17171a' });

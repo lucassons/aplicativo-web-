@@ -6,6 +6,7 @@
   const F = (window.F = window.F || {});
   const u = F.u;
   const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = u.esc;
   const I = (n) => F.icon(n, 'class="ic"');
   const E = () => F.editor;
@@ -64,7 +65,12 @@
     return L.find((x) => x.id === id) || L.find((x) => x.def) || null;
   }
   const dbOf = (x) => (x ? Object.assign({ url: x.url, key: x.key, dbId: x.id }, x.admin ? { admin: x.admin } : {}) : null);
-  const validUrl = (v) => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/(exec|dev)$/.test(String(v || '').trim());
+  const isSupa = (v) => /^https:\/\/[\w-]+\.supabase\.(co|in)\/functions\/v1\/[\w-]+\/?$/.test(String(v || '').trim()) || /^https:\/\/[\w.-]+\/functions\/v1\/[\w-]+\/?$/.test(String(v || '').trim());
+  const validUrl = (v) => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/(exec|dev)$/.test(String(v || '').trim()) || isSupa(v);
+  const motorOf = (v) => (isSupa(v) ? 'supabase' : 'planilha');
+  // código da função do Supabase: a mesma lógica da planilha
+  const supaCode = (key, admin) => F.supaCode(script(key, admin));
+  const shortUrl = (v) => (isSupa(v) ? 'Supabase · ' + String(v).replace(/^https:\/\//, '').split('.')[0] : 'Planilha · ' + String(v).replace(/^https:\/\/script\.google\.com\/macros\/s\//, '').slice(0, 10));
 
   function script(key, admin) {
     const adm = String(admin || '').toLowerCase().replace(/[^a-z0-9@._+-]/g, '');
@@ -433,7 +439,7 @@ function doGet(e) {
     });
     return json_({ ok: true, rows: rows, planilha: SpreadsheetApp.getActiveSpreadsheet().getUrl() });
   }
-  return json_({ ok: true, forja: 1, versao: VERSAO, login: !!ADMIN, cadastros: true, avisos: true, social: true, dono: dono, planilha: dono ? SpreadsheetApp.getActiveSpreadsheet().getUrl() : '' });
+  return json_({ ok: true, forja: 1, versao: VERSAO, motor: typeof MOTOR_ === 'undefined' ? 'planilha' : MOTOR_, login: !!ADMIN, cadastros: true, avisos: true, social: true, dono: dono, planilha: dono ? SpreadsheetApp.getActiveSpreadsheet().getUrl() : '' });
 }
 ` + (F.socialGs || '');
   }
@@ -456,14 +462,24 @@ function doGet(e) {
     d.className = 'dlg';
     d.innerHTML = `<div class="dlg-in">
 <header><h2>${I('database')}Banco de dados</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
-<p class="hint">Guarda os <b>agendamentos, reservas, pedidos, orçamentos e mensagens</b> do site numa planilha do Google. É grátis, não usa créditos e não tem limite de sites. Com ele ligado, os horários já marcados somem sozinhos da agenda do site.</p>
+<p class="hint">Guarda os <b>agendamentos, reservas, pedidos, orçamentos e mensagens</b> do site numa <b>planilha do Google</b> ou no <b>Supabase</b>. É grátis para começar, não usa créditos e não tem limite de sites. Com ele ligado, os horários já marcados somem sozinhos da agenda do site.</p>
 <div class="db-st" id="db-status"></div>
 <section id="db-list-box"><h3>Seus bancos de dados</h3><p class="hint">Você pode ter vários (ex.: um da escola e outro da loja). Escolha qual este app usa.</p><div id="db-list" class="db-list"></div><label class="fld" id="db-res-box" hidden>Banco reserva deste app <small>(se o principal falhar ou estiver cheio, os pedidos, agendamentos e formulários vão para ele — nada se perde. O login, as conversas e o mural ficam só no principal.)</small><select id="db-res" class="inp"></select></label><button type="button" class="btn-s" id="db-addnew">${I('plus')}Ligar outro banco de dados</button></section>
+<h3 class="db-mh">Onde guardar</h3><div class="db-motor" id="db-motor" role="tablist"><button type="button" data-motor="planilha" class="on">${I('layers')}<span><b>Planilha do Google</b><small>Mais fácil. Grátis.</small></span></button><button type="button" data-motor="supabase">${I('database')}<span><b>Supabase</b><small>Para crescer. Grátis para começar.</small></span></button></div>
+<p class="hint" id="db-motor-hint"></p>
+<label class="fld" style="margin:4px 0 12px">E-mail do administrador <small>(para o login dos apps — quem criar a conta com este e-mail vira administrador)</small><input id="db-admin" class="inp" type="email" placeholder="direcao@escola.com" autocomplete="off"></label>
+<div data-steps="supabase" hidden>
+<section><h3>1. Crie um projeto grátis</h3><p class="hint">Entre em <b>supabase.com</b> (pode entrar com a conta do Google) → <b>New project</b>. Dê um nome, crie uma senha (guarde) e escolha a região <b>South America (São Paulo)</b>. Espere uns 2 minutos até o projeto ficar pronto.</p><div class="row-btns"><a class="btn-s" href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener">${I('external')}Abrir o Supabase</a></div></section>
+<section><h3>2. Crie as tabelas</h3><p class="hint">No projeto, abra <b>SQL Editor</b> → <b>New query</b>. Cole o texto abaixo e toque em <b>Run</b>. Tem que aparecer <b>Success</b>.</p><textarea id="db-sql" class="code" readonly rows="4"></textarea><div class="row2"><button type="button" class="btn-s" data-copyta="db-sql">${I('copy')}Copiar SQL</button><button type="button" class="btn-s" id="db-dl-sql">${I('download')}Baixar SQL</button></div></section>
+<section><h3>3. Crie a função do Forja</h3><p class="hint">Abra <b>Edge Functions</b> → <b>Deploy a new function</b> → <b>Via Editor</b>. Dê o nome <b>forja</b>, apague tudo o que estiver escrito, cole o código abaixo e toque em <b>Deploy</b>. Depois, nos detalhes da função, <b>desligue “Verify JWT”</b> (Enforce JWT verification) e salve — sem isso os sites não conseguem falar com ela.</p><textarea id="db-fn" class="code" readonly rows="5"></textarea><div class="row2"><button type="button" class="btn-s" data-copyta="db-fn">${I('copy')}Copiar código</button><button type="button" class="btn-s" id="db-dl-fn">${I('download')}Baixar código</button></div></section>
+</div>
+<div data-steps="planilha">
 <section><h3>1. Crie uma planilha</h3><p class="hint">Entre na sua conta Google e abra <b>sheets.new</b>. Pode dar o nome do cliente (ex.: “Agenda Navalha de Ouro”). Uma planilha pode servir vários sites.</p><div class="row-btns"><a class="btn-s" href="https://sheets.new" target="_blank" rel="noopener">${I('external')}Abrir sheets.new</a></div></section>
-<section><h3>2. Cole o código</h3><p class="hint">Na planilha, toque em <b>Extensões → Apps Script</b>. Apague o que estiver escrito, cole o código abaixo e clique no disquete (Salvar).</p><label class="fld" style="margin-bottom:8px">E-mail do administrador <small>(para o login dos apps — quem criar a conta com este e-mail vira administrador)</small><input id="db-admin" class="inp" type="email" placeholder="direcao@escola.com" autocomplete="off"></label><textarea id="db-code" class="code" readonly rows="5"></textarea><div class="row2"><button type="button" class="btn-s" id="db-copy">${I('copy')}Copiar código</button><button type="button" class="btn-s" id="db-dl">${I('download')}Baixar código</button></div></section>
+<section><h3>2. Cole o código</h3><p class="hint">Na planilha, toque em <b>Extensões → Apps Script</b>. Apague o que estiver escrito, cole o código abaixo e clique no disquete (Salvar).</p><textarea id="db-code" class="code" readonly rows="5"></textarea><div class="row2"><button type="button" class="btn-s" id="db-copy">${I('copy')}Copiar código</button><button type="button" class="btn-s" id="db-dl">${I('download')}Baixar código</button></div></section>
 <section><h3>3. Publique</h3><p class="hint">No Apps Script: <b>Implantar → Nova implantação</b> → na engrenagem escolha <b>App da Web</b> → “Executar como”: <b>Eu</b> → “Quem pode acessar”: <b>Qualquer pessoa</b> → <b>Implantar</b>. O Google pede autorização: escolha sua conta → <b>Avançado</b> → <b>Acessar</b> (o código é seu).</p></section>
-<section><h3>4. Cole o link aqui</h3><p class="hint">Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>).</p><label class="fld" style="margin-bottom:8px">Nome deste banco <small>(para escolher depois)</small><input id="db-name" class="inp" maxlength="40" placeholder="Ex.: Banco da escola" autocomplete="off"></label><input id="db-url" class="inp" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><label class="tog" style="margin-top:10px"><input type="checkbox" id="db-all"><span></span>Usar esta planilha também nos próximos sites</label><div class="row2"><button type="button" class="btn-s" id="db-test">${I('zap')}Testar</button><button type="button" class="btn-s primary" id="db-save">${I('check')}Ligar neste site</button></div><p class="test-out" id="db-out"></p></section>
-<section id="db-rows-box"><h3>Recebidos</h3><div class="row2"><button type="button" class="btn-s" id="db-refresh">${I('redo')}Atualizar</button><a class="btn-s" id="db-sheet" target="_blank" rel="noopener" hidden>${I('external')}Abrir planilha</a></div><div id="db-rows" class="db-rows"></div></section>
+</div>
+<section><h3>4. Cole o link aqui</h3><p class="hint" id="db-url-hint">Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>).</p><label class="fld" style="margin-bottom:8px">Nome deste banco <small>(para escolher depois)</small><input id="db-name" class="inp" maxlength="40" placeholder="Ex.: Banco da escola" autocomplete="off"></label><input id="db-url" class="inp" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><label class="tog" style="margin-top:10px"><input type="checkbox" id="db-all"><span></span>Usar este banco também nos próximos sites</label><div class="row2"><button type="button" class="btn-s" id="db-test">${I('zap')}Testar</button><button type="button" class="btn-s primary" id="db-save">${I('check')}Ligar neste site</button></div><p class="test-out" id="db-out"></p></section>
+<section id="db-rows-box"><h3>Recebidos</h3><div class="row2"><button type="button" class="btn-s" id="db-refresh">${I('redo')}Atualizar</button><a class="btn-s" id="db-sheet" target="_blank" rel="noopener" hidden>${I('external')}<span id="db-sheet-t">Abrir planilha</span></a></div><div id="db-rows" class="db-rows"></div></section>
 <div class="row-btns"><button type="button" class="btn-s danger" id="db-off">${I('x')}Desligar deste site</button></div>
 </div>`;
     document.body.appendChild(d);
@@ -491,36 +507,66 @@ function doGet(e) {
       }
     };
     // o código muda com o e-mail do administrador
-    $('#db-admin', d).addEventListener('input', () => ($('#db-code', d).value = script(keyFor(E().site), $('#db-admin', d).value)));
+    $('#db-admin', d).addEventListener('input', () => {
+      $('#db-code', d).value = script(keyFor(E().site), $('#db-admin', d).value);
+      $('#db-fn', d).value = supaCode(keyFor(E().site), $('#db-admin', d).value);
+    });
+    $$('[data-copyta]', d).forEach((b) =>
+      (b.onclick = async () => {
+        const ta = $('#' + b.dataset.copyta, d);
+        try {
+          await navigator.clipboard.writeText(ta.value);
+          u.toast((b.dataset.copyta === 'db-sql' ? 'SQL' : 'Código') + ' copiado ✓');
+        } catch (e) {
+          ta.focus();
+          ta.select();
+          try {
+            document.execCommand('copy') ? u.toast('Copiado ✓') : u.toast('Segure no texto → Selecionar tudo → Copiar.', 'warn', 5000);
+          } catch (er) {
+            u.toast('Segure no texto → Selecionar tudo → Copiar.', 'warn', 5000);
+          }
+        }
+      })
+    );
+    $('#db-dl-sql', d).onclick = () => u.saveFile('forja-supabase-tabelas.sql', $('#db-sql', d).value, 'text/plain');
+    $('#db-dl-fn', d).onclick = () => u.saveFile('forja-supabase-funcao.ts.txt', $('#db-fn', d).value, 'text/plain');
+    $('#db-motor', d).addEventListener('click', (e) => {
+      const b = e.target.closest('[data-motor]');
+      if (b) setMotor(b.dataset.motor, true);
+    });
     $('#db-dl', d).onclick = () => u.saveFile('forja-banco-de-dados.gs.txt', $('#db-code', d).value, 'text/plain');
     $('#db-test', d).onclick = async () => {
       const url = $('#db-url', d).value.trim();
-      if (!validUrl(url)) return out('Esse link não parece o do Apps Script. Ele começa com https://script.google.com/macros/s/ e termina em /exec.');
+      if (!validUrl(url)) return out(motor() === 'supabase' ? 'Esse link não parece o da função do Supabase. Ele é assim: https://SEU-PROJETO.supabase.co/functions/v1/forja' : 'Esse link não parece o do Apps Script. Ele começa com https://script.google.com/macros/s/ e termina em /exec.');
+      const supa = isSupa(url);
       out('Testando…', true);
       try {
         const r = await ping(url, keyFor(E().site));
-        if (!r || !r.forja) return out('Respondeu, mas não é o código do Forja. Cole o código do passo 2 e publique de novo.');
+        if (supa && r && r.erro === 'sem_tabelas') return out('A função respondeu, mas faltam as tabelas: rode o SQL do passo 2 no SQL Editor (toque em Run) e teste de novo.');
+        if (supa && r && !r.forja && /jwt|authori[sz]ation|unauthori[sz]ed/i.test(JSON.stringify(r))) return out('O Supabase está pedindo senha: nos detalhes da função “forja”, desligue “Verify JWT” (Enforce JWT verification), salve e teste de novo.');
+        if (!r || !r.forja) return out(supa ? 'Respondeu, mas não é o código do Forja. Cole o código do passo 3 na função e toque em Deploy de novo.' : 'Respondeu, mas não é o código do Forja. Cole o código do passo 2 e publique de novo.');
+        if (supa && !r.dono) return out('Funciona, mas a senha é de outro código. Copie o código do passo 3 de novo, cole na função e toque em Deploy.');
         if (!r.dono) return out('Funciona, mas a senha é de outro código. Copie o código do passo 2 de novo, cole e faça uma nova implantação.');
         if (E().site.meta.login && (Number(r.versao) || 1) < 2) return out('Funciona, mas o código da planilha é antigo e não tem login. Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
         const ver = Number(r.versao) || 1;
         if (E().site.meta.social && ver < 4) return out('Funciona, mas o código da planilha é antigo e não tem conversas nem mural. Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
         if ((E().site.meta.tables || []).length && ver < 3) return out('Funciona, mas o código da planilha é antigo e não tem cadastros. Copie o código do passo 2 de novo e publique uma nova versão.');
         if (E().site.meta.login && !r.login) return out('Funciona, mas falta o e-mail do administrador no código. Escreva o e-mail acima, copie o código de novo e publique uma nova versão.');
-        out('Funcionando ✓ Planilha encontrada.' + (E().site.meta.login ? ' Login pronto: publique o app e crie a conta com o e-mail do administrador.' : ''), true);
+        out((r.motor === 'supabase' ? 'Funcionando ✓ Supabase ligado.' : 'Funcionando ✓ Planilha encontrada.') + (E().site.meta.login ? ' Login pronto: publique o app e crie a conta com o e-mail do administrador.' : ''), true);
       } catch (e) {
-        out('Não consegui falar com a planilha.' + (blocked() || ' Confira se escolheu “Qualquer pessoa” em “Quem pode acessar”.'));
+        out(supa ? 'Não consegui falar com o Supabase.' + (blocked() || ' Confira: a função se chama “forja” e foi publicada (Deploy), o “Verify JWT” está desligado e o link termina em /functions/v1/forja.') : 'Não consegui falar com a planilha.' + (blocked() || ' Confira se escolheu “Qualquer pessoa” em “Quem pode acessar”.'));
       }
     };
     $('#db-save', d).onclick = () => {
       const url = $('#db-url', d).value.trim();
-      if (!validUrl(url)) return out('Cole o link do App da Web (termina em /exec).');
+      if (!validUrl(url)) return out(motor() === 'supabase' ? 'Cole o link da função (https://SEU-PROJETO.supabase.co/functions/v1/forja).' : 'Cole o link do App da Web (termina em /exec).');
       const key = keyFor(E().site);
       const admin = $('#db-admin', d).value.trim().toLowerCase();
-      if (E().site.meta.login && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(admin)) return out('O app tem login: escreva o e-mail do administrador, copie o código de novo e publique uma nova versão na planilha.');
+      if (E().site.meta.login && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(admin)) return out(isSupa(url) ? 'O app tem login: escreva o e-mail do administrador, copie o código do passo 3 de novo e toque em Deploy na função.' : 'O app tem login: escreva o e-mail do administrador, copie o código de novo e publique uma nova versão na planilha.');
       const x = dbUpsert({ url, key, admin, name: $('#db-name', d).value.trim(), def: $('#db-all', d).checked });
       E().change(() => (E().site.db = dbOf(x)), '', true);
       fill();
-      out('Ligado neste site ✓ Agendamentos, pedidos e mensagens vão para a planilha.', true);
+      out('Ligado neste site ✓ Agendamentos, pedidos e mensagens vão para ' + (isSupa(url) ? 'o Supabase.' : 'a planilha.'), true);
       rows();
     };
     $('#db-off', d).onclick = () => {
@@ -582,8 +628,8 @@ function doGet(e) {
       $('#db-name', d).value = 'Banco ' + (dbs().length + 1);
       $('#db-all', d).checked = false;
       $('#db-out', d).textContent = '';
-      $('#db-code', d).closest('section').previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      u.toast('Siga os passos 1 a 4 com a planilha nova. A antiga continua salva.', 'ok', 4500);
+      $('#db-motor', d).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      u.toast('Escolha onde guardar e siga os passos 1 a 4. O banco antigo continua salvo.', 'ok', 4500);
     };
     return d;
   }
@@ -601,7 +647,7 @@ function doGet(e) {
     $('#db-res', d).innerHTML = '<option value="">Nenhum</option>' + others.map((x) => `<option value="${esc(x.id)}"${x.url === res ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
     $('#db-list', d).innerHTML = L.map(
       (x) =>
-        `<div class="db-it${x.url === cur ? ' on' : ''}"><div class="db-it-t"><input class="inp" data-name="${esc(x.id)}" value="${esc(x.name)}" maxlength="40" aria-label="Nome do banco"><small>${esc(x.url.replace(/^https:\/\/script\.google\.com\/macros\/s\//, '').slice(0, 14))}…${x.admin ? ' · admin: ' + esc(x.admin) : ''}${x.def ? ' · <b>padrão</b>' : ''}</small></div><div class="db-it-b">${x.url === cur ? `<span class="pill ok">${I('check')}Neste app</span>` : `<button type="button" class="btn-s primary" data-do="use" data-id="${esc(x.id)}">Usar neste app</button>`}${x.def ? '' : `<button type="button" class="btn-s" data-do="def" data-id="${esc(x.id)}" title="Usar nos próximos apps e sites">Padrão</button>`}<button type="button" class="ib" data-do="del" data-id="${esc(x.id)}" title="Tirar da lista">${I('trash')}</button></div></div>`
+        `<div class="db-it${x.url === cur ? ' on' : ''}"><div class="db-it-t"><input class="inp" data-name="${esc(x.id)}" value="${esc(x.name)}" maxlength="40" aria-label="Nome do banco"><small>${esc(shortUrl(x.url))}…${x.admin ? ' · admin: ' + esc(x.admin) : ''}${x.def ? ' · <b>padrão</b>' : ''}</small></div><div class="db-it-b">${x.url === cur ? `<span class="pill ok">${I('check')}Neste app</span>` : `<button type="button" class="btn-s primary" data-do="use" data-id="${esc(x.id)}">Usar neste app</button>`}${x.def ? '' : `<button type="button" class="btn-s" data-do="def" data-id="${esc(x.id)}" title="Usar nos próximos apps e sites">Padrão</button>`}<button type="button" class="ib" data-do="del" data-id="${esc(x.id)}" title="Tirar da lista">${I('trash')}</button></div></div>`
     ).join('');
   }
   const TIPO = { agendamento: 'Agendamento', reserva: 'Reserva', pedido: 'Pedido', orcamento: 'Orçamento', contato: 'Mensagem' };
@@ -614,11 +660,12 @@ function doGet(e) {
       const r = await list(site.db.url, site.db.key);
       const rv = site.db.reserva && site.db.reserva.url ? await list(site.db.reserva.url, site.db.reserva.key).catch(() => null) : null;
       if (r.ok && rv && rv.ok) r.rows = r.rows.concat(rv.rows.map((x) => Object.assign({}, x, { tipo: (TIPO[x.tipo] || x.tipo) + ' (reserva)' })));
-      if (!r.ok) return (box.innerHTML = `<p class="hint">${r.erro === 'chave' ? 'A senha não confere: cole o código do passo 2 de novo e faça uma nova implantação.' : 'Não consegui ler a planilha.'}</p>`);
+      if (!r.ok) return (box.innerHTML = `<p class="hint">${r.erro === 'chave' ? 'A senha não confere: cole o código de novo e publique uma nova versão.' : r.erro === 'sem_tabelas' ? 'Faltam as tabelas no Supabase: rode o SQL do passo 2.' : 'Não consegui ler o banco de dados.'}</p>`);
       const sh = $('#db-sheet');
       if (r.planilha) {
         sh.href = r.planilha;
         sh.hidden = false;
+        $('#db-sheet-t').textContent = isSupa(site.db.url) ? 'Abrir no Supabase' : 'Abrir planilha';
       }
       const mine = r.rows.filter((x) => !x.site || x.site === site.meta.name);
       box.innerHTML = mine.length
@@ -642,12 +689,30 @@ function doGet(e) {
     // cada site mostra o próprio administrador (ou o da planilha de todos os sites)
     $('#db-admin', d).value = (site && site.db && site.db.admin) || (def && def.admin) || '';
     $('#db-code', d).value = script(key, $('#db-admin', d).value);
+    $('#db-fn', d).value = supaCode(key, $('#db-admin', d).value);
+    $('#db-sql', d).value = F.supaSql;
     $('#db-url', d).value = (site && site.db && site.db.url) || (def && def.url) || '';
+    setMotor($('#db-url', d).value ? motorOf($('#db-url', d).value) : u.store.get('dbMotor', 'planilha'));
     $('#db-all', d).checked = !!(def && def.url && def.url === $('#db-url', d).value);
-    $('#db-status', d).innerHTML = site && site.db ? `<span class="pill ok">${I('check')}Este site está ligado à planilha</span>` : `<span class="pill">${I('database')}Este site ainda não está ligado</span>`;
+    $('#db-status', d).innerHTML = site && site.db ? `<span class="pill ok">${I('check')}Este site está ligado ${isSupa(site.db.url) ? 'ao Supabase' : 'à planilha'}</span>` : `<span class="pill">${I('database')}Este site ainda não está ligado</span>`;
     $('#db-rows-box', d).hidden = !(site && site.db);
     $('#db-off', d).hidden = !(site && site.db);
     $('#db-out', d).textContent = '';
+  }
+  // planilha do Google ou Supabase: muda os passos 1 a 3 e o exemplo do link
+  const motor = () => ($('#db-motor .on') || { dataset: { motor: 'planilha' } }).dataset.motor;
+  function setMotor(m, user) {
+    const d = dbDialog();
+    m = m === 'supabase' ? 'supabase' : 'planilha';
+    $$('#db-motor [data-motor]', d).forEach((b) => b.classList.toggle('on', b.dataset.motor === m));
+    $$('[data-steps]', d).forEach((s) => (s.hidden = s.dataset.steps !== m));
+    $('#db-motor-hint', d).innerHTML =
+      m === 'supabase'
+        ? 'O <b>Supabase</b> é um banco de dados profissional (Postgres), grátis para começar e feito para muita gente usando ao mesmo tempo. Leva uns 10 minutos para ligar. Os sites e apps funcionam igualzinho. <i>Obs.: o aviso por e-mail quando chega um pedido ainda só existe na planilha do Google.</i>'
+        : 'A <b>planilha do Google</b> é o jeito mais fácil: grátis, sem limite de sites, e você vê tudo numa planilha.';
+    $('#db-url', d).placeholder = m === 'supabase' ? 'https://SEU-PROJETO.supabase.co/functions/v1/forja' : 'https://script.google.com/macros/s/…/exec';
+    $('#db-url-hint', d).innerHTML = m === 'supabase' ? 'Nos detalhes da função “forja”, copie o <b>Endpoint URL</b> (termina em <code>/functions/v1/forja</code>).' : 'Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>).';
+    if (user) u.store.set('dbMotor', m);
   }
   function openDb(opts) {
     const d = dbDialog();

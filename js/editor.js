@@ -470,7 +470,11 @@ ${strip(pg.images || [], i)}
 
   function panelMedia() {
     const slots = F.gen.mediaSlots(E.site);
-    if (!slots.length) return '<p class="hint">Este site não tem lugares para imagens ou vídeos.</p>';
+    const addV = `<div class="med-add"><label class="btn-s primary">${I('play')}Adicionar vídeo MP4 (seção com play)<input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm,.m4v" data-upvideo hidden></label></div><p class="hint">Para o vídeo tocar no fundo da capa, use “Capa · fundo” abaixo.</p>`;
+    if (!slots.length) return addV + '<p class="hint">Este site não tem lugares para imagens ou vídeos.</p>';
+    return addV + panelMediaList(slots);
+  }
+  function panelMediaList(slots) {
     const thumb = (sl) => {
       if (sl.vid) return `<span class="mth vid">${I('play')}<small>vídeo</small></span>`;
       if (sl.img) return `<span class="mth" style="background-image:url('${esc(sl.img)}')"></span>`;
@@ -585,7 +589,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       ? `<div class="ph">Inteligência artificial (opcional)</div><div class="ai-box"><label class="fld">Pedido livre para a IA<textarea id="ai-instr" placeholder="Ex.: Quero um tom mais exclusivo, foco em casais, e uma seção de planos com 3 opções."></textarea></label></div><div class="qchips">${chips.map((c) => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div><button type="button" class="btn-s btn-wide" id="ai-run">${I('wand')}Aplicar com IA</button><div class="ai-log" id="ai-log"></div>`
       : window.FORJA_ARTIFACT
       ? `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária: tudo acima funciona sem IA. A IA da Claude não está disponível nesta visualização.</p>`
-      : `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária. Se um dia quiser pedidos totalmente livres (“reescreva com tom mais jovem”, “traduza para espanhol”), configure uma chave da Claude.</p><button type="button" class="btn-s btn-wide" data-open="settings">${I('key')}Configurar IA (opcional)</button>`;
+      : `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária. Se um dia quiser pedidos totalmente livres (“reescreva com tom mais jovem”, “traduza para espanhol”), coloque a chave de qualquer IA — Gemini e Groq têm plano grátis.</p><button type="button" class="btn-s btn-wide" data-open="settings">${I('key')}Colocar uma IA (opcional)</button>`;
     return cmd + off + '<div class="sep"></div>' + ai;
   }
 
@@ -626,7 +630,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       .map((a) => {
         if (a.a === 'fail') return `<div class="no">Não entendi: “${esc(a.text)}”<small>${esc(a.hint || 'Veja os exemplos abaixo e tente de outro jeito.')}</small></div>`;
         if (a.ok === false) return `<div class="no">${esc(a.desc || '')}<small>${esc(a.hint || 'Não foi possível aplicar.')}</small></div>`;
-        return `<div class="ok">${esc(a.desc || '')}</div>`;
+        return `<div class="ok">${esc(a.desc || '')}${a.a === 'app' && a.hint ? `<small>${esc(a.hint)}</small>` : ''}</div>`;
       })
       .join('');
   }
@@ -677,7 +681,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       const before = JSON.stringify(E.site);
       try {
         const work = JSON.parse(before);
-        await F.ai.editSite(work, instr, (n) => (log.textContent = `Reescrevendo o site… ${n.toLocaleString('pt-BR')} caracteres`));
+        await F.ai.editSite(work, instr, (n, who) => (log.textContent = `${who ? who + ': r' : 'R'}eescrevendo o site… ${n.toLocaleString('pt-BR')} caracteres`));
         log.textContent = 'Buscando imagens…';
         await F.gen.fillImages(work, { seed: Date.now() });
         E.hist.push(before);
@@ -685,7 +689,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
         E.site = work;
         log.textContent = 'Pronto! Use Desfazer se não gostar.';
         after(false);
-        u.toast('Alterações aplicadas pela IA ✨');
+        u.toast('Alterações aplicadas pela IA ✨' + (F.ai.last() ? ' (' + F.ai.last() + ')' : ''));
       } catch (e) {
         log.textContent = 'Erro: ' + e.message;
         u.toast(e.message, 'err', 5000);
@@ -820,6 +824,25 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     });
     b.addEventListener('change', (e) => {
       const el = e.target;
+      if (el.hasAttribute('data-upvideo') && el.files && el.files[0]) {
+        const f = el.files[0];
+        el.value = '';
+        const mb = f.size / 1048576;
+        if (mb > 95) return u.toast(`Esse vídeo tem ${Math.round(mb)} MB: grande demais para publicar (máximo ~95 MB). Encurte ou comprima e mande de novo.`, 'err', 8000);
+        (async () => {
+          const id = await F.media.put(f.type ? f : new Blob([f], { type: 'video/mp4' }));
+          const vs = F.gen.videoSection(E.site, 'media:' + id);
+          change(() => {
+            const L = E.site.sections;
+            let at = L.findIndex((s) => s.type === 'cta' || s.type === 'contact');
+            if (at < 0) at = L.length - 1;
+            L.splice(at, 0, vs);
+          }, '', true);
+          u.toast(`Vídeo adicionado ✓${mb > 25 ? ` (${Math.round(mb)} MB — o ideal é até 20 MB para abrir rápido no celular)` : ''} Edite o título em Seções.`, 'ok', 5000);
+          setTimeout(() => post({ type: 'scrollTo', sid: vs.id }), 600);
+        })().catch((err) => u.toast('Não consegui usar o vídeo: ' + err.message, 'err', 6000));
+        return;
+      }
       if (el.hasAttribute('data-tables')) {
         snap('tables');
         const t = F.parts.parseDb(el.value.split('\n').filter((l) => l.includes(':')).join('\n')).tables;
@@ -1524,6 +1547,13 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
   function updTitle() {
     if (!E.site) return;
     $('#st-name').textContent = E.site.meta.name;
+    const kd = F.parts ? F.parts.kindOfSite(E.site) : 'site';
+    const KI = F.parts ? F.parts.KINDS[kd] : null;
+    const kb = $('#st-kind');
+    if (kb && KI) {
+      kb.innerHTML = `${I(KI.icon)}${esc(KI.label)}`;
+      kb.style.setProperty('--kc', KI.color);
+    }
     $('#st-meta').textContent = `${E.site.meta.nicheLabel} · ${F.gen.LEVELS[E.site.meta.level].name} · ${(F.styles.STYLES[E.site.theme.style] || {}).name || ''}`;
     if (F.publish && F.publish.refreshBtn) F.publish.refreshBtn();
   }
@@ -1540,6 +1570,11 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     E.tab = 'sections';
     E._preShown = false;
     E.device = window.innerWidth < 700 ? 'mobile' : E.device;
+    // cada tipo abre do seu jeito: app no celular; sistema na aba Sistemas; banco de dados na aba Dados
+    const kd = F.parts ? F.parts.kindOfSite(site) : 'site';
+    if (kd === 'app') E.device = 'mobile';
+    if (kd === 'sys') E.tab = 'sys';
+    if (kd === 'db') E.tab = 'biz';
     $$('[data-device]').forEach((x) => x.classList.toggle('on', x.dataset.device === E.device));
     if (opts.tab) E.tab = opts.tab;
     $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === E.tab));

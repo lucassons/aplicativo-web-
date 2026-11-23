@@ -664,5 +664,25 @@
     return EX[k][part] || '';
   }
 
-  F.parts = { parseApp, parseSys, parseDb, apply, buildHome, tilesFor, configure, fieldOf, splitList, sysKinds, example, register };
+  // o que é cada criação: o app manda; sem app, o site; sem site, o sistema; senão, o banco de dados
+  const KINDS = {
+    site: { label: 'Site', many: 'Sites', icon: 'globe', color: '#3b82f6' },
+    app: { label: 'App', many: 'Apps', icon: 'smartphone', color: '#22c55e' },
+    sys: { label: 'Sistema', many: 'Sistemas', icon: 'calendar', color: '#f59e0b' },
+    db: { label: 'Banco de dados', many: 'Bancos de dados', icon: 'database', color: '#a855f7' },
+  };
+  function kindOfSite(site) {
+    const m = (site && site.meta) || {};
+    const P = m.parts;
+    if (P) return P.app ? 'app' : P.site ? 'site' : P.sys ? 'sys' : 'db';
+    return m.app && m.appStyle ? 'app' : 'site';
+  }
+  // o que vai junto ("site + sistema + banco")
+  function partsOf(site) {
+    const m = (site && site.meta) || {};
+    const P = m.parts || { site: true, app: !!(m.app && m.appStyle), sys: (site.sections || []).some((s) => F.sys.TYPES.includes(s.type)), db: !!site.db };
+    return ['site', 'app', 'sys', 'db'].filter((k) => P[k]);
+  }
+
+  F.parts = { KINDS, kindOfSite, partsOf, parseApp, parseSys, parseDb, apply, buildHome, tilesFor, configure, fieldOf, splitList, sysKinds, example, register };
 })();

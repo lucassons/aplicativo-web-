@@ -35,6 +35,11 @@ O Forja é **seu**: são arquivos de texto (HTML, CSS e JavaScript). Ele funcion
 | Visual do próprio Forja (cores, botões, layout) | `assets/app.css` |
 | Telas do Forja (botões, textos da tela de criar) | `index.html` |
 | Editor (ferramentas, painéis) | `js/editor.js` |
+| Quais IAs o Forja aceita (Gemini, Groq, ChatGPT, Claude…), como reconhece a chave, modelo automático | `js/ai.js` (lista `PROV`) |
+| Banco de dados: código da planilha | `js/sysui.js` (função `script`) e `js/social-gs.js` |
+| Banco de dados no Supabase (SQL e função) | `js/supa-gs.js` |
+| Perguntas do Forja ("O Forja quer saber mais") | `js/ask.js` |
+| Abas e cartões de Sites, Apps, Sistemas e Bancos | `js/parts.js` (tipos) e `js/app.js` (lista) |
 | Tela de criar e geração do site | `js/app.js` |
 
 ## 4. Como testar uma mudança
@@ -79,6 +84,10 @@ node tests/bancos.cjs
 node tests/banco-reserva.cjs
 node tests/google-maps.cjs
 node tests/divulgar.cjs
+node tests/supabase.cjs
+node tests/supabase-ui.cjs
+FORJA_MOTOR=supabase node tests/planilha-social.cjs
+node tests/ia-varias.cjs
 ```
 
 - `smoke.mjs`: gera sites de vários nichos e níveis e procura erros.
@@ -92,6 +101,8 @@ node tests/divulgar.cjs
 - `bancos.cjs`: dois bancos de dados salvos, escolher e trocar.
 - `google-maps.cjs`: cola a ficha do Google Maps com fotos → site + sistema; depois outro negócio (nada do anterior passa).
 - `divulgar.cjs`: os botões de divulgar depois de publicar.
+- `supabase.cjs` / `supabase-ui.cjs`: o banco no Supabase (função, tela e app). `FORJA_MOTOR=supabase` roda os testes sociais da planilha contra o Supabase.
+- `ia-varias.cjs`: várias IAs (Gemini, Groq, OpenRouter, ChatGPT) simuladas: reconhecer a chave, escolher o modelo e passar para a reserva.
 - `banco-reserva.cjs`: o banco principal cai e o agendamento vai para o reserva (as perguntas do Forja aparecem; rode com elas puladas ou responda).
 
 Se aparecer **no errors** em tudo, pode usar.

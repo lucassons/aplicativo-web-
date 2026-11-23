@@ -11,6 +11,20 @@ const safeJs = (s) => s.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<
 
 let html = read('index.html');
 html = html.replace('<link rel="stylesheet" href="assets/app.css">', () => `<style>\n${read('assets/app.css')}\n</style>`);
+// confere cada arquivo antes de juntar: um erro de digitação para o build (em vez de quebrar o Forja)
+const bad = [];
+html.replace(/<script src="(js\/[\w.-]+\.js)"><\/script>/g, (m, src) => {
+  try {
+    new Function(read(src));
+  } catch (e) {
+    bad.push(src + ': ' + e.message);
+  }
+  return m;
+});
+if (bad.length) {
+  console.error('ERRO DE DIGITAÇÃO — o Forja não foi montado:\n' + bad.join('\n'));
+  process.exit(1);
+}
 html = html.replace(/<script src="((?:js|vendor)\/[\w.-]+\.js)"><\/script>/g, (m, src) => `<script>\n/* ${src} */\n${safeJs(read(src))}\n</script>`);
 // versão de arquivo único: sem manifesto/ícones externos, SDK embutido (carregado só quando a IA é usada)
 html = html

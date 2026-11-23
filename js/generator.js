@@ -44,6 +44,7 @@
     team: { name: 'Equipe', icon: 'users' },
     faq: { name: 'Perguntas frequentes', icon: 'book' },
     choice: { name: 'Caminhos (cartões com botões)', icon: 'compass' },
+    video: { name: 'Vídeo (MP4 com play)', icon: 'play' },
     cta: { name: 'Chamada final', icon: 'zap' },
     contact: { name: 'Contato', icon: 'phone', fixed: true },
     booking: { name: 'Sistema: agendamento / reserva', icon: 'calendar', sys: true },
@@ -361,6 +362,7 @@
       if (s.type === 'hero') out.push({ sid: s.id, label: 'Capa · fundo', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q) + ', wide establishing shot'), iprompt: img(subj(d.q)) });
       if (s.type === 'story') (d.scenes || []).forEach((sc, i) => out.push({ sid: s.id, label: `Scroll-telling · cena ${i + 1}: ${sc.title}`, imgPath: `scenes.${i}.image`, vidPath: `scenes.${i}.video`, img: sc.image, vid: sc.video, vprompt: vid(subj(sc.q)), iprompt: img(subj(sc.q)) }));
       if (s.type === 'scrub') out.push({ sid: s.id, label: 'Vídeo controlado pelo scroll', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q), true), iprompt: img(subj(d.q)) });
+      if (s.type === 'video') out.push({ sid: s.id, label: 'Vídeo (MP4 com play)', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q)), iprompt: img(subj(d.q)) });
       if (s.type === 'cta') out.push({ sid: s.id, label: 'Chamada final · fundo', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q)), iprompt: img(subj(d.q)) });
       if (s.type === 'about' || s.type === 'product') out.push({ sid: s.id, label: (s.type === 'about' ? 'Sobre' : 'Produto') + ' · imagem', imgPath: 'image', img: d.image, iprompt: img(subj(d.q)) });
       if (s.type === 'selector') (d.options || []).forEach((o, i) => out.push({ sid: s.id, label: `Seletor · ${o.label}`, imgPath: `options.${i}.image`, img: o.image, iprompt: img(subj(o.q)) }));
@@ -515,7 +517,8 @@
     site.sections.forEach((s) => {
       const d = s.data;
       const add = (path, q, extra) => slots.push(Object.assign({ key: s.id + '|' + path, query: q || site.meta.q || site.meta.nicheLabel, sets }, extra || {}));
-      if ('image' in d) add('image', d.q);
+      // seção de vídeo: a capa (poster) é o próprio vídeo, sem foto de banco
+      if ('image' in d && !(s.type === 'video' && d.video)) add('image', d.q);
       ['scenes', 'options', 'items'].forEach((arr) => {
         if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && typeof it === 'object' && 'image' in it && !((s.type === 'testimonials' || s.type === 'team') && site.meta.noFaces) && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
       });
@@ -804,10 +807,16 @@
   }
   const ctxOf = (site) => ({ name: site.meta.name, niche: site.meta.nicheLabel.toLowerCase(), Niche: site.meta.nicheLabel, city: site.meta.city, em_city: site.meta.city ? F.i18n.t(site.meta.lang, 'in') + site.meta.city : '', q: site.meta.q, lang: F.i18n.code(site.meta.lang) });
 
+  // seção de vídeo: o vídeo MP4 vem de quem cria (Mídia ou tela de criar)
+  function videoSection(site, ref) {
+    const L = { 'pt-BR': ['Vídeo', 'Veja como é por dentro', 'Dê o play e conheça de perto.'], en: ['Video', 'See it for yourself', 'Press play and take a closer look.'], es: ['Video', 'Míralo por dentro', 'Dale play y conócenos de cerca.'] }[F.i18n.code(site.meta.lang)] || ['Vídeo', 'Veja como é por dentro', 'Dê o play e conheça de perto.'];
+    return { id: u.uid('s'), type: 'video', hidden: false, data: { label: L[0], title: L[1], text: L[2], video: ref || '', image: '', autoplay: false, nav: L[0] } };
+  }
   // cria uma seção nova (biblioteca do editor) usando o nicho do site
   function newSection(site, type) {
     if (F.sys.TYPES.includes(type)) return F.sys.build(site, F.sys.defaultKind(type));
     if (type === 'apphome' && F.parts) return F.parts.buildHome(site, [], false);
+    if (type === 'video') return videoSection(site);
     const det = F.niches.detect(site.meta.niche);
     const pack = F.niches.packFor(det, site.meta.lang);
     const ctx = ctxOf(site);
@@ -823,7 +832,7 @@
     const r = u.rng(seed);
     const ctx = ctxOf(site);
     site.sections.forEach((s) => {
-      if (['nav', 'footer', 'apphome'].includes(s.type) || F.sys.TYPES.includes(s.type)) return;
+      if (['nav', 'footer', 'apphome', 'video'].includes(s.type) || F.sys.TYPES.includes(s.type)) return;
       const fresh = buildSection(s.type, pack, ctx, r, { pages: (s.data.pages || []).length || 5 }).data;
       // preserva imagens existentes
       const keepImg = (from, to) => {
@@ -851,5 +860,5 @@
     return site;
   }
 
-  F.gen = { autoFilm, autoScroll, scrollPrompt, seqPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
+  F.gen = { videoSection, autoFilm, autoScroll, scrollPrompt, seqPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
 })();

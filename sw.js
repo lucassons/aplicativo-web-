@@ -1,5 +1,5 @@
 /* Forja — service worker: deixa o app instalável e funcionando offline */
-const VERSION = 'forja-v2';
+const VERSION = 'forja-v3';
 const SHELL = [
   './',
   'index.html',
@@ -8,6 +8,8 @@ const SHELL = [
   'assets/icon-192.png',
   'assets/icon-512.png',
   'js/util.js',
+  'js/i18n.js',
+  'js/i18n-content.js',
   'js/icons.js',
   'js/styles.js',
   'js/images.js',
@@ -15,10 +17,26 @@ const SHELL = [
   'js/generator.js',
   'js/runtime.js',
   'js/renderer.js',
+  'vendor/qrcode.min.js',
+  'js/systems.js',
+  'js/systems2.js',
+  'js/sysruntime.js',
+  'js/socialrt.js',
+  'js/parts.js',
   'js/commands.js',
   'js/ai.js',
   'js/storage.js',
+  'js/seq.js',
   'js/editor.js',
+  'js/social-gs.js',
+  'js/supa-gs.js',
+  'js/sysui.js',
+  'js/publish.js',
+  'js/prompts.js',
+  'js/fprompt.js',
+  'js/ref.js',
+  'js/maps.js',
+  'js/ask.js',
   'js/app.js',
   'vendor/anthropic-sdk.min.js',
 ];

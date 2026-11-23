@@ -20,7 +20,7 @@
   <a class="logo" href="#criar" data-go="create"><span class="logo-mark"></span>Forja<small>gerador de sites</small></a>
   <nav class="top-nav">
     <button data-go="create" class="on">Criar</button>
-    <button data-go="sites"><span class="lbl-long">Meus sites</span><span class="lbl-short">Sites</span> <span class="count" id="sites-count"></span></button>
+    <button data-go="sites"><span class="lbl-long">Minhas criações</span><span class="lbl-short">Criações</span> <span class="count" id="sites-count"></span></button>
     <button type="button" id="nav-install" class="get-app" hidden title="Instalar o Forja com ícone"><span data-icon="download"></span><span>Instalar</span></button>
     <button data-open="app" class="get-app" title="Baixar ou instalar o app"><span data-icon="download"></span><span class="ga-sm">App</span><span>Baixar app</span></button>
     <button data-open="settings" class="ghost-ico" title="Configurações: chave do Pixabay, IA e imagens"><span data-icon="sliders"></span><span class="lbl-long">Configurações</span><span class="lbl-short">Ajustes</span></button>
@@ -86,7 +86,7 @@
     <!-- imagens -->
     <section class="step imgs-step" id="st-imgs">
       <header><span class="n"><span data-icon="image"></span></span><div><h2>Suas imagens <small>(opcional)</small></h2><p>Adicione 1 ou mais imagens. No <b>plano de fundo</b>, o Forja transforma as imagens num <b>vídeo animado</b> que fica atrás do site inteiro, do começo ao fim. Também dá para mandar cada imagem para a capa ou para uma página.</p></div></header>
-      <label class="drop"><input type="file" accept="image/*" multiple id="wiz-imgs" class="vh-file"><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
+      <label class="drop"><input type="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm,.m4v" multiple id="wiz-imgs" class="vh-file"><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
       <div class="chat-photos" id="chat-photos"></div>
       <div class="wiz-thumbs" id="wiz-thumbs"></div>
     </section>
@@ -167,9 +167,9 @@
 
     <!-- 6. IA -->
     <section class="step ai-step" id="st-ai">
-      <header><span class="n"><span data-icon="wand"></span></span><div><h2>Inteligência artificial <small>(opcional — não é necessária)</small></h2><p id="ai-status">O site é criado mesmo sem IA, com os textos prontos do nicho. Se quiser, com a sua chave da Claude (Anthropic) cada texto é escrito sob medida — em qualquer idioma.</p></div></header>
+      <header><span class="n"><span data-icon="wand"></span></span><div><h2>Inteligência artificial <small>(opcional — não é necessária)</small></h2><p id="ai-status">O site é criado mesmo sem IA, com os textos prontos do nicho. Se quiser, com a chave de qualquer IA (Gemini, Groq, ChatGPT, Claude… tem grátis) cada texto é escrito sob medida — em qualquer idioma.</p></div></header>
       <div class="ai-row">
-        <label class="tog"><input type="checkbox" id="use-ai" name="useAi"><span></span>Escrever com IA (Claude)</label>
+        <label class="tog"><input type="checkbox" id="use-ai" name="useAi"><span></span>Escrever com IA</label>
         <button type="button" class="btn-sm" data-open="settings" id="ai-step-key"><span data-icon="key"></span>Configurar chave</button>
       </div>
     </section>
@@ -186,7 +186,7 @@
   <div class="bar">
     <div class="bar-l">
       <button class="ib" data-go="create" title="Voltar"><span data-icon="chevron-left"></span></button>
-      <div class="site-title"><b id="st-name">Site</b><small id="st-meta"></small></div>
+      <div class="site-title"><b><span class="st-kind" id="st-kind"></span><span id="st-name">Site</span></b><small id="st-meta"></small></div>
       <span class="save-st" id="save-st" title="Tudo fica salvo neste aparelho"><i></i><span>Salvo</span></span>
     </div>
     <div class="bar-c devices" role="group" aria-label="Dispositivo">
@@ -268,12 +268,13 @@
 <!-- ============ MEUS SITES ============ -->
 <main id="view-sites" class="view">
   <section class="sites-h">
-    <div><h1>Meus sites</h1><p>Salvos automaticamente neste navegador.</p></div>
+    <div><h1>Minhas criações</h1><p>Cada coisa no seu lugar. Tudo salvo automaticamente neste aparelho.</p></div>
     <div class="sites-actions">
       <label class="btn-s"><span data-icon="upload"></span>Importar projeto<input type="file" id="import-json" accept=".json,application/json" class="vh-file"></label>
-      <button class="btn-s primary" data-go="create"><span data-icon="plus"></span>Novo site</button>
+      <button class="btn-s primary" data-go="create"><span data-icon="plus"></span>Criar</button>
     </div>
   </section>
+  <div class="kind-tabs" id="kind-tabs" role="tablist" aria-label="Tipo de criação"></div>
   <div class="sites-grid" id="sites-grid"></div>
 </main>
 
@@ -289,16 +290,30 @@
       <div class="row2"><button type="button" class="btn-s" id="px-test"><span data-icon="zap"></span>Testar chave</button><button type="button" class="btn-s primary" id="px-save"><span data-icon="check"></span>Salvar chave</button></div>
       <p class="test-out" id="px-out"></p>
     </section>
-    <section>
-      <h3><span data-icon="wand"></span>Inteligência artificial (Claude)</h3>
-      <p class="hint">Opcional. Com a chave, a IA escreve textos sob medida para qualquer nicho e você pode pedir alterações em linguagem natural (“deixe mais luxuoso”, “adicione uma seção de planos”). Crie uma chave em <b>console.anthropic.com</b>.</p>
-      <label class="fld">Chave da API (Anthropic)<input type="password" name="apiKey" placeholder="sk-ant-..." autocomplete="off" spellcheck="false"></label>
+    <section id="ai-sec">
+      <h3><span data-icon="wand"></span>Inteligência artificial — qualquer IA, grátis ou paga</h3>
+      <p class="hint">Opcional. Cole a chave de <b>qualquer IA</b> e o Forja reconhece sozinho qual é. Pode colocar várias: se uma falhar ou bater o limite grátis, o Forja passa para a próxima. Com IA, os textos saem sob medida e você pode pedir mudanças livres (“deixe mais luxuoso”, “traduza para inglês”).</p>
+      <label class="fld">Cole aqui a chave de uma IA<input type="password" id="ai-paste" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Ex.: AIza…, gsk_…, sk-or-…, sk-ant-…, sk-…"></label>
+      <p class="ai-detect" id="ai-detect" aria-live="polite"></p>
+      <div class="row2" id="ai-pick-row" hidden><label class="fld">Não reconheci. Qual IA é essa?<select id="ai-paste-prov"></select></label><button type="button" class="btn-s primary" id="ai-paste-add"><span data-icon="plus"></span>Colocar</button></div>
+      <div class="ai-list" id="ai-list"></div>
       <div class="row2">
-        <label class="fld">Modelo<select name="model"><option value="claude-opus-5-5">Claude Opus 5.5 (recomendado)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (mais barato)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (mais rápido)</option></select></label>
-        <label class="fld">Esforço<select name="effort"><option value="low">Baixo (rápido)</option><option value="medium" selected>Médio</option><option value="high">Alto (mais caprichado)</option></select></label>
+        <label class="fld">Qual usar primeiro<select name="aiPrimary" id="ai-primary"></select></label>
+        <label class="fld">Capricho <small>(só Claude)</small><select name="effort"><option value="low">Baixo (rápido)</option><option value="medium" selected>Médio</option><option value="high">Alto (mais caprichado)</option></select></label>
       </div>
-      <div class="row-btns"><button type="button" class="btn-s" id="btn-test-ai"><span data-icon="zap"></span>Testar conexão</button><span class="test-out" id="test-out"></span></div>
-      <p class="hint warn"><span data-icon="lock"></span>A chave fica salva apenas neste navegador e é enviada diretamente para a Anthropic. Não use em computadores compartilhados.</p>
+      <div class="row-btns"><button type="button" class="btn-s" id="btn-test-ai"><span data-icon="zap"></span>Testar minhas IAs</button></div>
+      <div class="test-out ai-test" id="test-out"></div>
+      <details class="ai-free"><summary><span data-icon="sparkles"></span>Onde pegar uma chave grátis (leva 2 minutos)</summary>
+        <ol>
+          <li><b>Gemini (Google)</b> — entre em <b>aistudio.google.com/apikey</b> com sua conta Google e toque em “Criar chave de API”. Começa com <code>AIza</code>.</li>
+          <li><b>Groq</b> — muito rápido. <b>console.groq.com/keys</b> → “Create API Key”. Começa com <code>gsk_</code>.</li>
+          <li><b>OpenRouter</b> — uma chave só para centenas de IAs (várias grátis). <b>openrouter.ai/keys</b>. Começa com <code>sk-or-</code>.</li>
+          <li><b>Mistral</b> — plano “Experiment” grátis em <b>console.mistral.ai/api-keys</b>.</li>
+          <li><b>Cerebras</b> — <b>cloud.cerebras.ai</b>. Começa com <code>csk-</code>.</li>
+        </ol>
+        <p class="hint">Pagas também funcionam: ChatGPT (OpenAI), Claude (Anthropic), DeepSeek, Grok (xAI), Together. E qualquer outra que siga o padrão OpenAI, inclusive no seu computador (Ollama, LM Studio): use “Outra IA”.</p>
+      </details>
+      <p class="hint warn"><span data-icon="lock"></span>As chaves ficam salvas só neste aparelho e vão direto para a IA escolhida. Não use em aparelho dos outros.</p>
     </section>
     <section>
       <h3><span data-icon="image"></span>Imagens</h3>
@@ -437,6 +452,7 @@
 <script src="js/seq.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/social-gs.js"></script>
+<script src="js/supa-gs.js"></script>
 <script src="js/sysui.js"></script>
 <script src="js/publish.js"></script>
 <script src="js/prompts.js"></script>

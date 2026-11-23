@@ -51,6 +51,7 @@
     ['galeria 3d', 'gallery3d'], ['galeria curva', 'gallery3d'], ['carrossel 3d', 'gallery3d'], ['carrossel', 'gallery3d'],
     ['tabela de precos', 'catalog'], ['tabela de preco', 'catalog'], ['cardapio', 'catalog'], ['catalogo', 'catalog'], ['agenda de shows', 'catalog'], ['lista de precos', 'catalog'], ['precos', 'catalog'], ['preco', 'catalog'], ['servicos e precos', 'catalog'],
     ['planos', 'pricing'], ['plano', 'pricing'], ['assinatura', 'pricing'], ['pacotes', 'pricing'], ['valores', 'pricing'], ['mensalidade', 'pricing'], ['mensalidades', 'pricing'],
+    ['secao de video', 'video'], ['video com play', 'video'], ['video mp4', 'video'], ['um video', 'video'], ['videos', 'video'],
     ['galeria', 'gallery'], ['fotos', 'gallery'], ['portfolio', 'gallery'], ['trabalhos', 'gallery'],
     ['depoimentos', 'testimonials'], ['depoimento', 'testimonials'], ['avaliacoes', 'testimonials'], ['avaliacao', 'testimonials'], ['clientes falam', 'testimonials'],
     ['perguntas frequentes', 'faq'], ['perguntas', 'faq'], ['duvidas', 'faq'], ['faq', 'faq'],
@@ -210,11 +211,68 @@
   SEC_PT.nav = 'Menu';
   SEC_PT.footer = 'Rodapé';
 
+  // ---------- comandos do app e do banco de dados ----------
+  const APP_T = [
+    [/\b(conversas?|chat|bate-?papo|mensagens? (?:diretas?|privadas?|entre)|direct)\b/, 'chat'],
+    [/\bgrupos?\b/, 'groups'],
+    [/\b(mural|feed|publicac\w*|postage\w*|linha do tempo)\b/, 'feed'],
+    [/\bcurtid\w*/, 'likes'],
+    [/\bcomentari\w*/, 'comments'],
+    [/\bnotificac\w*/, 'notifs'],
+    [/\bfotos? (?:nas? conversas?|no chat|no mural)\b/, 'photos'],
+    [/\b(login|contas?|area do cliente|minha area|entrar com senha)\b/, 'login'],
+    [/\b(avisos?|comunicados?)\b/, 'notices'],
+    [/\b(barra (?:de baixo|de navegacao|inferior|de abas)|abas (?:de baixo|embaixo))\b/, 'tabs'],
+    [/\b(tela inicial|atalhos)\b/, 'home'],
+  ];
+  const APP_N = { chat: 'Conversas', groups: 'Grupos', feed: 'Mural', likes: 'Curtidas', comments: 'Comentários', notifs: 'Notificações', photos: 'Fotos nas conversas e no mural', login: 'Login no app', notices: 'Avisos para todos', tabs: 'Barra de baixo do app', home: 'Tela inicial com atalhos', app: 'Aplicativo (instala no celular)', notify: 'Aviso no seu e-mail a cada pedido' };
+  function appCmd(raw, t) {
+    const off = /^(?:tir\w*|remov\w*|deslig\w*|desativ\w*|sem|apag\w*|exclu\w*|escond\w*|ocult\w*|desabilit\w*|nao quero)\b/.test(t);
+    const on = /^(?:adicion\w*|acrescent\w*|coloc\w*|coloqu\w*|insir\w*|insira|avis\w*|notifiqu\w*|receb\w*|mand\w*|envi\w*|ponha|poe|bot\w*|lig\w*|ativ\w*|quero|inclu\w*|cri\w*|tenha|habilit\w*|mostr\w*|transform\w*|vir\w*|torn\w*|faz\w*|deix\w*)\b/.test(t);
+    const ops = [];
+    const v = !off;
+    // só a equipe / clientes criam conta / quem cria grupos / quem publica
+    if (/\b(?:so|somente|apenas) (?:a |para a )?equipe\b.*\b(?:login|conta|entra|acesso)|\blogin (?:so|somente|apenas) (?:da|para a) equipe\b|\buso interno\b/.test(t)) ops.push(['loginMode', 'staff']);
+    else if (/\b(?:clientes|todos|qualquer um|qualquer pessoa) (?:podem |pode )?(?:criar|crie|cria|fazer) (?:a |uma )?conta/.test(t)) ops.push(['loginMode', 'all']);
+    const gq = t.match(/\b(qualquer um|qualquer pessoa|todos|todo mundo|so a equipe|a equipe|so a administracao|so a direcao|so o dono)\b[^.]{0,20}\bcri\w* grupos?/);
+    if (gq) ops.push(['gruposQuem', /equipe/.test(gq[1]) ? 'equipe' : /administracao|direcao|dono/.test(gq[1]) ? 'admin' : 'todos']);
+    const pq = t.match(/\b(qualquer um|qualquer pessoa|todos|todo mundo|so a equipe|a equipe|so a administracao|so a direcao|so o dono)\b[^.]{0,20}\b(?:post|public)\w*/);
+    if (pq) ops.push(['postarQuem', /equipe/.test(pq[1]) ? 'equipe' : /administracao|direcao|dono/.test(pq[1]) ? 'admin' : 'todos']);
+    const cq = t.match(/\b(?:clientes?|alunos?|pais) (?:so |apenas )?(?:conversa|fala)\w* (?:so |apenas )?com a equipe|\btodos? conversa\w* com todos\b|\bchat (?:so|somente) (?:da|entre a) equipe\b/);
+    if (cq) ops.push(['chatModo', /todos? conversa/.test(cq[0]) ? 'todos' : /chat/.test(cq[0]) ? 'interno' : 'equipe']);
+    if (ops.length) return { a: 'app', ops, desc: ops.map(([k, x]) => ({ loginMode: x === 'staff' ? 'Login só da equipe' : 'Clientes também criam conta', gruposQuem: 'Quem cria grupos: ' + { todos: 'todo mundo', equipe: 'a equipe', admin: 'a administração' }[x], postarQuem: 'Quem publica no mural: ' + { todos: 'todo mundo', equipe: 'a equipe', admin: 'a administração' }[x], chatModo: 'Conversas: ' + { todos: 'todo mundo com todo mundo', equipe: 'cada cliente só com a equipe', interno: 'só a equipe' }[x] }[k])).join(' · ') };
+    if (!on && !off) return null;
+    // "transforme em app", "vire aplicativo", "tire o app"
+    if (/\b(?:em |num |um |o |de )?(?:app|aplicativo)\b/.test(t) && !/\b(?:nome|cor|titulo|icone|tela inicial|barra) d[oe] (?:app|aplicativo)\b|\bno app\b|\bdo app\b/.test(t)) ops.push(['app', v]);
+    // aviso por e-mail
+    if (/\be-?mail\b/.test(t) && /\b(?:avis\w*|notific\w*|receb\w*|mand\w*|envi\w*|cada|quando|novo|pedido)/.test(t)) ops.push(['notify', v]);
+    // cadastros (tabelas do banco de dados)
+    if (/\bcadastr\w*|\btabelas?\b/.test(t)) {
+      if (off) {
+        const nm = String(raw).replace(/^[\s\S]*?\b(?:cadastros?|tabelas?)\s+(?:de |dos |das |do |da )?/i, '').trim();
+        if (nm) ops.push(['untable', nm]);
+      } else {
+        const tb = F.parts ? F.parts.parseDb(String(raw).replace(/^\s*\S+\s+(?:um |uma |o |a )?/, '')).tables : [];
+        if (tb.length) ops.push(['tables', tb]);
+      }
+    }
+    if (!ops.some((o) => o[0] === 'notify' || o[0] === 'tables' || o[0] === 'untable'))
+      APP_T.forEach(([re, k]) => {
+        if (re.test(t) && !(k === 'login' && ops.some((o) => o[0] === 'app'))) ops.push([k, v]);
+      });
+    if (!ops.length) return null;
+    const desc = ops.map(([k, x]) => (k === 'tables' ? 'Cadastros: ' + x.map((y) => y.name).join(', ') : k === 'untable' ? 'Tirar o cadastro “' + x + '”' : (APP_N[k] || k) + (x ? ' → ligado' : ' → desligado'))).join(' · ');
+    return { a: 'app', ops, desc };
+  }
+
   function parseOne(raw) {
     const t = N(raw);
     const val = valueOf(raw);
     if (!t) return null;
     if (/^(desfaz|desfaca|desfazer|volta|voltar|desfaz isso)\b/.test(t)) return { a: 'undo', desc: 'Desfazer a última alteração' };
+    // app, conversas, mural, login, avisos, cadastros, aviso por e-mail
+    const ap = appCmd(raw, t);
+    if (ap) return ap;
 
     // dados do negócio
     const metaM = t.match(/^(?:(?:mude|muda|troque|troca|altere|altera|coloque|coloca|poe|ponha|use|usa|defina|o|a|meu|minha|nosso|nossa)\s+)*(?:o |a |meu |minha )?(nome|whatsapp|whats|zap|wpp|telefone|fone|celular|email|e mail|instagram|insta|endereco|cidade)\b/);
@@ -545,6 +603,65 @@
         case 'undo':
           later.push(ac);
           break;
+        case 'app': {
+          const m = site.meta;
+          const so = Object.assign({ chat: false, groups: false, feed: false, likes: true, comments: true, photos: true, notifs: false, chatModo: 'todos', gruposQuem: 'admin', postarQuem: 'todos' }, m.social || {});
+          let soCh = false,
+            home = null;
+          ac.ops.forEach(([k, v]) => {
+            if (['chat', 'groups', 'feed', 'likes', 'comments', 'notifs', 'photos'].includes(k)) {
+              so[k] = v;
+              if (k === 'groups' && v) so.chat = true;
+              if (k === 'chat' && !v) so.groups = false;
+              if (k === 'feed') so.notifs = v;
+              soCh = true;
+            } else if (['gruposQuem', 'chatModo', 'postarQuem'].includes(k)) {
+              so[k] = v;
+              if (k === 'gruposQuem') so.groups = true;
+              soCh = !!(so.chat || so.feed);
+            } else if (k === 'login') {
+              m.login = v;
+              if (v && !m.loginMode) m.loginMode = 'all';
+              if (!v) {
+                so.chat = so.feed = so.groups = false;
+                soCh = true;
+              }
+            } else if (k === 'loginMode') Object.assign(m, { login: true, loginMode: v });
+            else if (k === 'notices') {
+              m.notices = v;
+              if (v && !m.login) Object.assign(m, { login: true, loginMode: 'staff' });
+            } else if (k === 'tabs') m.appStyle = v;
+            else if (k === 'app') Object.assign(m, { app: v, appStyle: v });
+            else if (k === 'home') home = v;
+            else if (k === 'notify') m.notify = v;
+            else if (k === 'tables') {
+              m.tables = (m.tables || []).filter((x) => !v.some((y) => y.name === x.name)).concat(v);
+              if (!m.login) Object.assign(m, { login: true, loginMode: 'staff' });
+            } else if (k === 'untable') m.tables = (m.tables || []).filter((x) => !N(v).includes(N(x.name)));
+          });
+          if (soCh) {
+            m.social = so.chat || so.feed ? so : null;
+            if (m.social) {
+              m.login = true;
+              if (m.loginMode !== 'staff') m.loginMode = 'all';
+              if (!m.app) Object.assign(m, { app: true, appStyle: true });
+            }
+          }
+          // tela inicial do app: liga/desliga e refaz os atalhos
+          let hs = firstOf('apphome');
+          if (home === false || m.app === false) {
+            if (hs) site.sections = site.sections.filter((s) => s !== hs);
+          } else if (F.parts && (home === true || m.app)) {
+            if (!hs) {
+              hs = F.parts.buildHome(site, [], false);
+              hs.only = 'm';
+              const at = L().findIndex((s) => s.type === 'hero');
+              L().splice(at < 0 ? 1 : at + 1, 0, hs);
+            } else hs.data.tiles = F.parts.tilesFor(site, []);
+          }
+          if ((m.login || m.notify || (m.tables || []).length) && !(site.db && site.db.url)) ac.hint = 'Pronto na prévia. Para funcionar no app publicado: Sistemas → Banco de dados.';
+          break;
+        }
         case 'note':
           break;
         default:
@@ -945,6 +1062,15 @@
 
   // lista de exemplos (para ajuda)
   const EXAMPLES_EDIT = [
+    'transforme em app',
+    'adicione conversas e grupos',
+    'adicione o mural',
+    'ligue o login',
+    'adicione avisos',
+    'adicione cadastro de alunos (nome, turma, telefone)',
+    'avisar no meu e-mail a cada pedido',
+    'qualquer um pode criar grupos',
+    'tire a barra de baixo',
     'mude a cor para verde',
     'fundo preto',
     'deixe o site claro',

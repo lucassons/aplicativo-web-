@@ -1,6 +1,8 @@
 // Código da planilha v4 (social) no emulador: perfis, conversas, grupos, mural, curtidas, comentários, permissões.
-const { makeGas } = require('./planilha-simulada.cjs');
-const gasSrc = require('./codigo-planilha.cjs');
+// FORJA_MOTOR=supabase roda os mesmos testes contra a função do Supabase
+const SUPA = process.env.FORJA_MOTOR === 'supabase';
+const { makeGas } = SUPA ? require('./supabase-emu.cjs') : require('./planilha-simulada.cjs');
+const gasSrc = SUPA ? require('./codigo-supabase.cjs') : require('./codigo-planilha.cjs');
 const g = makeGas(gasSrc('K', 'dono@app.com'));
 const S = 'app1';
 let falhas = 0;

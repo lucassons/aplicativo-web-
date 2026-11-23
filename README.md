@@ -195,13 +195,25 @@ No prompt do **Aplicativo**, escreva por exemplo "nível WhatsApp e Facebook", "
 
 ### Perguntas do Forja
 
-Ao tocar em **Criar**, se faltar algo nos prompts, o Forja abre **"O Forja quer saber mais"** com perguntas: nome, quem usa o app, login, quem conversa com quem, grupos, mural, fotos, avisos, **visual, cor principal, claro/escuro**, qual banco de dados, aviso por e-mail, cadastros, dias e horários da agenda, serviços e perguntas dos formulários. Tudo é opcional ("Pular perguntas"). Com os mesmos prompts, ele não pergunta de novo.
+Ao tocar em **Criar**, se faltar algo nos prompts, o Forja abre **"O Forja quer saber mais"**. As perguntas servem para **entender melhor o que você quer criar**: o **objetivo principal** (vira o botão e o caminho do cliente: "Agendar agora", "Fazer pedido"…), **para quem é**, **quais serviços ou produtos**, **o que torna o negócio especial** e **o jeito de falar** (escolhe o visual). As respostas entram nos textos (botões, "Sobre", serviços, destaques) e ligam o sistema certo. Outras perguntas: nome, quem usa o app, login, quem conversa com quem, grupos, mural, fotos, avisos, **visual, cor principal, claro/escuro**, qual banco de dados, aviso por e-mail, cadastros, dias e horários da agenda, serviços e perguntas dos formulários. Tudo é opcional ("Pular perguntas"). Com os mesmos prompts, ele não pergunta de novo.
 
 ### Vários bancos de dados
 
 O Forja guarda **vários bancos de dados com nome** (ex.: "Banco da escola" e "Banco da loja"). Na tela de criar, com **Banco de dados** marcado, escolha qual usar (ou "+ Novo banco"); no prompt do banco também dá: "usar o Banco da loja". Na janela **Banco de dados**: "Usar neste app", "Padrão" (para os próximos), renomear e "Ligar outro banco de dados". O banco que você já tinha virou "Banco 1".
 
 **Banco reserva:** na janela Banco de dados ("Banco reserva deste app"), nas perguntas do Forja ou no prompt do banco ("usar os dois bancos", "backup"). Se o banco principal não responder, der erro do Google ou chegar no limite, os **pedidos, agendamentos, matrículas e formulários vão para o reserva** — nada se perde (e o WhatsApp continua recebendo). A agenda junta os horários ocupados dos dois. O **login, as conversas, o mural e os cadastros ficam só no principal** (as contas e as conversas não podem ficar divididas). Melhor ainda se o reserva estiver numa **conta Google diferente** (os limites do Google são por conta). Durante uma queda do principal, outra pessoa pode ver livre um horário que já tinha sido marcado no principal: a equipe confere os dois e confirma pelo WhatsApp. Em "Recebidos" (no Forja) aparece também o que foi para o reserva.
+
+### Cada criação no seu espaço
+
+Site, Aplicativo, Sistema e Banco de dados têm **espaço e visual próprios**: em **Minhas criações** há abas (Todos · Sites · Apps · Sistemas · Bancos) com contagem; cada tipo tem seu cartão (o app aparece como um celular, o sistema e o banco como painéis) e mostra o que tem dentro. A tela de espera diz o que está sendo criado ("Forjando seu app…", "…seu sistema…", "…os 4 juntos…"). Ao abrir, o estúdio já vem do jeito certo: app no formato de celular, sistema na aba dos sistemas, banco de dados na aba do negócio. Aba vazia → "Criar" já vem com a parte marcada.
+
+### Vídeo MP4
+
+Aceita **vídeos .mp4 (e .webm/.mov) até 95 MB** no assistente e no editor, sem mexer no arquivo: vira (1) **vídeo de fundo da capa**, (2) **seção de vídeo com play** (nova seção "Vídeo (MP4 com play)", com capa e texto) ou (3) fundo do site/de uma página. No editor: aba **Mídia → Adicionar vídeo MP4**. Ao publicar, o vídeo vai junto em `media/*.mp4`.
+
+### "Executar comando" também para app e banco de dados
+
+Além do site, o comando de texto entende o app: "adicione chat", "ative grupos", "adicione mural", "ligar notificações", "avise todos no app", "login com e-mail", "estilo do app tipo WhatsApp", "criar cadastro de alunos (nome, turma)"… Quando falta o banco de dados, o Forja avisa e abre a janela para ligar. Em **Ver tudo o que dá para pedir** há exemplos.
 
 ### Aplicativo: tela inicial, avisos, sem internet
 
@@ -233,22 +245,39 @@ O que ainda não tem: recuperar senha por e-mail (a administração gera uma sen
 
 Todo site publicado (GitHub Pages, Netlify ou .zip) também é um **aplicativo**: tem ícone com a inicial na cor do site, abre em tela cheia, funciona sem internet e mostra "Instale o app" para quem visita no celular (Android: botão Instalar; iPhone: instrução de "Adicionar à Tela de Início"). No rodapé também aparece "Instalar app". Dá para desligar em **Dados → Aplicativo**. Para colocar na Play Store: cole o link publicado no **PWABuilder** (grátis) e envie o pacote com uma conta de desenvolvedor do Google Play.
 
-O que o Forja **não** cria: sistemas com login, painel administrativo com perfis, gráficos, Supabase/RLS ou código em React. Isso é um aplicativo à parte; o site da Forja guarda as solicitações na planilha, onde a equipe acompanha e muda o status.
+O que o Forja **não** cria: gráficos, painel administrativo avançado ou código em React. O login, o painel da equipe, os cadastros, as conversas e o mural são feitos pelo Forja dentro do app; os dados ficam na planilha do Google ou no Supabase.
 
 ### Detalhes de qualidade
 
 - Cada site sai com **ícone na aba do navegador** (a inicial do nome na cor do site).
 - Todos os formulários mostram "Seus dados são usados só para responder você." (português, inglês e espanhol).
 
-## IA (Claude): opcional
+## IA: qualquer uma, grátis ou paga (opcional)
 
-1. Crie uma chave em **console.anthropic.com**.
-2. No app, vá em **Configurações** e cole a chave. Escolha o modelo (padrão: Claude Opus 5.5) e o esforço. Clique em **Testar conexão**.
-3. Ative **"Escrever com IA"** na etapa "Textos com inteligência artificial" do assistente, ou use a aba **IA** no editor.
+O Forja **não é preso a nenhuma IA**. Cole a chave de qualquer uma em **Configurações → Inteligência artificial** e ele reconhece pelo começo da chave:
 
-Como funciona: o app usa o SDK oficial `@anthropic-ai/sdk`, empacotado em `vendor/anthropic-sdk.min.js` e carregado só quando a IA é usada. A resposta vem em streaming, com **saída estruturada (JSON Schema)**, e a IA preenche exatamente as seções do site. O fallback de recusa do servidor (`fallbacks: "default"`) fica ligado nos modelos Opus 5.5 e Sonnet 5.5.
+| Começa com | IA | Grátis? |
+|---|---|---|
+| `AIza…` | Gemini (Google) | sim — **aistudio.google.com/apikey** |
+| `gsk_…` | Groq | sim — **console.groq.com/keys** |
+| `sk-or-…` | OpenRouter (centenas de IAs, várias grátis) | sim — **openrouter.ai/keys** |
+| `csk-…` | Cerebras | sim — **cloud.cerebras.ai** |
+| (32 letras e números) | Mistral | plano grátis — **console.mistral.ai** |
+| `sk-…` / `sk-proj-…` | ChatGPT (OpenAI) | paga |
+| `sk-ant-…` | Claude (Anthropic) | paga |
+| `sk-` + 32 hex | DeepSeek | paga |
+| `xai-…` | Grok (xAI) | paga |
+| (outras) | Together e **qualquer IA no padrão OpenAI** ("Outra IA": endereço `…/v1` + chave + modelo — inclui Ollama e LM Studio no seu computador) | — |
 
-**Privacidade:** a chave fica salva só no seu navegador e vai direto para a Anthropic. Não use em computador compartilhado. O uso da API é cobrado pela Anthropic na sua conta.
+- Dá para colocar **várias**: se uma falhar, bater o limite grátis ou ficar sem crédito, o Forja usa a próxima automaticamente. "Qual usar primeiro" escolhe a preferida.
+- **Modelo em branco = o Forja escolhe sozinho**: pergunta à IA quais modelos ela tem, escolhe um bom e guarda. Se o modelo sumir ou der limite, ele troca por outro da mesma IA. Os nomes de modelos mudam toda hora, por isso nada fica fixo no código.
+- **Testar minhas IAs** mostra, para cada uma, se funciona e com qual modelo.
+- Respostas de IAs menores (número escrito como texto, lista como objeto, opção inventada, seção esquecida) são consertadas; o que a IA esquecer continua como estava.
+- O pedido livre ("deixe mais luxuoso") não apaga agenda, vídeo e sistemas do site.
+
+Como funciona por dentro (`js/ai.js`): a Claude usa o SDK oficial `@anthropic-ai/sdk` (`vendor/anthropic-sdk.min.js`) com saída estruturada (JSON Schema) e streaming; o Gemini usa o endpoint nativo `streamGenerateContent`; todas as outras usam `/chat/completions` (padrão OpenAI) com `response_format: json_object` (tira sozinho se a IA recusar) e streaming. O pedido leva o formato JSON esperado escrito no texto, então funciona até em IA sem "modo JSON".
+
+**Atenção:** a chamada sai **direto do navegador**. Gemini, Groq, OpenRouter, Mistral, ChatGPT e Claude aceitam isso. Se uma IA não aceitar (bloqueio CORS), o Forja avisa e sugere o OpenRouter, que aceita. **Privacidade:** as chaves ficam só neste aparelho e vão direto para a IA escolhida; não use em aparelho dos outros. Dentro do link do Claude a IA usa a sua própria conta Claude, sem chave.
 
 ## Imagens
 
@@ -345,7 +374,13 @@ Todo site publicado sai com: cadeado HTTPS (ligado automaticamente no GitHub Pag
 
 ## Banco de dados (botão "Banco de dados")
 
-Uma planilha do Google com um Apps Script gerado pelo Forja (grátis, sem limite de sites). Guarda agendamentos, reservas, pedidos, orçamentos e mensagens do formulário de contato; bloqueia horários já marcados (inclusive dois clientes tentando o mesmo horário ao mesmo tempo); e mostra os registros dentro do Forja. A senha do painel fica só no Forja e no script, nunca no site publicado.
+**Onde guardar:** a janela tem duas opções, no mesmo lugar: **Planilha do Google** (mais fácil) ou **Supabase** (para crescer). Os sites e apps funcionam igual nos dois; o Forja reconhece pelo link colado.
+
+**Supabase** (passo a passo na própria janela, ~10 minutos): (1) criar um projeto grátis em supabase.com, região São Paulo; (2) colar o **SQL** que o Forja mostra no *SQL Editor* e tocar em *Run* (cria as tabelas `forja_abas` e `forja_cache` e a função `forja_salvar`, tudo fechado ao público); (3) criar a **Edge Function** `forja` com o código que o Forja mostra e **desligar "Verify JWT"**; (4) colar o link `…/functions/v1/forja` e **Testar**. O código da função é o mesmo da planilha (`js/sysui.js` + `js/social-gs.js`) mais uma camada (`js/supa-gs.js`) que guarda as "abas" no Postgres: gravações ao mesmo tempo são protegidas por versão (se duas se cruzarem, a função refaz sozinha), e as sessões de login sobrevivem a reinícios da função. O botão **Testar** avisa o que falta: SQL não rodado, "Verify JWT" ligado, senha de outro código.
+
+Limites honestos do Supabase por enquanto: (a) o **aviso por e-mail** de novo pedido só existe na planilha do Google; (b) cada aba (Mensagens, Registros…) é guardada inteira numa linha — ótimo para milhares de registros por app, mas para um app com centenas de milhares de mensagens o próximo passo é criar tabelas próprias (dá para fazer depois, sem mudar os apps).
+
+**Planilha do Google:** um Apps Script gerado pelo Forja (grátis, sem limite de sites). Guarda agendamentos, reservas, pedidos, orçamentos e mensagens do formulário de contato; bloqueia horários já marcados (inclusive dois clientes tentando o mesmo horário ao mesmo tempo); e mostra os registros dentro do Forja. A senha do painel fica só no Forja e no script, nunca no site publicado.
 
 ## Idiomas e compartilhar
 
@@ -372,14 +407,20 @@ js/runtime.js         efeitos que rodam dentro do site gerado + ponte de ediçã
 js/systems.js         sistemas: agendamento, reservas, pedidos e orçamento
 js/systems2.js        loja, calculadora, formulários e atendimento automático
 js/sysruntime.js      código dos sistemas, compartilhar e demonstração dentro do site
-js/sysui.js           botões "Adicionar sistema" e "Banco de dados" (Google Planilhas)
+js/sysui.js           botões "Adicionar sistema" e "Banco de dados" (planilha do Google ou Supabase) + código do Apps Script
+js/social-gs.js       parte social do código da planilha (perfis, conversas, grupos, mural)
+js/supa-gs.js         banco no Supabase: SQL + Edge Function (mesma lógica da planilha)
+js/socialrt.js        o app social dentro do site gerado (conversas, grupos, mural)
+js/parts.js           as 4 partes (site, app, sistema, banco) e os tipos de criação
+js/ask.js             "O Forja quer saber mais" (perguntas)
+js/maps.js            colar a ficha do Google Maps
 js/publish.js         publicar: demonstração/oficial, GitHub Pages, Netlify e .zip
 js/prompts.js         prompts em português para fotos e vídeos (para a sua IA)
 js/fprompt.js         gerador de prompt da Forja (monta o comando de criação)
 js/ref.js             referência: analisa vídeo/print (cores, luz, movimento) e aplica no site
 vendor/qrcode.min.js  gerador de QR code (qrcode-generator, licença MIT)
 js/commands.js        comandos de texto sem IA (criar e editar)
-js/ai.js              integração com a Claude (SDK oficial)
+js/ai.js              qualquer IA (Gemini, Groq, OpenRouter, ChatGPT, Claude, Mistral, DeepSeek, Grok, Together, outras) com reserva e escolha automática de modelo
 js/storage.js         projetos salvos (IndexedDB)
 js/seq.js             vídeo → sequência de quadros (vídeo no scroll)
 js/editor.js          estúdio: pré-visualização, painel, edição direta, histórico
@@ -404,3 +445,12 @@ npm test
 ```
 
 O teste gera sites para 20 nichos, alternando os 4 níveis, abre cada um no computador (1366 px) e no celular (390 px), rola a página inteira e falha se houver erro de JavaScript ou rolagem lateral no celular.
+
+Testes específicos (em `tests/`, rode com `node tests/NOME.cjs` depois de `npm run build`):
+
+- `supabase.cjs`: a função do Supabase com um banco de mentira que imita as regras reais — contas, login, agenda, cadastros, **25 pessoas criando conta ao mesmo tempo**, **16 pedindo o mesmo horário** (só 1 consegue), função reiniciando, tabelas faltando, CORS.
+- `supabase-ui.cjs`: a janela do Banco de dados pelo Supabase (passos, SQL, código, testar, ligar) e um app gerado conversando com ele.
+- `planilha-social.cjs`: as 40 conferências do código; com `FORJA_MOTOR=supabase node tests/planilha-social.cjs` roda as **mesmas 40 no Supabase**.
+- `ia-varias.cjs`: Gemini, Groq, OpenRouter, ChatGPT e chave errada, tudo simulado: reconhece a chave, descobre o modelo, passa para a próxima IA quando uma falha.
+- `ia-pedido-livre.cjs`: o pedido livre para a IA não apaga agenda nem vídeo.
+- `comandos-app.cjs`, `video-mp4.cjs`, `espacos.cjs`, `entender.cjs`: comandos do app, vídeo MP4 do início ao fim, abas e espaço de cada criação, perguntas de entendimento.

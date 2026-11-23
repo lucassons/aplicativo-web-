@@ -213,6 +213,10 @@ body.has-bd{background:transparent!important}
 /* VÍDEO CONTROLADO PELO SCROLL */
 .scrub{position:relative}
 .scrub-pin{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff;isolation:isolate}
+.vsec-box{position:relative;border-radius:calc(var(--r) + 8px);overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 30px 80px -40px rgba(0,0,0,.6)}
+.vsec-v{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.vsec-empty{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;color:#bbb;font-size:15px;text-align:center;padding:20px}
+.vsec-empty svg{width:42px;height:42px}
 .scrub-pin .media{position:absolute;inset:0;z-index:-2}
 .scrub-pin .media img{will-change:transform;transform-origin:50% 55%}
 .scrub-pin::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,calc(var(--ov) + .15)),rgba(0,0,0,0) 50%,rgba(0,0,0,calc(var(--ov)*.5)))}
@@ -903,6 +907,19 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     return `<section class="sec faq" id="${c.id}" data-sid="${s.id}"><div class="wrap faq-grid"><div><div class="label" data-r>${T(c, 'label', d.label || 'Dúvidas')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div><div>${it}</div></div></section>`;
   };
 
+  // vídeo MP4 com play (ou tocando sozinho, sem som, em repetição)
+  R.video = (s, site, c) => {
+    const d = s.data;
+    const v = c.mres(d.video);
+    const po = d.image ? c.mres(d.image) : { src: '' };
+    if (!d.video && !c.edit) return '';
+    const auto = d.autoplay ? ' autoplay muted loop' : ' controls';
+    const player = d.video
+      ? `<video class="vsec-v" playsinline preload="metadata"${auto}${v.src ? ` src="${esc(v.src + (!po.src && !/^blob:|#/.test(v.src) ? '#t=0.1' : ''))}"` : ''}${v.attr || ''}${po.src ? ` poster="${esc(po.src)}"` : ''}></video>`
+      : `<div class="vsec-empty">${I('play')}<span>Envie um vídeo MP4 na aba Mídia</span></div>`;
+    return `<section class="sec vsec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div>${d.label ? `<div class="label" data-r>${T(c, 'label', d.label)}</div>` : ''}${d.title ? T(c, 'title', d.title, 'h2', 'h2', split(c)) : ''}</div>${d.text ? T(c, 'text', d.text, 'p', 'lead', ' data-r') : ''}</div><div class="vsec-box" data-r="scale">${player}</div></div></section>`;
+  };
+
   R.cta = (s, site, c) => {
     const d = s.data;
     const wa = waLink(site.meta);
@@ -1084,7 +1101,7 @@ ${demo || opts.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''
 <link rel="icon" href="${favicon(site)}">
 ${opts.pwa ? `<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${esc(m.name)}">` : ''}
 <meta name="generator" content="Forja — gerador de sites">
-${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com https://*.supabase.co https://*.supabase.in; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>(function(){if(self===top)return;try{if(top.location.hostname===location.hostname)return}catch(e){}document.documentElement.style.display='none';try{top.location=location.href}catch(e){}})()</script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

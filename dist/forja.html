@@ -723,7 +723,7 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
 .top-nav .get-app .ga-sm{display:none}
 @media (max-width:680px){.top-nav .get-app .ga-sm{display:inline}}
 @media (max-width:680px){#nav-install:not([hidden]) + .get-app .ga-sm{display:none}}
-@media (max-width:379px){.top-nav [data-open=settings] .lbl-short{display:none}}
+@media (max-width:440px){.top-nav [data-open=settings] .lbl-short{display:none}.top-nav button{padding:8px 8px}.logo small{display:none}}
 .qlv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px}
 .qlv button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--bg2,#121214);color:var(--text);text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
 .qlv button b{font-size:15px;font-weight:700}
@@ -914,6 +914,35 @@ body[data-view="studio"] .toast.in{transform:none}
 .pbox .qopts{margin:10px 0 0}
 .pbox-main .qlv{margin-top:0}
 .q-dbsel{margin-top:10px}
+.wt-img video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.wt-img.is-vid{position:relative;background:#111}
+.wt-img .wt-v{position:relative;z-index:1}
+.wt-img button{z-index:2}
+.med-add{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+/* minhas criações: cada tipo no seu espaço */
+.kind-tabs{display:flex;gap:8px;overflow-x:auto;padding:0 clamp(16px,3vw,32px) 14px;scrollbar-width:none}
+.kind-tabs::-webkit-scrollbar{display:none}
+.kind-tabs button{display:inline-flex;align-items:center;gap:7px;flex:none;padding:9px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--bg2);color:var(--muted);font-size:13.5px;font-weight:600}
+.kind-tabs button svg{width:16px;height:16px;color:var(--kc,var(--muted))}
+.kind-tabs button em{font-style:normal;font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--line);color:var(--text)}
+.kind-tabs button.on{background:#f2f1ee;border-color:#f2f1ee;color:#0b0b0c}
+.kind-tabs button.on em{background:#0b0b0c;color:#f2f1ee}
+.site-card{border-top:3px solid var(--kc,var(--line))}
+.sc-kind{display:flex;align-items:center;gap:7px;font-size:13px}
+.sc-kind svg{width:16px;height:16px;color:var(--kc)}
+.sc-kind b{color:var(--kc)}
+.sc-kind small{color:var(--dim);font-size:11.5px;margin-left:auto;text-align:right}
+.sc-in{color:var(--muted);font-size:12.5px;margin:2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-app{justify-content:center;align-items:center;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--kc) 28%,#111),#0b0b0c)!important;padding:12px}
+.sc-phone{width:92px;height:150px;border-radius:18px;border:3px solid #2a2a2e;background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:10px 6px;box-shadow:0 14px 30px -10px rgba(0,0,0,.7);position:relative;overflow:hidden}
+.sc-phone::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.75))}
+.sc-phone b{position:relative;font-size:11px!important;text-align:center;line-height:1.2;color:#fff}
+.sc-ico{position:relative;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:16px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.sc-tool{flex-direction:column;justify-content:center!important;align-items:flex-start;gap:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--kc) 30%,#101012),#0b0b0c)!important}
+.sc-big{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--kc) 22%,transparent);color:var(--kc)}
+.sc-big svg{width:24px;height:24px}
+.st-kind{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:var(--kc);background:color-mix(in srgb,var(--kc) 16%,transparent);margin-right:6px;vertical-align:middle}
+.st-kind svg{width:12px;height:12px}
 /* perguntas do Forja */
 .dlg-perg .dlg-in{padding-bottom:0}
 .ask-g{display:grid;gap:12px}
@@ -940,6 +969,43 @@ body[data-view="studio"] .toast.in{transform:none}
 .db-it-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 @media (max-width:680px){.parts-g{grid-template-columns:repeat(2,minmax(0,1fr))}.part{padding:12px}.pbox{padding:12px}}
 @media (max-width:420px){.qopts{grid-template-columns:minmax(0,1fr)}}
+/* qualquer IA */
+.ai-detect{font-size:13px;color:var(--muted);margin:-2px 0 4px;line-height:1.5}
+.ai-detect.ok{color:var(--ok)}
+.ai-detect svg{width:15px;height:15px;vertical-align:-3px;margin-right:4px}
+.ai-list{display:grid;gap:8px;margin:6px 0 12px}
+.ai-none{margin:0}
+.ai-p{border:1px solid var(--line2);border-radius:14px;background:var(--bg);overflow:hidden}
+.ai-p.on{border-color:color-mix(in srgb,var(--ok) 45%,var(--line2))}
+.ai-p summary{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;list-style:none;font-size:14px;min-height:44px}
+.ai-p summary::-webkit-details-marker{display:none}
+.ai-p summary b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ai-tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--muted);flex:none}
+.ai-tag.free{background:rgba(52,211,153,.14);color:var(--ok)}
+.ai-ok{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--ok);flex:none}
+.ai-ok svg{width:14px;height:14px}
+.ai-p-in{display:grid;gap:10px;padding:0 14px 14px}
+.ai-p-in .hint{margin:0}
+.ai-test{display:grid;gap:6px;margin-top:8px;font-size:13px;line-height:1.45}
+.ai-test .ok{color:var(--ok)}
+.ai-test .err{color:var(--err,#f87171)}
+.ai-test small{color:var(--dim)}
+.ai-free{margin:12px 0 4px;border:1px dashed var(--line2);border-radius:14px;padding:10px 14px}
+.ai-free summary{cursor:pointer;font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px;min-height:32px}
+.ai-free summary svg{width:16px;height:16px}
+.ai-free ol{margin:10px 0 6px;padding-left:20px;display:grid;gap:8px;font-size:13px;color:var(--muted);line-height:1.5}
+.ai-free code{font-size:12px;background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
+/* banco de dados: planilha ou Supabase */
+.db-mh{margin:14px 0 8px;font-size:15px}
+.db-motor{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.db-motor button{display:flex;align-items:flex-start;gap:9px;text-align:left;padding:12px;border:1.5px solid var(--line2);border-radius:14px;background:var(--bg);color:var(--muted);min-height:64px;cursor:pointer;transition:border-color .15s,background .15s}
+.db-motor button svg{width:20px;height:20px;flex:none;margin-top:2px}
+.db-motor button span{display:grid;gap:2px;min-width:0}
+.db-motor button b{color:var(--text);font-size:13.5px;font-weight:600;line-height:1.25}
+.db-motor button small{font-size:11.5px;line-height:1.3;color:var(--dim)}
+.db-motor button.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--bg));color:var(--ok)}
+.db-motor button:not(.on):hover{border-color:#8f8e8a}
+@media (max-width:360px){.db-motor{grid-template-columns:1fr}}
 
 </style>
 <script>window.FORJA_ICONS={i192:'data:image/png;base64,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',i512:'data:image/png;base64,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'}</script>
@@ -949,7 +1015,7 @@ body[data-view="studio"] .toast.in{transform:none}
   <a class="logo" href="#criar" data-go="create"><span class="logo-mark"></span>Forja<small>gerador de sites</small></a>
   <nav class="top-nav">
     <button data-go="create" class="on">Criar</button>
-    <button data-go="sites"><span class="lbl-long">Meus sites</span><span class="lbl-short">Sites</span> <span class="count" id="sites-count"></span></button>
+    <button data-go="sites"><span class="lbl-long">Minhas criações</span><span class="lbl-short">Criações</span> <span class="count" id="sites-count"></span></button>
     <button type="button" id="nav-install" class="get-app" hidden title="Instalar o Forja com ícone"><span data-icon="download"></span><span>Instalar</span></button>
     <button data-open="app" class="get-app" title="Baixar ou instalar o app"><span data-icon="download"></span><span class="ga-sm">App</span><span>Baixar app</span></button>
     <button data-open="settings" class="ghost-ico" title="Configurações: chave do Pixabay, IA e imagens"><span data-icon="sliders"></span><span class="lbl-long">Configurações</span><span class="lbl-short">Ajustes</span></button>
@@ -1015,7 +1081,7 @@ body[data-view="studio"] .toast.in{transform:none}
     <!-- imagens -->
     <section class="step imgs-step" id="st-imgs">
       <header><span class="n"><span data-icon="image"></span></span><div><h2>Suas imagens <small>(opcional)</small></h2><p>Adicione 1 ou mais imagens. No <b>plano de fundo</b>, o Forja transforma as imagens num <b>vídeo animado</b> que fica atrás do site inteiro, do começo ao fim. Também dá para mandar cada imagem para a capa ou para uma página.</p></div></header>
-      <label class="drop"><input type="file" accept="image/*" multiple id="wiz-imgs" class="vh-file"><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
+      <label class="drop"><input type="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm,.m4v" multiple id="wiz-imgs" class="vh-file"><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
       <div class="chat-photos" id="chat-photos"></div>
       <div class="wiz-thumbs" id="wiz-thumbs"></div>
     </section>
@@ -1096,9 +1162,9 @@ body[data-view="studio"] .toast.in{transform:none}
 
     <!-- 6. IA -->
     <section class="step ai-step" id="st-ai">
-      <header><span class="n"><span data-icon="wand"></span></span><div><h2>Inteligência artificial <small>(opcional — não é necessária)</small></h2><p id="ai-status">O site é criado mesmo sem IA, com os textos prontos do nicho. Se quiser, com a sua chave da Claude (Anthropic) cada texto é escrito sob medida — em qualquer idioma.</p></div></header>
+      <header><span class="n"><span data-icon="wand"></span></span><div><h2>Inteligência artificial <small>(opcional — não é necessária)</small></h2><p id="ai-status">O site é criado mesmo sem IA, com os textos prontos do nicho. Se quiser, com a chave de qualquer IA (Gemini, Groq, ChatGPT, Claude… tem grátis) cada texto é escrito sob medida — em qualquer idioma.</p></div></header>
       <div class="ai-row">
-        <label class="tog"><input type="checkbox" id="use-ai" name="useAi"><span></span>Escrever com IA (Claude)</label>
+        <label class="tog"><input type="checkbox" id="use-ai" name="useAi"><span></span>Escrever com IA</label>
         <button type="button" class="btn-sm" data-open="settings" id="ai-step-key"><span data-icon="key"></span>Configurar chave</button>
       </div>
     </section>
@@ -1115,7 +1181,7 @@ body[data-view="studio"] .toast.in{transform:none}
   <div class="bar">
     <div class="bar-l">
       <button class="ib" data-go="create" title="Voltar"><span data-icon="chevron-left"></span></button>
-      <div class="site-title"><b id="st-name">Site</b><small id="st-meta"></small></div>
+      <div class="site-title"><b><span class="st-kind" id="st-kind"></span><span id="st-name">Site</span></b><small id="st-meta"></small></div>
       <span class="save-st" id="save-st" title="Tudo fica salvo neste aparelho"><i></i><span>Salvo</span></span>
     </div>
     <div class="bar-c devices" role="group" aria-label="Dispositivo">
@@ -1197,12 +1263,13 @@ body[data-view="studio"] .toast.in{transform:none}
 <!-- ============ MEUS SITES ============ -->
 <main id="view-sites" class="view">
   <section class="sites-h">
-    <div><h1>Meus sites</h1><p>Salvos automaticamente neste navegador.</p></div>
+    <div><h1>Minhas criações</h1><p>Cada coisa no seu lugar. Tudo salvo automaticamente neste aparelho.</p></div>
     <div class="sites-actions">
       <label class="btn-s"><span data-icon="upload"></span>Importar projeto<input type="file" id="import-json" accept=".json,application/json" class="vh-file"></label>
-      <button class="btn-s primary" data-go="create"><span data-icon="plus"></span>Novo site</button>
+      <button class="btn-s primary" data-go="create"><span data-icon="plus"></span>Criar</button>
     </div>
   </section>
+  <div class="kind-tabs" id="kind-tabs" role="tablist" aria-label="Tipo de criação"></div>
   <div class="sites-grid" id="sites-grid"></div>
 </main>
 
@@ -1218,16 +1285,30 @@ body[data-view="studio"] .toast.in{transform:none}
       <div class="row2"><button type="button" class="btn-s" id="px-test"><span data-icon="zap"></span>Testar chave</button><button type="button" class="btn-s primary" id="px-save"><span data-icon="check"></span>Salvar chave</button></div>
       <p class="test-out" id="px-out"></p>
     </section>
-    <section>
-      <h3><span data-icon="wand"></span>Inteligência artificial (Claude)</h3>
-      <p class="hint">Opcional. Com a chave, a IA escreve textos sob medida para qualquer nicho e você pode pedir alterações em linguagem natural (“deixe mais luxuoso”, “adicione uma seção de planos”). Crie uma chave em <b>console.anthropic.com</b>.</p>
-      <label class="fld">Chave da API (Anthropic)<input type="password" name="apiKey" placeholder="sk-ant-..." autocomplete="off" spellcheck="false"></label>
+    <section id="ai-sec">
+      <h3><span data-icon="wand"></span>Inteligência artificial — qualquer IA, grátis ou paga</h3>
+      <p class="hint">Opcional. Cole a chave de <b>qualquer IA</b> e o Forja reconhece sozinho qual é. Pode colocar várias: se uma falhar ou bater o limite grátis, o Forja passa para a próxima. Com IA, os textos saem sob medida e você pode pedir mudanças livres (“deixe mais luxuoso”, “traduza para inglês”).</p>
+      <label class="fld">Cole aqui a chave de uma IA<input type="password" id="ai-paste" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Ex.: AIza…, gsk_…, sk-or-…, sk-ant-…, sk-…"></label>
+      <p class="ai-detect" id="ai-detect" aria-live="polite"></p>
+      <div class="row2" id="ai-pick-row" hidden><label class="fld">Não reconheci. Qual IA é essa?<select id="ai-paste-prov"></select></label><button type="button" class="btn-s primary" id="ai-paste-add"><span data-icon="plus"></span>Colocar</button></div>
+      <div class="ai-list" id="ai-list"></div>
       <div class="row2">
-        <label class="fld">Modelo<select name="model"><option value="claude-opus-5-5">Claude Opus 5.5 (recomendado)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (mais barato)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (mais rápido)</option></select></label>
-        <label class="fld">Esforço<select name="effort"><option value="low">Baixo (rápido)</option><option value="medium" selected>Médio</option><option value="high">Alto (mais caprichado)</option></select></label>
+        <label class="fld">Qual usar primeiro<select name="aiPrimary" id="ai-primary"></select></label>
+        <label class="fld">Capricho <small>(só Claude)</small><select name="effort"><option value="low">Baixo (rápido)</option><option value="medium" selected>Médio</option><option value="high">Alto (mais caprichado)</option></select></label>
       </div>
-      <div class="row-btns"><button type="button" class="btn-s" id="btn-test-ai"><span data-icon="zap"></span>Testar conexão</button><span class="test-out" id="test-out"></span></div>
-      <p class="hint warn"><span data-icon="lock"></span>A chave fica salva apenas neste navegador e é enviada diretamente para a Anthropic. Não use em computadores compartilhados.</p>
+      <div class="row-btns"><button type="button" class="btn-s" id="btn-test-ai"><span data-icon="zap"></span>Testar minhas IAs</button></div>
+      <div class="test-out ai-test" id="test-out"></div>
+      <details class="ai-free"><summary><span data-icon="sparkles"></span>Onde pegar uma chave grátis (leva 2 minutos)</summary>
+        <ol>
+          <li><b>Gemini (Google)</b> — entre em <b>aistudio.google.com/apikey</b> com sua conta Google e toque em “Criar chave de API”. Começa com <code>AIza</code>.</li>
+          <li><b>Groq</b> — muito rápido. <b>console.groq.com/keys</b> → “Create API Key”. Começa com <code>gsk_</code>.</li>
+          <li><b>OpenRouter</b> — uma chave só para centenas de IAs (várias grátis). <b>openrouter.ai/keys</b>. Começa com <code>sk-or-</code>.</li>
+          <li><b>Mistral</b> — plano “Experiment” grátis em <b>console.mistral.ai/api-keys</b>.</li>
+          <li><b>Cerebras</b> — <b>cloud.cerebras.ai</b>. Começa com <code>csk-</code>.</li>
+        </ol>
+        <p class="hint">Pagas também funcionam: ChatGPT (OpenAI), Claude (Anthropic), DeepSeek, Grok (xAI), Together. E qualquer outra que siga o padrão OpenAI, inclusive no seu computador (Ollama, LM Studio): use “Outra IA”.</p>
+      </details>
+      <p class="hint warn"><span data-icon="lock"></span>As chaves ficam salvas só neste aparelho e vão direto para a IA escolhida. Não use em aparelho dos outros.</p>
     </section>
     <section>
       <h3><span data-icon="image"></span>Imagens</h3>
@@ -3307,6 +3388,7 @@ body[data-view="studio"] .toast.in{transform:none}
     team: { name: 'Equipe', icon: 'users' },
     faq: { name: 'Perguntas frequentes', icon: 'book' },
     choice: { name: 'Caminhos (cartões com botões)', icon: 'compass' },
+    video: { name: 'Vídeo (MP4 com play)', icon: 'play' },
     cta: { name: 'Chamada final', icon: 'zap' },
     contact: { name: 'Contato', icon: 'phone', fixed: true },
     booking: { name: 'Sistema: agendamento / reserva', icon: 'calendar', sys: true },
@@ -3624,6 +3706,7 @@ body[data-view="studio"] .toast.in{transform:none}
       if (s.type === 'hero') out.push({ sid: s.id, label: 'Capa · fundo', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q) + ', wide establishing shot'), iprompt: img(subj(d.q)) });
       if (s.type === 'story') (d.scenes || []).forEach((sc, i) => out.push({ sid: s.id, label: `Scroll-telling · cena ${i + 1}: ${sc.title}`, imgPath: `scenes.${i}.image`, vidPath: `scenes.${i}.video`, img: sc.image, vid: sc.video, vprompt: vid(subj(sc.q)), iprompt: img(subj(sc.q)) }));
       if (s.type === 'scrub') out.push({ sid: s.id, label: 'Vídeo controlado pelo scroll', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q), true), iprompt: img(subj(d.q)) });
+      if (s.type === 'video') out.push({ sid: s.id, label: 'Vídeo (MP4 com play)', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q)), iprompt: img(subj(d.q)) });
       if (s.type === 'cta') out.push({ sid: s.id, label: 'Chamada final · fundo', imgPath: 'image', vidPath: 'video', img: d.image, vid: d.video, vprompt: vid(subj(d.q)), iprompt: img(subj(d.q)) });
       if (s.type === 'about' || s.type === 'product') out.push({ sid: s.id, label: (s.type === 'about' ? 'Sobre' : 'Produto') + ' · imagem', imgPath: 'image', img: d.image, iprompt: img(subj(d.q)) });
       if (s.type === 'selector') (d.options || []).forEach((o, i) => out.push({ sid: s.id, label: `Seletor · ${o.label}`, imgPath: `options.${i}.image`, img: o.image, iprompt: img(subj(o.q)) }));
@@ -3778,7 +3861,8 @@ body[data-view="studio"] .toast.in{transform:none}
     site.sections.forEach((s) => {
       const d = s.data;
       const add = (path, q, extra) => slots.push(Object.assign({ key: s.id + '|' + path, query: q || site.meta.q || site.meta.nicheLabel, sets }, extra || {}));
-      if ('image' in d) add('image', d.q);
+      // seção de vídeo: a capa (poster) é o próprio vídeo, sem foto de banco
+      if ('image' in d && !(s.type === 'video' && d.video)) add('image', d.q);
       ['scenes', 'options', 'items'].forEach((arr) => {
         if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && typeof it === 'object' && 'image' in it && !((s.type === 'testimonials' || s.type === 'team') && site.meta.noFaces) && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
       });
@@ -4067,10 +4151,16 @@ body[data-view="studio"] .toast.in{transform:none}
   }
   const ctxOf = (site) => ({ name: site.meta.name, niche: site.meta.nicheLabel.toLowerCase(), Niche: site.meta.nicheLabel, city: site.meta.city, em_city: site.meta.city ? F.i18n.t(site.meta.lang, 'in') + site.meta.city : '', q: site.meta.q, lang: F.i18n.code(site.meta.lang) });
 
+  // seção de vídeo: o vídeo MP4 vem de quem cria (Mídia ou tela de criar)
+  function videoSection(site, ref) {
+    const L = { 'pt-BR': ['Vídeo', 'Veja como é por dentro', 'Dê o play e conheça de perto.'], en: ['Video', 'See it for yourself', 'Press play and take a closer look.'], es: ['Video', 'Míralo por dentro', 'Dale play y conócenos de cerca.'] }[F.i18n.code(site.meta.lang)] || ['Vídeo', 'Veja como é por dentro', 'Dê o play e conheça de perto.'];
+    return { id: u.uid('s'), type: 'video', hidden: false, data: { label: L[0], title: L[1], text: L[2], video: ref || '', image: '', autoplay: false, nav: L[0] } };
+  }
   // cria uma seção nova (biblioteca do editor) usando o nicho do site
   function newSection(site, type) {
     if (F.sys.TYPES.includes(type)) return F.sys.build(site, F.sys.defaultKind(type));
     if (type === 'apphome' && F.parts) return F.parts.buildHome(site, [], false);
+    if (type === 'video') return videoSection(site);
     const det = F.niches.detect(site.meta.niche);
     const pack = F.niches.packFor(det, site.meta.lang);
     const ctx = ctxOf(site);
@@ -4086,7 +4176,7 @@ body[data-view="studio"] .toast.in{transform:none}
     const r = u.rng(seed);
     const ctx = ctxOf(site);
     site.sections.forEach((s) => {
-      if (['nav', 'footer', 'apphome'].includes(s.type) || F.sys.TYPES.includes(s.type)) return;
+      if (['nav', 'footer', 'apphome', 'video'].includes(s.type) || F.sys.TYPES.includes(s.type)) return;
       const fresh = buildSection(s.type, pack, ctx, r, { pages: (s.data.pages || []).length || 5 }).data;
       // preserva imagens existentes
       const keepImg = (from, to) => {
@@ -4114,7 +4204,7 @@ body[data-view="studio"] .toast.in{transform:none}
     return site;
   }
 
-  F.gen = { autoFilm, autoScroll, scrollPrompt, seqPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
+  F.gen = { videoSection, autoFilm, autoScroll, scrollPrompt, seqPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
 })();
 
 </script>
@@ -5163,6 +5253,10 @@ body.has-bd{background:transparent!important}
 /* VÍDEO CONTROLADO PELO SCROLL */
 .scrub{position:relative}
 .scrub-pin{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff;isolation:isolate}
+.vsec-box{position:relative;border-radius:calc(var(--r) + 8px);overflow:hidden;background:#000;aspect-ratio:16/9;box-shadow:0 30px 80px -40px rgba(0,0,0,.6)}
+.vsec-v{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.vsec-empty{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;color:#bbb;font-size:15px;text-align:center;padding:20px}
+.vsec-empty svg{width:42px;height:42px}
 .scrub-pin .media{position:absolute;inset:0;z-index:-2}
 .scrub-pin .media img{will-change:transform;transform-origin:50% 55%}
 .scrub-pin::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,calc(var(--ov) + .15)),rgba(0,0,0,0) 50%,rgba(0,0,0,calc(var(--ov)*.5)))}
@@ -5853,6 +5947,19 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     return `<section class="sec faq" id="${c.id}" data-sid="${s.id}"><div class="wrap faq-grid"><div><div class="label" data-r>${T(c, 'label', d.label || 'Dúvidas')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div><div>${it}</div></div></section>`;
   };
 
+  // vídeo MP4 com play (ou tocando sozinho, sem som, em repetição)
+  R.video = (s, site, c) => {
+    const d = s.data;
+    const v = c.mres(d.video);
+    const po = d.image ? c.mres(d.image) : { src: '' };
+    if (!d.video && !c.edit) return '';
+    const auto = d.autoplay ? ' autoplay muted loop' : ' controls';
+    const player = d.video
+      ? `<video class="vsec-v" playsinline preload="metadata"${auto}${v.src ? ` src="${esc(v.src + (!po.src && !/^blob:|#/.test(v.src) ? '#t=0.1' : ''))}"` : ''}${v.attr || ''}${po.src ? ` poster="${esc(po.src)}"` : ''}></video>`
+      : `<div class="vsec-empty">${I('play')}<span>Envie um vídeo MP4 na aba Mídia</span></div>`;
+    return `<section class="sec vsec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div>${d.label ? `<div class="label" data-r>${T(c, 'label', d.label)}</div>` : ''}${d.title ? T(c, 'title', d.title, 'h2', 'h2', split(c)) : ''}</div>${d.text ? T(c, 'text', d.text, 'p', 'lead', ' data-r') : ''}</div><div class="vsec-box" data-r="scale">${player}</div></div></section>`;
+  };
+
   R.cta = (s, site, c) => {
     const d = s.data;
     const wa = waLink(site.meta);
@@ -6034,7 +6141,7 @@ ${demo || opts.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''
 <link rel="icon" href="${favicon(site)}">
 ${opts.pwa ? `<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${esc(m.name)}">` : ''}
 <meta name="generator" content="Forja — gerador de sites">
-${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com https://*.supabase.co https://*.supabase.in; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>(function(){if(self===top)return;try{if(top.location.hostname===location.hostname)return}catch(e){}document.documentElement.style.display='none';try{top.location=location.href}catch(e){}})()<\/script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9077,7 +9184,27 @@ body.sx-open{overflow:hidden}
     return EX[k][part] || '';
   }
 
-  F.parts = { parseApp, parseSys, parseDb, apply, buildHome, tilesFor, configure, fieldOf, splitList, sysKinds, example, register };
+  // o que é cada criação: o app manda; sem app, o site; sem site, o sistema; senão, o banco de dados
+  const KINDS = {
+    site: { label: 'Site', many: 'Sites', icon: 'globe', color: '#3b82f6' },
+    app: { label: 'App', many: 'Apps', icon: 'smartphone', color: '#22c55e' },
+    sys: { label: 'Sistema', many: 'Sistemas', icon: 'calendar', color: '#f59e0b' },
+    db: { label: 'Banco de dados', many: 'Bancos de dados', icon: 'database', color: '#a855f7' },
+  };
+  function kindOfSite(site) {
+    const m = (site && site.meta) || {};
+    const P = m.parts;
+    if (P) return P.app ? 'app' : P.site ? 'site' : P.sys ? 'sys' : 'db';
+    return m.app && m.appStyle ? 'app' : 'site';
+  }
+  // o que vai junto ("site + sistema + banco")
+  function partsOf(site) {
+    const m = (site && site.meta) || {};
+    const P = m.parts || { site: true, app: !!(m.app && m.appStyle), sys: (site.sections || []).some((s) => F.sys.TYPES.includes(s.type)), db: !!site.db };
+    return ['site', 'app', 'sys', 'db'].filter((k) => P[k]);
+  }
+
+  F.parts = { KINDS, kindOfSite, partsOf, parseApp, parseSys, parseDb, apply, buildHome, tilesFor, configure, fieldOf, splitList, sysKinds, example, register };
 })();
 
 </script>
@@ -9136,6 +9263,7 @@ body.sx-open{overflow:hidden}
     ['galeria 3d', 'gallery3d'], ['galeria curva', 'gallery3d'], ['carrossel 3d', 'gallery3d'], ['carrossel', 'gallery3d'],
     ['tabela de precos', 'catalog'], ['tabela de preco', 'catalog'], ['cardapio', 'catalog'], ['catalogo', 'catalog'], ['agenda de shows', 'catalog'], ['lista de precos', 'catalog'], ['precos', 'catalog'], ['preco', 'catalog'], ['servicos e precos', 'catalog'],
     ['planos', 'pricing'], ['plano', 'pricing'], ['assinatura', 'pricing'], ['pacotes', 'pricing'], ['valores', 'pricing'], ['mensalidade', 'pricing'], ['mensalidades', 'pricing'],
+    ['secao de video', 'video'], ['video com play', 'video'], ['video mp4', 'video'], ['um video', 'video'], ['videos', 'video'],
     ['galeria', 'gallery'], ['fotos', 'gallery'], ['portfolio', 'gallery'], ['trabalhos', 'gallery'],
     ['depoimentos', 'testimonials'], ['depoimento', 'testimonials'], ['avaliacoes', 'testimonials'], ['avaliacao', 'testimonials'], ['clientes falam', 'testimonials'],
     ['perguntas frequentes', 'faq'], ['perguntas', 'faq'], ['duvidas', 'faq'], ['faq', 'faq'],
@@ -9295,11 +9423,68 @@ body.sx-open{overflow:hidden}
   SEC_PT.nav = 'Menu';
   SEC_PT.footer = 'Rodapé';
 
+  // ---------- comandos do app e do banco de dados ----------
+  const APP_T = [
+    [/\b(conversas?|chat|bate-?papo|mensagens? (?:diretas?|privadas?|entre)|direct)\b/, 'chat'],
+    [/\bgrupos?\b/, 'groups'],
+    [/\b(mural|feed|publicac\w*|postage\w*|linha do tempo)\b/, 'feed'],
+    [/\bcurtid\w*/, 'likes'],
+    [/\bcomentari\w*/, 'comments'],
+    [/\bnotificac\w*/, 'notifs'],
+    [/\bfotos? (?:nas? conversas?|no chat|no mural)\b/, 'photos'],
+    [/\b(login|contas?|area do cliente|minha area|entrar com senha)\b/, 'login'],
+    [/\b(avisos?|comunicados?)\b/, 'notices'],
+    [/\b(barra (?:de baixo|de navegacao|inferior|de abas)|abas (?:de baixo|embaixo))\b/, 'tabs'],
+    [/\b(tela inicial|atalhos)\b/, 'home'],
+  ];
+  const APP_N = { chat: 'Conversas', groups: 'Grupos', feed: 'Mural', likes: 'Curtidas', comments: 'Comentários', notifs: 'Notificações', photos: 'Fotos nas conversas e no mural', login: 'Login no app', notices: 'Avisos para todos', tabs: 'Barra de baixo do app', home: 'Tela inicial com atalhos', app: 'Aplicativo (instala no celular)', notify: 'Aviso no seu e-mail a cada pedido' };
+  function appCmd(raw, t) {
+    const off = /^(?:tir\w*|remov\w*|deslig\w*|desativ\w*|sem|apag\w*|exclu\w*|escond\w*|ocult\w*|desabilit\w*|nao quero)\b/.test(t);
+    const on = /^(?:adicion\w*|acrescent\w*|coloc\w*|coloqu\w*|insir\w*|insira|avis\w*|notifiqu\w*|receb\w*|mand\w*|envi\w*|ponha|poe|bot\w*|lig\w*|ativ\w*|quero|inclu\w*|cri\w*|tenha|habilit\w*|mostr\w*|transform\w*|vir\w*|torn\w*|faz\w*|deix\w*)\b/.test(t);
+    const ops = [];
+    const v = !off;
+    // só a equipe / clientes criam conta / quem cria grupos / quem publica
+    if (/\b(?:so|somente|apenas) (?:a |para a )?equipe\b.*\b(?:login|conta|entra|acesso)|\blogin (?:so|somente|apenas) (?:da|para a) equipe\b|\buso interno\b/.test(t)) ops.push(['loginMode', 'staff']);
+    else if (/\b(?:clientes|todos|qualquer um|qualquer pessoa) (?:podem |pode )?(?:criar|crie|cria|fazer) (?:a |uma )?conta/.test(t)) ops.push(['loginMode', 'all']);
+    const gq = t.match(/\b(qualquer um|qualquer pessoa|todos|todo mundo|so a equipe|a equipe|so a administracao|so a direcao|so o dono)\b[^.]{0,20}\bcri\w* grupos?/);
+    if (gq) ops.push(['gruposQuem', /equipe/.test(gq[1]) ? 'equipe' : /administracao|direcao|dono/.test(gq[1]) ? 'admin' : 'todos']);
+    const pq = t.match(/\b(qualquer um|qualquer pessoa|todos|todo mundo|so a equipe|a equipe|so a administracao|so a direcao|so o dono)\b[^.]{0,20}\b(?:post|public)\w*/);
+    if (pq) ops.push(['postarQuem', /equipe/.test(pq[1]) ? 'equipe' : /administracao|direcao|dono/.test(pq[1]) ? 'admin' : 'todos']);
+    const cq = t.match(/\b(?:clientes?|alunos?|pais) (?:so |apenas )?(?:conversa|fala)\w* (?:so |apenas )?com a equipe|\btodos? conversa\w* com todos\b|\bchat (?:so|somente) (?:da|entre a) equipe\b/);
+    if (cq) ops.push(['chatModo', /todos? conversa/.test(cq[0]) ? 'todos' : /chat/.test(cq[0]) ? 'interno' : 'equipe']);
+    if (ops.length) return { a: 'app', ops, desc: ops.map(([k, x]) => ({ loginMode: x === 'staff' ? 'Login só da equipe' : 'Clientes também criam conta', gruposQuem: 'Quem cria grupos: ' + { todos: 'todo mundo', equipe: 'a equipe', admin: 'a administração' }[x], postarQuem: 'Quem publica no mural: ' + { todos: 'todo mundo', equipe: 'a equipe', admin: 'a administração' }[x], chatModo: 'Conversas: ' + { todos: 'todo mundo com todo mundo', equipe: 'cada cliente só com a equipe', interno: 'só a equipe' }[x] }[k])).join(' · ') };
+    if (!on && !off) return null;
+    // "transforme em app", "vire aplicativo", "tire o app"
+    if (/\b(?:em |num |um |o |de )?(?:app|aplicativo)\b/.test(t) && !/\b(?:nome|cor|titulo|icone|tela inicial|barra) d[oe] (?:app|aplicativo)\b|\bno app\b|\bdo app\b/.test(t)) ops.push(['app', v]);
+    // aviso por e-mail
+    if (/\be-?mail\b/.test(t) && /\b(?:avis\w*|notific\w*|receb\w*|mand\w*|envi\w*|cada|quando|novo|pedido)/.test(t)) ops.push(['notify', v]);
+    // cadastros (tabelas do banco de dados)
+    if (/\bcadastr\w*|\btabelas?\b/.test(t)) {
+      if (off) {
+        const nm = String(raw).replace(/^[\s\S]*?\b(?:cadastros?|tabelas?)\s+(?:de |dos |das |do |da )?/i, '').trim();
+        if (nm) ops.push(['untable', nm]);
+      } else {
+        const tb = F.parts ? F.parts.parseDb(String(raw).replace(/^\s*\S+\s+(?:um |uma |o |a )?/, '')).tables : [];
+        if (tb.length) ops.push(['tables', tb]);
+      }
+    }
+    if (!ops.some((o) => o[0] === 'notify' || o[0] === 'tables' || o[0] === 'untable'))
+      APP_T.forEach(([re, k]) => {
+        if (re.test(t) && !(k === 'login' && ops.some((o) => o[0] === 'app'))) ops.push([k, v]);
+      });
+    if (!ops.length) return null;
+    const desc = ops.map(([k, x]) => (k === 'tables' ? 'Cadastros: ' + x.map((y) => y.name).join(', ') : k === 'untable' ? 'Tirar o cadastro “' + x + '”' : (APP_N[k] || k) + (x ? ' → ligado' : ' → desligado'))).join(' · ');
+    return { a: 'app', ops, desc };
+  }
+
   function parseOne(raw) {
     const t = N(raw);
     const val = valueOf(raw);
     if (!t) return null;
     if (/^(desfaz|desfaca|desfazer|volta|voltar|desfaz isso)\b/.test(t)) return { a: 'undo', desc: 'Desfazer a última alteração' };
+    // app, conversas, mural, login, avisos, cadastros, aviso por e-mail
+    const ap = appCmd(raw, t);
+    if (ap) return ap;
 
     // dados do negócio
     const metaM = t.match(/^(?:(?:mude|muda|troque|troca|altere|altera|coloque|coloca|poe|ponha|use|usa|defina|o|a|meu|minha|nosso|nossa)\s+)*(?:o |a |meu |minha )?(nome|whatsapp|whats|zap|wpp|telefone|fone|celular|email|e mail|instagram|insta|endereco|cidade)\b/);
@@ -9630,6 +9815,65 @@ body.sx-open{overflow:hidden}
         case 'undo':
           later.push(ac);
           break;
+        case 'app': {
+          const m = site.meta;
+          const so = Object.assign({ chat: false, groups: false, feed: false, likes: true, comments: true, photos: true, notifs: false, chatModo: 'todos', gruposQuem: 'admin', postarQuem: 'todos' }, m.social || {});
+          let soCh = false,
+            home = null;
+          ac.ops.forEach(([k, v]) => {
+            if (['chat', 'groups', 'feed', 'likes', 'comments', 'notifs', 'photos'].includes(k)) {
+              so[k] = v;
+              if (k === 'groups' && v) so.chat = true;
+              if (k === 'chat' && !v) so.groups = false;
+              if (k === 'feed') so.notifs = v;
+              soCh = true;
+            } else if (['gruposQuem', 'chatModo', 'postarQuem'].includes(k)) {
+              so[k] = v;
+              if (k === 'gruposQuem') so.groups = true;
+              soCh = !!(so.chat || so.feed);
+            } else if (k === 'login') {
+              m.login = v;
+              if (v && !m.loginMode) m.loginMode = 'all';
+              if (!v) {
+                so.chat = so.feed = so.groups = false;
+                soCh = true;
+              }
+            } else if (k === 'loginMode') Object.assign(m, { login: true, loginMode: v });
+            else if (k === 'notices') {
+              m.notices = v;
+              if (v && !m.login) Object.assign(m, { login: true, loginMode: 'staff' });
+            } else if (k === 'tabs') m.appStyle = v;
+            else if (k === 'app') Object.assign(m, { app: v, appStyle: v });
+            else if (k === 'home') home = v;
+            else if (k === 'notify') m.notify = v;
+            else if (k === 'tables') {
+              m.tables = (m.tables || []).filter((x) => !v.some((y) => y.name === x.name)).concat(v);
+              if (!m.login) Object.assign(m, { login: true, loginMode: 'staff' });
+            } else if (k === 'untable') m.tables = (m.tables || []).filter((x) => !N(v).includes(N(x.name)));
+          });
+          if (soCh) {
+            m.social = so.chat || so.feed ? so : null;
+            if (m.social) {
+              m.login = true;
+              if (m.loginMode !== 'staff') m.loginMode = 'all';
+              if (!m.app) Object.assign(m, { app: true, appStyle: true });
+            }
+          }
+          // tela inicial do app: liga/desliga e refaz os atalhos
+          let hs = firstOf('apphome');
+          if (home === false || m.app === false) {
+            if (hs) site.sections = site.sections.filter((s) => s !== hs);
+          } else if (F.parts && (home === true || m.app)) {
+            if (!hs) {
+              hs = F.parts.buildHome(site, [], false);
+              hs.only = 'm';
+              const at = L().findIndex((s) => s.type === 'hero');
+              L().splice(at < 0 ? 1 : at + 1, 0, hs);
+            } else hs.data.tiles = F.parts.tilesFor(site, []);
+          }
+          if ((m.login || m.notify || (m.tables || []).length) && !(site.db && site.db.url)) ac.hint = 'Pronto na prévia. Para funcionar no app publicado: Sistemas → Banco de dados.';
+          break;
+        }
         case 'note':
           break;
         default:
@@ -10030,6 +10274,15 @@ body.sx-open{overflow:hidden}
 
   // lista de exemplos (para ajuda)
   const EXAMPLES_EDIT = [
+    'transforme em app',
+    'adicione conversas e grupos',
+    'adicione o mural',
+    'ligue o login',
+    'adicione avisos',
+    'adicione cadastro de alunos (nome, turma, telefone)',
+    'avisar no meu e-mail a cada pedido',
+    'qualquer um pode criar grupos',
+    'tire a barra de baixo',
     'mude a cor para verde',
     'fundo preto',
     'deixe o site claro',
@@ -10068,9 +10321,10 @@ body.sx-open{overflow:hidden}
 </script>
 <script>
 /* js/ai.js */
-/* Forja — integração com a Claude (Anthropic) direto do navegador.
-   Usa o SDK oficial @anthropic-ai/sdk (empacotado em vendor/anthropic-sdk.min.js).
-   A chave é do próprio usuário e fica só no navegador dele. */
+/* Forja — inteligência artificial: qualquer IA, grátis ou paga, direto do navegador.
+   Claude (SDK oficial em vendor/anthropic-sdk.min.js), Gemini (Google) e todas as que seguem o padrão OpenAI
+   (ChatGPT, Groq, OpenRouter, Mistral, DeepSeek, Grok, Together, Cerebras, Ollama…).
+   As chaves são do próprio usuário e ficam só no navegador dele. Se uma IA falhar, o Forja usa a próxima. */
 (function () {
   'use strict';
   const F = (window.F = window.F || {});
@@ -10103,7 +10357,7 @@ body.sx-open{overflow:hidden}
   };
   function hasKey() {
     if (window.FORJA_ARTIFACT) return viaLink();
-    return !!(settings().apiKey || '').trim();
+    return active().length > 0;
   }
 
   // carrega o SDK só quando a IA é usada
@@ -10131,12 +10385,479 @@ body.sx-open{overflow:hidden}
     return sdkPromise;
   }
 
-  async function client() {
+  // ---------- qualquer IA: grátis ou paga ----------
+  // kind: 'anthropic' (SDK oficial), 'gemini' (API do Google) ou o padrão OpenAI (/chat/completions), que quase todas as IAs aceitam.
+  // Os modelos mudam o tempo todo: com o campo "Modelo" vazio, o Forja pergunta à IA quais ela tem e escolhe um sozinho.
+  const PROV = [
+    { id: 'gemini', name: 'Gemini (Google)', free: true, kind: 'gemini', key: /^AIza[\w-]{20,}$/, url: 'aistudio.google.com/apikey', def: 'gemini-2.5-flash', pref: [/^gemini-[\d.]+-flash$/, /^gemini-flash-latest$/, /flash(?!.*(lite|image|tts|live))/, /^gemini-[\d.]+-pro$/, /flash/, /pro/, /gemma/], drop: /embed|tts|image|imagen|veo|live|aqa|transcri|audio|robotics|computer|learnlm|nano|thinking-exp/ },
+    { id: 'groq', name: 'Groq', free: true, base: 'https://api.groq.com/openai/v1', key: /^gsk_\w{20,}$/, url: 'console.groq.com/keys', def: 'openai/gpt-oss-120b', pref: [/gpt-oss-120b/, /70b|versatile/, /gpt-oss/, /kimi|qwen|llama|deepseek/], drop: /whisper|guard|tts|playai|distil|safeguard|orpheus|compound|allam/ },
+    { id: 'openrouter', name: 'OpenRouter (centenas de IAs)', free: true, base: 'https://openrouter.ai/api/v1', key: /^sk-or-[\w-]{20,}$/, url: 'openrouter.ai/keys', def: 'openrouter/auto', pref: [/gpt-oss-120b:free$/, /deepseek.*(chat|v3|r1).*:free$/, /gemini.*flash.*:free$/, /llama-[\d.]+-70b.*:free$/, /qwen.*:free$/, /:free$/], drop: /vision|image|embed|audio|tts|guard/ },
+    { id: 'mistral', name: 'Mistral', free: true, base: 'https://api.mistral.ai/v1', key: /^[A-Za-z0-9]{32}$/, guess: true, url: 'console.mistral.ai/api-keys', def: 'mistral-small-latest', pref: [/^mistral-small-latest$/, /^mistral-medium-latest$/, /^mistral-large-latest$/, /^mistral-(small|medium|large)/], drop: /embed|moderation|ocr|pixtral|voxtral|codestral|devstral|ministral-3b/ },
+    { id: 'cerebras', name: 'Cerebras', free: true, base: 'https://api.cerebras.ai/v1', key: /^csk-[\w-]{20,}$/, url: 'cloud.cerebras.ai', def: 'gpt-oss-120b', pref: [/gpt-oss-120b/, /70b|235b|480b/, /qwen|llama|glm/] },
+    { id: 'openai', name: 'ChatGPT (OpenAI)', free: false, base: 'https://api.openai.com/v1', key: /^sk-(?:proj-|svcacct-)?[\w-]{30,}$/, url: 'platform.openai.com/api-keys', def: 'gpt-4.1-mini', pref: [/^gpt-[\d.]+-mini$/, /^gpt-[\d.]+o?$/, /^gpt-/, /^o\d/], drop: /audio|realtime|tts|whisper|dall-e|image|embedding|moderation|transcribe|search|instruct|codex|davinci|babbage|nano|-\d{4}-\d\d-\d\d$|chat-latest/ },
+    { id: 'anthropic', name: 'Claude (Anthropic)', free: false, kind: 'anthropic', key: /^sk-ant-[\w-]{20,}$/, url: 'console.anthropic.com', def: DEFAULT_MODEL, sugg: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'] },
+    { id: 'deepseek', name: 'DeepSeek', free: false, base: 'https://api.deepseek.com/v1', key: /^sk-[a-f0-9]{32}$/, url: 'platform.deepseek.com/api_keys', def: 'deepseek-chat', maxOut: 8192, pref: [/^deepseek-chat$/, /deepseek/] },
+    { id: 'xai', name: 'Grok (xAI)', free: false, base: 'https://api.x.ai/v1', key: /^xai-[\w-]{20,}$/, url: 'console.x.ai', def: 'grok-3-mini', pref: [/^grok-[\d.]+-(fast|mini)/, /^grok-[\d.]+$/, /grok/], drop: /image|vision|imagine|video/ },
+    { id: 'together', name: 'Together AI', free: false, base: 'https://api.together.xyz/v1', key: /^(?:tgp_v\d_[\w-]{20,}|[a-f0-9]{64})$/, url: 'api.together.ai/settings/api-keys', def: 'meta-llama/Llama-3.3-70B-Instruct-Turbo', pref: [/gpt-oss-120b/, /70b.*instruct/i, /deepseek-v3/i, /qwen.*instruct/i, /instruct/i], drop: /vision|image|embed|guard|flux|whisper|rerank|audio|tts/i },
+    { id: 'custom', name: 'Outra IA', free: null, url: '', def: '' },
+  ];
+  const PBY = Object.fromEntries(PROV.map((p) => [p.id, p]));
+  const GEM = 'https://generativelanguage.googleapis.com/v1beta';
+
+  // configuração salva: { ai: { keys:{id:chave}, models:{id:modelo}, primary, customBase, customName } } (+ apiKey/model antigos da Claude)
+  function conf(s) {
+    s = s || settings();
+    const a = s.ai || {};
+    const keys = Object.assign({}, a.keys || {});
+    const models = Object.assign({}, a.models || {});
+    if (!keys.anthropic && s.apiKey) keys.anthropic = s.apiKey;
+    if (!models.anthropic && s.model && /^claude/.test(s.model)) models.anthropic = s.model;
+    return { keys, models, primary: a.primary || 'auto', customBase: a.customBase || '', customName: a.customName || '' };
+  }
+  // reconhece a IA pela chave
+  function detect(key) {
+    const k = String(key || '').trim();
+    if (!k) return null;
+    // DeepSeek (sk- + 32 letras/números) é mais específica que a do ChatGPT: confere primeiro
+    const p = (PBY.deepseek.key.test(k) && PBY.deepseek) || PROV.find((x) => x.key && x.key.test(k));
+    return p ? { id: p.id, name: p.name, guess: !!p.guess } : null;
+  }
+  // IAs prontas para usar, na ordem em que o Forja tenta
+  function active(s) {
+    const c = conf(s);
+    const out = [];
+    PROV.forEach((p) => {
+      const key = String(c.keys[p.id] || '').trim();
+      if (p.id === 'custom') {
+        const base = String(c.customBase || '').trim().replace(/\/+$/, '');
+        if (!/^https?:\/\/\S+/.test(base)) return;
+        out.push(Object.assign({}, p, { key, base, model: String(c.models.custom || '').trim(), name: c.customName ? c.customName + ' (sua IA)' : p.name }));
+        return;
+      }
+      if (!key) return;
+      out.push(Object.assign({}, p, { key, model: String(c.models[p.id] || '').trim() }));
+    });
+    const i = out.findIndex((p) => p.id === c.primary);
+    if (i > 0) out.unshift(out.splice(i, 1)[0]);
+    return out;
+  }
+  function label() {
+    if (viaLink()) return 'Claude da sua conta';
+    const A = active();
+    if (!A.length) return '';
+    const m = A[0].model || (autoCache()[A[0].id] || {}).model || '';
+    return A[0].name.replace(/ \(.*\)$/, '') + (m ? ' · ' + m.replace(/^.*\//, '') : '') + (A.length > 1 ? ` + ${A.length - 1} reserva${A.length > 2 ? 's' : ''}` : '');
+  }
+  let lastUsed = '';
+
+  // modelos descobertos (fica guardado: não pergunta toda vez)
+  const autoCache = () => u.store.get('aiAuto', {}) || {};
+  function autoSave(id, patch) {
+    const all = autoCache();
+    all[id] = Object.assign({}, all[id] || {}, patch, { at: Date.now() });
+    u.store.set('aiAuto', all);
+  }
+  const NOT_CHAT = /embed|whisper|tts|moderation|dall-e|rerank|guard|speech|transcri/i;
+  function pickModel(p, ids, bad) {
+    bad = bad || [];
+    let ok = (ids || []).filter((id) => id && !bad.includes(id) && !NOT_CHAT.test(id) && !(p.drop && p.drop.test(id)));
+    if (p.id === 'openrouter') {
+      const fr = ok.filter((i) => /:free$/.test(i));
+      if (fr.length) ok = fr;
+    }
+    const ver = (id) => {
+      const m = String(id).replace(/^[^/]*\//, '').match(/(\d+(?:\.\d+)?)/);
+      return m ? parseFloat(m[1]) : 0;
+    };
+    const pen = (id) => (/preview|-exp|experimental|beta|alpha/i.test(id) ? 1 : 0);
+    for (const re of p.pref || []) {
+      const c = ok.filter((i) => re.test(i));
+      if (c.length) return c.sort((a, b) => pen(a) - pen(b) || ver(b) - ver(a) || a.length - b.length)[0];
+    }
+    return ok[0] || '';
+  }
+
+  // ---------- conversa com a internet (com mensagens claras) ----------
+  function tagErr(kind, msg, extra) {
+    const e = new Error(msg);
+    e.kind = kind;
+    return Object.assign(e, extra || {});
+  }
+  const NET_MSG = 'não consegui conectar (sem internet, ou esta IA não aceita uso direto pelo navegador — Gemini, Groq e OpenRouter aceitam).';
+  async function req(url, opt, ms) {
+    const ctl = new AbortController();
+    const outer = opt && opt.signal;
+    const stop = () => ctl.abort();
+    if (outer) outer.aborted ? ctl.abort() : outer.addEventListener('abort', stop, { once: true });
+    const tm = ms ? setTimeout(() => ctl.abort(), ms) : 0;
+    try {
+      return await fetch(url, Object.assign({}, opt, { signal: ctl.signal }));
+    } catch (e) {
+      if (outer && outer.aborted) throw e;
+      if (tm && ctl.signal.aborted) throw tagErr('net', 'a IA demorou demais para responder.');
+      throw tagErr('net', NET_MSG);
+    } finally {
+      if (tm) clearTimeout(tm);
+      if (outer) outer.removeEventListener('abort', stop);
+    }
+  }
+  function errFrom(status, raw) {
+    let m = raw || '';
+    try {
+      const j = JSON.parse(raw);
+      const e = Array.isArray(j) ? j[0] && j[0].error : j.error;
+      m = (e && (e.message || (typeof e === 'string' ? e : ''))) || j.message || j.detail || raw;
+      if (typeof m !== 'string') m = JSON.stringify(m);
+    } catch (x) {}
+    const t = String(m).slice(0, 400);
+    const short = t.replace(/\s+/g, ' ').slice(0, 140);
+    if (status === 401 || status === 403 || /api[_ ]?key[_ ]?invalid|invalid api key|incorrect api key|invalid_api_key|unauthori[sz]ed|authentication/i.test(t)) return tagErr('auth', 'chave inválida ou sem permissão. Confira se copiou a chave inteira.', { status, raw: t });
+    if (status === 402 || /insufficient.?(credit|balance|funds|quota)|no credits|billing|payment required|exceeded your current quota/i.test(t)) return tagErr('credit', 'sem créditos ou saldo nesta conta.', { status, raw: t });
+    if (status === 413 || /request too large|context.length|maximum context|too many tokens|tokens? per minute|reduce the length/i.test(t)) return tagErr('big', 'o pedido ficou grande demais para esta IA (no plano grátis o limite é menor).', { status, raw: t });
+    if (status === 429 || /rate.?limit|resource.?exhausted|quota/i.test(t)) return tagErr('rate', 'limite de uso atingido (no plano grátis, espere 1 minuto).', { status, raw: t });
+    if (status === 404 || /model.{0,60}(not found|does not exist|not exist|decommission|deprecat|no longer|unknown|not supported|invalid|unavailable)|no endpoints found|unknown model|invalid model/i.test(t)) return tagErr('model', 'modelo não encontrado.', { status, raw: t });
+    if (status >= 500) return tagErr('server', `a IA está com problema agora (${status}).`, { status, raw: t });
+    return tagErr('other', `erro ${status || '?'}${short ? ': ' + short : ''}`, { status, raw: t });
+  }
+  async function httpErr(r) {
+    let raw = '';
+    try {
+      raw = await r.text();
+    } catch (e) {}
+    return errFrom(r.status, raw);
+  }
+  // lê "data: {...}" (streaming) linha por linha
+  async function readSSE(r, onData) {
+    if (!r.body || !r.body.getReader) {
+      const t = await r.text();
+      t.split('\n').forEach((l) => feed(l));
+      return;
+    }
+    const rd = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    function feed(line) {
+      line = line.trim();
+      if (!line.startsWith('data:')) return;
+      const d = line.slice(5).trim();
+      if (!d || d === '[DONE]') return;
+      let j;
+      try {
+        j = JSON.parse(d);
+      } catch (e) {
+        return;
+      }
+      if (j && j.error) throw errFrom(j.error.code || j.error.status || 0, JSON.stringify(j));
+      onData(j);
+    }
+    for (;;) {
+      const { value, done } = await rd.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i);
+        buf = buf.slice(i + 1);
+        feed(line);
+      }
+    }
+    if (buf) feed(buf);
+  }
+  const isSSE = (r) => /event-stream/i.test(r.headers.get('content-type') || '');
+  function authHdr(p) {
+    const h = { 'content-type': 'application/json' };
+    if (p.key) h.authorization = 'Bearer ' + p.key;
+    if (p.id === 'openrouter') h['x-title'] = 'Forja';
+    return h;
+  }
+
+  // ---------- quais modelos a IA tem ----------
+  async function listModels(p, signal) {
+    const c = autoCache()[p.id];
+    if (c && c.ids && c.ids.length && Date.now() - c.at < 864e5 && c.key === keyTag(p)) return c.ids;
+    let ids = [];
+    if (p.kind === 'anthropic') ids = p.sugg.slice();
+    else if (p.kind === 'gemini') {
+      const r = await req(`${GEM}/models?pageSize=1000&key=${encodeURIComponent(p.key)}`, { signal }, 15000);
+      if (!r.ok) throw await httpErr(r);
+      const j = await r.json();
+      ids = (j.models || []).filter((m) => !m.supportedGenerationMethods || m.supportedGenerationMethods.includes('generateContent')).map((m) => String(m.name || '').replace(/^models\//, ''));
+    } else {
+      const r = await req(p.base + '/models', { headers: authHdr(p), signal }, 15000);
+      if (!r.ok) throw await httpErr(r);
+      const j = await r.json();
+      ids = (Array.isArray(j) ? j : j.data || j.models || []).map((m) => (typeof m === 'string' ? m : m.id || m.name)).filter(Boolean);
+    }
+    autoSave(p.id, { ids: ids.slice(0, 600), key: keyTag(p) });
+    return ids;
+  }
+  const keyTag = (p) => (p.key || p.base || '').slice(-6);
+  async function resolveModel(p, signal) {
+    if (p.model) return p.model;
+    const c = autoCache()[p.id];
+    if (c && c.model && c.key === keyTag(p) && Date.now() - c.at < 3 * 864e5) return c.model;
+    let m = '';
+    try {
+      m = pickModel(p, await listModels(p, signal));
+    } catch (e) {
+      if (e.kind === 'auth') throw e;
+    }
+    m = m || p.def;
+    if (!m) throw tagErr('model', 'escreva o nome do modelo desta IA em Configurações.');
+    autoSave(p.id, { model: m, key: keyTag(p) });
+    return m;
+  }
+  async function altModel(p, tried, signal) {
+    let ids = [];
+    try {
+      ids = await listModels(p, signal);
+    } catch (e) {}
+    const m = pickModel(p, ids, tried) || (!tried.includes(p.def) ? p.def : '');
+    return m && !tried.includes(m) ? m : '';
+  }
+
+  // ---------- formato da resposta para IAs sem "saída estruturada" ----------
+  function shapeText(schema) {
+    const lists = [];
+    const walk = (s) => {
+      if (!s) return '...';
+      if (s.enum) {
+        if (s.enum.length <= 6) return s.enum.join(' | ');
+        const k = s.enum.join(',');
+        let i = lists.findIndex((l) => l.k === k);
+        if (i < 0) i = lists.push({ k, v: s.enum }) - 1;
+        return 'one of LIST' + (i + 1);
+      }
+      if (s.type === 'object') {
+        const o = {};
+        for (const k in s.properties) o[k] = walk(s.properties[k]);
+        return o;
+      }
+      if (s.type === 'array') return [walk(s.items)];
+      if (s.type === 'number') return 0;
+      if (s.type === 'boolean') return false;
+      return '...';
+    };
+    return (
+      '\n\nReply with ONLY one valid JSON object (no markdown fences, no comments, no text before or after it) with exactly this shape. Every key must be present; replace "..." and 0 with real content; arrays must have the item counts asked above (the shape shows one item):\n' +
+      JSON.stringify(walk(schema)) +
+      lists.map((l, i) => `\nLIST${i + 1}: ${l.v.join(', ')}`).join('')
+    );
+  }
+  const JSON_RULE = '\n\nAnswer with a single valid JSON object only.';
+  // conserta o que IAs menores erram: número como texto, lista como objeto, opção inventada
+  function fit(v, s) {
+    if (v == null || !s) return undefined;
+    if (s.enum) {
+      if (s.enum.includes(v)) return v;
+      const f = s.enum.find((x) => String(x).toLowerCase() === String(v).toLowerCase().trim());
+      return f;
+    }
+    if (s.type === 'string') return typeof v === 'string' ? v : typeof v === 'number' || typeof v === 'boolean' ? String(v) : undefined;
+    if (s.type === 'number') {
+      if (typeof v === 'number' && isFinite(v)) return v;
+      const n = parseFloat(String(v).replace(/[^\d.,-]/g, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'));
+      return isFinite(n) ? n : undefined;
+    }
+    if (s.type === 'boolean') return typeof v === 'boolean' ? v : /^(true|sim|yes|1)$/i.test(String(v)) ? true : /^(false|nao|não|no|0)$/i.test(String(v)) ? false : undefined;
+    if (s.type === 'array') {
+      const a = Array.isArray(v) ? v : typeof v === 'object' ? [v] : s.items && s.items.type === 'string' && typeof v === 'string' ? v.split(/\s*[,;]\s*/) : null;
+      return a ? a.map((x) => fit(x, s.items)).filter((x) => x !== undefined) : undefined;
+    }
+    if (s.type === 'object') {
+      if (typeof v !== 'object' || Array.isArray(v)) return undefined;
+      const o = {};
+      for (const k in s.properties) {
+        const r = fit(v[k], s.properties[k]);
+        if (r !== undefined) o[k] = r;
+      }
+      return o;
+    }
+    return v;
+  }
+  function normalize(res, schema) {
+    if (!res || typeof res !== 'object') return res;
+    if (res.website && typeof res.website === 'object' && !res.sections) res = res.website;
+    const secS = schema.properties && schema.properties.sections;
+    if (secS && !res.sections) {
+      const o = {};
+      Object.keys(secS.properties).forEach((t) => res[t] && typeof res[t] === 'object' && (o[t] = res[t]));
+      if (Object.keys(o).length) res.sections = o;
+    }
+    return fit(res, schema) || res;
+  }
+
+  // ---------- cada tipo de IA ----------
+  async function client(key) {
     const mod = await loadSDK();
     const Anthropic = mod.default || mod.Anthropic;
-    const key = (settings().apiKey || '').trim();
-    if (!key) throw new Error('Configure sua chave da API da Claude em Configurações.');
-    return { Anthropic, c: new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 2 }) };
+    if (!key) throw new Error('Configure a chave de uma IA em Configurações.');
+    return { Anthropic, c: new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 1 }) };
+  }
+  function claudeErr(e, Anthropic) {
+    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return tagErr('auth', 'chave inválida ou sem permissão para este modelo.');
+    if (e instanceof Anthropic.NotFoundError) return tagErr('model', 'modelo não encontrado para esta chave.');
+    if (e instanceof Anthropic.RateLimitError) return tagErr('rate', 'limite de uso atingido. Aguarde um pouco.');
+    if (e instanceof Anthropic.APIConnectionError) return tagErr('net', 'sem conexão com a Anthropic. Verifique sua internet.');
+    if (e instanceof Anthropic.APIError) return /credit|balance|billing/i.test(e.message || '') ? tagErr('credit', 'sem créditos nesta conta.') : (e.status || 0) >= 500 ? tagErr('server', `a IA está com problema agora (${e.status}).`) : tagErr('other', `erro da API (${e.status || '?'}): ${e.message}`);
+    return e;
+  }
+  async function claudeCall(p, model, user, schema, onProgress, signal) {
+    const { Anthropic, c } = await client(p.key);
+    const s = settings();
+    const base = { model, max_tokens: 64000, system: systemPrompt(), messages: [{ role: 'user', content: user }] };
+    const fallbackable = ['claude-opus-5-5', 'claude-sonnet-5-5'].includes(model);
+    const params = Object.assign({}, base, { output_config: { effort: s.effort || 'medium', format: { type: 'json_schema', schema } } });
+    if (fallbackable) {
+      params.betas = ['server-side-fallback-2026-07-01'];
+      params.fallbacks = 'default';
+    }
+    let msg;
+    try {
+      msg = await runStream(c, params, onProgress, signal);
+    } catch (e) {
+      // se o esquema for recusado pela API, tenta de novo pedindo JSON no texto
+      if (e instanceof Anthropic.BadRequestError && /schema|format|output_config/i.test(e.message || '')) {
+        console.warn('[Forja] esquema recusado, tentando sem saída estruturada:', e.message);
+        const p2 = Object.assign({}, base, { output_config: { effort: s.effort || 'medium' } });
+        if (fallbackable) {
+          p2.betas = params.betas;
+          p2.fallbacks = 'default';
+        }
+        p2.messages = [{ role: 'user', content: user + shapeText(schema) }];
+        try {
+          msg = await runStream(c, p2, onProgress, signal);
+        } catch (e2) {
+          throw claudeErr(e2, Anthropic);
+        }
+      } else throw claudeErr(e, Anthropic);
+    }
+    if (msg.stop_reason === 'refusal') {
+      const cat = msg.stop_details && msg.stop_details.category;
+      throw tagErr('refusal', 'A IA recusou este pedido' + (cat ? ` (${cat})` : '') + '. Tente reformular a descrição do negócio.', { final: true });
+    }
+    if (msg.stop_reason === 'max_tokens') throw tagErr('long', 'a resposta ficou longa demais.');
+    return parseJSON((msg.content || []).filter((b) => b.type === 'text').map((b) => b.text).join(''));
+  }
+  async function runStream(c, params, onProgress, signal) {
+    const stream = c.beta.messages.stream(params, signal ? { signal } : undefined);
+    let n = 0;
+    stream.on('text', (delta) => {
+      n += delta.length;
+      onProgress && onProgress(n);
+    });
+    return stream.finalMessage();
+  }
+  // padrão OpenAI: ChatGPT, Groq, OpenRouter, Mistral, DeepSeek, Grok, Together, Cerebras, Ollama, LM Studio…
+  async function oaiCall(p, model, sys, user, onProgress, signal, quick) {
+    const body = { model, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], stream: !quick };
+    if (!quick) body.response_format = { type: 'json_object' };
+    if (p.maxOut && !quick) body.max_tokens = p.maxOut;
+    for (let tries = 0; tries < 6; tries++) {
+      const r = await req(p.base + '/chat/completions', { method: 'POST', headers: authHdr(p), body: JSON.stringify(body), signal }, quick ? 45000 : 0);
+      if (r.ok) {
+        let text = '',
+          finish = '',
+          n = 0;
+        const take = (j) => {
+          const ch = (j.choices && j.choices[0]) || {};
+          const d = ch.delta || ch.message || {};
+          const piece = typeof d.content === 'string' ? d.content : Array.isArray(d.content) ? d.content.map((x) => x.text || '').join('') : '';
+          text += piece;
+          n += piece.length + String(d.reasoning || d.reasoning_content || '').length;
+          if (ch.finish_reason) finish = ch.finish_reason;
+          if (n && onProgress) onProgress(text.length || n);
+        };
+        if (isSSE(r)) await readSSE(r, take);
+        else take(await r.json());
+        if (quick) return text;
+        if (finish === 'length') throw tagErr('long', 'a resposta ficou longa demais.');
+        if (finish === 'content_filter') throw tagErr('refusal', 'a IA bloqueou a resposta.');
+        if (!text.trim()) throw tagErr('format', 'a IA respondeu vazio.');
+        return parseJSON(text);
+      }
+      const e = await httpErr(r);
+      const m = e.raw || '';
+      if (r.status === 400 || r.status === 422) {
+        if (body.response_format && /response_format|json_object|json mode|json_schema|structured|json output/i.test(m)) { delete body.response_format; continue; }
+        if (body.max_tokens && /max_tokens/i.test(m)) { body.max_completion_tokens = body.max_tokens; delete body.max_tokens; continue; }
+        if (body.max_completion_tokens && /max_completion_tokens/i.test(m)) { delete body.max_completion_tokens; continue; }
+        if (body.stream && /stream/i.test(m)) { body.stream = false; continue; }
+        if (body.messages.length > 1 && /system|developer|role/i.test(m)) { body.messages = [{ role: 'user', content: sys + '\n\n' + user }]; continue; }
+      }
+      throw e;
+    }
+    throw tagErr('other', 'a IA não aceitou o pedido.');
+  }
+  // Gemini (Google): tem plano grátis
+  async function gemCall(p, model, sys, user, onProgress, signal, quick) {
+    const m = String(model).replace(/^models\//, '');
+    const url = `${GEM}/models/${encodeURIComponent(m)}:${quick ? 'generateContent?' : 'streamGenerateContent?alt=sse&'}key=${encodeURIComponent(p.key)}`;
+    const body = { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: quick ? {} : { responseMimeType: 'application/json', maxOutputTokens: 32768 } };
+    for (let tries = 0; tries < 4; tries++) {
+      const r = await req(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal }, quick ? 45000 : 0);
+      if (r.ok) {
+        let text = '',
+          finish = '',
+          block = '';
+        const take = (j) => {
+          if (j.promptFeedback && j.promptFeedback.blockReason) block = j.promptFeedback.blockReason;
+          const c = (j.candidates && j.candidates[0]) || {};
+          ((c.content && c.content.parts) || []).forEach((pt) => {
+            if (pt.text && !pt.thought) text += pt.text;
+          });
+          if (c.finishReason) finish = c.finishReason;
+          onProgress && text && onProgress(text.length);
+        };
+        if (isSSE(r)) await readSSE(r, take);
+        else {
+          const j = await r.json();
+          (Array.isArray(j) ? j : [j]).forEach(take);
+        }
+        if (block) throw tagErr('refusal', 'o Gemini bloqueou este pedido (' + block + ').');
+        if (quick) return text;
+        if (finish === 'MAX_TOKENS') throw tagErr('long', 'a resposta ficou longa demais.');
+        if (/SAFETY|PROHIBITED|RECITATION|BLOCKLIST|SPII/.test(finish) && !text.trim()) throw tagErr('refusal', 'o Gemini bloqueou a resposta (' + finish + ').');
+        if (!text.trim()) throw tagErr('format', 'a IA respondeu vazio.');
+        return parseJSON(text);
+      }
+      const e = await httpErr(r);
+      const t = e.raw || '';
+      if (r.status === 400) {
+        if (body.generationConfig.responseMimeType && /response_?mime_?type|json mode/i.test(t)) { delete body.generationConfig.responseMimeType; continue; }
+        if (body.generationConfig.maxOutputTokens && /max_?output_?tokens/i.test(t)) { delete body.generationConfig.maxOutputTokens; continue; }
+        if (body.systemInstruction && /system_?instruction|developer instruction/i.test(t)) { delete body.systemInstruction; body.contents[0].parts[0].text = sys + '\n\n' + user; continue; }
+      }
+      throw e;
+    }
+    throw tagErr('other', 'o Gemini não aceitou o pedido.');
+  }
+
+  // uma IA: tenta outro modelo dela quando o modelo sumiu, bateu o limite ou ficou sem crédito (OpenRouter tem modelos grátis)
+  async function callOne(p, { user, schema, onProgress, signal }) {
+    const prog = (n) => onProgress && onProgress(n, p.name.replace(/ \(.*\)$/, ''));
+    let model = await resolveModel(p, signal);
+    const tried = [];
+    for (let i = 0; i < 3; i++) {
+      try {
+        let res;
+        if (p.kind === 'anthropic') res = await claudeCall(p, model, user, schema, prog, signal);
+        else if (p.kind === 'gemini') res = await gemCall(p, model, systemPrompt() + JSON_RULE, user + shapeText(schema), prog, signal);
+        else res = await oaiCall(p, model, systemPrompt() + JSON_RULE, user + shapeText(schema), prog, signal);
+        if (!p.model && tried.length) autoSave(p.id, { model, key: keyTag(p) });
+        lastUsed = p.name.replace(/ \(.*\)$/, '') + ' · ' + String(model).replace(/^.*\//, '');
+        return res;
+      } catch (e) {
+        const swap = e.kind === 'model' || e.kind === 'big' || (e.kind === 'rate' && p.kind !== 'anthropic') || (e.kind === 'credit' && p.id === 'openrouter') || (e.kind === 'format' && p.kind !== 'anthropic');
+        if (!swap || p.id === 'custom' || p.kind === 'anthropic' || (signal && signal.aborted)) throw e;
+        tried.push(model);
+        const alt = await altModel(p, tried, signal);
+        if (!alt) throw e;
+        console.warn('[Forja] ' + p.name + ': ' + e.message + ' Tentando o modelo ' + alt);
+        model = alt;
+      }
+    }
+    throw tagErr('other', 'nenhum modelo desta IA respondeu.');
   }
 
   // ---------- esquema JSON da resposta (saída estruturada) ----------
@@ -10216,81 +10937,34 @@ Style ids: ${'${STYLES}'}`;
     return SYSTEM.replace('${STYLES}', st);
   }
 
-  // ---------- chamada principal (streaming + saída estruturada + fallback) ----------
+  // ---------- chamada principal: a primeira IA que funcionar (as outras ficam de reserva) ----------
   async function call({ user, schema, onProgress, signal }) {
     if (viaLink()) {
       const prompt = systemPrompt() + '\n\n' + user + '\n\nReply with ONLY one JSON object (no markdown fences, no comments) that matches this JSON Schema exactly, with every property present:\n' + JSON.stringify(schema);
       try {
-        const res = await linkSample.json(prompt, { modelTier: 'default', cache: false, signal, onText: ({ text }) => onProgress && onProgress(text.length) });
+        const res = await linkSample.json(prompt, { modelTier: 'default', cache: false, signal, onText: ({ text }) => onProgress && onProgress(text.length, 'Claude') });
         if (!res || typeof res !== 'object' || Array.isArray(res)) throw { code: 'invalid_json' };
+        lastUsed = 'Claude da sua conta';
         return res;
       } catch (e) {
         throw new Error(LINK_ERR[e && e.code] || (e && e.message) || 'A IA não respondeu. Tente de novo.');
       }
     }
-    const { Anthropic, c } = await client();
-    const s = settings();
-    const model = s.model || DEFAULT_MODEL;
-    const base = {
-      model,
-      max_tokens: 64000,
-      system: systemPrompt(),
-      messages: [{ role: 'user', content: user }],
-    };
-    const fallbackable = ['claude-opus-5-5', 'claude-sonnet-5-5'].includes(model);
-    const params = Object.assign({}, base, {
-      output_config: { effort: s.effort || 'medium', format: { type: 'json_schema', schema } },
-    });
-    if (fallbackable) {
-      params.betas = ['server-side-fallback-2026-07-01'];
-      params.fallbacks = 'default';
+    const list = active();
+    if (!list.length) throw new Error('Coloque a chave de uma IA em Configurações (tem opções grátis, como Gemini e Groq).');
+    const errs = [];
+    for (const p of list) {
+      try {
+        return normalize(await callOne(p, { user, schema, onProgress, signal }), schema);
+      } catch (e) {
+        if ((signal && signal.aborted) || (e && e.name === 'AbortError')) throw e;
+        if (e && e.final) throw e;
+        const who = p.name.replace(/ \(.*\)$/, '');
+        errs.push(who + ': ' + ((e && e.message) || 'falhou'));
+        if (list.length > 1) console.warn('[Forja] ' + who + ' falhou, passando para a próxima IA:', e && e.message);
+      }
     }
-    let msg;
-    try {
-      msg = await runStream(c, params, onProgress, signal);
-    } catch (e) {
-      // se o esquema for recusado pela API, tenta de novo pedindo JSON no texto
-      if (e instanceof Anthropic.BadRequestError && /schema|format|output_config/i.test(e.message || '')) {
-        console.warn('[Forja] esquema recusado, tentando sem saída estruturada:', e.message);
-        const p2 = Object.assign({}, base, { output_config: { effort: s.effort || 'medium' } });
-        if (fallbackable) {
-          p2.betas = params.betas;
-          p2.fallbacks = 'default';
-        }
-        p2.messages = [{ role: 'user', content: user + '\n\nReturn ONLY a JSON object matching this JSON Schema, with no markdown fences:\n' + JSON.stringify(schema) }];
-        msg = await runStream(c, p2, onProgress, signal);
-      } else throw friendly(e, Anthropic);
-    }
-    if (msg.stop_reason === 'refusal') {
-      const cat = msg.stop_details && msg.stop_details.category;
-      throw new Error('A IA recusou este pedido' + (cat ? ` (${cat})` : '') + '. Tente reformular a descrição do negócio.');
-    }
-    if (msg.stop_reason === 'max_tokens') throw new Error('A resposta da IA ficou longa demais. Tente com menos seções.');
-    const text = (msg.content || [])
-      .filter((b) => b.type === 'text')
-      .map((b) => b.text)
-      .join('');
-    return parseJSON(text);
-  }
-
-  async function runStream(c, params, onProgress, signal) {
-    const stream = c.beta.messages.stream(params, signal ? { signal } : undefined);
-    let n = 0;
-    stream.on('text', (delta) => {
-      n += delta.length;
-      onProgress && onProgress(n);
-    });
-    return stream.finalMessage();
-  }
-
-  function friendly(e, Anthropic) {
-    if (e instanceof Anthropic.AuthenticationError) return new Error('Chave da API inválida. Confira em Configurações.');
-    if (e instanceof Anthropic.PermissionDeniedError) return new Error('Sua chave não tem permissão para este modelo.');
-    if (e instanceof Anthropic.NotFoundError) return new Error('Modelo não encontrado para esta chave. Escolha outro em Configurações.');
-    if (e instanceof Anthropic.RateLimitError) return new Error('Limite de uso atingido. Aguarde um pouco e tente de novo.');
-    if (e instanceof Anthropic.APIConnectionError) return new Error('Sem conexão com a API da Anthropic. Verifique sua internet.');
-    if (e instanceof Anthropic.APIError) return new Error(`Erro da API (${e.status || '?'}): ${e.message}`);
-    return e;
+    throw new Error(errs.length > 1 ? 'Nenhuma das suas IAs respondeu. ' + errs.join(' · ') : errs[0].charAt(0).toUpperCase() + errs[0].slice(1));
   }
 
   function parseJSON(text) {
@@ -10352,6 +11026,16 @@ Style ids: ${'${STYLES}'}`;
       });
     };
     keep(old, nd);
+    // IAs menores às vezes esquecem campos: o que faltar continua como estava
+    const fill = (from, to) => {
+      if (!from || !to || typeof from !== 'object' || typeof to !== 'object' || Array.isArray(from) !== Array.isArray(to)) return;
+      if (Array.isArray(from)) return to.forEach((it, i) => from.length && fill(from[i % from.length], it));
+      for (const k in from) {
+        if (to[k] === undefined) to[k] = from[k];
+        else if (to[k] && typeof to[k] === 'object') fill(from[k], to[k]);
+      }
+    };
+    fill(old, nd);
     // mantém campos que a IA não controla
     ['nav', 'hint', 'numeric', 'video'].forEach((k) => old[k] != null && nd[k] == null && (nd[k] = old[k]));
     if (sec.type === 'testimonials' || sec.type === 'team') (nd.items || []).forEach((it, i) => (it.image = (old.items && old.items[i] && old.items[i].image) || ''));
@@ -10444,7 +11128,15 @@ Style ids: ${'${STYLES}'}`;
     if (res.nicheLabel) site.meta.nicheLabel = res.nicheLabel;
     if (res.imageStyle) site.meta.tone = res.imageStyle;
     // estrutura
-    const order = (res.order || current.order).filter((t, i, a) => sectionSchemas()[t]);
+    // ordem que a IA mandou; se vier vazia ou estranha (IAs menores erram), fica a ordem atual
+    const valid = (Array.isArray(res.order) ? res.order : []).filter((t, i, a) => sectionSchemas()[t] && a.indexOf(t) === i);
+    const order = valid.length >= Math.min(2, current.order.length) && valid.length ? valid : current.order.slice();
+    // o que a IA não escreve (agenda, pedidos, vídeo, app…) continua no mesmo lugar
+    current.order.forEach((t, idx) => {
+      if (sectionSchemas()[t] || order.includes(t)) return;
+      const nextT = current.order.slice(idx + 1).find((x) => order.includes(x));
+      order.splice(nextT ? order.indexOf(nextT) : order.length, 0, t);
+    });
     if (!order.includes('hero')) order.unshift('hero');
     if (!order.includes('contact')) order.push('contact');
     const pool = site.sections.filter((s) => !['nav', 'footer'].includes(s.type));
@@ -10467,26 +11159,74 @@ Style ids: ${'${STYLES}'}`;
     return site;
   }
 
-  async function test() {
+  // testa cada IA colocada: diz qual funciona, com qual modelo, e guarda a lista de modelos dela
+  async function testOne(p) {
+    let model = await resolveModel(p);
+    const tried = [];
+    for (let i = 0; i < 3; i++) {
+      try {
+        if (p.kind === 'anthropic') {
+          const { Anthropic, c } = await client(p.key);
+          try {
+            const r = await c.messages.create({ model, max_tokens: 256, output_config: { effort: 'low' }, messages: [{ role: 'user', content: 'Responda apenas: OK' }] });
+            model = r.model || model;
+          } catch (e) {
+            throw claudeErr(e, Anthropic);
+          }
+        } else if (p.kind === 'gemini') await gemCall(p, model, 'Você é um teste.', 'Responda apenas: OK', null, null, true);
+        else await oaiCall(p, model, 'Você é um teste.', 'Responda apenas: OK', null, null, true);
+        if (!p.model) autoSave(p.id, { model, key: keyTag(p) });
+        return { id: p.id, name: p.name.replace(/ \(.*\)$/, ''), ok: true, model };
+      } catch (e) {
+        const swap = ['model', 'rate', 'big', 'format'].includes(e.kind) || (e.kind === 'credit' && p.id === 'openrouter');
+        if (!swap || p.kind === 'anthropic' || p.id === 'custom') throw e;
+        tried.push(model);
+        const alt = await altModel(p, tried);
+        if (!alt) throw e;
+        model = alt;
+      }
+    }
+    throw tagErr('other', 'nenhum modelo respondeu.');
+  }
+  async function testAll() {
     if (viaLink()) {
       try {
         await linkSample('Responda apenas: OK', { modelTier: 'quick' });
-        return 'Claude da sua conta';
+        return [{ id: 'link', name: 'Claude da sua conta', ok: true, model: '' }];
       } catch (e) {
-        throw new Error(LINK_ERR[e && e.code] || (e && e.message) || 'Falha');
+        return [{ id: 'link', name: 'Claude', ok: false, msg: LINK_ERR[e && e.code] || (e && e.message) || 'Falha' }];
       }
     }
-    const { Anthropic, c } = await client();
-    const s = settings();
-    try {
-      const r = await c.messages.create({ model: s.model || DEFAULT_MODEL, max_tokens: 256, output_config: { effort: 'low' }, messages: [{ role: 'user', content: 'Responda apenas: OK' }] });
-      return r.model || s.model;
-    } catch (e) {
-      throw friendly(e, Anthropic);
+    const list = active();
+    const out = [];
+    for (const p of list) {
+      try {
+        out.push(await testOne(p));
+      } catch (e) {
+        out.push({ id: p.id, name: p.name.replace(/ \(.*\)$/, ''), ok: false, msg: (e && e.message) || 'falhou' });
+      }
     }
+    return out;
+  }
+  // compatível com o botão antigo: devolve o nome do modelo da primeira que funcionar
+  async function test() {
+    const r = await testAll();
+    if (!r.length) throw new Error('Coloque a chave de uma IA primeiro.');
+    const ok = r.find((x) => x.ok);
+    if (!ok) throw new Error(r.map((x) => x.name + ': ' + x.msg).join(' · '));
+    return ok.name + (ok.model ? ' · ' + ok.model : '');
+  }
+  // modelos conhecidos de uma IA (para sugerir no campo "Modelo")
+  function knownModels(id) {
+    const p = PBY[id];
+    if (!p) return [];
+    const c = autoCache()[id] || {};
+    const ids = (c.ids || p.sugg || []).filter((x) => !NOT_CHAT.test(x) && !(p.drop && p.drop.test(x)));
+    const best = c.model ? [c.model] : [];
+    return Array.from(new Set(best.concat(id === 'openrouter' ? ids.filter((x) => /:free$/.test(x)).concat(ids) : ids))).slice(0, 60);
   }
 
-  F.ai = { hasKey, writeSite, editSite, test, loadSDK, buildSchema, initLink, viaLink };
+  F.ai = { hasKey, writeSite, editSite, test, testAll, loadSDK, buildSchema, initLink, viaLink, PROV, detect, active, label, knownModels, conf, last: () => lastUsed, _fit: fit, _shape: shapeText, _pick: pickModel };
 })();
 
 </script>
@@ -11353,7 +12093,11 @@ ${strip(pg.images || [], i)}
 
   function panelMedia() {
     const slots = F.gen.mediaSlots(E.site);
-    if (!slots.length) return '<p class="hint">Este site não tem lugares para imagens ou vídeos.</p>';
+    const addV = `<div class="med-add"><label class="btn-s primary">${I('play')}Adicionar vídeo MP4 (seção com play)<input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm,.m4v" data-upvideo hidden></label></div><p class="hint">Para o vídeo tocar no fundo da capa, use “Capa · fundo” abaixo.</p>`;
+    if (!slots.length) return addV + '<p class="hint">Este site não tem lugares para imagens ou vídeos.</p>';
+    return addV + panelMediaList(slots);
+  }
+  function panelMediaList(slots) {
     const thumb = (sl) => {
       if (sl.vid) return `<span class="mth vid">${I('play')}<small>vídeo</small></span>`;
       if (sl.img) return `<span class="mth" style="background-image:url('${esc(sl.img)}')"></span>`;
@@ -11468,7 +12212,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       ? `<div class="ph">Inteligência artificial (opcional)</div><div class="ai-box"><label class="fld">Pedido livre para a IA<textarea id="ai-instr" placeholder="Ex.: Quero um tom mais exclusivo, foco em casais, e uma seção de planos com 3 opções."></textarea></label></div><div class="qchips">${chips.map((c) => `<button type="button" data-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div><button type="button" class="btn-s btn-wide" id="ai-run">${I('wand')}Aplicar com IA</button><div class="ai-log" id="ai-log"></div>`
       : window.FORJA_ARTIFACT
       ? `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária: tudo acima funciona sem IA. A IA da Claude não está disponível nesta visualização.</p>`
-      : `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária. Se um dia quiser pedidos totalmente livres (“reescreva com tom mais jovem”, “traduza para espanhol”), configure uma chave da Claude.</p><button type="button" class="btn-s btn-wide" data-open="settings">${I('key')}Configurar IA (opcional)</button>`;
+      : `<div class="ph">Inteligência artificial (opcional)</div><p class="hint">Não é necessária. Se um dia quiser pedidos totalmente livres (“reescreva com tom mais jovem”, “traduza para espanhol”), coloque a chave de qualquer IA — Gemini e Groq têm plano grátis.</p><button type="button" class="btn-s btn-wide" data-open="settings">${I('key')}Colocar uma IA (opcional)</button>`;
     return cmd + off + '<div class="sep"></div>' + ai;
   }
 
@@ -11509,7 +12253,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       .map((a) => {
         if (a.a === 'fail') return `<div class="no">Não entendi: “${esc(a.text)}”<small>${esc(a.hint || 'Veja os exemplos abaixo e tente de outro jeito.')}</small></div>`;
         if (a.ok === false) return `<div class="no">${esc(a.desc || '')}<small>${esc(a.hint || 'Não foi possível aplicar.')}</small></div>`;
-        return `<div class="ok">${esc(a.desc || '')}</div>`;
+        return `<div class="ok">${esc(a.desc || '')}${a.a === 'app' && a.hint ? `<small>${esc(a.hint)}</small>` : ''}</div>`;
       })
       .join('');
   }
@@ -11560,7 +12304,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       const before = JSON.stringify(E.site);
       try {
         const work = JSON.parse(before);
-        await F.ai.editSite(work, instr, (n) => (log.textContent = `Reescrevendo o site… ${n.toLocaleString('pt-BR')} caracteres`));
+        await F.ai.editSite(work, instr, (n, who) => (log.textContent = `${who ? who + ': r' : 'R'}eescrevendo o site… ${n.toLocaleString('pt-BR')} caracteres`));
         log.textContent = 'Buscando imagens…';
         await F.gen.fillImages(work, { seed: Date.now() });
         E.hist.push(before);
@@ -11568,7 +12312,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
         E.site = work;
         log.textContent = 'Pronto! Use Desfazer se não gostar.';
         after(false);
-        u.toast('Alterações aplicadas pela IA ✨');
+        u.toast('Alterações aplicadas pela IA ✨' + (F.ai.last() ? ' (' + F.ai.last() + ')' : ''));
       } catch (e) {
         log.textContent = 'Erro: ' + e.message;
         u.toast(e.message, 'err', 5000);
@@ -11703,6 +12447,25 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     });
     b.addEventListener('change', (e) => {
       const el = e.target;
+      if (el.hasAttribute('data-upvideo') && el.files && el.files[0]) {
+        const f = el.files[0];
+        el.value = '';
+        const mb = f.size / 1048576;
+        if (mb > 95) return u.toast(`Esse vídeo tem ${Math.round(mb)} MB: grande demais para publicar (máximo ~95 MB). Encurte ou comprima e mande de novo.`, 'err', 8000);
+        (async () => {
+          const id = await F.media.put(f.type ? f : new Blob([f], { type: 'video/mp4' }));
+          const vs = F.gen.videoSection(E.site, 'media:' + id);
+          change(() => {
+            const L = E.site.sections;
+            let at = L.findIndex((s) => s.type === 'cta' || s.type === 'contact');
+            if (at < 0) at = L.length - 1;
+            L.splice(at, 0, vs);
+          }, '', true);
+          u.toast(`Vídeo adicionado ✓${mb > 25 ? ` (${Math.round(mb)} MB — o ideal é até 20 MB para abrir rápido no celular)` : ''} Edite o título em Seções.`, 'ok', 5000);
+          setTimeout(() => post({ type: 'scrollTo', sid: vs.id }), 600);
+        })().catch((err) => u.toast('Não consegui usar o vídeo: ' + err.message, 'err', 6000));
+        return;
+      }
       if (el.hasAttribute('data-tables')) {
         snap('tables');
         const t = F.parts.parseDb(el.value.split('\n').filter((l) => l.includes(':')).join('\n')).tables;
@@ -12407,6 +13170,13 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
   function updTitle() {
     if (!E.site) return;
     $('#st-name').textContent = E.site.meta.name;
+    const kd = F.parts ? F.parts.kindOfSite(E.site) : 'site';
+    const KI = F.parts ? F.parts.KINDS[kd] : null;
+    const kb = $('#st-kind');
+    if (kb && KI) {
+      kb.innerHTML = `${I(KI.icon)}${esc(KI.label)}`;
+      kb.style.setProperty('--kc', KI.color);
+    }
     $('#st-meta').textContent = `${E.site.meta.nicheLabel} · ${F.gen.LEVELS[E.site.meta.level].name} · ${(F.styles.STYLES[E.site.theme.style] || {}).name || ''}`;
     if (F.publish && F.publish.refreshBtn) F.publish.refreshBtn();
   }
@@ -12423,6 +13193,11 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     E.tab = 'sections';
     E._preShown = false;
     E.device = window.innerWidth < 700 ? 'mobile' : E.device;
+    // cada tipo abre do seu jeito: app no celular; sistema na aba Sistemas; banco de dados na aba Dados
+    const kd = F.parts ? F.parts.kindOfSite(site) : 'site';
+    if (kd === 'app') E.device = 'mobile';
+    if (kd === 'sys') E.tab = 'sys';
+    if (kd === 'db') E.tab = 'biz';
     $$('[data-device]').forEach((x) => x.classList.toggle('on', x.dataset.device === E.device));
     if (opts.tab) E.tab = opts.tab;
     $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === E.tab));
@@ -12961,6 +13736,329 @@ const ESCREVE = { add: 1, register: 1, status: 1, role: 1, reset: 1, active: 1, 
 
 </script>
 <script>
+/* js/supa-gs.js */
+/* Forja — banco de dados no Supabase.
+   O mesmo código da planilha (js/sysui.js → script + js/social-gs.js) roda numa "Edge Function" do Supabase.
+   Esta camada faz o papel do Google: as abas viram linhas da tabela forja_abas e o cache vira a tabela forja_cache.
+   Assim os sites e apps conversam do mesmo jeito com a planilha ou com o Supabase.
+   Texto puro: não usa crase nem ${}. */
+(function () {
+  'use strict';
+  const F = (window.F = window.F || {});
+
+  // tabelas + função que grava tudo de uma vez (com trava contra duas gravações ao mesmo tempo)
+  F.supaSql = String.raw`-- Forja — banco de dados no Supabase · cole no SQL Editor e toque em Run
+create table if not exists public.forja_abas (
+  nome text primary key,
+  linhas jsonb not null default '[]'::jsonb,
+  ver integer not null default 0,
+  atualizado timestamptz not null default now()
+);
+create table if not exists public.forja_cache (
+  k text primary key,
+  v text,
+  ate timestamptz not null
+);
+-- ninguém de fora lê nem grava: só a função do Forja (com a chave secreta do servidor)
+alter table public.forja_abas enable row level security;
+alter table public.forja_cache enable row level security;
+revoke all on public.forja_abas, public.forja_cache from anon, authenticated;
+grant all on public.forja_abas, public.forja_cache to service_role;
+
+create or replace function public.forja_salvar(abas jsonb, cache jsonb, apagar text[])
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  a jsonb;
+  n integer;
+begin
+  for a in select * from jsonb_array_elements(coalesce(abas, '[]'::jsonb)) loop
+    if coalesce((a->>'ver')::integer, 0) = 0 then
+      insert into forja_abas (nome, linhas, ver) values (a->>'nome', a->'linhas', 1) on conflict (nome) do nothing;
+    else
+      update forja_abas set linhas = a->'linhas', ver = ver + 1, atualizado = now()
+        where nome = a->>'nome' and ver = (a->>'ver')::integer;
+    end if;
+    get diagnostics n = row_count;
+    if n = 0 then
+      raise exception 'forja_conflito';
+    end if;
+  end loop;
+  insert into forja_cache (k, v, ate)
+    select x->>'k', x->>'v', now() + make_interval(secs => greatest(1, least(21600, coalesce((x->>'s')::integer, 600))))
+    from jsonb_array_elements(coalesce(cache, '[]'::jsonb)) x
+    on conflict (k) do update set v = excluded.v, ate = excluded.ate;
+  delete from forja_cache where k = any(coalesce(apagar, '{}'::text[]));
+  if random() < 0.02 then
+    delete from forja_cache where ate < now();
+  end if;
+  return true;
+end;
+$$;
+revoke all on function public.forja_salvar(jsonb, jsonb, text[]) from public, anon, authenticated;
+grant execute on function public.forja_salvar(jsonb, jsonb, text[]) to service_role;
+`;
+
+  // a "planilha de mentira" que guarda tudo no Supabase
+  F.supaShim = String.raw`// Forja — banco de dados no Supabase (Edge Function) · o mesmo código da planilha, guardado no Supabase
+// Supabase → Edge Functions → Deploy a new function → Via Editor → nome: forja → apague tudo, cole este código → Deploy.
+// Depois, nos detalhes da função, desligue "Verify JWT" (Enforce JWT verification). Antes, rode o SQL do Forja no SQL Editor.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createHash, randomUUID } from 'node:crypto';
+
+const MOTOR_ = 'supabase';
+const FUSO_ = 'America/Sao_Paulo'; // fuso das datas que aparecem no painel
+const SUPA_URL_ = Deno.env.get('SUPABASE_URL') || '';
+function chaveServidor_() {
+  const k = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (k) return k;
+  try {
+    const j = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}');
+    return j.default || Object.values(j)[0] || '';
+  } catch (e) {
+    return '';
+  }
+}
+const SB_ = createClient(SUPA_URL_, chaveServidor_(), { auth: { persistSession: false, autoRefreshToken: false } });
+const PAINEL_ = 'https://supabase.com/dashboard/project/' + (SUPA_URL_.replace(/^https?:\/\//, '').split('.')[0] || '') + '/editor';
+
+// leitura e gravação nas tabelas
+const STORE_ = {
+  async abas(nomes) {
+    const ok = nomes.filter(function (n) { return !/["\\]/.test(n); });
+    const res = await Promise.all([ok.length ? SB_.from('forja_abas').select('nome,linhas,ver').in('nome', ok) : { data: [] }].concat(nomes.filter(function (n) { return /["\\]/.test(n); }).map(function (n) { return SB_.from('forja_abas').select('nome,linhas,ver').eq('nome', n); })));
+    let out = [];
+    res.forEach(function (r) {
+      if (r.error) throw new Error('supabase: ' + r.error.message);
+      out = out.concat(r.data || []);
+    });
+    return out;
+  },
+  async cache(ks) {
+    const { data, error } = await SB_.from('forja_cache').select('k,v').in('k', ks).gt('ate', new Date().toISOString());
+    if (error) throw new Error('supabase: ' + error.message);
+    return data || [];
+  },
+  async salvar(abas, cache, apagar) {
+    const { error } = await SB_.rpc('forja_salvar', { abas: abas, cache: cache, apagar: apagar });
+    if (error) throw new Error(error.message || 'supabase');
+  },
+  // confere se as tabelas e a função do SQL existem (usado no botão "Testar" do Forja)
+  async ping() {
+    const r1 = await SB_.from('forja_abas').select('nome').limit(1);
+    if (r1.error) throw new Error('supabase: ' + r1.error.message);
+    const r2 = await SB_.rpc('forja_salvar', { abas: [], cache: [], apagar: [] });
+    if (r2.error) throw new Error(r2.error.message || 'forja_salvar');
+  },
+};
+
+// ---------- o "Google" de mentira: planilha, cache e utilitários ----------
+let MEM_ = null;
+const FMT_ = new Intl.DateTimeFormat('pt-BR', { timeZone: FUSO_, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+function fmt_(d) {
+  const p = {};
+  FMT_.formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+  return p.day + '/' + p.month + '/' + p.year + ' ' + (p.hour === '24' ? '00' : p.hour) + ':' + p.minute + ':' + p.second;
+}
+function disp_(v) {
+  if (v instanceof Date) return fmt_(v);
+  if (v == null) return '';
+  if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
+  const s = String(v).replace(/\u0000/g, '');
+  return s.charAt(0) === "'" ? s.slice(1) : s;
+}
+function falta_(tipo, nome) {
+  MEM_.faltas.push({ tipo: tipo, nome: nome });
+  throw new Error('forja_falta');
+}
+function folhaDe_(nome) {
+  const A = MEM_.abas[nome];
+  const sh = {
+    getName: function () { return nome; },
+    appendRow: function (a) { A.linhas.push(a.map(disp_)); A.sujo = true; return sh; },
+    getLastRow: function () { return A.linhas.length; },
+    getLastColumn: function () { return A.linhas.reduce(function (m, r) { return Math.max(m, r.length); }, 0); },
+    setFrozenRows: function () { return sh; },
+    deleteRow: function (n) { A.linhas.splice(n - 1, 1); A.sujo = true; return sh; },
+    getRange: function (r, c, nr, nc) {
+      nr = nr || 1;
+      nc = nc || 1;
+      const rg = {
+        getDisplayValues: function () {
+          const out = [];
+          for (let i = 0; i < nr; i++) {
+            const row = A.linhas[r - 1 + i] || [];
+            const o = [];
+            for (let j = 0; j < nc; j++) o.push(row[c - 1 + j] == null ? '' : row[c - 1 + j]);
+            out.push(o);
+          }
+          return out;
+        },
+        setValues: function (vals) {
+          vals.forEach(function (row, i) {
+            const rr = (A.linhas[r - 1 + i] = A.linhas[r - 1 + i] || []);
+            row.forEach(function (v, j) { rr[c - 1 + j] = disp_(v); });
+          });
+          A.sujo = true;
+          return rg;
+        },
+        setValue: function (v) {
+          const rr = (A.linhas[r - 1] = A.linhas[r - 1] || []);
+          rr[c - 1] = disp_(v);
+          A.sujo = true;
+          return rg;
+        },
+        setFontWeight: function () { return rg; },
+      };
+      rg.getValues = rg.getDisplayValues;
+      return rg;
+    },
+  };
+  return sh;
+}
+const SpreadsheetApp = {
+  getActiveSpreadsheet: function () {
+    return {
+      getSheetByName: function (n) {
+        n = String(n);
+        if (!(n in MEM_.abas)) falta_('aba', n);
+        return MEM_.abas[n] ? folhaDe_(n) : null;
+      },
+      insertSheet: function (n) {
+        n = String(n);
+        MEM_.abas[n] = { linhas: [], ver: 0, sujo: true };
+        return folhaDe_(n);
+      },
+      getUrl: function () { return PAINEL_; },
+    };
+  },
+};
+const CacheService = {
+  getScriptCache: function () {
+    return {
+      get: function (k) {
+        k = String(k);
+        if (!(k in MEM_.cache)) falta_('cache', k);
+        return MEM_.cache[k] == null ? null : MEM_.cache[k];
+      },
+      put: function (k, v, s) {
+        k = String(k);
+        MEM_.cache[k] = String(v);
+        MEM_.cput[k] = { k: k, v: String(v), s: Math.max(1, Math.min(Number(s) || 600, 21600)) };
+        delete MEM_.capaga[k];
+      },
+      remove: function (k) {
+        k = String(k);
+        MEM_.cache[k] = null;
+        MEM_.capaga[k] = 1;
+        delete MEM_.cput[k];
+      },
+    };
+  },
+};
+const LockService = { getScriptLock: function () { return { waitLock: function () {}, releaseLock: function () {} }; } };
+const Utilities = {
+  getUuid: function () { return randomUUID(); },
+  computeDigest: function (alg, s) { return Array.from(createHash('sha256').update(String(s), 'utf8').digest()).map(function (b) { return b > 127 ? b - 256 : b; }); },
+  DigestAlgorithm: { SHA_256: 'SHA_256' },
+  Charset: { UTF_8: 'UTF_8' },
+};
+const ContentService = {
+  createTextOutput: function (s) { return { conteudo: String(s), setMimeType: function () { return this; } }; },
+  MimeType: { JSON: 'json' },
+};
+
+// roda o pedido: carrega só as abas e chaves que ele usa; grava tudo de uma vez no fim
+const DICA_ = new Map();
+async function carrega_(store, snap, abas, chaves) {
+  abas = abas.filter(function (n) { return !(n in snap.abas); });
+  chaves = chaves.filter(function (k) { return !(k in snap.cache); });
+  const res = await Promise.all([abas.length ? store.abas(abas) : [], chaves.length ? store.cache(chaves) : []]);
+  abas.forEach(function (n) { snap.abas[n] = null; });
+  res[0].forEach(function (x) { snap.abas[x.nome] = { linhas: Array.isArray(x.linhas) ? x.linhas : [], ver: Number(x.ver) || 0 }; });
+  chaves.forEach(function (k) { snap.cache[k] = null; });
+  res[1].forEach(function (x) { snap.cache[x.k] = x.v; });
+}
+async function rodar_(fn, acao, token, store) {
+  let snap = { abas: {}, cache: {} };
+  const dica = DICA_.get(acao) || [];
+  await carrega_(store, snap, dica, String(token || '').length >= 30 ? ['s_' + token] : []);
+  for (let volta = 0; volta < 60; volta++) {
+    MEM_ = { abas: {}, cache: Object.assign({}, snap.cache), cput: {}, capaga: {}, faltas: [] };
+    Object.keys(snap.abas).forEach(function (n) {
+      const x = snap.abas[n];
+      MEM_.abas[n] = x ? { linhas: x.linhas.map(function (r) { return r.slice(); }), ver: x.ver, sujo: false } : null;
+    });
+    let out = null, erro = null;
+    try {
+      out = fn();
+    } catch (e) {
+      erro = e;
+    }
+    if (MEM_.faltas.length) {
+      const f = MEM_.faltas[0];
+      await carrega_(store, snap, f.tipo === 'aba' ? [f.nome] : [], f.tipo === 'cache' ? [f.nome] : []);
+      continue;
+    }
+    if (erro) throw erro;
+    const sujas = Object.keys(MEM_.abas).filter(function (n) { return MEM_.abas[n] && MEM_.abas[n].sujo; });
+    const cput = Object.keys(MEM_.cput).map(function (k) { return MEM_.cput[k]; });
+    const capaga = Object.keys(MEM_.capaga);
+    if (sujas.length || cput.length || capaga.length) {
+      try {
+        await store.salvar(sujas.map(function (n) { return { nome: n, linhas: MEM_.abas[n].linhas, ver: MEM_.abas[n].ver }; }), cput, capaga);
+      } catch (e) {
+        if (!/forja_conflito/.test(String((e && e.message) || e))) throw e;
+        // alguém gravou junto: lê de novo o que mudou e refaz
+        const usadas = Object.keys(snap.abas);
+        snap = { abas: {}, cache: {} };
+        await new Promise(function (ok) { setTimeout(ok, 30 + Math.random() * 120); });
+        await carrega_(store, snap, usadas, String(token || '').length >= 30 ? ['s_' + token] : []);
+        continue;
+      }
+    }
+    DICA_.set(acao, Object.keys(MEM_.abas));
+    return out;
+  }
+  throw new Error('forja_muitas_voltas');
+}
+const CORS_ = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'content-type': 'application/json; charset=utf-8' };
+async function atender_(req, store) {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS_ });
+  try {
+    const url = new URL(req.url);
+    const parameter = Object.fromEntries(url.searchParams.entries());
+    let out;
+    if (req.method === 'GET' && (!parameter.action || parameter.action === 'ping')) await store.ping();
+    if (req.method === 'POST') {
+      const contents = await req.text();
+      let p = {};
+      try { p = JSON.parse(contents); } catch (e) {}
+      out = await rodar_(function () { return doPost({ postData: { contents: contents }, parameter: parameter }); }, 'P' + String(p.action || ''), p.token, store);
+    } else {
+      out = await rodar_(function () { return doGet({ parameter: parameter }); }, 'G' + String(parameter.action || ''), '', store);
+    }
+    return new Response(out && out.conteudo != null ? out.conteudo : '{}', { headers: CORS_ });
+  } catch (e) {
+    console.error(e);
+    const msg = String((e && e.message) || e);
+    return new Response(JSON.stringify({ ok: false, erro: /forja_muitas_voltas/.test(msg) ? 'tente_de_novo' : /relation|does not exist|schema cache|forja_salvar/i.test(msg) ? 'sem_tabelas' : 'servidor', detalhe: msg.slice(0, 200) }), { headers: CORS_ });
+  }
+}
+Deno.serve(function (req) { return atender_(req, STORE_); });
+
+// ================= daqui para baixo: o mesmo código da planilha =================
+`;
+
+  // código completo da função (o SQL vai separado)
+  F.supaCode = (script) => F.supaShim + script.replace(/^\/\/ Cole em Extensões → Apps Script.*\n/m, '');
+})();
+
+</script>
+<script>
 /* js/sysui.js */
 /* Forja — os dois botões especiais do estúdio:
    "Adicionar sistema" (agendamento, reservas, pedidos, orçamento) e
@@ -12970,6 +14068,7 @@ const ESCREVE = { add: 1, register: 1, status: 1, role: 1, reset: 1, active: 1, 
   const F = (window.F = window.F || {});
   const u = F.u;
   const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = u.esc;
   const I = (n) => F.icon(n, 'class="ic"');
   const E = () => F.editor;
@@ -13028,7 +14127,12 @@ const ESCREVE = { add: 1, register: 1, status: 1, role: 1, reset: 1, active: 1, 
     return L.find((x) => x.id === id) || L.find((x) => x.def) || null;
   }
   const dbOf = (x) => (x ? Object.assign({ url: x.url, key: x.key, dbId: x.id }, x.admin ? { admin: x.admin } : {}) : null);
-  const validUrl = (v) => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/(exec|dev)$/.test(String(v || '').trim());
+  const isSupa = (v) => /^https:\/\/[\w-]+\.supabase\.(co|in)\/functions\/v1\/[\w-]+\/?$/.test(String(v || '').trim()) || /^https:\/\/[\w.-]+\/functions\/v1\/[\w-]+\/?$/.test(String(v || '').trim());
+  const validUrl = (v) => /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/(exec|dev)$/.test(String(v || '').trim()) || isSupa(v);
+  const motorOf = (v) => (isSupa(v) ? 'supabase' : 'planilha');
+  // código da função do Supabase: a mesma lógica da planilha
+  const supaCode = (key, admin) => F.supaCode(script(key, admin));
+  const shortUrl = (v) => (isSupa(v) ? 'Supabase · ' + String(v).replace(/^https:\/\//, '').split('.')[0] : 'Planilha · ' + String(v).replace(/^https:\/\/script\.google\.com\/macros\/s\//, '').slice(0, 10));
 
   function script(key, admin) {
     const adm = String(admin || '').toLowerCase().replace(/[^a-z0-9@._+-]/g, '');
@@ -13397,7 +14501,7 @@ function doGet(e) {
     });
     return json_({ ok: true, rows: rows, planilha: SpreadsheetApp.getActiveSpreadsheet().getUrl() });
   }
-  return json_({ ok: true, forja: 1, versao: VERSAO, login: !!ADMIN, cadastros: true, avisos: true, social: true, dono: dono, planilha: dono ? SpreadsheetApp.getActiveSpreadsheet().getUrl() : '' });
+  return json_({ ok: true, forja: 1, versao: VERSAO, motor: typeof MOTOR_ === 'undefined' ? 'planilha' : MOTOR_, login: !!ADMIN, cadastros: true, avisos: true, social: true, dono: dono, planilha: dono ? SpreadsheetApp.getActiveSpreadsheet().getUrl() : '' });
 }
 ` + (F.socialGs || '');
   }
@@ -13420,14 +14524,24 @@ function doGet(e) {
     d.className = 'dlg';
     d.innerHTML = `<div class="dlg-in">
 <header><h2>${I('database')}Banco de dados</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
-<p class="hint">Guarda os <b>agendamentos, reservas, pedidos, orçamentos e mensagens</b> do site numa planilha do Google. É grátis, não usa créditos e não tem limite de sites. Com ele ligado, os horários já marcados somem sozinhos da agenda do site.</p>
+<p class="hint">Guarda os <b>agendamentos, reservas, pedidos, orçamentos e mensagens</b> do site numa <b>planilha do Google</b> ou no <b>Supabase</b>. É grátis para começar, não usa créditos e não tem limite de sites. Com ele ligado, os horários já marcados somem sozinhos da agenda do site.</p>
 <div class="db-st" id="db-status"></div>
 <section id="db-list-box"><h3>Seus bancos de dados</h3><p class="hint">Você pode ter vários (ex.: um da escola e outro da loja). Escolha qual este app usa.</p><div id="db-list" class="db-list"></div><label class="fld" id="db-res-box" hidden>Banco reserva deste app <small>(se o principal falhar ou estiver cheio, os pedidos, agendamentos e formulários vão para ele — nada se perde. O login, as conversas e o mural ficam só no principal.)</small><select id="db-res" class="inp"></select></label><button type="button" class="btn-s" id="db-addnew">${I('plus')}Ligar outro banco de dados</button></section>
+<h3 class="db-mh">Onde guardar</h3><div class="db-motor" id="db-motor" role="tablist"><button type="button" data-motor="planilha" class="on">${I('layers')}<span><b>Planilha do Google</b><small>Mais fácil. Grátis.</small></span></button><button type="button" data-motor="supabase">${I('database')}<span><b>Supabase</b><small>Para crescer. Grátis para começar.</small></span></button></div>
+<p class="hint" id="db-motor-hint"></p>
+<label class="fld" style="margin:4px 0 12px">E-mail do administrador <small>(para o login dos apps — quem criar a conta com este e-mail vira administrador)</small><input id="db-admin" class="inp" type="email" placeholder="direcao@escola.com" autocomplete="off"></label>
+<div data-steps="supabase" hidden>
+<section><h3>1. Crie um projeto grátis</h3><p class="hint">Entre em <b>supabase.com</b> (pode entrar com a conta do Google) → <b>New project</b>. Dê um nome, crie uma senha (guarde) e escolha a região <b>South America (São Paulo)</b>. Espere uns 2 minutos até o projeto ficar pronto.</p><div class="row-btns"><a class="btn-s" href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener">${I('external')}Abrir o Supabase</a></div></section>
+<section><h3>2. Crie as tabelas</h3><p class="hint">No projeto, abra <b>SQL Editor</b> → <b>New query</b>. Cole o texto abaixo e toque em <b>Run</b>. Tem que aparecer <b>Success</b>.</p><textarea id="db-sql" class="code" readonly rows="4"></textarea><div class="row2"><button type="button" class="btn-s" data-copyta="db-sql">${I('copy')}Copiar SQL</button><button type="button" class="btn-s" id="db-dl-sql">${I('download')}Baixar SQL</button></div></section>
+<section><h3>3. Crie a função do Forja</h3><p class="hint">Abra <b>Edge Functions</b> → <b>Deploy a new function</b> → <b>Via Editor</b>. Dê o nome <b>forja</b>, apague tudo o que estiver escrito, cole o código abaixo e toque em <b>Deploy</b>. Depois, nos detalhes da função, <b>desligue “Verify JWT”</b> (Enforce JWT verification) e salve — sem isso os sites não conseguem falar com ela.</p><textarea id="db-fn" class="code" readonly rows="5"></textarea><div class="row2"><button type="button" class="btn-s" data-copyta="db-fn">${I('copy')}Copiar código</button><button type="button" class="btn-s" id="db-dl-fn">${I('download')}Baixar código</button></div></section>
+</div>
+<div data-steps="planilha">
 <section><h3>1. Crie uma planilha</h3><p class="hint">Entre na sua conta Google e abra <b>sheets.new</b>. Pode dar o nome do cliente (ex.: “Agenda Navalha de Ouro”). Uma planilha pode servir vários sites.</p><div class="row-btns"><a class="btn-s" href="https://sheets.new" target="_blank" rel="noopener">${I('external')}Abrir sheets.new</a></div></section>
-<section><h3>2. Cole o código</h3><p class="hint">Na planilha, toque em <b>Extensões → Apps Script</b>. Apague o que estiver escrito, cole o código abaixo e clique no disquete (Salvar).</p><label class="fld" style="margin-bottom:8px">E-mail do administrador <small>(para o login dos apps — quem criar a conta com este e-mail vira administrador)</small><input id="db-admin" class="inp" type="email" placeholder="direcao@escola.com" autocomplete="off"></label><textarea id="db-code" class="code" readonly rows="5"></textarea><div class="row2"><button type="button" class="btn-s" id="db-copy">${I('copy')}Copiar código</button><button type="button" class="btn-s" id="db-dl">${I('download')}Baixar código</button></div></section>
+<section><h3>2. Cole o código</h3><p class="hint">Na planilha, toque em <b>Extensões → Apps Script</b>. Apague o que estiver escrito, cole o código abaixo e clique no disquete (Salvar).</p><textarea id="db-code" class="code" readonly rows="5"></textarea><div class="row2"><button type="button" class="btn-s" id="db-copy">${I('copy')}Copiar código</button><button type="button" class="btn-s" id="db-dl">${I('download')}Baixar código</button></div></section>
 <section><h3>3. Publique</h3><p class="hint">No Apps Script: <b>Implantar → Nova implantação</b> → na engrenagem escolha <b>App da Web</b> → “Executar como”: <b>Eu</b> → “Quem pode acessar”: <b>Qualquer pessoa</b> → <b>Implantar</b>. O Google pede autorização: escolha sua conta → <b>Avançado</b> → <b>Acessar</b> (o código é seu).</p></section>
-<section><h3>4. Cole o link aqui</h3><p class="hint">Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>).</p><label class="fld" style="margin-bottom:8px">Nome deste banco <small>(para escolher depois)</small><input id="db-name" class="inp" maxlength="40" placeholder="Ex.: Banco da escola" autocomplete="off"></label><input id="db-url" class="inp" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><label class="tog" style="margin-top:10px"><input type="checkbox" id="db-all"><span></span>Usar esta planilha também nos próximos sites</label><div class="row2"><button type="button" class="btn-s" id="db-test">${I('zap')}Testar</button><button type="button" class="btn-s primary" id="db-save">${I('check')}Ligar neste site</button></div><p class="test-out" id="db-out"></p></section>
-<section id="db-rows-box"><h3>Recebidos</h3><div class="row2"><button type="button" class="btn-s" id="db-refresh">${I('redo')}Atualizar</button><a class="btn-s" id="db-sheet" target="_blank" rel="noopener" hidden>${I('external')}Abrir planilha</a></div><div id="db-rows" class="db-rows"></div></section>
+</div>
+<section><h3>4. Cole o link aqui</h3><p class="hint" id="db-url-hint">Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>).</p><label class="fld" style="margin-bottom:8px">Nome deste banco <small>(para escolher depois)</small><input id="db-name" class="inp" maxlength="40" placeholder="Ex.: Banco da escola" autocomplete="off"></label><input id="db-url" class="inp" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><label class="tog" style="margin-top:10px"><input type="checkbox" id="db-all"><span></span>Usar este banco também nos próximos sites</label><div class="row2"><button type="button" class="btn-s" id="db-test">${I('zap')}Testar</button><button type="button" class="btn-s primary" id="db-save">${I('check')}Ligar neste site</button></div><p class="test-out" id="db-out"></p></section>
+<section id="db-rows-box"><h3>Recebidos</h3><div class="row2"><button type="button" class="btn-s" id="db-refresh">${I('redo')}Atualizar</button><a class="btn-s" id="db-sheet" target="_blank" rel="noopener" hidden>${I('external')}<span id="db-sheet-t">Abrir planilha</span></a></div><div id="db-rows" class="db-rows"></div></section>
 <div class="row-btns"><button type="button" class="btn-s danger" id="db-off">${I('x')}Desligar deste site</button></div>
 </div>`;
     document.body.appendChild(d);
@@ -13455,36 +14569,66 @@ function doGet(e) {
       }
     };
     // o código muda com o e-mail do administrador
-    $('#db-admin', d).addEventListener('input', () => ($('#db-code', d).value = script(keyFor(E().site), $('#db-admin', d).value)));
+    $('#db-admin', d).addEventListener('input', () => {
+      $('#db-code', d).value = script(keyFor(E().site), $('#db-admin', d).value);
+      $('#db-fn', d).value = supaCode(keyFor(E().site), $('#db-admin', d).value);
+    });
+    $$('[data-copyta]', d).forEach((b) =>
+      (b.onclick = async () => {
+        const ta = $('#' + b.dataset.copyta, d);
+        try {
+          await navigator.clipboard.writeText(ta.value);
+          u.toast((b.dataset.copyta === 'db-sql' ? 'SQL' : 'Código') + ' copiado ✓');
+        } catch (e) {
+          ta.focus();
+          ta.select();
+          try {
+            document.execCommand('copy') ? u.toast('Copiado ✓') : u.toast('Segure no texto → Selecionar tudo → Copiar.', 'warn', 5000);
+          } catch (er) {
+            u.toast('Segure no texto → Selecionar tudo → Copiar.', 'warn', 5000);
+          }
+        }
+      })
+    );
+    $('#db-dl-sql', d).onclick = () => u.saveFile('forja-supabase-tabelas.sql', $('#db-sql', d).value, 'text/plain');
+    $('#db-dl-fn', d).onclick = () => u.saveFile('forja-supabase-funcao.ts.txt', $('#db-fn', d).value, 'text/plain');
+    $('#db-motor', d).addEventListener('click', (e) => {
+      const b = e.target.closest('[data-motor]');
+      if (b) setMotor(b.dataset.motor, true);
+    });
     $('#db-dl', d).onclick = () => u.saveFile('forja-banco-de-dados.gs.txt', $('#db-code', d).value, 'text/plain');
     $('#db-test', d).onclick = async () => {
       const url = $('#db-url', d).value.trim();
-      if (!validUrl(url)) return out('Esse link não parece o do Apps Script. Ele começa com https://script.google.com/macros/s/ e termina em /exec.');
+      if (!validUrl(url)) return out(motor() === 'supabase' ? 'Esse link não parece o da função do Supabase. Ele é assim: https://SEU-PROJETO.supabase.co/functions/v1/forja' : 'Esse link não parece o do Apps Script. Ele começa com https://script.google.com/macros/s/ e termina em /exec.');
+      const supa = isSupa(url);
       out('Testando…', true);
       try {
         const r = await ping(url, keyFor(E().site));
-        if (!r || !r.forja) return out('Respondeu, mas não é o código do Forja. Cole o código do passo 2 e publique de novo.');
+        if (supa && r && r.erro === 'sem_tabelas') return out('A função respondeu, mas faltam as tabelas: rode o SQL do passo 2 no SQL Editor (toque em Run) e teste de novo.');
+        if (supa && r && !r.forja && /jwt|authori[sz]ation|unauthori[sz]ed/i.test(JSON.stringify(r))) return out('O Supabase está pedindo senha: nos detalhes da função “forja”, desligue “Verify JWT” (Enforce JWT verification), salve e teste de novo.');
+        if (!r || !r.forja) return out(supa ? 'Respondeu, mas não é o código do Forja. Cole o código do passo 3 na função e toque em Deploy de novo.' : 'Respondeu, mas não é o código do Forja. Cole o código do passo 2 e publique de novo.');
+        if (supa && !r.dono) return out('Funciona, mas a senha é de outro código. Copie o código do passo 3 de novo, cole na função e toque em Deploy.');
         if (!r.dono) return out('Funciona, mas a senha é de outro código. Copie o código do passo 2 de novo, cole e faça uma nova implantação.');
         if (E().site.meta.login && (Number(r.versao) || 1) < 2) return out('Funciona, mas o código da planilha é antigo e não tem login. Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
         const ver = Number(r.versao) || 1;
         if (E().site.meta.social && ver < 4) return out('Funciona, mas o código da planilha é antigo e não tem conversas nem mural. Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
         if ((E().site.meta.tables || []).length && ver < 3) return out('Funciona, mas o código da planilha é antigo e não tem cadastros. Copie o código do passo 2 de novo e publique uma nova versão.');
         if (E().site.meta.login && !r.login) return out('Funciona, mas falta o e-mail do administrador no código. Escreva o e-mail acima, copie o código de novo e publique uma nova versão.');
-        out('Funcionando ✓ Planilha encontrada.' + (E().site.meta.login ? ' Login pronto: publique o app e crie a conta com o e-mail do administrador.' : ''), true);
+        out((r.motor === 'supabase' ? 'Funcionando ✓ Supabase ligado.' : 'Funcionando ✓ Planilha encontrada.') + (E().site.meta.login ? ' Login pronto: publique o app e crie a conta com o e-mail do administrador.' : ''), true);
       } catch (e) {
-        out('Não consegui falar com a planilha.' + (blocked() || ' Confira se escolheu “Qualquer pessoa” em “Quem pode acessar”.'));
+        out(supa ? 'Não consegui falar com o Supabase.' + (blocked() || ' Confira: a função se chama “forja” e foi publicada (Deploy), o “Verify JWT” está desligado e o link termina em /functions/v1/forja.') : 'Não consegui falar com a planilha.' + (blocked() || ' Confira se escolheu “Qualquer pessoa” em “Quem pode acessar”.'));
       }
     };
     $('#db-save', d).onclick = () => {
       const url = $('#db-url', d).value.trim();
-      if (!validUrl(url)) return out('Cole o link do App da Web (termina em /exec).');
+      if (!validUrl(url)) return out(motor() === 'supabase' ? 'Cole o link da função (https://SEU-PROJETO.supabase.co/functions/v1/forja).' : 'Cole o link do App da Web (termina em /exec).');
       const key = keyFor(E().site);
       const admin = $('#db-admin', d).value.trim().toLowerCase();
-      if (E().site.meta.login && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(admin)) return out('O app tem login: escreva o e-mail do administrador, copie o código de novo e publique uma nova versão na planilha.');
+      if (E().site.meta.login && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(admin)) return out(isSupa(url) ? 'O app tem login: escreva o e-mail do administrador, copie o código do passo 3 de novo e toque em Deploy na função.' : 'O app tem login: escreva o e-mail do administrador, copie o código de novo e publique uma nova versão na planilha.');
       const x = dbUpsert({ url, key, admin, name: $('#db-name', d).value.trim(), def: $('#db-all', d).checked });
       E().change(() => (E().site.db = dbOf(x)), '', true);
       fill();
-      out('Ligado neste site ✓ Agendamentos, pedidos e mensagens vão para a planilha.', true);
+      out('Ligado neste site ✓ Agendamentos, pedidos e mensagens vão para ' + (isSupa(url) ? 'o Supabase.' : 'a planilha.'), true);
       rows();
     };
     $('#db-off', d).onclick = () => {
@@ -13546,8 +14690,8 @@ function doGet(e) {
       $('#db-name', d).value = 'Banco ' + (dbs().length + 1);
       $('#db-all', d).checked = false;
       $('#db-out', d).textContent = '';
-      $('#db-code', d).closest('section').previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      u.toast('Siga os passos 1 a 4 com a planilha nova. A antiga continua salva.', 'ok', 4500);
+      $('#db-motor', d).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      u.toast('Escolha onde guardar e siga os passos 1 a 4. O banco antigo continua salvo.', 'ok', 4500);
     };
     return d;
   }
@@ -13565,7 +14709,7 @@ function doGet(e) {
     $('#db-res', d).innerHTML = '<option value="">Nenhum</option>' + others.map((x) => `<option value="${esc(x.id)}"${x.url === res ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
     $('#db-list', d).innerHTML = L.map(
       (x) =>
-        `<div class="db-it${x.url === cur ? ' on' : ''}"><div class="db-it-t"><input class="inp" data-name="${esc(x.id)}" value="${esc(x.name)}" maxlength="40" aria-label="Nome do banco"><small>${esc(x.url.replace(/^https:\/\/script\.google\.com\/macros\/s\//, '').slice(0, 14))}…${x.admin ? ' · admin: ' + esc(x.admin) : ''}${x.def ? ' · <b>padrão</b>' : ''}</small></div><div class="db-it-b">${x.url === cur ? `<span class="pill ok">${I('check')}Neste app</span>` : `<button type="button" class="btn-s primary" data-do="use" data-id="${esc(x.id)}">Usar neste app</button>`}${x.def ? '' : `<button type="button" class="btn-s" data-do="def" data-id="${esc(x.id)}" title="Usar nos próximos apps e sites">Padrão</button>`}<button type="button" class="ib" data-do="del" data-id="${esc(x.id)}" title="Tirar da lista">${I('trash')}</button></div></div>`
+        `<div class="db-it${x.url === cur ? ' on' : ''}"><div class="db-it-t"><input class="inp" data-name="${esc(x.id)}" value="${esc(x.name)}" maxlength="40" aria-label="Nome do banco"><small>${esc(shortUrl(x.url))}…${x.admin ? ' · admin: ' + esc(x.admin) : ''}${x.def ? ' · <b>padrão</b>' : ''}</small></div><div class="db-it-b">${x.url === cur ? `<span class="pill ok">${I('check')}Neste app</span>` : `<button type="button" class="btn-s primary" data-do="use" data-id="${esc(x.id)}">Usar neste app</button>`}${x.def ? '' : `<button type="button" class="btn-s" data-do="def" data-id="${esc(x.id)}" title="Usar nos próximos apps e sites">Padrão</button>`}<button type="button" class="ib" data-do="del" data-id="${esc(x.id)}" title="Tirar da lista">${I('trash')}</button></div></div>`
     ).join('');
   }
   const TIPO = { agendamento: 'Agendamento', reserva: 'Reserva', pedido: 'Pedido', orcamento: 'Orçamento', contato: 'Mensagem' };
@@ -13578,11 +14722,12 @@ function doGet(e) {
       const r = await list(site.db.url, site.db.key);
       const rv = site.db.reserva && site.db.reserva.url ? await list(site.db.reserva.url, site.db.reserva.key).catch(() => null) : null;
       if (r.ok && rv && rv.ok) r.rows = r.rows.concat(rv.rows.map((x) => Object.assign({}, x, { tipo: (TIPO[x.tipo] || x.tipo) + ' (reserva)' })));
-      if (!r.ok) return (box.innerHTML = `<p class="hint">${r.erro === 'chave' ? 'A senha não confere: cole o código do passo 2 de novo e faça uma nova implantação.' : 'Não consegui ler a planilha.'}</p>`);
+      if (!r.ok) return (box.innerHTML = `<p class="hint">${r.erro === 'chave' ? 'A senha não confere: cole o código de novo e publique uma nova versão.' : r.erro === 'sem_tabelas' ? 'Faltam as tabelas no Supabase: rode o SQL do passo 2.' : 'Não consegui ler o banco de dados.'}</p>`);
       const sh = $('#db-sheet');
       if (r.planilha) {
         sh.href = r.planilha;
         sh.hidden = false;
+        $('#db-sheet-t').textContent = isSupa(site.db.url) ? 'Abrir no Supabase' : 'Abrir planilha';
       }
       const mine = r.rows.filter((x) => !x.site || x.site === site.meta.name);
       box.innerHTML = mine.length
@@ -13606,12 +14751,30 @@ function doGet(e) {
     // cada site mostra o próprio administrador (ou o da planilha de todos os sites)
     $('#db-admin', d).value = (site && site.db && site.db.admin) || (def && def.admin) || '';
     $('#db-code', d).value = script(key, $('#db-admin', d).value);
+    $('#db-fn', d).value = supaCode(key, $('#db-admin', d).value);
+    $('#db-sql', d).value = F.supaSql;
     $('#db-url', d).value = (site && site.db && site.db.url) || (def && def.url) || '';
+    setMotor($('#db-url', d).value ? motorOf($('#db-url', d).value) : u.store.get('dbMotor', 'planilha'));
     $('#db-all', d).checked = !!(def && def.url && def.url === $('#db-url', d).value);
-    $('#db-status', d).innerHTML = site && site.db ? `<span class="pill ok">${I('check')}Este site está ligado à planilha</span>` : `<span class="pill">${I('database')}Este site ainda não está ligado</span>`;
+    $('#db-status', d).innerHTML = site && site.db ? `<span class="pill ok">${I('check')}Este site está ligado ${isSupa(site.db.url) ? 'ao Supabase' : 'à planilha'}</span>` : `<span class="pill">${I('database')}Este site ainda não está ligado</span>`;
     $('#db-rows-box', d).hidden = !(site && site.db);
     $('#db-off', d).hidden = !(site && site.db);
     $('#db-out', d).textContent = '';
+  }
+  // planilha do Google ou Supabase: muda os passos 1 a 3 e o exemplo do link
+  const motor = () => ($('#db-motor .on') || { dataset: { motor: 'planilha' } }).dataset.motor;
+  function setMotor(m, user) {
+    const d = dbDialog();
+    m = m === 'supabase' ? 'supabase' : 'planilha';
+    $$('#db-motor [data-motor]', d).forEach((b) => b.classList.toggle('on', b.dataset.motor === m));
+    $$('[data-steps]', d).forEach((s) => (s.hidden = s.dataset.steps !== m));
+    $('#db-motor-hint', d).innerHTML =
+      m === 'supabase'
+        ? 'O <b>Supabase</b> é um banco de dados profissional (Postgres), grátis para começar e feito para muita gente usando ao mesmo tempo. Leva uns 10 minutos para ligar. Os sites e apps funcionam igualzinho. <i>Obs.: o aviso por e-mail quando chega um pedido ainda só existe na planilha do Google.</i>'
+        : 'A <b>planilha do Google</b> é o jeito mais fácil: grátis, sem limite de sites, e você vê tudo numa planilha.';
+    $('#db-url', d).placeholder = m === 'supabase' ? 'https://SEU-PROJETO.supabase.co/functions/v1/forja' : 'https://script.google.com/macros/s/…/exec';
+    $('#db-url-hint', d).innerHTML = m === 'supabase' ? 'Nos detalhes da função “forja”, copie o <b>Endpoint URL</b> (termina em <code>/functions/v1/forja</code>).' : 'Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>).';
+    if (user) u.store.set('dbMotor', m);
   }
   function openDb(opts) {
     const d = dbDialog();
@@ -15745,6 +16908,20 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       so = A.social;
     const Q = [];
     const add = (g, q) => Q.push(Object.assign({ g }, q));
+    // ---- para entender a criação ----
+    const all = [ctx.main, ctx.app, ctx.sys, ctx.db].join(' ');
+    const n = u.norm(all);
+    const short = all.replace(/\s+/g, ' ').length < 600;
+    const G = 'Para entender o que você quer criar';
+    if (!/\bobjetivo|\bmeta\b|\bquero que (?:as pessoas|o cliente|os clientes)/.test(n))
+      add(G, { id: 'goal', kind: 'one', q: P.app && !P.site ? 'O que o app precisa conseguir, acima de tudo?' : 'Qual é o objetivo principal?', why: 'Vira o botão principal e o caminho que a pessoa faz.', opts: [['contato', 'Receber contatos no WhatsApp'], ['agendar', 'Agendamentos'], ['vender', 'Vender / receber pedidos'], ['matricula', 'Matrículas ou inscrições'], ['orcamento', 'Pedidos de orçamento'], ['mostrar', 'Mostrar o trabalho'], ['comunidade', 'Reunir uma comunidade']], def: '' });
+    if (short && !/\bpublico\b|\bpara (?:pais|maes|mulheres|homens|criancas|jovens|idosos|empresas|familias|atletas|noivas|estudantes)/.test(n))
+      add(G, { id: 'audience', kind: 'text', q: 'Para quem é? (quem você quer atrair)', ph: 'Ex.: pais de crianças de 2 a 10 anos do bairro', why: 'Entra no texto “Sobre” — fala direto com quem você quer.' });
+    if (short && !/servicos?:|produtos?:|cardapio:|tratamentos?:|cursos?:|planos?:/.test(n))
+      add(G, { id: 'offer', kind: 'text', q: 'Quais são os principais serviços ou produtos?', ph: 'Ex.: musculação, funcional, pilates, avaliação física', why: 'Viram os serviços do site (e da agenda, se tiver).' });
+    if (short && !/diferencia|especial|unico|exclusiv/.test(n))
+      add(G, { id: 'diff', kind: 'text', q: 'O que torna o negócio especial? (diferenciais)', ph: 'Ex.: aberto 24 horas, estacionamento grátis, 15 anos de experiência', why: 'Aparecem em destaque no site.' });
+    if (state.style === 'auto') add(G, { id: 'tone', kind: 'one', q: 'Qual o jeito de falar com as pessoas?', why: 'Ajuda a escolher o visual e o tom.', opts: [['proximo', 'Próximo e simpático'], ['serio', 'Sério e profissional'], ['luxo', 'Sofisticado'], ['jovem', 'Jovem e descontraído']], def: '' });
     // ---- sobre o app ----
     if (!I0.name) add('Sobre o projeto', { id: 'name', kind: 'text', q: P.app && !P.site ? 'Qual é o nome do app?' : 'Qual é o nome do negócio?', ph: 'Ex.: Vila Verde Conecta', why: 'Aparece no topo, no ícone do celular e no título.' });
     if (P.app && !so && A.login == null)
@@ -15860,6 +17037,13 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     if (a.reserve && a.reserve !== 'nao') plan.reserveId = a.reserve;
     if (a.tables) plan.db.tables = plan.db.tables.concat(F.parts.parseDb(a.tables.split('\n').filter((l) => l.includes(':')).join('\n') || 'cadastro de ' + a.tables).tables);
     const cfg = plan.sys.cfg;
+    const GOAL_SYS = { agendar: 'agenda', vender: 'order', matricula: 'form-matricula', orcamento: 'quote' };
+    if (a.goal && GOAL_SYS[a.goal] && plan.parts.sys && !plan.sys.kinds.includes(GOAL_SYS[a.goal])) plan.sys.kinds = plan.sys.kinds.concat(GOAL_SYS[a.goal]);
+    if (a.goal === 'comunidade' && plan.parts.app && !plan.app.social) plan.app.social = { chat: true, groups: true, feed: true, likes: true, comments: true, photos: true, notifs: true, chatModo: 'todos', gruposQuem: 'admin', postarQuem: 'todos' };
+    if (a.offer && !cfg.services) {
+      const c = F.parts.parseSys('serviços: ' + a.offer).cfg;
+      if (c.services) cfg.services = c.services;
+    }
     if (a.hours) {
       const c = F.parts.parseSys(a.hours).cfg;
       ['open', 'close', 'days', 'step', 'capacity', 'advance'].forEach((k) => c[k] != null && (cfg[k] = c[k]));
@@ -15875,9 +17059,40 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     return plan;
   }
 
+  // depois de criar: o que a pessoa contou entra nos textos
+  const CTA = { contato: 'Fale com a gente', agendar: 'Agendar agora', vender: 'Fazer pedido', matricula: 'Fazer matrícula', orcamento: 'Pedir orçamento', mostrar: 'Ver trabalhos', comunidade: 'Entrar na comunidade' };
+  function understand(site, a) {
+    if (!a || !site) return;
+    const S = (t) => site.sections.find((s) => s.type === t);
+    const list = (v) => String(v || '').split(/\s*[,;\n]\s*|\s+e\s+(?=[^,]*$)/).map((x) => x.trim()).filter(Boolean).slice(0, 8);
+    if (a.goal && CTA[a.goal]) {
+      const h = S('hero'), nv = S('nav'), ct = S('cta');
+      if (h) h.data.cta1 = CTA[a.goal];
+      if (nv) nv.data.cta = CTA[a.goal];
+      if (ct) ct.data.button = CTA[a.goal];
+      site.meta.goalKind = a.goal;
+    }
+    if (a.audience) {
+      const ab = S('about');
+      const line = `Pensado para ${a.audience.replace(/[.!]+$/, '')}.`;
+      if (ab) ab.data.text = String(ab.data.text || '').replace(/\s*Pensado para [^.]*\.\s*$/, '') + (ab.data.text ? ' ' : '') + line;
+    }
+    if (a.offer) {
+      const items = list(a.offer).map((x) => x.replace(/^./, (c) => c.toUpperCase()));
+      const sv = S('services');
+      if (sv && items.length) sv.data.items = items.map((t, i) => Object.assign({}, sv.data.items[i % sv.data.items.length] || { icon: 'sparkles' }, { title: t, text: '' }));
+    }
+    if (a.diff) {
+      const items = list(a.diff).map((x) => x.replace(/^./, (c) => c.toUpperCase()));
+      const mq = S('marquee'), ab = S('about');
+      if (mq && items.length) mq.data.words = items;
+      if (ab && items.length && Array.isArray(ab.data.highlights)) ab.data.highlights = items.slice(0, Math.max(3, ab.data.highlights.length)).map((t, i) => (typeof ab.data.highlights[i] === 'object' ? Object.assign({}, ab.data.highlights[i], { title: t, text: t, label: t }) : t));
+    }
+  }
   // cor principal e tema claro/escuro (depois de criar)
   function design(site, a) {
     if (!a || !site) return;
+    understand(site, a);
     const c = site.theme.colors;
     if (a.mode === 'escuro' && !u.isDark(c.bg)) Object.assign(c, { bg: '#0f1012', text: '#f2f1ee' });
     if (a.mode === 'claro' && u.isDark(c.bg)) Object.assign(c, { bg: '#f7f5f0', text: '#17171a' });
@@ -16117,7 +17332,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       summary();
       return;
     }
-    $('#ai-status').innerHTML = has ? `IA pronta (${esc((u.store.get('settings', {}) || {}).model || 'claude-opus-5-5')}). Os textos serão escritos sob medida para o nicho, em qualquer idioma.` : 'Opcional. Com a sua chave da Claude (Anthropic), cada texto é escrito sob medida para o nicho — em qualquer idioma.';
+    $('#ai-status').innerHTML = has ? `IA pronta (<b>${esc(F.ai.label())}</b>). Os textos serão escritos sob medida para o nicho, em qualquer idioma.` : 'Opcional. Com a chave de <b>qualquer IA</b> (Gemini e Groq têm plano grátis; ChatGPT, Claude e outras também servem), cada texto é escrito sob medida — em qualquer idioma.';
     summary();
   }
 
@@ -16162,11 +17377,22 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
   }
 
   // ---------------- overlay de progresso ----------------
-  const STEPS = ['Analisando o nicho', 'Definindo estrutura e efeitos', 'Escrevendo os textos', 'Selecionando imagens', 'Montando o site'];
+  const STEPS_BY = {
+    site: ['Analisando o nicho', 'Definindo estrutura e efeitos', 'Escrevendo os textos', 'Selecionando imagens', 'Montando o site'],
+    app: ['Entendendo o app', 'Montando as telas e os atalhos', 'Escrevendo os textos', 'Selecionando imagens', 'Ligando login, conversas e avisos'],
+    sys: ['Entendendo o sistema', 'Montando agenda, pedidos e formulários', 'Escrevendo os textos', 'Selecionando imagens', 'Deixando pronto para receber'],
+    db: ['Entendendo os dados', 'Montando os cadastros', 'Preparando o painel da equipe', 'Selecionando imagens', 'Ligando ao banco de dados'],
+  };
+  const OV_TITLE = { site: 'Forjando seu site…', app: 'Forjando seu app…', sys: 'Forjando seu sistema…', db: 'Forjando seu banco de dados…', all: 'Forjando os 4 juntos…' };
+  let STEPS = STEPS_BY.site;
   function ov(on, i, note) {
     const o = $('#gen-overlay');
     o.hidden = !on;
     if (!on) return;
+    const P = state.parts;
+    const kd = P.app ? 'app' : P.site ? 'site' : P.sys ? 'sys' : 'db';
+    STEPS = STEPS_BY[kd];
+    $('#ov-title').textContent = P.site && P.app && P.sys && P.db ? OV_TITLE.all : OV_TITLE[kd];
     $('#ov-steps').innerHTML = STEPS.map((s, k) => `<li class="${k < i ? 'done' : k === i ? 'on' : ''}"><i></i>${s}</li>`).join('');
     $('#ov-note').textContent = note || '';
   }
@@ -16210,7 +17436,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       ov(true, 2, useAi ? 'A IA está escrevendo… isso leva de 20 a 60 segundos.' : '');
       if (useAi) {
         try {
-          await F.ai.writeSite(site, input, (n) => ov(true, 2, `A IA está escrevendo… ${n.toLocaleString('pt-BR')} caracteres`));
+          await F.ai.writeSite(site, input, (n, who) => ov(true, 2, `${who ? 'A IA ' + who : 'A IA'} está escrevendo… ${n.toLocaleString('pt-BR')} caracteres`));
         } catch (err) {
           console.warn(err);
           u.toast('IA indisponível: ' + err.message + ' — usei os textos prontos do nicho.', 'warn', 6000);
@@ -16297,7 +17523,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
         else setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb({ novo: pickId === 'new' && F.sysui.dbs().length > 0 }); u.toast('Falta só ligar a planilha: siga os passos da janela (uma vez só, depois vale para todos os sites).', 'ok', 7000); }, 900);
       }
       if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: ferramenta Páginas.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: ferramenta Páginas.', 'ok', 7000);
-      else u.toast(window.innerWidth <= 760 ? 'Site criado! Use as ferramentas embaixo para ajustar qualquer coisa.' : 'Site criado! Use as ferramentas à esquerda ou peça uma mudança na barra de baixo.', 'ok', 4000);
+      else u.toast((F.parts.KINDS[F.parts.kindOfSite(site)] || { label: 'Site' }).label + (window.innerWidth <= 760 ? ' criado! Use as ferramentas embaixo para ajustar qualquer coisa.' : ' criado! Use as ferramentas à esquerda ou peça uma mudança na barra de baixo.'), 'ok', 4000);
     } catch (err) {
       console.error(err);
       ov(false);
@@ -16390,20 +17616,42 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     $('#sites-count').textContent = all.length || '';
   }
   async function renderSites() {
-    const all = await F.db.all();
+    const everything = await F.db.all();
     const g = $('#sites-grid');
+    const K = F.parts.KINDS;
+    const cur = state.kindTab || u.store.get('kindTab', 'all') || 'all';
+    const count = (k) => everything.filter((s) => F.parts.kindOfSite(s) === k).length;
+    $('#kind-tabs').innerHTML = [['all', 'Tudo', 'layers', everything.length]].concat(Object.entries(K).map(([k, v]) => [k, v.many, v.icon, count(k)])).map(([k, n, ic, c]) => `<button type="button" role="tab" data-kind-tab="${k}" class="${k === cur ? 'on' : ''}" aria-selected="${k === cur}" style="${K[k] ? `--kc:${K[k].color}` : ''}">${I(ic)}<span>${esc(n)}</span><em>${c}</em></button>`).join('');
+    const all = cur === 'all' ? everything : everything.filter((s) => F.parts.kindOfSite(s) === cur);
     if (!all.length) {
-      g.innerHTML = `<div class="empty"><b>Nenhum site ainda</b>Crie o primeiro em segundos.<br><br><button class="btn-s primary" data-go="create">${I('plus')}Criar site</button></div>`;
+      const k = K[cur];
+      g.innerHTML = `<div class="empty"><b>${k ? `Nenhum ${k.label.toLowerCase()} ainda` : 'Nada criado ainda'}</b>${k ? `Os ${k.many.toLowerCase()} que você criar ficam aqui.` : 'Crie o primeiro em segundos.'}<br><br><button class="btn-s primary" data-new-kind="${k ? cur : 'site'}">${I('plus')}Criar ${k ? (cur === 'db' ? 'banco de dados' : k.label.toLowerCase()) : 'agora'}</button></div>`;
       return;
     }
     g.innerHTML = all
       .map((s) => {
+        const kd = F.parts.kindOfSite(s);
+        const KI = K[kd];
+        const parts = F.parts.partsOf(s).map((p) => K[p].label.toLowerCase().replace('banco de dados', 'banco')).join(' + ');
+        const so = s.meta.social || {};
+        const inside = kd === 'app'
+          ? [so.chat ? 'conversas' : '', so.feed ? 'mural' : '', s.meta.login ? 'login' : '', s.meta.notices ? 'avisos' : ''].filter(Boolean).join(' · ') || 'tela inicial com atalhos'
+          : kd === 'sys'
+          ? s.sections.filter((x) => F.sys.TYPES.includes(x.type)).map((x) => (F.sys.kind(F.sys.kindOf(x)) || {}).name || x.type).slice(0, 3).join(' · ') || 'sistema'
+          : kd === 'db'
+          ? (s.meta.tables || []).map((t) => t.name).join(' · ') || 'painel da equipe'
+          : (s.sections.filter((x) => !x.hidden && !['nav', 'footer'].includes(x.type)).length + ' seções');
         const hero = s.sections.find((x) => x.type === 'hero');
         const img = hero && hero.data.image ? hero.data.image : '';
         const C = s.theme.colors;
         const bg = img ? `background-image:url('${esc(img)}'),linear-gradient(135deg,${C.primary},${C.accent})` : `background-image:linear-gradient(135deg,${C.bg},${C.primary} 60%,${C.accent})`;
         const when = new Date(s.updatedAt || s.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-        return `<article class="site-card" data-id="${s.id}"><div class="sc-prev" style="${bg}" data-act="open"><b>${esc(s.meta.name)}</b></div><div class="sc-body"><div class="sc-meta"><span>${esc(s.meta.nicheLabel)}</span><span>${esc(F.gen.LEVELS[s.meta.level].name)}</span><span>${esc((F.styles.STYLES[s.theme.style] || {}).name || '')}</span><span>${esc(when)}</span></div><div class="sc-acts"><button class="btn-s primary" data-act="open">${I('edit')}Abrir</button><button class="btn-s" data-act="dup" title="Duplicar">${I('copy')}</button><button class="btn-s" data-act="dl" title="Baixar HTML">${I('download')}</button><button class="btn-s danger" data-act="del" title="Excluir">${I('trash')}</button></div></div></article>`;
+        const prev = kd === 'app'
+          ? `<div class="sc-prev sc-app" data-act="open" style="--kc:${KI.color}"><div class="sc-phone" style="${bg}"><i class="sc-ico" style="background:${esc(C.primary)}">${esc(String(s.meta.name || '?').trim().charAt(0).toUpperCase())}</i><b>${esc(s.meta.name)}</b></div></div>`
+          : kd === 'sys' || kd === 'db'
+          ? `<div class="sc-prev sc-tool" data-act="open" style="--kc:${KI.color}"><span class="sc-big">${I(KI.icon)}</span><b>${esc(s.meta.name)}</b></div>`
+          : `<div class="sc-prev" style="${bg}" data-act="open"><b>${esc(s.meta.name)}</b></div>`;
+        return `<article class="site-card kind-${kd}" data-id="${s.id}" style="--kc:${KI.color}">${prev}<div class="sc-body"><div class="sc-kind">${I(KI.icon)}<b>${esc(KI.label)}</b><small>${esc(parts)}</small></div><p class="sc-in">${esc(inside)}</p><div class="sc-meta"><span>${esc(s.meta.nicheLabel)}</span><span>${esc(F.gen.LEVELS[s.meta.level].name)}</span><span>${esc((F.styles.STYLES[s.theme.style] || {}).name || '')}</span><span>${esc(when)}</span></div><div class="sc-acts"><button class="btn-s primary" data-act="open">${I('edit')}Abrir</button><button class="btn-s" data-act="dup" title="Duplicar">${I('copy')}</button><button class="btn-s" data-act="dl" title="Baixar HTML">${I('download')}</button><button class="btn-s danger" data-act="del" title="Excluir">${I('trash')}</button></div></div></article>`;
       })
       .join('');
   }
@@ -16434,8 +17682,10 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
   function openSettings() {
     const s = u.store.get('settings', {}) || {};
     const f = $('#settings-form');
-    f.apiKey.value = s.apiKey || '';
-    f.model.value = s.model || 'claude-opus-5-5';
+    renderAIList(F.ai.conf(s));
+    $('#ai-paste').value = '';
+    $('#ai-detect').textContent = '';
+    $('#ai-pick-row').hidden = true;
     f.effort.value = s.effort || 'medium';
     f.unsplashKey.value = s.unsplashKey || '';
     f.pexelsKey.value = s.pexelsKey || '';
@@ -16444,10 +17694,93 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     $('#test-out').textContent = '';
     $('#dlg-settings').showModal();
   }
+  // ---- qualquer IA: um cartão por IA (as colocadas ficam em cima, abertas) ----
+  function aiCard(p, c) {
+    const key = c.keys[p.id] || '';
+    const has = p.id === 'custom' ? !!c.customBase : !!key;
+    const tag = p.free === true ? '<span class="ai-tag free">Grátis</span>' : p.free === false ? '<span class="ai-tag">Paga</span>' : '<span class="ai-tag">Qualquer uma</span>';
+    const mods = F.ai.knownModels(p.id);
+    return `<details class="ai-p${has ? ' on' : ''}" data-prov="${p.id}"${has ? ' open' : ''}><summary><b>${esc(p.name)}</b>${tag}<span class="ai-ok">${has ? I('check') + 'colocada' : ''}</span></summary><div class="ai-p-in">${
+      p.id === 'custom'
+        ? `<label class="fld">Nome da IA<input data-aicname value="${esc(c.customName)}" placeholder="Ex.: Ollama, LM Studio, Qwen…" autocomplete="off"></label><p class="hint">Serve para qualquer IA que siga o padrão OpenAI (quase todas): Perplexity, Fireworks, Qwen, Kimi, Ollama e LM Studio no seu computador…</p><label class="fld">Endereço da API <small>(termina em /v1, quase sempre)</small><input data-aibase value="${esc(c.customBase)}" placeholder="https://…/v1" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="off"></label>`
+        : ''
+    }<label class="fld">Chave${p.id === 'custom' ? ' <small>(se ela pedir)</small>' : ''}<input type="password" data-aikey="${p.id}" value="${esc(key)}" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Cole a chave"></label><label class="fld">Modelo <small>${p.id === 'custom' ? '(nome do modelo)' : '(vazio = o Forja escolhe sozinho)'}</small><input data-aimodel="${p.id}" value="${esc(c.models[p.id] || '')}" list="dl-ai-${p.id}" placeholder="${p.id === 'custom' ? 'Ex.: llama3.1' : 'Automático'}" autocapitalize="off" spellcheck="false" autocomplete="off"></label><datalist id="dl-ai-${p.id}">${mods.map((m) => `<option value="${esc(m)}"></option>`).join('')}</datalist>${p.url ? `<p class="hint">Pegue a chave em <b>${esc(p.url)}</b>.</p>` : ''}${has ? `<button type="button" class="btn-s danger" data-aidel="${p.id}">${I('trash')}Tirar esta IA</button>` : ''}</div></details>`;
+  }
+  function renderAIList(c) {
+    const has = (p) => (p.id === 'custom' ? !!c.customBase : !!c.keys[p.id]);
+    const P = F.ai.PROV.filter(has).concat(F.ai.PROV.filter((p) => !has(p)));
+    $('#ai-list').innerHTML = (P.some(has) ? '' : '<p class="hint ai-none">Nenhuma IA colocada ainda. Cole uma chave acima ou abra uma IA abaixo.</p>') + P.map((p) => aiCard(p, c)).join('');
+    renderAIPrimary(c);
+  }
+  function renderAIPrimary(c) {
+    const sel = $('#ai-primary');
+    const on = F.ai.PROV.filter((p) => (p.id === 'custom' ? !!c.customBase : !!c.keys[p.id]));
+    sel.innerHTML = `<option value="auto">Automático (a primeira que funcionar)</option>` + on.map((p) => `<option value="${p.id}">${esc(p.id === 'custom' && c.customName ? c.customName : p.name.replace(/ \(.*\)$/, ''))}</option>`).join('');
+    sel.value = on.some((p) => p.id === c.primary) ? c.primary : 'auto';
+  }
+  function readAI() {
+    const f = $('#settings-form');
+    const keys = {},
+      models = {};
+    $$('[data-aikey]', f).forEach((i) => i.value.trim() && (keys[i.dataset.aikey] = i.value.trim()));
+    $$('[data-aimodel]', f).forEach((i) => i.value.trim() && (models[i.dataset.aimodel] = i.value.trim()));
+    // chave colada e ainda não colocada na lista
+    const pv = $('#ai-paste').value.trim();
+    const d = pv && F.ai.detect(pv);
+    if (d && !d.guess && !keys[d.id]) keys[d.id] = pv;
+    const v = (sel) => ((($(sel, f) || {}).value) || '').trim();
+    return { keys, models, primary: $('#ai-primary').value || 'auto', customBase: v('[data-aibase]'), customName: v('[data-aicname]') };
+  }
+  function aiPut(id, key) {
+    const card = $(`#ai-list [data-prov="${id}"]`);
+    if (!card) return;
+    $(`[data-aikey="${id}"]`, card).value = key;
+    const c = Object.assign({}, readAI());
+    renderAIList(c);
+    const nc = $(`#ai-list [data-prov="${id}"]`);
+    if (nc) nc.open = true;
+    $('#ai-paste').value = '';
+    $('#ai-pick-row').hidden = true;
+    const p = F.ai.PROV.find((x) => x.id === id);
+    $('#ai-detect').innerHTML = `${I('check')}<b>${esc(p.name)}</b> colocada${p.free ? ' (tem plano grátis)' : ''}. Toque em <b>Testar minhas IAs</b> ou em <b>Salvar</b>.`;
+    $('#ai-detect').className = 'ai-detect ok';
+  }
+  function wireAI() {
+    const paste = $('#ai-paste');
+    $('#ai-paste-prov').innerHTML = F.ai.PROV.filter((p) => p.id !== 'custom').map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+    paste.addEventListener('input', () => {
+      const v = paste.value.trim();
+      const out = $('#ai-detect');
+      out.className = 'ai-detect';
+      $('#ai-pick-row').hidden = true;
+      if (v.length < 12) return (out.textContent = '');
+      const d = F.ai.detect(v);
+      if (d && !d.guess) return aiPut(d.id, v);
+      $('#ai-pick-row').hidden = false;
+      if (d) $('#ai-paste-prov').value = d.id;
+      out.textContent = d ? `Parece ser ${d.name}. Confira abaixo e toque em Colocar.` : 'Não deu para saber de qual IA é esta chave. Escolha abaixo e toque em Colocar.';
+    });
+    $('#ai-paste-add').addEventListener('click', () => {
+      const v = paste.value.trim();
+      if (v) aiPut($('#ai-paste-prov').value, v);
+    });
+    $('#ai-list').addEventListener('click', (e) => {
+      const del = e.target.closest('[data-aidel]');
+      if (!del) return;
+      const card = del.closest('.ai-p');
+      $$('input', card).forEach((i) => (i.value = ''));
+      renderAIList(readAI());
+      $('#ai-detect').textContent = 'IA tirada. Toque em Salvar para confirmar.';
+    });
+    $('#ai-list').addEventListener('change', (e) => {
+      if (e.target.matches('[data-aikey],[data-aibase]')) renderAIPrimary(readAI());
+    });
+  }
   function readSettings() {
     const f = $('#settings-form');
     const prov = ($('input[name=imageProvider]:checked', f) || {}).value || 'curated';
-    return { apiKey: f.apiKey.value.trim(), model: f.model.value, effort: f.effort.value, unsplashKey: f.unsplashKey.value.trim(), pexelsKey: f.pexelsKey.value.trim(), pixabayKey: f.pixabayKey.value.trim(), imageProvider: prov };
+    const ai = readAI();
+    return { ai, apiKey: ai.keys.anthropic || '', model: ai.models.anthropic || 'claude-opus-5-5', effort: f.effort.value, unsplashKey: f.unsplashKey.value.trim(), pexelsKey: f.pexelsKey.value.trim(), pixabayKey: f.pixabayKey.value.trim(), imageProvider: prov };
   }
   function bindSettings() {
     const d = $('#dlg-settings');
@@ -16461,30 +17794,45 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       updAIStatus();
       onNiche();
       if (E.site && E.tab === 'ai') E.renderPanel();
-      u.toast('Configurações salvas.');
+      u.toast('Configurações salvas.' + (F.ai.hasKey() && !window.FORJA_ARTIFACT ? ' IA: ' + F.ai.label() : ''));
     });
+    wireAI();
     $('#btn-test-ai').addEventListener('click', async () => {
       const out = $('#test-out');
+      const btn = $('#btn-test-ai');
       const prev = u.store.get('settings', {}) || {};
       u.store.set('settings', Object.assign({}, prev, readSettings()));
-      out.className = 'test-out';
-      out.textContent = 'Testando…';
-      try {
-        const m = await F.ai.test();
-        out.className = 'test-out ok';
-        out.textContent = '✓ Conectado (' + m + ')';
-      } catch (e) {
-        out.className = 'test-out err';
-        out.textContent = '✕ ' + e.message;
+      out.className = 'test-out ai-test';
+      if (!F.ai.hasKey()) {
         u.store.set('settings', prev);
+        out.textContent = 'Cole a chave de uma IA primeiro (acima).';
+        return;
+      }
+      out.textContent = 'Testando cada IA…';
+      btn.disabled = true;
+      try {
+        const r = await F.ai.testAll();
+        out.innerHTML = r.map((x) => `<div class="${x.ok ? 'ok' : 'err'}">${x.ok ? '✓' : '✕'} <b>${esc(x.name)}</b> ${x.ok ? (x.model ? '— funcionando com ' + esc(x.model) : '— funcionando') : '— ' + esc(x.msg)}</div>`).join('') + (r.some((x) => x.ok) ? (r.length > 1 ? '<small>O Forja usa a primeira que funcionar; as outras ficam de reserva.</small>' : '') : '');
+        if (!r.some((x) => x.ok)) u.store.set('settings', prev);
+        // modelos que a IA mostrou viram sugestões no campo "Modelo"
+        $$('#ai-list datalist').forEach((dl) => {
+          const id = dl.id.replace('dl-ai-', '');
+          dl.innerHTML = F.ai.knownModels(id).map((m) => `<option value="${esc(m)}"></option>`).join('');
+        });
+        updAIStatus();
+      } catch (e) {
+        out.innerHTML = `<div class="err">✕ ${esc(e.message)}</div>`;
+        u.store.set('settings', prev);
+      } finally {
+        btn.disabled = false;
       }
     });
   }
 
   // ---------------- imagens enviadas no assistente ----------------
-  function wizDestOptions(sel) {
-    const opts = [['bd', 'Plano de fundo (vídeo)'], ['hero', 'Capa do site']];
-    for (let i = 0; i < 10; i++) opts.push([String(i), 'Página ' + (i + 1)]);
+  function wizDestOptions(sel, video) {
+    const opts = video ? [['hero', 'Capa do site (vídeo de fundo)'], ['vsec', 'Seção de vídeo (com play)'], ['bd', 'Fundo do site inteiro']] : [['bd', 'Plano de fundo (vídeo)'], ['hero', 'Capa do site']];
+    for (let i = 0; i < 10; i++) opts.push([String(i), 'Página ' + (i + 1) + (video ? ' (vídeo de fundo)' : '')]);
     return opts.map(([v, n]) => `<option value="${v}"${String(sel) === v ? ' selected' : ''}>${n}</option>`).join('');
   }
   function renderWizThumbs() {
@@ -16492,16 +17840,29 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     if (!state.uploads.length) return (box.innerHTML = '');
     const nBd = state.uploads.filter((x) => x.dest === 'bd').length;
     box.innerHTML =
-      `<p class="hint">${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}. ${nBd ? `<b>${nBd} no plano de fundo</b> → viram um vídeo animado atrás do site inteiro.` : ''} Escolha onde cada uma vai:</p><div class="wt-grid">` +
+      `<p class="hint">${state.uploads.length} ${state.uploads.length > 1 ? 'arquivos' : 'arquivo'}${state.uploads.some((x) => x.video) ? ` (${state.uploads.filter((x) => x.video).length} vídeo${state.uploads.filter((x) => x.video).length > 1 ? 's' : ''})` : ''}. ${nBd ? `<b>${nBd} no plano de fundo</b> → viram um vídeo animado atrás do site inteiro.` : ''} Escolha onde cada uma vai:</p><div class="wt-grid">` +
       state.uploads
-        .map((x, i) => `<div class="wt"><div class="wt-img${x.video ? ' is-vid' : ''}" style="${x.url ? `background-image:url('${esc(x.url)}')` : ''}">${x.video ? `<span class="wt-v">${I('play')} vídeo</span>` : ''}<button type="button" data-wdel="${i}" title="Tirar">${I('x')}</button></div><select data-wdest="${i}" aria-label="Onde usar esta imagem">${wizDestOptions(x.dest)}</select></div>`)
+        .map((x, i) => `<div class="wt"><div class="wt-img${x.video ? ' is-vid' : ''}" style="${x.url && !x.video ? `background-image:url('${esc(x.url)}')` : ''}">${x.video ? `${x.url ? `<video src="${esc(x.url)}#t=0.5" muted playsinline preload="metadata"></video>` : ''}<span class="wt-v">${I('play')} vídeo${x.mb ? ' · ' + (x.mb < 1 ? '<1' : Math.round(x.mb)) + ' MB' : ''}</span>` : ''}<button type="button" data-wdel="${i}" title="Tirar">${I('x')}</button></div><select data-wdest="${i}" aria-label="Onde usar">${wizDestOptions(x.dest, x.video)}</select></div>`)
         .join('') +
       '</div>';
   }
+  const isVideo = (f) => /^video\//.test(f.type || '') || /\.(mp4|m4v|mov|webm)$/i.test(f.name || '');
   async function addWizImages(files) {
     const list = Array.from(files || []);
     for (const f of list) {
       try {
+        // vídeo MP4: vai do jeito que está (vira a capa, o fundo ou uma seção de vídeo)
+        if (isVideo(f)) {
+          const mb = f.size / 1048576;
+          if (mb > 95) {
+            u.toast(`“${f.name}” tem ${Math.round(mb)} MB: grande demais para publicar (máximo ~95 MB). Encurte ou comprima no celular e mande de novo.`, 'err', 8000);
+            continue;
+          }
+          const id = await F.media.put(f.type ? f : new Blob([f], { type: 'video/mp4' }));
+          state.uploads.push({ ref: 'media:' + id, url: F.media.url(id), dest: state.uploads.some((x) => x.video && x.dest === 'hero') ? 'vsec' : 'hero', video: true, mb });
+          if (mb > 25) u.toast(`Vídeo de ${Math.round(mb)} MB: funciona, mas o site fica mais pesado para abrir no celular. O ideal é até 20 MB.`, 'warn', 7000);
+          continue;
+        }
         const blob = await E.fileToBlob(f);
         const id = await F.media.put(blob);
         state.uploads.push({ ref: 'media:' + id, url: F.media.url(id), dest: 'bd' });
@@ -16510,7 +17871,9 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       }
     }
     renderWizThumbs();
-    if (list.length) u.toast('Imagens adicionadas ✓ — elas vão para o plano de fundo em vídeo (dá para trocar abaixo de cada uma).', 'ok', 5000);
+    const nv = list.filter(isVideo).length;
+    if (nv && nv === list.length) u.toast(nv > 1 ? 'Vídeos adicionados ✓ — o primeiro vai para a capa e os outros viram seções de vídeo (dá para trocar abaixo de cada um).' : 'Vídeo adicionado ✓ — ele vai para a capa do site (dá para trocar abaixo).', 'ok', 5500);
+    else if (list.length) u.toast('Adicionadas ✓ — as fotos vão para o plano de fundo e os vídeos para a capa (dá para trocar abaixo de cada uma).', 'ok', 5000);
   }
   // ---------------- fotos enviadas no chat (álbum do link) ----------------
   F.chat = {
@@ -16588,8 +17951,18 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       heroS.data.video = vids[0];
       if (site.meta.level !== 'avancado' && heroS.variant !== 'scroll') heroS.variant = 'film';
     }
+    // seções de vídeo com play (antes do contato)
+    state.uploads.filter((x) => x.video && x.dest === 'vsec').forEach((x) => {
+      const vs = F.gen.videoSection(site, x.ref);
+      let at = site.sections.findIndex((s) => s.type === 'cta' || s.type === 'contact');
+      if (at < 0) at = site.sections.length - 1;
+      site.sections.splice(at, 0, vs);
+    });
+    const vPage = {};
+    state.uploads.filter((x) => x.video && /^\d+$/.test(x.dest)).forEach((x) => (vPage[x.dest] = x.ref));
     const byPage = {};
-    state.uploads.filter((x) => /^\d+$/.test(x.dest)).forEach((x) => (byPage[x.dest] = byPage[x.dest] || []).push(x.ref));
+    state.uploads.filter((x) => !x.video && /^\d+$/.test(x.dest)).forEach((x) => (byPage[x.dest] = byPage[x.dest] || []).push(x.ref));
+    Object.keys(vPage).forEach((k) => (byPage[k] = byPage[k] || []));
     const keys = Object.keys(byPage).map(Number);
     if (!keys.length) return;
     let ps = site.sections.find((s) => s.type === 'pages');
@@ -16601,7 +17974,10 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const m = site.meta;
     const ctx = { name: m.name, niche: m.nicheLabel.toLowerCase(), Niche: m.nicheLabel, city: m.city, em_city: m.city ? ' em ' + m.city : '', q: m.q };
     while (ps.data.pages.length <= Math.max(...keys)) ps.data.pages.push(F.gen.pageContent(pack, (v) => u.fill(v, ctx), ps.data.pages.length));
-    keys.forEach((k) => (ps.data.pages[k].images = byPage[k]));
+    keys.forEach((k) => {
+      if (byPage[k].length) ps.data.pages[k].images = byPage[k];
+      if (vPage[k]) ps.data.pages[k].video = vPage[k];
+    });
   }
 
   // ---------------- perguntas do Forja (quando falta informação) ----------------
@@ -16609,7 +17985,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const P = state.parts;
     const key = u.hash([$('#quick-cmd').value, ptxt('app'), ptxt('sys'), ptxt('db'), JSON.stringify(P)].join('\u0001'));
     if (state.askKey !== key) state.answers = null;
-    const Q = F.ask.list({ P, I0: r.input, plan: partsPlan(), state });
+    const Q = F.ask.list({ P, I0: r.input, plan: partsPlan(), state, main: $('#quick-cmd').value, app: ptxt('app'), sys: ptxt('sys'), db: ptxt('db') });
     if (!Q.length || (state.askKey === key && state.answers)) return true;
     const a = await F.ask.open(Q, state.answers);
     if (!a) return false;
@@ -16618,8 +17994,10 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     // respostas que mudam a tela de criar
     const nm = $('#wizard').elements.namedItem('name');
     if (a.name && nm) nm.value = r.input.name = a.name;
-    if (a.style && a.style !== 'auto' && F.styles.STYLES[a.style]) {
-      state.style = a.style;
+    const TONE_STYLE = { proximo: 'organico', serio: 'corporativo', luxo: 'luxo', jovem: 'vibrante' };
+    const st = a.style && a.style !== 'auto' ? a.style : TONE_STYLE[a.tone];
+    if (st && F.styles.STYLES[st]) {
+      state.style = st;
       renderStyles();
     }
     if (a.login) Object.assign(state, { login: a.login !== 'nao', who: a.login === 'equipe' ? 'staff' : 'all' });
@@ -16938,6 +18316,21 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       if (eb) exp(eb.dataset.exp);
       const sc = e.target.closest('.site-card [data-act]');
       if (sc) siteAction(sc.closest('.site-card').dataset.id, sc.dataset.act);
+      // abas: Tudo, Sites, Apps, Sistemas, Bancos de dados
+      const kt = e.target.closest('[data-kind-tab]');
+      if (kt) {
+        state.kindTab = kt.dataset.kindTab;
+        u.store.set('kindTab', state.kindTab);
+        renderSites();
+      }
+      // "Criar app" / "Criar sistema"…: abre a tela de criar já marcada
+      const nk = e.target.closest('[data-new-kind]');
+      if (nk) {
+        const k = nk.dataset.newKind;
+        state.parts = { site: k === 'site', app: k === 'app', sys: k === 'site' || k === 'sys', db: k === 'db' };
+        go('create');
+        renderQopts();
+      }
       if (!e.target.closest('.niche-box')) $('#niche-suggest').classList.remove('on');
       if (e.target.closest('[data-close]')) {
         const dl = e.target.closest('dialog');
