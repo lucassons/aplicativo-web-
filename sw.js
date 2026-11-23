@@ -1,5 +1,5 @@
 /* Forja — service worker: deixa o app instalável e funcionando offline */
-const VERSION = 'forja-v3';
+const VERSION = 'forja-v4';
 const SHELL = [
   './',
   'index.html',
@@ -31,6 +31,8 @@ const SHELL = [
   'js/social-gs.js',
   'js/supa-gs.js',
   'js/sysui.js',
+  'js/pix.js',
+  'js/lock.js',
   'js/publish.js',
   'js/prompts.js',
   'js/fprompt.js',

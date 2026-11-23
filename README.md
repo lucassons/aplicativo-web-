@@ -301,6 +301,23 @@ Se uma foto não carregar, o site mostra um degradê bonito com as cores do tema
 
 Também continuam: **Baixar site (.html)**, **Exportar projeto (.json)** e **Copiar código**.
 
+## Trava de pagamento (Pix): o link real só abre depois que o cliente paga
+
+Na janela **Publicar → Site oficial**, a **trava de pagamento já vem ligada**. Funciona para site, aplicativo, sistema e banco de dados (tudo vira um link).
+
+1. Preencha **valor**, **tipo e número da sua chave Pix** (CPF/CNPJ, celular, e-mail ou chave aleatória), **nome de quem recebe**, **cidade** e **seu WhatsApp**. O Forja guarda a chave para os próximos clientes. **Ver como o cliente vai ver** mostra a tela antes de publicar.
+2. Toque em **Publicar com trava de pagamento** e mande o link ao cliente (há um botão **Copiar mensagem para o cliente**).
+3. O cliente vê a tela "Seu site está pronto" com o **valor, o QR Code, o Pix copia e cola** e o botão **Já paguei — enviar comprovante** (abre o seu WhatsApp com a mensagem pronta e o código do pedido).
+4. Quando o dinheiro cair, abra **Publicar** e toque em **Cliente pagou — liberar o site**. O site de verdade vai para o ar **no mesmo link** e a tela do cliente abre o site sozinha (ela confere a cada 20 segundos e quando ele volta para a página).
+
+**Por que não dá para roubar:** enquanto está travado, **nada do site vai para o ar** — nem textos, fotos, vídeos ou código. Só existe a tela do Pix. Não há o que copiar nem "pular a trava" (não é uma trava por cima do site: o site simplesmente não está lá). O código do Pix é o do Banco Central (CRC, valor, nome, cidade e código do pedido) e foi conferido contra uma biblioteca independente.
+
+**Cuidados:**
+- **Encerre a demonstração.** O link de demonstração é público e tem o site inteiro; o cliente poderia copiar dele. Depois de publicar travado, o painel mostra **Encerrar a demonstração**, que troca o conteúdo dela por um aviso "demonstração encerrada" com o seu WhatsApp.
+- **Confira no app do seu banco** se o dinheiro caiu antes de liberar (comprovante pode ser falso). O Forja não consegue ver o seu banco; por isso a liberação é um toque seu. Liberar sozinho no instante do pagamento exige uma conta num serviço de cobrança Pix (Mercado Pago, Efí, Asaas…) com aviso automático; dá para ligar depois, é um passo à parte.
+- **Atualizar agora** num site travado só refaz a tela do Pix. Para hospedagem manual (.zip): o .zip travado tem só a tela de pagamento e **Cliente pagou — liberar** baixa o site completo para você trocar os arquivos.
+- Em **Minhas criações**, o cartão mostra "Travado até pagar · R$ …" ou "Liberado".
+
 ## Vídeo no scroll (o "scroll film" das referências)
 
 O efeito dos sites premiados: a pessoa rola e o vídeo anda **quadro a quadro**, liso, para frente e para trás (a casa vai sendo construída, a porta do hotel abre, o produto gira), com os textos aparecendo e sumindo no caminho. No fim, o vídeo **encolhe para um quadro** com uma cópia desfocada atrás.
@@ -414,7 +431,9 @@ js/socialrt.js        o app social dentro do site gerado (conversas, grupos, mur
 js/parts.js           as 4 partes (site, app, sistema, banco) e os tipos de criação
 js/ask.js             "O Forja quer saber mais" (perguntas)
 js/maps.js            colar a ficha do Google Maps
-js/publish.js         publicar: demonstração/oficial, GitHub Pages, Netlify e .zip
+js/publish.js         publicar: demonstração/oficial, GitHub Pages, Netlify e .zip (com a trava de pagamento)
+js/pix.js             Pix: valida a chave e monta o "copia e cola" e o QR Code
+js/lock.js            tela de pagamento do link travado e página de "demonstração encerrada"
 js/prompts.js         prompts em português para fotos e vídeos (para a sua IA)
 js/fprompt.js         gerador de prompt da Forja (monta o comando de criação)
 js/ref.js             referência: analisa vídeo/print (cores, luz, movimento) e aplica no site
@@ -451,6 +470,7 @@ Testes específicos (em `tests/`, rode com `node tests/NOME.cjs` depois de `npm 
 - `supabase.cjs`: a função do Supabase com um banco de mentira que imita as regras reais — contas, login, agenda, cadastros, **25 pessoas criando conta ao mesmo tempo**, **16 pedindo o mesmo horário** (só 1 consegue), função reiniciando, tabelas faltando, CORS.
 - `supabase-ui.cjs`: a janela do Banco de dados pelo Supabase (passos, SQL, código, testar, ligar) e um app gerado conversando com ele.
 - `planilha-social.cjs`: as 40 conferências do código; com `FORJA_MOTOR=supabase node tests/planilha-social.cjs` roda as **mesmas 40 no Supabase**.
+- `trava.cjs`: a trava de pagamento de ponta a ponta com o GitHub simulado — Pix igual ao de uma biblioteca independente; publicar travado (só a tela do Pix vai para o ar, nenhum texto do site); encerrar a demonstração; atualizar mantém a trava; liberar publica o site no mesmo repositório; a tela do cliente abre o site sozinha.
 - `ia-varias.cjs`: Gemini, Groq, OpenRouter, ChatGPT e chave errada, tudo simulado: reconhece a chave, descobre o modelo, passa para a próxima IA quando uma falha.
 - `ia-pedido-livre.cjs`: o pedido livre para a IA não apaga agenda nem vídeo.
 - `comandos-app.cjs`, `video-mp4.cjs`, `espacos.cjs`, `entender.cjs`: comandos do app, vídeo MP4 do início ao fim, abas e espaço de cada criação, perguntas de entendimento.

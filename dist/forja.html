@@ -1006,6 +1006,18 @@ body[data-view="studio"] .toast.in{transform:none}
 .db-motor button.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--bg));color:var(--ok)}
 .db-motor button:not(.on):hover{border-color:#8f8e8a}
 @media (max-width:360px){.db-motor{grid-template-columns:1fr}}
+/* trava de pagamento */
+.pb-lock{border:1px solid var(--line2);border-radius:16px;padding:14px;background:color-mix(in srgb,var(--warn) 5%,var(--card));display:grid;gap:10px}
+.pb-lock h3{display:flex;align-items:center;gap:8px;margin:0}
+.pb-lock .hint{margin:0}
+.pb-lockst{display:grid;gap:8px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--warn) 55%,transparent);background:color-mix(in srgb,var(--warn) 9%,var(--card));margin:10px 0}
+.pb-lockst>b{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--warn)}
+.pb-lockst .hint{margin:0}
+.pb-lockst.ok{border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 8%,var(--card))}
+.pb-lockst.ok>b{color:var(--ok)}
+.sc-lock{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--warn);margin:2px 0 0}
+.sc-lock svg{width:14px;height:14px}
+.sc-lock.ok{color:var(--ok)}
 
 </style>
 <script>window.FORJA_ICONS={i192:'data:image/png;base64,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',i512:'data:image/png;base64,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'}</script>
@@ -14915,6 +14927,249 @@ document.addEventListener('click', (e) => {
 
 </script>
 <script>
+/* js/pix.js */
+/* Forja — Pix: valida a chave e monta o "Pix copia e cola" (BR Code) com valor, nome, cidade e código do pedido.
+   O mesmo código vira o QR Code. Padrão do Banco Central (EMV QRCPS-MPM). */
+(function () {
+  'use strict';
+  const F = (window.F = window.F || {});
+
+  // CRC16-CCITT (polinômio 0x1021, início 0xFFFF): fecha o código do Pix
+  function crc16(str) {
+    let crc = 0xffff;
+    for (let i = 0; i < str.length; i++) {
+      crc ^= str.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+    }
+    return crc.toString(16).toUpperCase().padStart(4, '0');
+  }
+  const tlv = (id, v) => id + String(v.length).padStart(2, '0') + v;
+
+  function cpfOk(d) {
+    if (!/^\d{11}$/.test(d) || /^(\d)\1+$/.test(d)) return false;
+    for (let t = 9; t < 11; t++) {
+      let s = 0;
+      for (let i = 0; i < t; i++) s += +d[i] * (t + 1 - i);
+      if (((s * 10) % 11) % 10 !== +d[t]) return false;
+    }
+    return true;
+  }
+  function cnpjOk(d) {
+    if (!/^\d{14}$/.test(d) || /^(\d)\1+$/.test(d)) return false;
+    for (let t = 12; t < 14; t++) {
+      let s = 0,
+        p = t - 7;
+      for (let i = 0; i < t; i++) {
+        s += +d[i] * p--;
+        if (p < 2) p = 9;
+      }
+      if (((s % 11) < 2 ? 0 : 11 - (s % 11)) !== +d[t]) return false;
+    }
+    return true;
+  }
+
+  // tipos: cpfcnpj, tel, email, rand
+  const TYPES = [
+    ['cpfcnpj', 'CPF ou CNPJ'],
+    ['tel', 'Celular'],
+    ['email', 'E-mail'],
+    ['rand', 'Chave aleatória'],
+  ];
+  // devolve { ok, key, msg }: a chave como o Pix exige (celular com +55, CPF/CNPJ só números…)
+  function normKey(type, raw) {
+    const v = String(raw || '').trim();
+    if (!v) return { ok: false, msg: 'Coloque a sua chave Pix.' };
+    if (type === 'email') {
+      const e = v.toLowerCase();
+      return /^[^\s@]{1,64}@[^\s@]{1,100}\.[a-z]{2,}$/.test(e) && e.length <= 77 ? { ok: true, key: e } : { ok: false, msg: 'Esse e-mail não parece certo.' };
+    }
+    if (type === 'rand') {
+      const k = v.toLowerCase();
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(k) ? { ok: true, key: k } : { ok: false, msg: 'A chave aleatória tem este jeito: 123e4567-e89b-12d3-a456-426614174000.' };
+    }
+    const d = v.replace(/\D/g, '');
+    if (type === 'tel') {
+      let n = d;
+      if (/^55\d{10,11}$/.test(n) && /^\+/.test(v)) n = n.slice(2);
+      if (n.length === 13 && n.startsWith('55')) n = n.slice(2);
+      if (!/^\d{2}9?\d{8}$/.test(n) || !/^[1-9]\d/.test(n)) return { ok: false, msg: 'Celular com DDD, ex.: (84) 99999-1234.' };
+      return { ok: true, key: '+55' + n };
+    }
+    if (d.length === 11) return cpfOk(d) ? { ok: true, key: d } : { ok: false, msg: 'Esse CPF não confere. Confira os números.' };
+    if (d.length === 14) return cnpjOk(d) ? { ok: true, key: d } : { ok: false, msg: 'Esse CNPJ não confere. Confira os números.' };
+    return { ok: false, msg: 'CPF tem 11 números e CNPJ tem 14.' };
+  }
+  // para mostrar sem expor tudo: ••••1234
+  function mask(type, key) {
+    if (type === 'email') return key.replace(/^(.).*(@.*)$/, '$1•••$2');
+    if (type === 'rand') return '••••' + key.slice(-4);
+    if (type === 'tel') return '+55 •• •••••' + key.slice(-4);
+    return '•••' + key.slice(-4);
+  }
+  // só letras sem acento, números e espaço, em maiúsculas (o Pix aceita isto com folga)
+  const clean = (s, n) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase().slice(0, n).trim();
+  const money = (n) => (Math.round(Number(n) * 100) / 100).toFixed(2);
+
+  /* o "Pix copia e cola": { key, name, city, amount (opcional), txid, msg } */
+  function payload(o) {
+    const name = clean(o.name, 25) || 'RECEBEDOR';
+    const city = clean(o.city, 15) || 'BRASIL';
+    const txid = String(o.txid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || '***';
+    let acct = tlv('00', 'BR.GOV.BCB.PIX') + tlv('01', o.key);
+    const msg = clean(o.msg, 40);
+    if (msg && (acct + tlv('02', msg)).length <= 99) acct += tlv('02', msg);
+    let s = tlv('00', '01') + tlv('01', '11') + tlv('26', acct) + tlv('52', '0000') + tlv('53', '986');
+    if (o.amount > 0) s += tlv('54', money(o.amount));
+    s += tlv('58', 'BR') + tlv('59', name) + tlv('60', city) + tlv('62', tlv('05', txid));
+    s += '6304';
+    return s + crc16(s);
+  }
+  // confere um código de Pix (usado nos testes): o CRC bate?
+  const check = (p) => /6304[0-9A-F]{4}$/.test(p) && crc16(p.slice(0, -4)) === p.slice(-4);
+
+  function qrSvg(text) {
+    const g = F.qrcode(0, 'M');
+    g.addData(text);
+    g.make();
+    return g.createSvgTag({ cellSize: 4, margin: 3, scalable: true });
+  }
+  const brl = (n) => 'R$ ' + Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  F.pix = { TYPES, normKey, mask, payload, check, crc16, qrSvg, brl, clean };
+})();
+
+</script>
+<script>
+/* js/lock.js */
+/* Forja — trava de pagamento do link real.
+   O link "travado" não leva NADA do site: só esta página com o Pix. Sem arquivos, fotos, vídeos ou código do site
+   no ar, não há o que copiar. Quando o pagamento cai, o dono toca em "Cliente pagou — liberar" no Forja e o site de
+   verdade é publicado no mesmo endereço; esta página percebe sozinha e abre o site. */
+(function () {
+  'use strict';
+  const F = (window.F = window.F || {});
+  const u = F.u;
+  const esc = u.esc;
+  const MARK = 'forja-trava-v1';
+  const KIND = { site: 'site', app: 'aplicativo', sys: 'sistema', db: 'banco de dados' };
+  const HEX = /^#[0-9a-f]{6}$/i;
+
+  const waNumber = (v) => {
+    const d = String(v || '').replace(/\D/g, '');
+    if (/^\d{10,11}$/.test(d)) return '55' + d;
+    return /^55\d{10,11}$/.test(d) ? d : '';
+  };
+  const kindOf = (site) => KIND[(F.parts && F.parts.kindOfSite ? F.parts.kindOfSite(site) : 'site')] || 'site';
+  // código curto do pedido: aparece no "copia e cola" e na mensagem do cliente (identifica quem pagou)
+  const newTxid = () => 'FJ' + Array.from({ length: 6 }, () => '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 32)]).join('');
+
+  /* a página: { price, pix:{type,key,name,city}, txid, wa, agency } */
+  function page(site, o) {
+    const m = site.meta || {};
+    const C = (site.theme && site.theme.colors) || {};
+    const col = (k, d) => (HEX.test(C[k]) ? C[k] : d);
+    const bg = col('bg', '#0b0c10'), surface = col('surface', '#15171d'), text = col('text', '#f4f4f5'), muted = col('muted', '#a1a1aa'), primary = col('primary', '#e11d48'), accent = col('accent', primary), border = col('border', '#2a2d36');
+    const onP = u.luminance(primary) > 0.5 ? '#0a0a0a' : '#ffffff';
+    const kind = kindOf(site);
+    const name = String(m.name || 'Seu projeto');
+    const price = Number(o.price) > 0 ? Number(o.price) : 0;
+    const code = F.pix.payload({ key: o.pix.key, name: o.pix.name, city: o.pix.city, amount: price, txid: o.txid, msg: '' });
+    const qr = F.pix.qrSvg(code);
+    const wa = waNumber(o.wa);
+    const msg = `Olá! Já fiz o Pix do ${kind} ${name} (pedido ${o.txid}${price ? ', ' + F.pix.brl(price) : ''}). Segue o comprovante:`;
+    const waHref = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(msg)}` : '';
+    const who = F.pix.clean(o.pix.name, 25);
+    const css = `*{box-sizing:border-box;margin:0}html{-webkit-text-size-adjust:100%}body{min-height:100vh;min-height:100dvh;background:${bg};color:${text};font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:grid;place-items:center;padding:20px 16px;background-image:radial-gradient(900px 500px at 50% -10%,${primary}33,transparent 70%)}
+.card{width:100%;max-width:440px;background:${surface};border:1px solid ${border};border-radius:22px;padding:26px 22px;display:grid;gap:16px;text-align:center;box-shadow:0 20px 60px #0006}
+.ic{width:60px;height:60px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:${primary}22;color:${primary}}
+.ic svg{width:28px;height:28px}
+.eb{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:${muted};font-weight:600}
+h1{font-size:24px;line-height:1.2;font-weight:800}
+.sub{color:${muted};font-size:15px}
+.price{background:${bg};border:1px solid ${border};border-radius:16px;padding:12px}
+.price small{display:block;color:${muted};font-size:13px}
+.price b{font-size:34px;line-height:1.2;font-weight:800;color:${accent}}
+ol{list-style:none;padding:0;display:grid;gap:8px;text-align:left;counter-reset:s}
+ol li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:${muted}}
+ol li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:${primary};color:${onP};font-weight:700;font-size:13px;display:grid;place-items:center;margin-top:1px}
+ol b{color:${text}}
+.qr{background:#fff;border-radius:16px;padding:10px;width:230px;max-width:100%;margin:0 auto}
+.qr svg{display:block;width:100%;height:auto}
+textarea{width:100%;background:${bg};color:${text};border:1px solid ${border};border-radius:12px;padding:10px 12px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:none;word-break:break-all}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;border:0;font:700 16px system-ui,sans-serif;cursor:pointer;text-decoration:none;padding:12px 16px;width:100%}
+.pri{background:${primary};color:${onP}}
+.wa{background:#25d366;color:#06240f}
+.ghost{background:transparent;color:${muted};border:1px solid ${border};min-height:44px;font-weight:600;font-size:14px}
+.to{font-size:13px;color:${muted}}.to b{color:${text}}
+.st{font-size:13px;color:${muted};min-height:20px}
+.gap{display:grid;gap:10px}`;
+    const lock = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
+    const js = `(function(){var MK='${MARK}';var $=function(i){return document.getElementById(i)};var cp=$('cp'),ta=$('pix');
+function ok(){cp.textContent='Código copiado ✓';setTimeout(function(){cp.textContent='Copiar código Pix'},2600)}
+function fb(){ta.focus();ta.select();try{document.execCommand('copy')&&ok()}catch(e){}}
+cp.onclick=function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(ok,fb)}else fb()};
+ta.onclick=function(){ta.select()};
+var base=location.href.split('#')[0].split('?')[0];
+function released(){var k='ft',t=0;try{t=+sessionStorage.getItem(k)||0;if(Date.now()-t<30000)return;sessionStorage.setItem(k,String(Date.now()))}catch(e){}
+fetch(base,{cache:'reload'}).catch(function(){}).then(function(){location.replace(base)})}
+function chk(manual){if(!/^https?:/.test(location.protocol))return;
+fetch(base+'?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+if(t&&t.indexOf(MK)<0){$('st').textContent='Liberado! Abrindo…';released()}
+else if(manual){$('st').textContent='Ainda não foi liberado. Assim que o pagamento for confirmado, esta página abre sozinha.'}}).catch(function(){})}
+$('ck').onclick=function(){$('st').textContent='Verificando…';chk(1)};
+setInterval(chk,20000);chk();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
+})();`;
+    return `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="${MARK}" content="1"><meta name="theme-color" content="${bg}"><title>${esc(name)} — liberar acesso</title>
+<style>${css}</style></head><body><main class="card">
+<div class="ic">${lock}</div>
+<div><p class="eb">${esc(name)}</p><h1>Seu ${esc(kind)} está pronto</h1></div>
+<p class="sub">Falta só o pagamento para liberar o acesso.${price ? '' : ' O valor foi combinado com o atendimento.'}</p>
+${price ? `<div class="price"><small>Pagamento único via Pix</small><b>${esc(F.pix.brl(price))}</b></div>` : ''}
+<ol><li><span>Abra o app do seu banco e escolha <b>Pix</b>.</span></li><li><span>Leia o <b>QR Code</b> ou use o <b>Pix copia e cola</b>.</span></li><li><span>Depois de pagar, ${waHref ? 'toque em <b>Já paguei</b> e mande o comprovante.' : 'mande o comprovante para quem lhe passou este link.'}</span></li></ol>
+<div class="qr" role="img" aria-label="QR Code do Pix">${qr}</div>
+<div class="gap"><textarea id="pix" rows="4" readonly>${esc(code)}</textarea><button class="btn pri" id="cp" type="button">Copiar código Pix</button></div>
+<p class="to">Quem recebe: <b>${esc(who || 'Recebedor')}</b> · chave Pix ${esc(F.pix.mask(o.pix.type, o.pix.key))} · pedido <b>${esc(o.txid)}</b></p>
+${waHref ? `<a class="btn wa" href="${esc(waHref)}" target="_blank" rel="noopener">Já paguei — enviar comprovante</a>` : ''}
+<div class="gap"><p class="st" id="st" aria-live="polite">Assim que o pagamento for confirmado, esta página abre sozinha.</p><button class="btn ghost" id="ck" type="button">Já me liberaram? Verificar agora</button></div>
+${o.agency ? `<p class="to">Atendimento: <b>${esc(o.agency)}</b></p>` : ''}
+</main><script>${js}<\/script></body></html>
+`;
+  }
+
+  /* demonstração encerrada: troca a prévia pública (que tem o site inteiro) por uma página simples */
+  function closedPage(site, o) {
+    const C = (site.theme && site.theme.colors) || {};
+    const col = (k, d) => (HEX.test(C[k]) ? C[k] : d);
+    const bg = col('bg', '#0b0c10'), surface = col('surface', '#15171d'), text = col('text', '#f4f4f5'), muted = col('muted', '#a1a1aa'), primary = col('primary', '#e11d48'), border = col('border', '#2a2d36');
+    const onP = u.luminance(primary) > 0.5 ? '#0a0a0a' : '#ffffff';
+    const wa = waNumber(o.wa);
+    const href = wa ? `https://wa.me/${wa}?text=${encodeURIComponent('Olá! Vi que a demonstração do ' + kindOf(site) + ' ' + (site.meta.name || '') + ' foi encerrada. Pode me ajudar?')}` : '';
+    return `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="${bg}"><title>Demonstração encerrada</title>
+<style>*{box-sizing:border-box;margin:0}body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;background:${bg};color:${text};font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.c{max-width:420px;width:100%;background:${surface};border:1px solid ${border};border-radius:22px;padding:28px 22px;text-align:center;display:grid;gap:14px}h1{font-size:24px}p{color:${muted}}a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:${primary};color:${onP};font-weight:700;text-decoration:none;padding:12px 16px}</style></head>
+<body><main class="c"><h1>Demonstração encerrada</h1><p>Esta prévia saiu do ar.${o.agency ? ' Para ver o site oficial ou falar sobre ele, chame ' + esc(o.agency) + '.' : ''}</p>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ''}</main></body></html>
+`;
+  }
+  const closedFiles = (site, o) => [
+    { name: 'index.html', data: closedPage(site, o) },
+    { name: 'robots.txt', data: 'User-agent: *\nDisallow: /\n' },
+  ];
+
+  /* arquivos que vão para o ar enquanto está travado: só a página e o robots */
+  function files(site, o) {
+    return [
+      { name: 'index.html', data: page(site, o) },
+      { name: 'robots.txt', data: 'User-agent: *\nDisallow: /\n' },
+    ];
+  }
+
+  F.lock = { page, files, closedPage, closedFiles, newTxid, waNumber, MARK, kindOf };
+})();
+
+</script>
+<script>
 /* js/publish.js */
 /* Forja — publicar o site na internet.
    - Link de DEMONSTRAÇÃO (o "domínio falso"): para mandar ao cliente antes de fechar.
@@ -14933,7 +15188,7 @@ document.addEventListener('click', (e) => {
   const I = (n) => F.icon(n, 'class="ic"');
   const E = () => F.editor;
 
-  const cfg = () => Object.assign({ host: 'github', ghToken: '', nfToken: '', baseDomain: '', agency: '', agencyWa: '' }, u.store.get('pub', {}) || {});
+  const cfg = () => Object.assign({ host: 'github', ghToken: '', nfToken: '', baseDomain: '', agency: '', agencyWa: '', pix: { type: 'tel', key: '', name: '', city: '' } }, u.store.get('pub', {}) || {});
   const saveCfg = (c) => u.store.set('pub', c);
   const rand = () => Math.random().toString(36).slice(2, 6);
   const cleanDomain = (v) => String(v || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, '');
@@ -15017,6 +15272,19 @@ document.addEventListener('click', (e) => {
   /* ---------- arquivos do site ---------- */
   const EXT = { 'application/x-forja-seq': 'fsq', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
   async function siteFiles(site, o) {
+    // demonstração encerrada: só uma página avisando
+    if (o.closed) {
+      const cf = F.lock.closedFiles(site, o.closed);
+      if (o.host === 'github') cf.push({ name: '.nojekyll', data: 'forja\n' });
+      return cf;
+    }
+    // site travado: só a tela do Pix. Nada do site (textos, fotos, vídeos, código) vai para o ar.
+    if (o.lock) {
+      const lf = F.lock.files(site, o.lock);
+      if (o.domain && o.host === 'github') lf.push({ name: 'CNAME', data: o.domain + '\n' });
+      if (o.host === 'github') lf.push({ name: '.nojekyll', data: 'forja\n' });
+      return lf;
+    }
     // fotos e vídeos enviados viram arquivos à parte: o site abre bem mais rápido
     const files = [];
     const map = {};
@@ -15187,7 +15455,7 @@ self.addEventListener('fetch', (e) => {
       tree.push({ path: f.name, mode: '100644', type: 'blob', sha: blob.sha });
     }
     const t = (await gh(`/repos/${login}/${repo}/git/trees`, { method: 'POST', body: { tree } })).j;
-    const c = (await gh(`/repos/${login}/${repo}/git/commits`, { method: 'POST', body: { message: (o.kind === 'demo' ? 'Demonstração' : 'Site oficial') + ' — Forja', tree: t.sha, parents: [head] } })).j;
+    const c = (await gh(`/repos/${login}/${repo}/git/commits`, { method: 'POST', body: { message: (o.kind === 'demo' ? 'Demonstração' : o.lock ? 'Site oficial (travado até o pagamento)' : 'Site oficial') + ' — Forja', tree: t.sha, parents: [head] } })).j;
     await gh(`/repos/${login}/${repo}/git/refs/heads/${branch}`, { method: 'PATCH', body: { sha: c.sha, force: true } });
     log('Ligando o GitHub Pages…');
     const pg = await gh(`/repos/${login}/${repo}/pages`, { allow: [404] });
@@ -15244,7 +15512,46 @@ self.addEventListener('fetch', (e) => {
   }
 
   /* ---------- diálogo ---------- */
-  const st = { kind: 'demo', host: 'github', manual: 'drop', busy: false };
+  const st = { kind: 'demo', host: 'github', manual: 'drop', busy: false, lock: true };
+  // a trava vem ligada no site oficial novo; num site que já foi liberado, desligada
+  function defaultLock(site) {
+    const pub = (site && site.publish) || {};
+    if (pub.lock) return !!pub.lock.on;
+    return !(pub.live && !pub.live.locked);
+  }
+  const PIX_PH = { cpfcnpj: '000.000.000-00', tel: '(84) 99999-1234', email: 'voce@email.com', rand: '123e4567-e89b-12d3-a456-426614174000' };
+  const num = (v) => {
+    const s = String(v || '').replace(/[^\d.,]/g, '');
+    if (!s) return 0;
+    const n = parseFloat(/,\d{1,2}$/.test(s) ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''));
+    return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
+  };
+  // lê e confere os campos da trava; devolve { lock } pronto ou { err }
+  function readLock(site) {
+    const c = cfg();
+    const price = num(($('#pb-price') || {}).value);
+    const type = ($('#pb-pixtype') || {}).value || 'tel';
+    const k = F.pix.normKey(type, ($('#pb-pixkey') || {}).value);
+    if (!k.ok) return { err: k.msg };
+    const name = F.pix.clean(($('#pb-pixname') || {}).value, 25);
+    if (name.length < 3) return { err: 'Escreva o nome de quem recebe o Pix (como aparece no banco).' };
+    const city = F.pix.clean(($('#pb-pixcity') || {}).value, 15);
+    if (!city) return { err: 'Escreva a cidade de quem recebe.' };
+    const wa = ($('#pb-lwa') || {}).value || '';
+    if (wa && !F.lock.waNumber(wa)) return { err: 'O WhatsApp parece incompleto. Use com DDD, ex.: (84) 99999-1234.' };
+    const old = (site.publish && site.publish.lock) || {};
+    const txid = old.txid || F.lock.newTxid();
+    const pix = { type, key: k.key, name: ($('#pb-pixname') || {}).value.trim(), city: ($('#pb-pixcity') || {}).value.trim() };
+    return { lock: { price, pix: { type, key: k.key, name, city }, txid, wa, agency: c.agency }, save: { pix, wa, price, txid } };
+  }
+  // o que vai para a janela quando a trava já foi publicada: usa os dados guardados
+  function savedLock(site) {
+    const c = cfg();
+    const l = (site.publish && site.publish.lock) || {};
+    const k = F.pix.normKey(c.pix.type, c.pix.key);
+    if (!k.ok || !l.txid) return null;
+    return { price: l.price || 0, pix: { type: c.pix.type, key: k.key, name: F.pix.clean(c.pix.name, 25) || 'RECEBEDOR', city: F.pix.clean(c.pix.city, 15) || 'BRASIL' }, txid: l.txid, wa: l.wa || c.agencyWa || '', agency: c.agency };
+  }
   function slugOf(site) {
     return (site.publish && site.publish.slug) || u.slug(site.meta.name).slice(0, 40) || 'meu-site';
   }
@@ -15298,15 +15605,36 @@ self.addEventListener('fetch', (e) => {
     const pers = site.meta.level === 'personalizado';
     const auto = (k) => pub[k] && ['github', 'netlify'].includes(pub[k].host);
     const done = (k, label) => (pub[k] && pub[k].url ? `<div class="pb-done"><span>${label}</span><a href="${esc(pub[k].url)}" target="_blank" rel="noopener">${esc(pub[k].url)}</a><button type="button" class="btn-s" data-copyurl="${esc(pub[k].url)}">${I('copy')}Copiar</button>${auto(k) ? `<button type="button" class="btn-s primary" data-update="${k}">${I('upload')}Atualizar agora</button>` : ''}</div>` : '');
+    const lk = pub.lock || {};
+    const lockPanel = lk.on
+      ? `<div class="pb-lockst"><b>${I('lock')}Travado — aguardando o pagamento${lk.price ? ' de ' + esc(F.pix.brl(lk.price)) : ''}</b><p class="hint">Pedido <b>${esc(lk.txid || '')}</b>. O link só mostra a tela do Pix: <b>nada do site está no ar</b>, então ninguém leva de graça. Quando o dinheiro cair na sua conta, libere:</p><div class="row-btns"><button type="button" class="btn-gen" data-unlock>${I('check')}Cliente pagou — liberar o site</button><button type="button" class="btn-s" data-copymsg>${I('copy')}Copiar mensagem para o cliente</button></div>${pub.demo && pub.demo.url && ['github', 'netlify'].includes(pub.demo.host) && !pub.demo.closed ? `<p class="hint">${I('shield')}A <b>demonstração</b> continua no ar com o site inteiro — o cliente poderia copiar dela. Encerre quando ele fechar:</p><div class="row-btns"><button type="button" class="btn-s danger" data-closedemo>${I('x')}Encerrar a demonstração</button></div>` : pub.demo && pub.demo.closed ? `<p class="hint">${I('check')}Demonstração encerrada: o link dela agora só mostra um aviso.</p>` : ''}</div>`
+      : lk.releasedAt
+      ? `<div class="pb-lockst ok"><b>${I('check')}Liberado em ${esc(new Date(lk.releasedAt).toLocaleDateString('pt-BR'))}</b></div>`
+      : '';
+    const pc = c.pix || {};
+    const lockSection =
+      st.kind === 'live'
+        ? `<section class="pb-lock"><h3>${I('lock')}Trava de pagamento (Pix)</h3>
+<label class="tog"><input type="checkbox" id="pb-lock"${st.lock ? ' checked' : ''}><span></span>Travar até o cliente pagar</label>
+<p class="hint">O link vai para o ar só com uma tela de pagamento Pix. <b>Nada do site vai junto</b> (nem textos, nem fotos, nem vídeos), então o cliente não tem o que copiar. Quando o dinheiro cair, você toca em <b>Cliente pagou — liberar</b> e o site de verdade aparece no mesmo link, sozinho. Vale para site, app, sistema e banco de dados.</p>
+<div id="pb-lock-in"${st.lock ? '' : ' hidden'}>
+<div class="row2"><label class="fld">Valor (R$)<input id="pb-price" class="inp" inputmode="decimal" value="${esc(lk.price ? String(lk.price).replace('.', ',') : '')}" placeholder="Ex.: 497" autocomplete="off"></label><label class="fld">Tipo da sua chave Pix<select id="pb-pixtype" class="inp">${F.pix.TYPES.map(([v, n]) => `<option value="${v}"${pc.type === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
+<label class="fld">Sua chave Pix<input id="pb-pixkey" class="inp" value="${esc(pc.key || '')}" placeholder="${esc(PIX_PH[pc.type] || PIX_PH.tel)}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<div class="row2"><label class="fld">Nome de quem recebe<input id="pb-pixname" class="inp" value="${esc(pc.name || c.agency || '')}" placeholder="Como aparece no seu banco" autocomplete="off"></label><label class="fld">Cidade<input id="pb-pixcity" class="inp" value="${esc(pc.city || site.meta.city || '')}" placeholder="Ex.: Natal" autocomplete="off"></label></div>
+<label class="fld">Seu WhatsApp <small>(o cliente manda o comprovante para ele)</small><input id="pb-lwa" class="inp" value="${esc(lk.wa || c.agencyWa || '')}" placeholder="(84) 99999-1234" inputmode="tel" autocomplete="off"></label>
+<div class="row-btns"><button type="button" class="btn-s" id="pb-lock-prev">${I('eye')}Ver como o cliente vai ver</button></div>
+<p class="hint warn">${I('shield')}Antes de liberar, <b>confira no app do seu banco</b> se o dinheiro caiu. Comprovante pode ser falso.</p>
+</div></section>`
+        : '';
     d.innerHTML = `<div class="dlg-in">
 <header><h2>${I('rocket')}Publicar site</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
-${done('demo', 'Demonstração:') + done('live', 'Site oficial:')}${pub.live && pub.live.url ? `<details class="pb-again"><summary>${I('share')}Divulgar o site oficial</summary>${shareBlock(pub.live.url, site)}</details>` : ''}
+${done('demo', 'Demonstração:') + done('live', pub.live && pub.live.locked ? 'Site oficial (travado):' : 'Site oficial:')}${lockPanel}${pub.live && pub.live.url ? `<details class="pb-again"><summary>${I('share')}Divulgar o site oficial</summary>${shareBlock(pub.live.url, site)}</details>` : ''}
 <section><h3>1. Que link você quer?</h3>
 <div class="pb-kinds">
 <label class="pb-card${st.kind === 'demo' ? ' on' : ''}"><input type="radio" name="pb-kind" value="demo"${st.kind === 'demo' ? ' checked' : ''}><span class="pb-ic">${I('eye')}</span><span><b>Link de demonstração</b><small>O “domínio falso”: para mandar ao cliente antes de fechar (ex.: quem você achou no Google Maps). Tem uma faixa “Demonstração” com o seu WhatsApp e não aparece no Google.</small></span></label>
 <label class="pb-card${st.kind === 'live' ? ' on' : ''}"><input type="radio" name="pb-kind" value="live"${st.kind === 'live' ? ' checked' : ''}><span class="pb-ic">${I('globe')}</span><span><b>Site oficial</b><small>O “domínio real”: depois que o cliente aprovar. Sem faixa, com tudo pronto para aparecer no Google.</small></span></label>
 </div></section>
-<section><h3>2. Endereço</h3>
+${lockSection}<section><h3>2. Endereço</h3>
 <label class="fld">Nome do site no link<input id="pb-name" class="inp" value="${esc(slugOf(site))}" autocomplete="off"></label>
 ${st.kind === 'live' && pers ? `<label class="fld">Domínio próprio do cliente (site Personalizado)<input id="pb-domain" class="inp" placeholder="ex.: ${esc(u.slug(site.meta.name).replace(/-/g, ''))}.com.br" value="${esc((pub.live && pub.live.domain) || '')}" autocomplete="off"></label><p class="hint">Compre o domínio em <b>registro.br</b> (.com.br, cerca de R$ 40 por ano) ou em outro registrador. Depois de publicar, o Forja mostra o que colocar no DNS. Vazio = usa o endereço grátis.</p>` : ''}
 ${st.kind === 'live' && !pers ? (c.baseDomain ? `<p class="hint">Sites Básico, Intermediário e Avançado usam o seu domínio base: <b>nome.${esc(cleanDomain(c.baseDomain))}</b>.</p>` : `<p class="hint">Para o endereço terminar em <b>.site</b> (ex.: navalha.seusites.site), coloque um domínio base em “Configurar publicação”, lá embaixo. Sem ele, usa o endereço grátis do serviço.</p>`) : ''}
@@ -15322,7 +15650,7 @@ ${st.host === 'github' && !c.ghToken ? `<p class="hint warn">${I('key')}Falta o 
 ${st.host === 'netlify' && !c.nfToken ? `<p class="hint warn">${I('key')}Falta o token da Netlify: abra “Configurar publicação” abaixo.</p>` : ''}
 ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe')}Dentro do link do Claude a internet fica bloqueada. Para publicar automático, use o <b>forja.html</b> no Chrome. Aqui dá para baixar o .zip.</p>` : ''}
 </section>
-<div class="row-btns"><button type="button" class="btn-gen" id="pb-go">${I(st.host === 'zip' ? 'download' : 'rocket')}${st.host === 'zip' ? 'Baixar .zip' : st.kind === 'demo' ? 'Publicar demonstração' : 'Publicar site oficial'}</button></div>
+<div class="row-btns"><button type="button" class="btn-gen" id="pb-go">${I(st.host === 'zip' ? 'download' : 'rocket')}${goLabel()}</button></div>
 <div class="pb-log" id="pb-log" hidden></div>
 <div id="pb-res"></div>
 <details class="pb-cfg"${(st.host === 'github' && !c.ghToken) || (st.host === 'netlify' && !c.nfToken) ? ' open' : ''}><summary>${I('sliders')}Configurar publicação <small>tokens, domínio .site, sua marca</small></summary>
@@ -15339,6 +15667,36 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
 </div></details>
 </div>`;
     updUrl();
+  }
+  const goLabel = () => (st.host === 'zip' ? (st.kind === 'live' && st.lock ? 'Baixar .zip da tela de pagamento' : 'Baixar .zip') : st.kind === 'demo' ? 'Publicar demonstração' : st.lock ? 'Publicar com trava de pagamento' : 'Publicar site oficial');
+  // mensagem pronta para mandar ao cliente (WhatsApp)
+  function clientMsg(site, url, locked) {
+    const k = F.lock.kindOf(site);
+    return locked
+      ? `Olá! O seu ${k} ${site.meta.name} está pronto 🎉 Para liberar o acesso, é só pagar o Pix neste link: ${url}\nAssim que o pagamento for confirmado, ele abre sozinho.`
+      : `Pagamento confirmado ✅ O seu ${k} ${site.meta.name} já está liberado: ${url}`;
+  }
+  function previewLock() {
+    const site = E().site;
+    const r = readLock(site);
+    if (r.err) return u.toast(r.err, 'warn', 5000);
+    let html = '';
+    try {
+      html = F.lock.page(site, r.lock);
+    } catch (e) {
+      return u.toast('Não consegui montar a tela de pagamento: ' + e.message, 'err', 5000);
+    }
+    let d = $('#dlg-lockprev');
+    if (!d) {
+      d = document.createElement('dialog');
+      d.id = 'dlg-lockprev';
+      d.className = 'dlg';
+      d.innerHTML = `<div class="dlg-in"><header><h2>${I('lock')}O que o cliente vê</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header><p class="hint">Esta é a tela que aparece no link travado. O código Pix de teste já sai com o seu valor.</p><iframe id="lockprev-f" title="Tela de pagamento" sandbox="allow-scripts" style="width:100%;height:68vh;border:1px solid var(--line2);border-radius:14px;background:#000"></iframe></div>`;
+      document.body.appendChild(d);
+      d.addEventListener('click', (e) => (e.target.closest('[data-close]') || e.target === d) && d.close());
+    }
+    $('#lockprev-f').srcdoc = html;
+    d.showModal();
   }
   function updUrl() {
     const el = $('#pb-url');
@@ -15366,6 +15724,19 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
       st.host = t.value;
       saveCfg(Object.assign(cfg(), { host: st.host }));
       return render();
+    }
+    if (t.id === 'pb-lock') {
+      st.lock = t.checked;
+      const b = $('#pb-lock-in');
+      if (b) b.hidden = !t.checked;
+      const g = $('#pb-go');
+      if (g) g.innerHTML = I(st.host === 'zip' ? 'download' : 'rocket') + goLabel();
+      return;
+    }
+    if (t.id === 'pb-pixtype') {
+      const k = $('#pb-pixkey');
+      if (k) k.placeholder = PIX_PH[t.value] || '';
+      return;
     }
     if (t.id === 'pb-manual') {
       st.manual = t.value;
@@ -15411,13 +15782,21 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
       d.close();
       return update(up.dataset.update);
     }
+    if (e.target.closest('#pb-lock-prev')) return previewLock();
+    if (e.target.closest('[data-unlock]')) return unlock();
+    if (e.target.closest('[data-closedemo]')) return closeDemo();
+    if (e.target.closest('[data-copymsg]')) {
+      const site = E().site;
+      const url = (site.publish && site.publish.live && site.publish.live.url) || '';
+      return copy(clientMsg(site, url || '(o link do site)', true), 'Mensagem copiada ✓ Cole no WhatsApp do cliente.');
+    }
     if (e.target.closest('#pb-go')) return go();
     if (e.target.closest('[data-sharewa]')) return window.open(e.target.closest('[data-sharewa]').dataset.sharewa, '_blank');
   }
-  async function copy(t) {
+  async function copy(t, ok) {
     try {
       await navigator.clipboard.writeText(t);
-      u.toast('Link copiado ✓');
+      u.toast(ok || 'Link copiado ✓');
     } catch (e) {
       u.toast('Segure no link para copiar.', 'warn');
     }
@@ -15452,18 +15831,34 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
     const p = plan(site);
     if (p.domain && !validDomain(p.domain)) return u.toast('Esse domínio não parece válido (ex.: navalhadeouro.com.br).', 'warn', 5000);
     const o = { kind: st.kind, demo: st.kind === 'demo', name: p.name, domain: p.domain, agency: c.agency, agencyWa: c.agencyWa, ghToken: c.ghToken, nfToken: c.nfToken };
+    // site oficial travado: só a tela do Pix vai para o ar
+    let lockSave = null;
+    if (st.kind === 'live' && st.lock) {
+      const lr = readLock(site);
+      if (lr.err) return u.toast(lr.err, 'warn', 6000);
+      o.lock = lr.lock;
+      lockSave = lr.save;
+      saveCfg(Object.assign(cfg(), { pix: lockSave.pix, agencyWa: lockSave.wa || c.agencyWa }));
+    }
     E().change(() => {
       site.publish = Object.assign({}, site.publish, { slug: p.slug });
       if (st.kind === 'demo' && !site.publish.demoTag) site.publish.demoTag = st.demoTag;
+      if (lockSave) site.publish.lock = { on: true, price: lockSave.price, txid: lockSave.txid, wa: lockSave.wa, at: Date.now() };
+      else if (st.kind === 'live' && site.publish.lock && site.publish.lock.on) site.publish.lock = Object.assign({}, site.publish.lock, { on: false, releasedAt: Date.now() });
     }, '', false);
     const res = $('#pb-res');
     res.innerHTML = '';
     $('#pb-log').innerHTML = '';
     if (st.host === 'zip') {
       const files = await siteFiles(site, Object.assign({}, o, { url: p.domain ? `https://${p.domain}/` : '', host: 'zip' }));
-      const name = (st.kind === 'demo' ? 'demo-' : '') + p.slug + '.zip';
+      const name = (st.kind === 'demo' ? 'demo-' : o.lock ? 'trava-' : '') + p.slug + '.zip';
       if ((await u.saveFile(name, zip(files), 'application/zip')) === 'saved') {
-        res.innerHTML = `<div class="pb-ok"><b>${I('check')}.zip baixado: ${esc(name)}</b><p class="hint">${MANUAL[st.manual][1]}</p>${MANUAL[st.manual][2] ? `<a class="btn-s" href="${MANUAL[st.manual][2]}" target="_blank" rel="noopener">${I('external')}Abrir ${esc(MANUAL[st.manual][0])}</a>` : ''}<p class="hint">Quando tiver o link, cole em <b>Dados → Endereço do site</b> para o botão de compartilhar e o Google usarem ele.</p></div>`;
+        res.innerHTML = `<div class="pb-ok"><b>${I('check')}.zip baixado: ${esc(name)}</b><p class="hint">${MANUAL[st.manual][1]}</p>${MANUAL[st.manual][2] ? `<a class="btn-s" href="${MANUAL[st.manual][2]}" target="_blank" rel="noopener">${I('external')}Abrir ${esc(MANUAL[st.manual][0])}</a>` : ''}${o.lock ? `<p class="hint"><b>Este .zip só tem a tela de pagamento</b> (nada do site). Quando o cliente pagar, toque em <b>Cliente pagou — liberar</b>: o Forja baixa o site completo para você colocar no lugar.</p>` : ''}<p class="hint">Quando tiver o link, cole em <b>Dados → Endereço do site</b> para o botão de compartilhar e o Google usarem ele.</p></div>`;
+        if (o.lock) {
+          const zh = res.innerHTML;
+          render();
+          $('#pb-res').innerHTML = zh;
+        }
       }
       return;
     }
@@ -15475,7 +15870,7 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
     try {
       const r = st.host === 'github' ? await publishGitHub(site, o, log) : await publishNetlify(site, o, log);
       E().change(() => {
-        site.publish = Object.assign({}, site.publish, { [st.kind]: r });
+        site.publish = Object.assign({}, site.publish, { [st.kind]: Object.assign(r, { locked: !!o.lock }) });
         if (st.kind === 'live') site.meta.url = r.url;
       }, '', true);
       log('Pronto ✓');
@@ -15491,7 +15886,8 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
     const site = E().site;
     const res = $('#pb-res');
     const demo = st.kind === 'demo';
-    const msg = demo ? `Olá! Tudo bem? Fiz uma prévia do novo site da ${site.meta.name}, sem compromisso. Dá uma olhada: ${r.url}` : `O site da ${site.meta.name} está no ar: ${r.url}`;
+    const locked = !!r.locked;
+    const msg = demo ? `Olá! Tudo bem? Fiz uma prévia do novo site da ${site.meta.name}, sem compromisso. Dá uma olhada: ${r.url}` : locked ? clientMsg(site, r.url, true) : `O site da ${site.meta.name} está no ar: ${r.url}`;
     let qr = '';
     try {
       const g = F.qrcode(0, 'M');
@@ -15508,12 +15904,14 @@ ${window.FORJA_ARTIFACT && st.host !== 'zip' ? `<p class="hint warn">${I('globe'
             : `<tr><td>CNAME</td><td>${esc(r.domain.split('.')[0])}</td><td>${esc(host)}</td></tr>`
         }</table><p class="hint">Pode levar de alguns minutos a algumas horas para funcionar. Enquanto isso, o endereço grátis já abre: <b>https://${esc(r.host === 'github' ? host + '/' + r.repo : host)}/</b></p></div>`
       : '';
-    const google = demo ? '' : `<div class="pb-dns"><b>${I('search')}Aparecer no Google (e no Bing)</b><p class="hint">O site já sai com título, descrição, dados do negócio e mapa do site. Para o Google achar mais rápido: abra o <a href="https://search.google.com/search-console" target="_blank" rel="noopener"><strong>Google Search Console</strong></a> → Adicionar propriedade → cole o link → em “Sitemaps” envie <strong>sitemap.xml</strong>. Coloque o link também no <a href="https://business.google.com/" target="_blank" rel="noopener"><strong>Perfil da Empresa no Google</strong></a> do cliente (campo “Site”: aparece no Google Maps). No Bing: <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener"><strong>Bing Webmaster</strong></a> (dá para importar do Google).</p></div>`;
+    const google = demo || locked ? '' : `<div class="pb-dns"><b>${I('search')}Aparecer no Google (e no Bing)</b><p class="hint">O site já sai com título, descrição, dados do negócio e mapa do site. Para o Google achar mais rápido: abra o <a href="https://search.google.com/search-console" target="_blank" rel="noopener"><strong>Google Search Console</strong></a> → Adicionar propriedade → cole o link → em “Sitemaps” envie <strong>sitemap.xml</strong>. Coloque o link também no <a href="https://business.google.com/" target="_blank" rel="noopener"><strong>Perfil da Empresa no Google</strong></a> do cliente (campo “Site”: aparece no Google Maps). No Bing: <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener"><strong>Bing Webmaster</strong></a> (dá para importar do Google).</p></div>`;
     const shield = `<div class="pb-dns"><b>${I('shield')}Proteção ligada</b><p class="hint">Cadeado HTTPS · bloqueio de códigos de fora (CSP) · não pode ser colocado dentro de outro site · links seguros · campo-armadilha e limite de envios contra robôs nos formulários · senha do banco de dados fora do site${(E().site.protect || {}).images !== false ? ' · fotos protegidas contra “salvar imagem”' : ''}.${r.domain ? ' Num domínio novo, o cadeado liga sozinho quando o DNS estiver apontado.' : ''}</p></div>`;
-    res.innerHTML = `<div class="pb-ok"><b>${I('check')}${demo ? 'Demonstração publicada!' : 'Site publicado!'}</b>${r.wait ? '<p class="hint">O GitHub leva de 1 a 2 minutos para deixar o link no ar na primeira vez.</p>' : ''}${E().site && E().site.meta.app !== false ? '<p class="hint"><b>Também é um aplicativo:</b> quem abrir o link no celular vê “Instalar app” (Android) ou “Adicionar à Tela de Início” (iPhone). O ícone fica na tela e abre em tela cheia.</p>' : ''}
+    res.innerHTML = `<div class="pb-ok"><b>${I(locked ? 'lock' : 'check')}${demo ? 'Demonstração publicada!' : locked ? 'Link travado publicado!' : 'Site publicado!'}</b>${locked ? `<p class="hint"><b>Nada do site foi para o ar</b>: só a tela de pagamento Pix. Mande este link ao cliente. Quando o dinheiro cair, abra <b>Publicar</b> e toque em <b>Cliente pagou — liberar</b>: o site de verdade aparece no mesmo link, sozinho.</p>` : ''}${r.wait ? '<p class="hint">O GitHub leva de 1 a 2 minutos para deixar o link no ar na primeira vez.</p>' : ''}${!locked && E().site && E().site.meta.app !== false ? '<p class="hint"><b>Também é um aplicativo:</b> quem abrir o link no celular vê “Instalar app” (Android) ou “Adicionar à Tela de Início” (iPhone). O ícone fica na tela e abre em tela cheia.</p>' : ''}
 <div class="pb-link"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a></div>
-<div class="row-btns"><button type="button" class="btn-s" data-copyurl="${esc(r.url)}">${I('copy')}Copiar link</button><button type="button" class="btn-s primary" data-sharewa="${esc('https://wa.me/?text=' + encodeURIComponent(msg))}">${I('whatsapp')}${demo ? 'Mandar para o cliente' : 'Compartilhar no WhatsApp'}</button><a class="btn-s" href="${esc(r.url)}" target="_blank" rel="noopener">${I('external')}Abrir</a></div>
-${qr ? `<div class="pb-qr">${qr}</div>` : ''}${demo ? '' : shareBlock(r.url, site, false)}${dns}${google}${shield}</div>`;
+<div class="row-btns"><button type="button" class="btn-s" data-copyurl="${esc(r.url)}">${I('copy')}Copiar link</button><button type="button" class="btn-s primary" data-sharewa="${esc('https://wa.me/?text=' + encodeURIComponent(msg))}">${I('whatsapp')}${demo || locked ? 'Mandar para o cliente' : 'Compartilhar no WhatsApp'}</button><a class="btn-s" href="${esc(r.url)}" target="_blank" rel="noopener">${I('external')}Abrir</a></div>
+${qr ? `<div class="pb-qr">${qr}</div>` : ''}${demo || locked ? '' : shareBlock(r.url, site, false)}${dns}${google}${locked ? '' : shield}</div>`;
+    if (locked) render();
+    if (locked) $('#pb-res').innerHTML = res.innerHTML;
   }
   // divulgar o link em todo lugar que aceita: redes sociais, mensagens, e-mail, Google e Bing
   function shareBlock(url, site, withGoogle) {
@@ -15546,6 +15944,9 @@ ${withGoogle === false ? '' : `<p class="hint"><strong>Google:</strong> <a href=
     st.demoTag = (E().site.publish && E().site.publish.demoTag) || rand();
     if (window.FORJA_ARTIFACT) st.host = 'zip';
     st.kind = E().site.publish && E().site.publish.demo && !E().site.publish.live ? 'live' : st.kind || 'demo';
+    // com a trava ligada no oficial, abre direto no site oficial
+    if (E().site.publish && E().site.publish.lock && E().site.publish.lock.on) st.kind = 'live';
+    st.lock = defaultLock(E().site);
     render();
     dialog().showModal();
   }
@@ -15555,15 +15956,84 @@ ${withGoogle === false ? '' : `<p class="hint"><strong>Google:</strong> <a href=
     const site = E().site;
     const prev = ((site && site.publish) || {})[kind];
     const c = cfg();
+    if (kind === 'demo' && prev && prev.closed) return u.toast('A demonstração está encerrada. Para mostrar o site de novo, publique uma nova demonstração.', 'warn', 6000);
     if (!prev || !['github', 'netlify'].includes(prev.host) || (prev.host === 'github' && !c.ghToken) || (prev.host === 'netlify' && !c.nfToken)) return open();
-    const o = { kind, demo: kind === 'demo', name: prev.repo || prev.siteName, domain: prev.domain || '', agency: c.agency, agencyWa: c.agencyWa, ghToken: c.ghToken, nfToken: c.nfToken };
-    u.toast('Atualizando o site no ar…', 'ok', 3000);
+    // travado: atualizar só refaz a tela do Pix (o site continua fora do ar até você liberar)
+    let lock = null;
+    if (kind === 'live' && prev.locked) {
+      lock = savedLock(site);
+      if (!lock) {
+        u.toast('Confira a sua chave Pix em “Publicar” antes de atualizar.', 'warn', 6000);
+        return open();
+      }
+    }
+    const o = { kind, demo: kind === 'demo', name: prev.repo || prev.siteName, domain: prev.domain || '', agency: c.agency, agencyWa: c.agencyWa, ghToken: c.ghToken, nfToken: c.nfToken, lock };
+    u.toast(lock ? 'Atualizando a tela de pagamento…' : 'Atualizando o site no ar…', 'ok', 3000);
     try {
       const r = prev.host === 'github' ? await publishGitHub(site, o, () => {}) : await publishNetlify(site, o, () => {});
-      E().change(() => (site.publish = Object.assign({}, site.publish, { [kind]: r })), '', false);
+      E().change(() => (site.publish = Object.assign({}, site.publish, { [kind]: Object.assign(r, { locked: !!lock }) })), '', false);
+      if (lock) return u.toast('Tela de pagamento atualizada ✓ O site continua travado até você liberar.', 'ok', 6000);
       u.toast(`Site atualizado ✓ ${r.wait ? 'Em 1 ou 2 minutos a versão nova aparece em ' : 'Já está em '}${r.url}`, 'ok', 7000);
     } catch (err) {
       u.toast('Não consegui atualizar: ' + (err.status ? err.message : 'sem conexão' + (window.FORJA_ARTIFACT ? ' (o link do Claude bloqueia a internet; use o forja.html)' : '')), 'err', 7000);
+    }
+  }
+  // troca a demonstração (pública, com o site inteiro) por uma página "demonstração encerrada"
+  async function closeDemo() {
+    if (st.busy) return;
+    const site = E().site;
+    const prev = site.publish && site.publish.demo;
+    const c = cfg();
+    if (!prev || !['github', 'netlify'].includes(prev.host) || (prev.host === 'github' && !c.ghToken) || (prev.host === 'netlify' && !c.nfToken)) return u.toast('Coloque o token de publicação em “Configurar publicação”.', 'warn', 5000);
+    if (!confirm('Encerrar a demonstração? O link dela vai passar a mostrar só um aviso de "demonstração encerrada".')) return;
+    st.busy = true;
+    try {
+      const o = { kind: 'demo', demo: true, name: prev.repo || prev.siteName, domain: '', agency: c.agency, agencyWa: c.agencyWa, ghToken: c.ghToken, nfToken: c.nfToken, closed: { agency: c.agency, wa: c.agencyWa } };
+      u.toast('Encerrando a demonstração…', 'ok', 3000);
+      const r = prev.host === 'github' ? await publishGitHub(site, o, () => {}) : await publishNetlify(site, o, () => {});
+      E().change(() => (site.publish = Object.assign({}, site.publish, { demo: Object.assign(r, { closed: true }) })), '', true);
+      u.toast('Demonstração encerrada ✓ O link dela agora só mostra um aviso.', 'ok', 6000);
+      render();
+    } catch (err) {
+      u.toast('Não consegui encerrar: ' + (err.status ? err.message : 'sem conexão'), 'err', 6000);
+    } finally {
+      st.busy = false;
+    }
+  }
+  // "Cliente pagou — liberar": publica o site de verdade no mesmo endereço (a tela do Pix abre o site sozinha)
+  async function unlock() {
+    if (st.busy) return;
+    const site = E().site;
+    const pub = site.publish || {};
+    const prev = pub.live;
+    const c = cfg();
+    if (!pub.lock || !pub.lock.on) return;
+    if (!confirm('Você conferiu no app do seu banco que o pagamento caiu?\n\nO site de verdade vai para o ar agora, para todo mundo que tiver o link.')) return;
+    const auto = prev && ['github', 'netlify'].includes(prev.host) && !((prev.host === 'github' && !c.ghToken) || (prev.host === 'netlify' && !c.nfToken));
+    st.busy = true;
+    try {
+      if (auto) {
+        const o = { kind: 'live', demo: false, name: prev.repo || prev.siteName, domain: prev.domain || '', agency: c.agency, agencyWa: c.agencyWa, ghToken: c.ghToken, nfToken: c.nfToken };
+        u.toast('Liberando o site…', 'ok', 3000);
+        const r = prev.host === 'github' ? await publishGitHub(site, o, () => {}) : await publishNetlify(site, o, () => {});
+        E().change(() => {
+          site.publish = Object.assign({}, site.publish, { live: Object.assign(r, { locked: false }), lock: Object.assign({}, pub.lock, { on: false, releasedAt: Date.now() }) });
+          site.meta.url = r.url;
+        }, '', true);
+        u.toast(`Liberado ✓ ${r.wait ? 'Em 1 ou 2 minutos o' : 'O'} site de verdade aparece em ${r.url} (a tela de pagamento do cliente abre sozinha).`, 'ok', 9000);
+      } else {
+        // hospedagem manual (.zip): baixa o site completo para trocar os arquivos
+        const files = await siteFiles(site, { kind: 'live', demo: false, name: slugOf(site), domain: '', host: 'zip', url: '', agency: c.agency, agencyWa: c.agencyWa });
+        if ((await u.saveFile(slugOf(site) + '.zip', zip(files), 'application/zip')) !== 'saved') return;
+        E().change(() => (site.publish = Object.assign({}, site.publish, { lock: Object.assign({}, pub.lock, { on: false, releasedAt: Date.now() }) })), '', true);
+        u.toast('Site completo baixado ✓ Troque os arquivos da hospedagem por estes: o site abre para o cliente.', 'ok', 9000);
+      }
+      st.lock = false;
+      render();
+    } catch (err) {
+      u.toast('Não consegui liberar: ' + (err.status ? err.message : 'sem conexão' + (window.FORJA_ARTIFACT ? ' (o link do Claude bloqueia a internet; use o forja.html)' : '')), 'err', 7000);
+    } finally {
+      st.busy = false;
     }
   }
   // o botão do estúdio vira "Atualizar site" quando o site já está no ar
@@ -15694,7 +16164,7 @@ self.addEventListener('fetch', (e) => {
   if (document.readyState !== 'loading') bindApp();
   else document.addEventListener('DOMContentLoaded', bindApp);
 
-  F.publish = { publishApp, appHtml, open, update, refreshBtn, zip, b64, crc32, siteFiles, cfg, publishGitHub, publishNetlify, result, shareBlock };
+  F.publish = { unlock, closeDemo, readLock, savedLock, publishApp, appHtml, open, update, refreshBtn, zip, b64, crc32, siteFiles, cfg, publishGitHub, publishNetlify, result, shareBlock };
 })();
 
 </script>
@@ -17651,7 +18121,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
           : kd === 'sys' || kd === 'db'
           ? `<div class="sc-prev sc-tool" data-act="open" style="--kc:${KI.color}"><span class="sc-big">${I(KI.icon)}</span><b>${esc(s.meta.name)}</b></div>`
           : `<div class="sc-prev" style="${bg}" data-act="open"><b>${esc(s.meta.name)}</b></div>`;
-        return `<article class="site-card kind-${kd}" data-id="${s.id}" style="--kc:${KI.color}">${prev}<div class="sc-body"><div class="sc-kind">${I(KI.icon)}<b>${esc(KI.label)}</b><small>${esc(parts)}</small></div><p class="sc-in">${esc(inside)}</p><div class="sc-meta"><span>${esc(s.meta.nicheLabel)}</span><span>${esc(F.gen.LEVELS[s.meta.level].name)}</span><span>${esc((F.styles.STYLES[s.theme.style] || {}).name || '')}</span><span>${esc(when)}</span></div><div class="sc-acts"><button class="btn-s primary" data-act="open">${I('edit')}Abrir</button><button class="btn-s" data-act="dup" title="Duplicar">${I('copy')}</button><button class="btn-s" data-act="dl" title="Baixar HTML">${I('download')}</button><button class="btn-s danger" data-act="del" title="Excluir">${I('trash')}</button></div></div></article>`;
+        return `<article class="site-card kind-${kd}" data-id="${s.id}" style="--kc:${KI.color}">${prev}<div class="sc-body"><div class="sc-kind">${I(KI.icon)}<b>${esc(KI.label)}</b><small>${esc(parts)}</small></div><p class="sc-in">${esc(inside)}</p>${s.publish && s.publish.lock && s.publish.lock.on ? `<p class="sc-lock">${I('lock')}Travado até pagar${s.publish.lock.price ? ' · ' + esc(F.pix.brl(s.publish.lock.price)) : ''}</p>` : s.publish && s.publish.lock && s.publish.lock.releasedAt ? `<p class="sc-lock ok">${I('check')}Liberado</p>` : ''}<div class="sc-meta"><span>${esc(s.meta.nicheLabel)}</span><span>${esc(F.gen.LEVELS[s.meta.level].name)}</span><span>${esc((F.styles.STYLES[s.theme.style] || {}).name || '')}</span><span>${esc(when)}</span></div><div class="sc-acts"><button class="btn-s primary" data-act="open">${I('edit')}Abrir</button><button class="btn-s" data-act="dup" title="Duplicar">${I('copy')}</button><button class="btn-s" data-act="dl" title="Baixar HTML">${I('download')}</button><button class="btn-s danger" data-act="del" title="Excluir">${I('trash')}</button></div></div></article>`;
       })
       .join('');
   }

@@ -32,6 +32,7 @@ O Forja é **seu**: são arquivos de texto (HTML, CSS e JavaScript). Ele funcion
 | Gerador de prompt | `js/fprompt.js` |
 | Textos em inglês e espanhol dos sites | `js/i18n.js`, `js/i18n-content.js` |
 | Publicar (GitHub, Netlify, .zip) | `js/publish.js` |
+| Trava de pagamento (Pix): tela do cliente, "copia e cola", QR | `js/lock.js` e `js/pix.js` |
 | Visual do próprio Forja (cores, botões, layout) | `assets/app.css` |
 | Telas do Forja (botões, textos da tela de criar) | `index.html` |
 | Editor (ferramentas, painéis) | `js/editor.js` |
@@ -88,6 +89,7 @@ node tests/supabase.cjs
 node tests/supabase-ui.cjs
 FORJA_MOTOR=supabase node tests/planilha-social.cjs
 node tests/ia-varias.cjs
+node tests/trava.cjs
 ```
 
 - `smoke.mjs`: gera sites de vários nichos e níveis e procura erros.
@@ -102,6 +104,7 @@ node tests/ia-varias.cjs
 - `google-maps.cjs`: cola a ficha do Google Maps com fotos → site + sistema; depois outro negócio (nada do anterior passa).
 - `divulgar.cjs`: os botões de divulgar depois de publicar.
 - `supabase.cjs` / `supabase-ui.cjs`: o banco no Supabase (função, tela e app). `FORJA_MOTOR=supabase` roda os testes sociais da planilha contra o Supabase.
+- `trava.cjs`: o link real travado até o cliente pagar o Pix (só a tela de pagamento vai para o ar; liberar publica o site; a tela do cliente abre sozinha).
 - `ia-varias.cjs`: várias IAs (Gemini, Groq, OpenRouter, ChatGPT) simuladas: reconhecer a chave, escolher o modelo e passar para a reserva.
 - `banco-reserva.cjs`: o banco principal cai e o agendamento vai para o reserva (as perguntas do Forja aparecem; rode com elas puladas ou responda).
 
