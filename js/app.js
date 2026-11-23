@@ -71,8 +71,12 @@
       .filter((x) => x.v && !(x.sel === '#quick-cmd' && mp.isMaps))
       .filter((x) => x.sel === '#quick-cmd' || state.parts[{ '#q-p-app': 'app', '#q-p-sys': 'sys', '#q-p-db': 'db' }[x.sel]])
       .map((x) => {
-        const d = F.niches.detect(x.v.slice(0, 120));
-        return Object.assign(x, { arch: d.known && d.archetype !== 'generic' ? d.archetype : '', label: (d.niche && d.niche.label) || '' });
+        // só o começo do texto, sem as palavras de "tipo de criação" (app, site, WhatsApp, login…): o negócio vem logo no início
+        const head = x.v.replace(/\b(?:app|aplicativos?|sistema|site|plataforma|painel|banco de dados|whats ?app|instagram|login|e-?mail|online|digital|pwa)\b/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 70);
+        const d = F.niches.detect(head);
+        // precisa ser um tipo de negócio concreto (escola, advocacia, boutique…), não uma palavra solta
+        const firm = d.known && d.niche && !['generic', 'tech'].includes(d.archetype);
+        return Object.assign(x, { arch: firm ? d.archetype : '', label: firm ? d.niche.label : '' });
       })
       .filter((x) => x.arch);
     if (new Set(items.map((x) => x.arch)).size < 2) return;
