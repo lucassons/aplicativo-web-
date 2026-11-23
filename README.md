@@ -193,9 +193,23 @@ No prompt do **Aplicativo**, escreva por exemplo "nível WhatsApp e Facebook", "
 - Na **prévia do Forja** aparece com conversas e publicações de exemplo, para ver o visual. De verdade funciona no app publicado com o banco de dados (**código da planilha versão 4**).
 - Limite honesto: a planilha do Google aguenta bem **dezenas a algumas centenas de pessoas** usando ao mesmo tempo (escola, empresa, condomínio, comunidade). Para muito mais gente, o próximo passo é trocar o banco de dados por um servidor próprio — o app continua o mesmo. Notificação com o app fechado (no celular) ainda não tem.
 
+### Criar direto, sem descrever nada (modelo pronto por tipo de negócio)
+
+Escreva só o nome e o tipo ("Escola Dom Fernando em Recife") e toque em **Criar**: o Forja cria e mostra, sem perguntas. Se você deixar **em branco** o prompt do **aplicativo**, do **sistema** ou do **banco de dados**, ele escreve sozinho o que esse tipo de negócio costuma ter (usando as mesmas palavras que os prompts entendem). Exemplos:
+
+| Negócio | App sai com | Sistema | Banco de dados |
+|---|---|---|---|
+| Escola | avisos, matrícula, visita, WhatsApp, ligar, compartilhar | pré-matrícula, visitas, atendimento | alunos, professores, turmas |
+| Pizzaria / restaurante | pedido, cardápio, reservar mesa, avisos, WhatsApp | pedidos e reserva de mesas | clientes, produtos |
+| Barbearia / salão / clínica | agendar, serviços e preços, avisos, WhatsApp | agendamento de horários | clientes / pacientes |
+| Loja | loja, pedido, promoções, WhatsApp | loja e pedidos | clientes, produtos, estoque |
+| Construtora / serviços | orçamento, serviços, avisos, WhatsApp, ligar | pedidos de orçamento | clientes, contratos |
+
+São 25 tipos de negócio com modelo próprio; para um nicho que o Forja **não conhece** (ex.: "criação de abelhas") ele usa um modelo genérico (serviços, orçamento, avisos, WhatsApp) e, **se você tiver uma chave de IA colocada**, a IA escreve em até 9 segundos o que o app, o sistema e o banco desse negócio devem fazer. Se você escrever o prompt, vale o que você escreveu. Também some qualquer aviso antigo (ex.: "Site criado!") quando você cria outra coisa.
+
 ### Perguntas do Forja
 
-Ao tocar em **Criar**, se faltar algo nos prompts, o Forja abre **"O Forja quer saber mais"**. As perguntas servem para **entender melhor o que você quer criar**: o **objetivo principal** (vira o botão e o caminho do cliente: "Agendar agora", "Fazer pedido"…), **para quem é**, **quais serviços ou produtos**, **o que torna o negócio especial** e **o jeito de falar** (escolhe o visual). As respostas entram nos textos (botões, "Sobre", serviços, destaques) e ligam o sistema certo. Outras perguntas: nome, quem usa o app, login, quem conversa com quem, grupos, mural, fotos, avisos, **visual, cor principal, claro/escuro**, qual banco de dados, aviso por e-mail, cadastros, dias e horários da agenda, serviços e perguntas dos formulários. Tudo é opcional ("Pular perguntas"). Com os mesmos prompts, ele não pergunta de novo.
+As perguntas vêm **desligadas** (o Forja cria direto). Para ligar, marque **Perguntar antes de criar**, logo acima do botão Criar. Com elas ligadas, ao tocar em **Criar**, se faltar algo nos prompts, o Forja abre **"O Forja quer saber mais"**. As perguntas servem para **entender melhor o que você quer criar**: o **objetivo principal** (vira o botão e o caminho do cliente: "Agendar agora", "Fazer pedido"…), **para quem é**, **quais serviços ou produtos**, **o que torna o negócio especial** e **o jeito de falar** (escolhe o visual). As respostas entram nos textos (botões, "Sobre", serviços, destaques) e ligam o sistema certo. Outras perguntas: nome, quem usa o app, login, quem conversa com quem, grupos, mural, fotos, avisos, **visual, cor principal, claro/escuro**, qual banco de dados, aviso por e-mail, cadastros, dias e horários da agenda, serviços e perguntas dos formulários. Tudo é opcional ("Pular perguntas"). Com os mesmos prompts, ele não pergunta de novo.
 
 ### Vários bancos de dados
 
@@ -470,6 +484,7 @@ Testes específicos (em `tests/`, rode com `node tests/NOME.cjs` depois de `npm 
 - `supabase.cjs`: a função do Supabase com um banco de mentira que imita as regras reais — contas, login, agenda, cadastros, **25 pessoas criando conta ao mesmo tempo**, **16 pedindo o mesmo horário** (só 1 consegue), função reiniciando, tabelas faltando, CORS.
 - `supabase-ui.cjs`: a janela do Banco de dados pelo Supabase (passos, SQL, código, testar, ligar) e um app gerado conversando com ele.
 - `planilha-social.cjs`: as 40 conferências do código; com `FORJA_MOTOR=supabase node tests/planilha-social.cjs` roda as **mesmas 40 no Supabase**.
+- `modelo-pronto.cjs`: sem descrever nada, app/sistema/banco saem completos pelo tipo de negócio; o caso "site da escola e depois o app"; as perguntas só aparecem se ligadas.
 - `rotulos.cjs`: cada tipo fala a sua palavra (botão de criar, janela e botão de publicar: site, app, sistema, banco de dados).
 - `trava.cjs`: a trava de pagamento de ponta a ponta com o GitHub simulado — Pix igual ao de uma biblioteca independente; publicar travado (só a tela do Pix vai para o ar, nenhum texto do site); encerrar a demonstração; atualizar mantém a trava; liberar publica o site no mesmo repositório; a tela do cliente abre o site sozinha.
 - `ia-varias.cjs`: Gemini, Groq, OpenRouter, ChatGPT e chave errada, tudo simulado: reconhece a chave, descobre o modelo, passa para a próxima IA quando uma falha.

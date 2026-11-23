@@ -245,6 +245,8 @@
     }, ms);
     return el;
   }
+  // tira os avisos que ainda estão na tela (ex.: "Site criado!" não fica por cima do "App criado!")
+  toast.clear = () => document.querySelectorAll('#toasts .toast').forEach((el) => el.remove());
 
   F.u = { esc, uid, norm, cap, titleCase, rng, hash, pick, shuffle, fill, clone, debounce, getPath, setPath, store, hexToRgb, rgbToHex, mix, luminance, isDark, rgba, onColor, download, saveFile, ask, slug, toast };
 })();

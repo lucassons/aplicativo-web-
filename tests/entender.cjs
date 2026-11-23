@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await p.route(/^https?:\/\//, (r) => r.abort());
   await p.goto('file://' + require('path').resolve(__dirname, '..', 'dist', 'forja.html'));
   await p.waitForTimeout(300);
-  await p.evaluate(() => localStorage.clear());
+  await p.evaluate(() => (localStorage.clear(), localStorage.setItem('forja:askFirst', 'true')));
   await p.reload();
   await p.waitForTimeout(400);
   await p.fill('#quick-cmd', 'Site avançado para academia Fit Power em Natal, WhatsApp (84) 99111-2222');

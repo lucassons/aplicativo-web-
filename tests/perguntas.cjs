@@ -11,7 +11,7 @@ require('fs').mkdirSync(OUT, { recursive: true });
   await p.goto('file://' + require('path').resolve(__dirname, '..', 'dist', 'forja.html'));
   await p.waitForTimeout(300);
   await p.evaluate(() => {
-    localStorage.clear();
+    localStorage.clear(); localStorage.setItem('forja:askFirst', 'true');
     localStorage.setItem('forja:dbList', JSON.stringify([{ id: 'dbA', name: 'Banco da escola', url: 'https://script.google.com/macros/s/AAAA/exec', key: 'K1', admin: 'a@x.com', def: true }, { id: 'dbB', name: 'Banco 2', url: 'https://script.google.com/macros/s/BBBB/exec', key: 'K2', admin: 'b@x.com' }]));
   });
   await p.reload();

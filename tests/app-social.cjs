@@ -26,7 +26,7 @@ function png(w, h) {
   await f.route(/^https?:\/\//, (r) => r.abort());
   await f.goto('file://' + require('path').resolve(__dirname, '..', 'dist', 'forja.html'));
   await f.waitForTimeout(300);
-  await f.evaluate((DB) => { localStorage.clear(); localStorage.setItem('forja:dbList', JSON.stringify([{ id: 'db1', name: 'Banco 1', url: DB, key: 'K', admin: 'dono@app.com', def: true }])); }, DB);
+  await f.evaluate((DB) => { localStorage.clear(); localStorage.setItem('forja:askFirst', 'true'); localStorage.setItem('forja:dbList', JSON.stringify([{ id: 'db1', name: 'Banco 1', url: DB, key: 'K', admin: 'dono@app.com', def: true }])); }, DB);
   await f.reload();
   await f.waitForTimeout(400);
   await f.evaluate(() => ['app', 'db'].forEach((k) => { const x = document.querySelector('[data-part=' + k + ']'); if (!x.classList.contains('on')) x.click(); }));

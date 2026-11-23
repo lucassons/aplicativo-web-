@@ -746,6 +746,26 @@ Style ids: ${'${STYLES}'}`;
     return out;
   }
 
+  /* Para um negócio que o Forja não conhece: escreve o que o app, o sistema e o banco de dados dele devem fazer */
+  async function suggestParts(niche, kinds) {
+    const schema = obj({ app: str, sys: str, db: str });
+    const user = [
+      `Business type: ${niche}`,
+      'Write, in Brazilian Portuguese, what each part of this business should do. Each text is one or two plain sentences (max 45 words), as a short brief the owner would type.',
+      'app = a mobile app for the customers. Use common words such as: receber avisos, agendar, fazer pedido, ver o cardápio, pedir orçamento, fazer pré-matrícula, falar no WhatsApp, ver como chegar, Instagram, compartilhar. No login, no chat.',
+      'sys = a system for the team. Use words such as: agendamento de horários, pedidos online, reserva de mesas, pedidos de orçamento, loja com carrinho, formulário de inscrição.',
+      'db = what to store. Format: "Cadastro de X, Y e Z." using plural nouns such as clientes, alunos, pacientes, produtos, pedidos, estoque, imóveis, veículos, eventos, sócios.',
+      `Fill all three keys; the ones needed now are: ${kinds.join(', ')}.`,
+    ].join('\n');
+    const r = await call({ user, schema });
+    const out = {};
+    ['app', 'sys', 'db'].forEach((k) => {
+      const t = String((r && r[k]) || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+      if (t.length >= 12) out[k] = t;
+    });
+    return out;
+  }
+
   /* Gera os textos de um site recém-criado (estrutura já definida pelo gerador) */
   async function writeSite(site, input, onProgress) {
     const types = Array.from(new Set(site.sections.map((s) => s.type).filter((t) => !['nav', 'footer'].includes(t))));
@@ -903,5 +923,5 @@ Style ids: ${'${STYLES}'}`;
     return Array.from(new Set(best.concat(id === 'openrouter' ? ids.filter((x) => /:free$/.test(x)).concat(ids) : ids))).slice(0, 60);
   }
 
-  F.ai = { hasKey, writeSite, editSite, test, testAll, loadSDK, buildSchema, initLink, viaLink, PROV, detect, active, label, knownModels, conf, last: () => lastUsed, _fit: fit, _shape: shapeText, _pick: pickModel };
+  F.ai = { suggestParts, hasKey, writeSite, editSite, test, testAll, loadSDK, buildSchema, initLink, viaLink, PROV, detect, active, label, knownModels, conf, last: () => lastUsed, _fit: fit, _shape: shapeText, _pick: pickModel };
 })();

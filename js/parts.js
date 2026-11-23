@@ -684,5 +684,86 @@
     return ['site', 'app', 'sys', 'db'].filter((k) => P[k]);
   }
 
-  F.parts = { KINDS, kindOfSite, partsOf, parseApp, parseSys, parseDb, apply, buildHome, tilesFor, configure, fieldOf, splitList, sysKinds, example, register };
+  /* ---------------- modelo pronto por tipo de negócio ----------------
+     Quando o prompt do app, do sistema ou do banco de dados está em branco, o Forja escreve sozinho o que ele costuma ter
+     naquele tipo de negócio (usa as mesmas palavras que os prompts entendem). Assim "escola" já sai com avisos, matrícula,
+     visita e WhatsApp — sem a pessoa precisar descrever. */
+  const D_APP = {
+    education: 'App da escola para os pais e alunos: receber os avisos da escola, fazer a pré-matrícula, agendar uma visita, falar com a secretaria no WhatsApp, ver como chegar e o Instagram.',
+    food: 'App para fazer pedido, ver o cardápio, reservar mesa, receber as promoções e avisos, falar no WhatsApp, ver como chegar e o Instagram.',
+    cafe: 'App para ver o cardápio, reservar mesa, receber as promoções e avisos, falar no WhatsApp, ver como chegar e o Instagram.',
+    bar: 'App para ver o cardápio, reservar mesa, receber as promoções e os avisos dos eventos, falar no WhatsApp, ver como chegar e o Instagram.',
+    hospitality: 'App para reservar a estadia, ver as fotos e os serviços, receber avisos e promoções, falar no WhatsApp, ver como chegar e as perguntas frequentes.',
+    health: 'App para agendar consulta, ver os serviços e especialidades, receber avisos, falar no WhatsApp, ligar, ver como chegar e as perguntas frequentes.',
+    beauty: 'App para agendar horário, ver os serviços e a tabela de preços, receber as promoções e avisos, falar no WhatsApp, ver como chegar e o Instagram.',
+    barber: 'App para agendar horário, ver os serviços e a tabela de preços, receber as promoções e avisos, falar no WhatsApp, ver como chegar e o Instagram.',
+    wellness: 'App para agendar sessão, ver os serviços e a tabela de preços, receber as promoções e avisos, falar no WhatsApp, ver como chegar e o Instagram.',
+    fitness: 'App para agendar aula experimental, ver os planos e a tabela de preços, receber os avisos da academia, falar no WhatsApp, ver como chegar e o Instagram.',
+    realestate: 'App para ver os imóveis, agendar visita, receber as novidades e avisos, falar com o corretor no WhatsApp, ver como chegar e compartilhar.',
+    construction: 'App para pedir orçamento, ver os serviços e as fotos das obras, receber avisos, falar no WhatsApp, ligar e ver como chegar.',
+    homeservices: 'App para pedir orçamento, agendar o serviço, ver os serviços, receber avisos, falar no WhatsApp e ligar.',
+    professional: 'App para agendar uma conversa, pedir orçamento, ver os serviços, receber avisos, falar no WhatsApp, ligar e ver como chegar.',
+    tech: 'App para pedir orçamento, ver os serviços, receber avisos, falar no WhatsApp, ligar e compartilhar.',
+    auto: 'App para agendar o serviço, pedir orçamento, ver os serviços, receber avisos, falar no WhatsApp, ligar e ver como chegar.',
+    pets: 'App para agendar banho e tosa ou consulta, ver os serviços, receber avisos e promoções, falar no WhatsApp, ver como chegar e o Instagram.',
+    retail: 'App com a loja e os produtos, fazer pedido, receber as promoções e avisos, falar no WhatsApp, ver como chegar e o Instagram.',
+    fashion: 'App com a loja e os produtos, fazer pedido, receber as promoções e avisos, falar no WhatsApp e o Instagram.',
+    product: 'App com a loja e os produtos, fazer pedido, receber as promoções e avisos, falar no WhatsApp e o Instagram.',
+    events: 'App para agendar, ver as fotos, receber avisos e novidades, falar no WhatsApp, o Instagram e compartilhar.',
+    music: 'App para agendar, receber os avisos e as novidades, falar no WhatsApp, o Instagram e compartilhar.',
+    creative: 'App para pedir orçamento, ver os trabalhos, receber avisos, falar no WhatsApp, o Instagram e compartilhar.',
+    travel: 'App para pedir orçamento, reservar, receber as promoções e avisos, falar no WhatsApp, as perguntas frequentes e compartilhar.',
+    community: 'App para receber os avisos e a agenda de eventos, falar no WhatsApp, ver como chegar, o Instagram e compartilhar.',
+    generic: 'App para ver os serviços, pedir orçamento, receber avisos, falar no WhatsApp, ligar, ver como chegar, o Instagram e compartilhar.',
+  };
+  const D_SYS = {
+    education: 'Sistema da escola: pré-matrícula online, agendamento de visitas e atendimento automático, com tudo guardado para a equipe acompanhar.',
+    food: 'Sistema com pedidos online e reserva de mesas, com tudo guardado para a equipe acompanhar.',
+    cafe: 'Sistema com reserva de mesas e pedidos, com tudo guardado para a equipe acompanhar.',
+    bar: 'Sistema com reserva de mesas e pedidos, com tudo guardado para a equipe acompanhar.',
+    hospitality: 'Sistema com reserva de quartos e atendimento automático, com tudo guardado para a equipe acompanhar.',
+    health: 'Sistema com agendamento de consultas e atendimento automático, com tudo guardado para a equipe acompanhar.',
+    beauty: 'Sistema com agendamento de horários, com tudo guardado para a equipe acompanhar.',
+    barber: 'Sistema com agendamento de horários, com tudo guardado para a equipe acompanhar.',
+    wellness: 'Sistema com agendamento de sessões, com tudo guardado para a equipe acompanhar.',
+    fitness: 'Sistema com agendamento de aula experimental e pesquisa de satisfação, com tudo guardado para a equipe acompanhar.',
+    realestate: 'Sistema com agendamento de visitas e atendimento automático, com tudo guardado para a equipe acompanhar.',
+    pets: 'Sistema com agendamento de banho e tosa e consultas, com tudo guardado para a equipe acompanhar.',
+    auto: 'Sistema com agendamento de serviços e pedidos de orçamento, com tudo guardado para a equipe acompanhar.',
+    retail: 'Sistema com loja e pedidos, com tudo guardado para a equipe acompanhar.',
+    fashion: 'Sistema com loja e pedidos, com tudo guardado para a equipe acompanhar.',
+    product: 'Sistema com loja e pedidos, com tudo guardado para a equipe acompanhar.',
+    community: 'Sistema com formulário de inscrição e atendimento automático, com tudo guardado para a equipe acompanhar.',
+    gaming: 'Sistema com formulário de inscrição, com tudo guardado para a equipe acompanhar.',
+    generic: 'Sistema com pedidos de orçamento e atendimento automático, com tudo guardado para a equipe acompanhar.',
+  };
+  const D_DB = {
+    education: 'Cadastro de alunos, professores e turmas.',
+    health: 'Cadastro de pacientes.',
+    beauty: 'Cadastro de clientes.',
+    barber: 'Cadastro de clientes.',
+    wellness: 'Cadastro de clientes.',
+    fitness: 'Cadastro de sócios.',
+    food: 'Cadastro de clientes e de produtos.',
+    cafe: 'Cadastro de clientes e de produtos.',
+    bar: 'Cadastro de clientes e de produtos.',
+    retail: 'Cadastro de clientes, produtos e estoque.',
+    fashion: 'Cadastro de clientes, produtos e estoque.',
+    product: 'Cadastro de clientes, produtos e estoque.',
+    realestate: 'Cadastro de imóveis e de clientes.',
+    construction: 'Cadastro de clientes e de contratos.',
+    professional: 'Cadastro de clientes, contratos e tarefas.',
+    auto: 'Cadastro de veículos e de clientes.',
+    pets: 'Cadastro de pets e de clientes.',
+    events: 'Cadastro de eventos e de clientes.',
+    community: 'Cadastro de sócios, eventos, doações e voluntários.',
+    generic: 'Cadastro de clientes.',
+  };
+  // o texto que o Forja usa quando o prompt da parte (app, sys ou db) está em branco
+  function defaults(archetype) {
+    const a = archetype || 'generic';
+    return { app: D_APP[a] || D_APP.generic, sys: D_SYS[a] || D_SYS.generic, db: D_DB[a] || D_DB.generic };
+  }
+
+  F.parts = { defaults, KINDS, kindOfSite, partsOf, parseApp, parseSys, parseDb, apply, buildHome, tilesFor, configure, fieldOf, splitList, sysKinds, example, register };
 })();

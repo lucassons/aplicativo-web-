@@ -62,7 +62,7 @@
       </div>
       <div class="pbox" data-pbox="app" hidden>
         <div class="pbox-lb"><span data-icon="smartphone"></span><b>Prompt do aplicativo</b><small>o que o app vai fazer</small><button type="button" class="pbox-ex" data-pex="app">Ver exemplo</button></div>
-        <textarea id="q-p-app" class="quick-in" rows="3" maxlength="20000" placeholder="Cole aqui o prompt do aplicativo. Ex.: app para os clientes agendarem, acompanharem os pedidos e receberem avisos. Com login."></textarea>
+        <textarea id="q-p-app" class="quick-in" rows="3" maxlength="20000" placeholder="Pode deixar em branco: o Forja monta o app sozinho pelo tipo de negócio (escola, restaurante, barbearia…). Ou descreva. Ex.: app para os clientes agendarem, acompanharem os pedidos e receberem avisos. Com login."></textarea>
         <div class="qopts">
           <div class="qopt"><span>Login no app</span><div class="seg" id="q-login" role="radiogroup" aria-label="Login no app"><button type="button" data-login="0">Não</button><button type="button" data-login="1">Sim</button></div></div>
           <div class="qopt" id="q-who-box" hidden><span>Quem cria conta</span><div class="seg" id="q-who" role="radiogroup" aria-label="Quem cria conta"><button type="button" data-who="all">Clientes</button><button type="button" data-who="staff">Só a equipe</button></div></div>
@@ -79,6 +79,7 @@
       </div>
       <p class="hint qopt-hint" id="q-hint"></p>
       <div class="quick-out" id="quick-out"></div>
+      <label class="tog tog-ask"><input type="checkbox" id="ask-first"><span></span>Perguntar antes de criar <small>(desligado: o Forja cria direto e mostra)</small></label>
       <div class="row-btns quick-btns"><button type="button" class="btn-s" id="quick-fill"><span data-icon="edit"></span>Só preencher os campos</button><button type="button" class="btn-gen" id="quick-go"><span data-icon="sparkles"></span><span id="quick-go-lb">Criar site</span></button></div>
     </section>
 

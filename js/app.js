@@ -52,11 +52,30 @@
   // as 4 partes: Site, Aplicativo, Sistema e Banco de dados (cada uma com o seu prompt)
   const PART_NAME = { site: 'site', app: 'app', sys: 'sistema', db: 'banco de dados' };
   const ptxt = (k) => (($('#q-p-' + k) || {}).value || '').trim();
+  // o tipo de negócio, pelo que está escrito (nome do nicho, prompt principal ou prompts das partes)
+  function nicheNow() {
+    const f = $('#wizard');
+    const typed = [($('#quick-cmd') || {}).value, f && (f.elements.namedItem('niche') || {}).value, ptxt('app'), ptxt('sys'), ptxt('db')].filter(Boolean).join(' . ');
+    return F.niches.detect(typed);
+  }
+  const nicheKey = () => u.norm([($('#quick-cmd') || {}).value, ptxt('app'), ptxt('sys'), ptxt('db')].join(' ')).slice(0, 400);
+  // texto de cada parte: o que a pessoa escreveu — ou, em branco, o modelo pronto do tipo de negócio
+  // (para nichos que o Forja não conhece, a IA escreve, se houver uma chave)
+  function partText(k) {
+    const t = ptxt(k);
+    if (t) return t;
+    const P = state.parts;
+    // sistema junto com site: o Forja já escolhe pelo tipo de negócio; banco junto com app/sistema: só os pedidos
+    if (k === 'sys' && P.site) return '';
+    if (k === 'db' && (P.site || P.app || P.sys)) return '';
+    if (state.autoFor === nicheKey() && state.autoText && state.autoText[k]) return state.autoText[k];
+    return F.parts.defaults(nicheNow().archetype)[k] || '';
+  }
   function partsPlan() {
     const P = state.parts;
-    const A = F.parts.parseApp(P.app ? ptxt('app') : '');
-    const S = F.parts.parseSys(P.sys ? ptxt('sys') : '');
-    const D = F.parts.parseDb(P.db ? ptxt('db') : '');
+    const A = F.parts.parseApp(P.app ? partText('app') : '');
+    const S = F.parts.parseSys(P.sys ? partText('sys') : '');
+    const D = F.parts.parseDb(P.db ? partText('db') : '');
     const dbt = u.norm(P.db ? ptxt('db') : '');
     const named = dbt && F.sysui.dbs().find((x) => x.name && dbt.includes(u.norm(x.name)));
     const reserveId = /\breserva\b|\bbackup\b|os dois bancos|dois bancos|usar os dois|ambos os bancos/.test(dbt) && F.sysui.dbs().length >= 2 ? 'auto' : '';
@@ -869,7 +888,26 @@
   }
 
   // ---------------- perguntas do Forja (quando falta informação) ----------------
+  // nicho que o Forja não conhece + IA ligada: a IA escreve o que o app/sistema/banco desse negócio faz (até 9 s; senão vale o modelo genérico)
+  async function enrichAuto() {
+    const P = state.parts;
+    if (!F.ai.hasKey() || nicheNow().known) return;
+    const need = ['app', 'sys', 'db'].filter((k) => P[k] && !ptxt(k) && partText(k));
+    if (!need.length) return;
+    const key = nicheKey();
+    if (state.autoFor === key) return;
+    const lab = ($('#wizard').elements.namedItem('niche') || {}).value || ($('#quick-cmd').value || '').slice(0, 80);
+    try {
+      const out = await Promise.race([F.ai.suggestParts(lab, need), new Promise((_, no) => setTimeout(() => no(new Error('demorou')), 9000))]);
+      state.autoFor = key;
+      state.autoText = out;
+    } catch (e) {
+      console.warn('[Forja] modelo da IA indisponível, usando o modelo pronto:', e.message);
+    }
+  }
   async function askFirst(r) {
+    // perguntas só quando a pessoa ligou "Perguntar antes de criar"
+    if (!u.store.get('askFirst', false)) return true;
     const P = state.parts;
     const key = u.hash([$('#quick-cmd').value, ptxt('app'), ptxt('sys'), ptxt('db'), JSON.stringify(P)].join('\u0001'));
     if (state.askKey !== key) state.answers = null;
@@ -964,7 +1002,7 @@
       if (I0.login) Object.assign(state, { login: true }, { parts: Object.assign(P, { app: true, db: true }) });
       if (r.actions.some((a) => /^sys-/.test(a.type || '')) || (I0.systems || []).length) P.sys = true;
     }
-    const AP = F.parts.parseApp(P.app ? ptxt('app') : '');
+    const AP = F.parts.parseApp(P.app ? partText('app') : '');
     if (P.app && AP.login != null) state.login = AP.login;
     if (P.app && AP.staff) state.who = 'staff';
     renderQopts();
@@ -1383,9 +1421,18 @@
       if (quickParse()) $('#st-niche').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     $('#quick-go').addEventListener('click', async () => {
+      u.toast.clear();
       const r = quickParse();
-      if (r && (await askFirst(r))) generate(null, r);
+      if (!r) return;
+      await enrichAuto();
+      if (await askFirst(r)) generate(null, r);
     });
+    // perguntas antes de criar: desligadas por padrão (cria direto e mostra, como o Lovable)
+    const ak = $('#ask-first');
+    if (ak) {
+      ak.checked = !!u.store.get('askFirst', false);
+      ak.addEventListener('change', () => u.store.set('askFirst', ak.checked));
+    }
     $('#quick-cmd').addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('#quick-go').click();
     });
