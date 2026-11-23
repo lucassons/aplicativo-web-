@@ -60,7 +60,9 @@ const NEGOCIOS = [
     await p.evaluate(() => document.querySelector('.top-nav [data-go=create]').click());
     await p.waitForTimeout(300);
     await partes(p, ['app']);
-    const r = await criar(p, await p.$eval('#quick-cmd', (x) => x.value));
+    // depois de criar, a caixa vem limpa (nada do site vai para o app): escreve o nome de novo
+    ok((await p.$eval('#quick-cmd', (x) => x.value)) === '', 'escola: a caixa principal veio limpa depois de criar o site');
+    const r = await criar(p, 'Escola Dom Fernando em Recife, WhatsApp (81) 99999-1234');
     ok(r.tipo === 'app' && r.tiles.length >= 4, 'escola: site primeiro e depois o app (sem descrever): o app sai completo (' + r.tiles.join(', ') + ')');
     ok(!r.toasts.some((t) => /Site criado/.test(t)), 'escola: o aviso do site anterior não aparece em cima do app');
     await p.evaluate(() => document.querySelector('.top-nav [data-go=sites]').click());
