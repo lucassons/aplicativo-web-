@@ -384,6 +384,9 @@
         const rx = rid === 'auto' ? F.sysui.dbs().find((x) => x.url !== site.db.url) : F.sysui.dbPick(rid);
         if (rx && rx.url !== site.db.url) site.db.reserva = F.sysui.dbOf(rx);
       }
+      // Firebase de reserva padrão (se você marcou "usar também nos próximos sites")
+      const fbd = input.db ? u.store.get('fbDefault', null) : null;
+      if (fbd && F.fb && F.fb.valid(fbd.p, fbd.k)) site.fb = { p: fbd.p, k: fbd.k };
       // sistemas que o Forja colocou sozinho (pelo tipo de negócio)
       const autoIds = site.sections.filter((s) => F.sys.TYPES.includes(s.type) && !(input.systems || []).includes(F.sys.kindOf(s))).map((s) => s.id);
       await wait(300);

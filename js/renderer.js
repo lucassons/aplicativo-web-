@@ -1066,13 +1066,16 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const hasSys = visible.some((s) => F.sys.TYPES.includes(s.type));
     const share = site.share !== false && !edit;
     const dbUrl = (site.db && site.db.url) || '';
+    // Firebase (terceiro banco): só aceita projeto e chave com cara de verdade
+    const fbCfg = site.fb && /^[a-z0-9][a-z0-9-]{3,38}[a-z0-9]$/.test(String(site.fb.p || '')) && /^[A-Za-z0-9_-]{20,90}$/.test(String(site.fb.k || '')) ? { p: site.fb.p, k: site.fb.k } : null;
     const demo = opts.demo || null;
     const SO = socialOf(site);
-    const needRt = hasSys || share || !!demo || !!dbUrl || visible.some((s) => s.type === 'apphome') || !!SO;
+    const needRt = hasSys || share || !!demo || !!dbUrl || !!fbCfg || visible.some((s) => s.type === 'apphome') || !!SO;
     const info = F.i18n.info(lang);
     const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
     if (sysCfg && base.login) sysCfg.auth = authCfg(site, lang);
     if (sysCfg) {
+      sysCfg.fb = fbCfg;
       sysCfg.db2 = (dbUrl && site.db.reserva && site.db.reserva.url !== dbUrl && site.db.reserva.url) || '';
       sysCfg.notify = !!(m.notify && dbUrl);
       sysCfg.notices = !!(m.notices && dbUrl);
@@ -1112,7 +1115,7 @@ ${demo || opts.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''
 <link rel="icon" href="${favicon(site)}">
 ${opts.pwa ? `<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${esc(m.name)}">` : ''}
 <meta name="generator" content="Forja — gerador de sites">
-${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com https://*.supabase.co https://*.supabase.in; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com https://*.supabase.co https://*.supabase.in https://firestore.googleapis.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>(function(){if(self===top)return;try{if(top.location.hostname===location.hostname)return}catch(e){}document.documentElement.style.display='none';try{top.location=location.href}catch(e){}})()</script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

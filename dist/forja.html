@@ -6149,13 +6149,16 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const hasSys = visible.some((s) => F.sys.TYPES.includes(s.type));
     const share = site.share !== false && !edit;
     const dbUrl = (site.db && site.db.url) || '';
+    // Firebase (terceiro banco): só aceita projeto e chave com cara de verdade
+    const fbCfg = site.fb && /^[a-z0-9][a-z0-9-]{3,38}[a-z0-9]$/.test(String(site.fb.p || '')) && /^[A-Za-z0-9_-]{20,90}$/.test(String(site.fb.k || '')) ? { p: site.fb.p, k: site.fb.k } : null;
     const demo = opts.demo || null;
     const SO = socialOf(site);
-    const needRt = hasSys || share || !!demo || !!dbUrl || visible.some((s) => s.type === 'apphome') || !!SO;
+    const needRt = hasSys || share || !!demo || !!dbUrl || !!fbCfg || visible.some((s) => s.type === 'apphome') || !!SO;
     const info = F.i18n.info(lang);
     const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
     if (sysCfg && base.login) sysCfg.auth = authCfg(site, lang);
     if (sysCfg) {
+      sysCfg.fb = fbCfg;
       sysCfg.db2 = (dbUrl && site.db.reserva && site.db.reserva.url !== dbUrl && site.db.reserva.url) || '';
       sysCfg.notify = !!(m.notify && dbUrl);
       sysCfg.notices = !!(m.notices && dbUrl);
@@ -6195,7 +6198,7 @@ ${demo || opts.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''
 <link rel="icon" href="${favicon(site)}">
 ${opts.pwa ? `<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="${esc(m.name)}">` : ''}
 <meta name="generator" content="Forja — gerador de sites">
-${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com https://*.supabase.co https://*.supabase.in; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src * data: blob:; media-src * data: blob:; connect-src 'self' data: blob: https://script.google.com https://script.googleusercontent.com https://*.supabase.co https://*.supabase.in https://firestore.googleapis.com; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>(function(){if(self===top)return;try{if(top.location.hostname===location.hostname)return}catch(e){}document.documentElement.style.display='none';try{top.location=location.href}catch(e){}})()<\/script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7001,8 +7004,48 @@ body.has-demo .chatw{bottom:150px}
     function post1(url, body) {
       return fetch(url, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; });
     }
+    /* ---------- Firebase (Firestore): terceiro banco, reserva dos pedidos e dos horários ---------- */
+    function fbStr(v, n) { return { stringValue: String(v == null ? '' : v).slice(0, n || 500) }; }
+    function fbId() { var a = '', c = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < 20; i++) a += c.charAt(Math.floor(Math.random() * c.length)); return a; }
+    function fbBase() { return 'https://firestore.googleapis.com/v1/projects/' + S.fb.p + '/databases/(default)/documents'; }
+    function fbAdd(type, data) {
+      if (!S.fb) return Promise.resolve(null);
+      var d = data || {}, rid = fbId();
+      var dur = { integerValue: String(Math.max(0, Math.min(1440, +d.dur || 0))) };
+      var f = { site: fbStr(S.site, 80), siteName: fbStr(S.name, 120), tipo: fbStr(type, 20), nome: fbStr(d.nome, 200), contato: fbStr(d.contato, 200), item: fbStr(d.servico || d.itens || d.servicos, 800), data: fbStr(d.data, 10), hora: fbStr(d.hora, 5), dur: dur, pessoas: fbStr(d.pessoas, 20), total: fbStr(d.total, 40), obs: fbStr(d.obs || d.descricao || d.prazo, 2000), resumo: fbStr(d.resumo, 2000), saida: fbStr(d.saida, 200), criado: { timestampValue: new Date().toISOString() } };
+      var doc = 'projects/' + S.fb.p + '/databases/(default)/documents/';
+      var slot = !!(d.data && d.hora && /agendamento|reserva/.test(type));
+      var cap = Math.max(1, Math.min(50, +d.cap || 1));
+      var key = '?key=' + encodeURIComponent(S.fb.k);
+      var sidOf = function (n) { return (S.site + '_' + d.data + '_' + String(d.hora).replace(':', '') + '_' + n).replace(/[^A-Za-z0-9_-]/g, ''); };
+      // cada horário tem uma "vaga" com nome fixo: criar duas vezes a mesma vaga é recusado pelo Firebase (ninguém marca o mesmo horário duas vezes)
+      var tryN = function (n) {
+        var writes = [{ update: { name: doc + 'registros/' + rid, fields: f }, currentDocument: { exists: false } }];
+        if (slot) writes.push({ update: { name: doc + 'ocupados/' + sidOf(n), fields: { site: fbStr(S.site, 80), data: fbStr(d.data, 10), hora: fbStr(d.hora, 5), dur: dur, n: { integerValue: String(n) } } }, currentDocument: { exists: false } });
+        return fetch(fbBase() + ':commit' + key, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ writes: writes }) }).then(function (r) {
+          if (r.ok) return { ok: true, via: 'firebase' };
+          if (!slot || !/^(403|409|400|412)$/.test(String(r.status))) return { ok: false, erro: 'fb' };
+          // recusou a vaga: se ela já existe (qualquer leitor pode olhar), o horário está ocupado; senão foi outro erro
+          return fetch(fbBase() + '/ocupados/' + sidOf(n) + key).then(function (g) {
+            if (!g.ok) return { ok: false, erro: 'fb' };
+            return n < cap ? tryN(n + 1) : { ok: false, erro: 'ocupado' };
+          });
+        }).catch(function () { return { ok: false, erro: 'rede' }; });
+      };
+      return tryN(1);
+    }
+    function fbBusy(date) {
+      if (!S.fb) return Promise.resolve([]);
+      var eq = function (k, v) { return { fieldFilter: { field: { fieldPath: k }, op: 'EQUAL', value: { stringValue: v } } }; };
+      var q = { structuredQuery: { from: [{ collectionId: 'ocupados' }], where: { compositeFilter: { op: 'AND', filters: [eq('site', S.site), eq('data', date)] } }, limit: 300 } };
+      return fetch(fbBase() + ':runQuery?key=' + encodeURIComponent(S.fb.k), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(q) }).then(function (r) { return r.json(); }).then(function (arr) {
+        var out = [];
+        (Array.isArray(arr) ? arr : []).forEach(function (x) { var f = x && x.document && x.document.fields; if (f && f.hora) out.push({ h: f.hora.stringValue, dur: +(f.dur && f.dur.integerValue) || 0, n: 1 }); });
+        return out;
+      }).catch(function () { return []; });
+    }
     function db(type, data) {
-      if (!S.db || S.edit) return Promise.resolve(null);
+      if ((!S.db && !S.fb) || S.edit) return Promise.resolve(null);
       var body = { action: 'add', site: S.site, siteName: S.name, type: type, data: data, aviso: S.notify ? 1 : undefined, token: (sess && sess.token) || undefined };
       // o horário que este aparelho acabou de marcar fica guardado como ocupado
       var lembra = function (res) {
@@ -7012,31 +7055,43 @@ body.has-demo .chatw{bottom:150px}
         }
         return res;
       };
+      // último recurso: o Firebase (se também falhar, fica a resposta do banco anterior)
+      var viaFb = function (prev) {
+        if (!S.fb) return lembra(prev);
+        return fbAdd(type, data).then(function (r) { return lembra(r && (r.ok || r.erro === 'ocupado') ? r : (prev || r)); });
+      };
+      if (!S.db) return viaFb(null);
       return post1(S.db, body).then(function (res) {
-        // banco reserva: o principal não respondeu, deu erro do Google ou chegou no limite → vai para o reserva
+        // banco reserva: o principal não respondeu, deu erro do Google ou chegou no limite → vai para o reserva; depois o Firebase
         var falhou = !res || (res.ok === false && !/^(ocupado|tipo|dados)$/.test(String(res.erro || '')));
-        if (!S.db2 || !falhou) return lembra(res);
+        if (!falhou) return lembra(res);
+        if (!S.db2) return viaFb(res);
         var b2 = {};
         for (var k in body) b2[k] = body[k];
         b2.token = undefined;
         b2.reserva = 1;
-        return post1(S.db2, b2).then(function (r2) { return lembra(r2 || res); });
+        return post1(S.db2, b2).then(function (r2) {
+          var f2 = !r2 || (r2.ok === false && !/^(ocupado|tipo|dados)$/.test(String(r2.erro || '')));
+          return f2 ? viaFb(r2 || res) : lembra(r2);
+        });
       });
     }
     // horários ocupados: junta o principal e o reserva (nada de marcar duas vezes o mesmo horário)
     function busy(date) {
-      if (!S.db || S.edit) return Promise.resolve([]);
+      if ((!S.db && !S.fb) || S.edit) return Promise.resolve([]);
       var KB = 'forja-busy:' + S.site + ':' + date;
       var one = function (base) {
         var u = base + (base.indexOf('?') < 0 ? '?' : '&') + 'action=busy&site=' + encodeURIComponent(S.site) + '&date=' + date;
         return fetch(u).then(function (r) { return r.json(); }).then(function (j) { return j && j.busy ? j.busy : null; }).catch(function () { return null; });
       };
-      return Promise.all([one(S.db), S.db2 ? one(S.db2) : Promise.resolve([])]).then(function (a) {
+      return Promise.all([S.db ? one(S.db) : Promise.resolve([]), S.db2 ? one(S.db2) : Promise.resolve([]), fbBusy(date)]).then(function (a) {
         var main = a[0];
         // o principal não respondeu: usa os horários ocupados que este aparelho já viu
-        if (main) { try { localStorage.setItem(KB, JSON.stringify(main)); } catch (e) {} }
-        else { try { main = JSON.parse(localStorage.getItem(KB) || '[]'); } catch (e) { main = []; } }
-        return main.concat(a[1] || []);
+        if (S.db) {
+          if (main) { try { localStorage.setItem(KB, JSON.stringify(main)); } catch (e) {} }
+          else { try { main = JSON.parse(localStorage.getItem(KB) || '[]'); } catch (e) { main = []; } }
+        }
+        return (main || []).concat(a[1] || [], a[2] || []);
       });
     }
     function cfgOf(f) { try { return JSON.parse(f.getAttribute('data-cfg') || '{}'); } catch (e) { return {}; } }
@@ -7072,7 +7127,7 @@ body.has-demo .chatw{bottom:150px}
       db(type, data).then(function (res) {
         if (go) { go.disabled = false; go.innerHTML = go.getAttribute('data-t'); }
         if (res && res.ok === false && res.erro === 'ocupado') { err(f, L.taken); f.dispatchEvent(new Event('forja:refresh')); return; }
-        if (!opened && !(res && res.ok)) { if (S.mail) location.href = 'mailto:' + S.mail + '?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(msg); else if (!S.db) { err(f, L.noContact); return; } }
+        if (!opened && !(res && res.ok)) { if (S.mail) location.href = 'mailto:' + S.mail + '?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(msg); else if (!S.db && !S.fb) { err(f, L.noContact); return; } }
         showDone();
       });
       function showDone() {
@@ -7453,7 +7508,7 @@ body.has-demo .chatw{bottom:150px}
     });
 
     /* ---------- formulário de contato também vai para a planilha ---------- */
-    if (S.db && !S.edit) d.addEventListener('submit', function (e) {
+    if ((S.db || S.fb) && !S.edit) d.addEventListener('submit', function (e) {
       var f = e.target;
       if (!f || !f.hasAttribute || !f.hasAttribute('data-form')) return;
       var fd = new FormData(f);
@@ -14253,6 +14308,90 @@ Deno.serve(function (req) { return atender_(req, STORE_); });
 
 </script>
 <script>
+/* js/firebase.js */
+/* Forja — Firebase (Firestore) como terceiro banco: a reserva de segurança dos pedidos, agendamentos e formulários.
+   Não precisa de código no servidor: o site publicado fala direto com o Firestore (REST) e as "regras" do Firebase
+   deixam só CRIAR registros (ninguém de fora consegue ler nem apagar os pedidos). Quem lê é o dono, no console do Firebase. */
+(function () {
+  'use strict';
+  const F = (window.F = window.F || {});
+
+  // regras para colar em Firestore → Regras → Publicar
+  const RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // pedidos, agendamentos, orçamentos e mensagens: o site só consegue CRIAR (ler, mudar e apagar só você, no console)
+    match /registros/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['site','siteName','tipo','nome','contato','item','data','hora','dur','pessoas','total','obs','resumo','saida','criado'])
+        && request.resource.data.keys().hasAll(['site','tipo','nome','criado'])
+        && request.resource.data.site is string && request.resource.data.site.size() <= 80
+        && request.resource.data.tipo is string && request.resource.data.tipo.size() <= 20
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 200
+        && (!('contato' in request.resource.data) || (request.resource.data.contato is string && request.resource.data.contato.size() <= 200))
+        && (!('obs' in request.resource.data) || (request.resource.data.obs is string && request.resource.data.obs.size() <= 2000))
+        && (!('resumo' in request.resource.data) || (request.resource.data.resumo is string && request.resource.data.resumo.size() <= 2000))
+        && (!('item' in request.resource.data) || (request.resource.data.item is string && request.resource.data.item.size() <= 800));
+      allow read, update, delete: if false;
+    }
+    // horários já marcados: qualquer um vê (para sumirem da agenda), o site só cria, e cada vaga só pode ser criada uma vez
+    match /ocupados/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['site','data','hora','dur','n'])
+        && request.resource.data.site is string && request.resource.data.site.size() <= 80
+        && request.resource.data.data is string && request.resource.data.data.size() == 10
+        && request.resource.data.hora is string && request.resource.data.hora.size() == 5;
+      allow update, delete: if false;
+    }
+  }
+}`;
+
+  const validP = (p) => /^[a-z0-9][a-z0-9-]{3,38}[a-z0-9]$/.test(String(p || '').trim());
+  const validK = (k) => /^[A-Za-z0-9_-]{20,90}$/.test(String(k || '').trim());
+  const valid = (p, k) => validP(p) && validK(k);
+
+  // lê o texto do erro do Firestore e diz, em português, o que falta fazer
+  function explain(status, body) {
+    const e = (body && body.error) || {};
+    const msg = String(e.message || '');
+    const st = String(e.status || '');
+    if (/API key not valid|API_KEY_INVALID/i.test(msg + JSON.stringify(e.details || ''))) return 'A chave da API não confere. Copie de novo em Configurações do projeto → Geral → “Chave de API da Web”.';
+    if (status === 404 || /does not exist|NOT_FOUND/i.test(st + msg)) return 'Não achei esse projeto ou o Firestore não foi criado. Confira o ID do projeto e, no menu “Criação” → “Firestore Database”, toque em “Criar banco de dados”.';
+    if (/SERVICE_DISABLED|has not been used|is disabled/i.test(msg + JSON.stringify(e.details || ''))) return 'O Firestore ainda não está ligado neste projeto. No menu “Criação” → “Firestore Database”, toque em “Criar banco de dados”.';
+    if (status === 403 || st === 'PERMISSION_DENIED') return 'O Firebase recusou: as regras ainda não foram publicadas. Em Firestore → aba “Regras”, apague tudo, cole as regras do passo 3 e toque em “Publicar”.';
+    if (status === 400) return 'O Firebase não aceitou o pedido. Confira o ID do projeto e a chave da API.';
+    return 'O Firebase respondeu com erro (' + status + '). Confira o ID do projeto, a chave e as regras.';
+  }
+
+  /* testa de verdade: lê os horários e grava UM registro de teste (tipo "teste") — dá para apagar depois no console */
+  async function test(p, k) {
+    p = String(p || '').trim();
+    k = String(k || '').trim();
+    if (!validP(p)) return { ok: false, msg: 'O ID do projeto parece errado. Ele fica em Configurações do projeto → Geral (ex.: minha-loja-1a2b3).' };
+    if (!validK(k)) return { ok: false, msg: 'A chave da API parece errada. Ela fica em Configurações do projeto → Geral → “Chave de API da Web”.' };
+    const base = 'https://firestore.googleapis.com/v1/projects/' + p + '/databases/(default)/documents';
+    const key = '?key=' + encodeURIComponent(k);
+    const post = (path, body) => fetch(base + path + key, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    let r;
+    try {
+      r = await post(':runQuery', { structuredQuery: { from: [{ collectionId: 'ocupados' }], limit: 1 } });
+    } catch (e) {
+      return { ok: false, msg: 'Não consegui falar com o Firebase.' + (window.FORJA_ARTIFACT ? ' No link do Claude a internet fica bloqueada: ligue aqui mesmo e teste pelo forja.html no Chrome.' : ' Confira a internet.') };
+    }
+    if (!r.ok) return { ok: false, msg: explain(r.status, await r.json().catch(() => null)) };
+    const id = 'teste' + Date.now().toString(36);
+    const S = (v) => ({ stringValue: v });
+    const w = await post(':commit', { writes: [{ update: { name: 'projects/' + p + '/databases/(default)/documents/registros/' + id, fields: { site: S('teste'), siteName: S('Teste do Forja'), tipo: S('teste'), nome: S('Teste do Forja'), contato: S(''), obs: S('Pode apagar: foi só um teste de conexão.'), criado: { timestampValue: new Date().toISOString() } } }, currentDocument: { exists: false } }] });
+    if (!w.ok) return { ok: false, msg: 'Consegui ler, mas não gravar: ' + explain(w.status, await w.json().catch(() => null)) };
+    return { ok: true, msg: 'Funcionando ✓ Firebase ligado. (Gravei um registro de teste em “registros”; pode apagar no console.)' };
+  }
+
+  const consoleUrl = (p) => 'https://console.firebase.google.com/project/' + encodeURIComponent(p) + '/firestore/data/~2Fregistros';
+
+  F.fb = { RULES, validP, validK, valid, test, explain, consoleUrl };
+})();
+
+</script>
+<script>
 /* js/sysui.js */
 /* Forja — os dois botões especiais do estúdio:
    "Adicionar sistema" (agendamento, reservas, pedidos, orçamento) e
@@ -14738,6 +14877,19 @@ function doGet(e) {
 </div>
 <section><h3>4. Cole o link aqui</h3><p class="hint" id="db-url-hint">Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>).</p><label class="fld" style="margin-bottom:8px">Nome deste banco <small>(para escolher depois)</small><input id="db-name" class="inp" maxlength="40" placeholder="Ex.: Banco da escola" autocomplete="off"></label><input id="db-url" class="inp" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><label class="tog" style="margin-top:10px"><input type="checkbox" id="db-all"><span></span>Usar este banco também nos próximos sites</label><div class="row2"><button type="button" class="btn-s" id="db-test">${I('zap')}Testar</button><button type="button" class="btn-s primary" id="db-save">${I('check')}Ligar neste site</button></div><p class="test-out" id="db-out"></p></section>
 <section id="db-rows-box"><h3>Recebidos</h3><div class="row2"><button type="button" class="btn-s" id="db-refresh">${I('redo')}Atualizar</button><a class="btn-s" id="db-sheet" target="_blank" rel="noopener" hidden>${I('external')}<span id="db-sheet-t">Abrir planilha</span></a></div><div id="db-rows" class="db-rows"></div></section>
+<section id="db-fb-box"><details id="db-fb"><summary><h3 style="display:inline">${I('shield')}Firebase — terceira reserva <small>(opcional)</small></h3></summary>
+<p class="hint">Se a planilha e o Supabase falharem ou lotarem, <b>os pedidos, agendamentos, orçamentos e mensagens vão para o Firebase</b> — nada se perde, e um horário já marcado lá também some da agenda. É grátis para começar e não precisa de código: só um projeto e 2 códigos. <i>Obs.: o Firebase guarda só os pedidos e horários; o login, as conversas e o mural ficam no banco principal.</i></p>
+<div class="db-st" id="fb-status"></div>
+<section><h4>1. Crie um projeto</h4><p class="hint">Entre em <b>console.firebase.google.com</b> com a conta do Google → <b>Criar um projeto</b> (pode desligar o Google Analytics).</p><div class="row-btns"><a class="btn-s" href="https://console.firebase.google.com/" target="_blank" rel="noopener">${I('external')}Abrir o Firebase</a></div></section>
+<section><h4>2. Ligue o Firestore</h4><p class="hint">No menu <b>Criação → Firestore Database</b> → <b>Criar banco de dados</b> → local <b>southamerica-east1 (São Paulo)</b> → modo de <b>produção</b> → Ativar.</p></section>
+<section><h4>3. Cole as regras de segurança</h4><p class="hint">No Firestore, abra a aba <b>Regras</b>, apague tudo, cole o texto abaixo e toque em <b>Publicar</b>. Elas deixam o site só <b>criar</b> pedidos — ninguém de fora consegue ler nem apagar.</p><textarea id="fb-rules" class="code" readonly rows="4"></textarea><div class="row2"><button type="button" class="btn-s" data-copyta="fb-rules">${I('copy')}Copiar regras</button><button type="button" class="btn-s" id="fb-dl">${I('download')}Baixar regras</button></div></section>
+<section><h4>4. Copie 2 códigos</h4><p class="hint">Toque na engrenagem → <b>Configurações do projeto → Geral</b>. Copie o <b>ID do projeto</b> e a <b>Chave de API da Web</b>. Se a chave não aparecer, role até “Seus aplicativos” → ícone <b>&lt;/&gt;</b> (Web) → registre com qualquer nome e copie o <code>apiKey</code>.</p>
+<label class="fld" style="margin-bottom:8px">ID do projeto<input id="fb-p" class="inp" placeholder="minha-loja-1a2b3" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label class="fld" style="margin-bottom:8px">Chave de API da Web<input id="fb-k" class="inp" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label class="tog" style="margin-top:6px"><input type="checkbox" id="fb-all"><span></span>Usar este Firebase também nos próximos sites</label>
+<div class="row2"><button type="button" class="btn-s" id="fb-test">${I('zap')}Testar</button><button type="button" class="btn-s primary" id="fb-save">${I('check')}Ligar neste site</button></div><p class="test-out" id="fb-out"></p>
+<div class="row-btns"><a class="btn-s" id="fb-open" target="_blank" rel="noopener" hidden>${I('external')}Ver pedidos no Firebase</a><button type="button" class="btn-s danger" id="fb-off" hidden>${I('x')}Desligar do site</button></div></section>
+</details></section>
 <div class="row-btns"><button type="button" class="btn-s danger" id="db-off">${I('x')}Desligar deste site</button></div>
 </div>`;
     document.body.appendChild(d);
@@ -14774,7 +14926,7 @@ function doGet(e) {
         const ta = $('#' + b.dataset.copyta, d);
         try {
           await navigator.clipboard.writeText(ta.value);
-          u.toast((b.dataset.copyta === 'db-sql' ? 'SQL' : 'Código') + ' copiado ✓');
+          u.toast((b.dataset.copyta === 'db-sql' ? 'SQL copiado' : b.dataset.copyta === 'fb-rules' ? 'Regras copiadas' : 'Código copiado') + ' ✓');
         } catch (e) {
           ta.focus();
           ta.select();
@@ -14843,6 +14995,34 @@ function doGet(e) {
       fill();
     };
     $('#db-refresh', d).onclick = () => rows();
+    /* ---- Firebase (terceira reserva) ---- */
+    const fbOut = (t, ok) => {
+      const o = $('#fb-out', d);
+      o.textContent = t;
+      o.className = 'test-out ' + (ok ? 'ok' : 'err');
+    };
+    $('#fb-rules', d).value = F.fb.RULES;
+    $('#fb-dl', d).onclick = () => u.saveFile('forja-firebase-regras.rules.txt', F.fb.RULES, 'text/plain');
+    $('#fb-test', d).onclick = async () => {
+      const p = $('#fb-p', d).value.trim(), k = $('#fb-k', d).value.trim();
+      fbOut('Testando…', true);
+      const r = await F.fb.test(p, k).catch(() => ({ ok: false, msg: 'Não consegui falar com o Firebase.' }));
+      fbOut(r.msg, r.ok);
+    };
+    $('#fb-save', d).onclick = () => {
+      const p = $('#fb-p', d).value.trim(), k = $('#fb-k', d).value.trim();
+      if (!F.fb.valid(p, k)) return fbOut(!F.fb.validP(p) ? 'O ID do projeto parece errado (ex.: minha-loja-1a2b3).' : 'A chave da API parece errada (começa com AIza…).');
+      if ($('#fb-all', d).checked) u.store.set('fbDefault', { p, k });
+      else if ((u.store.get('fbDefault', null) || {}).p === p) u.store.del('fbDefault');
+      E().change(() => (E().site.fb = { p, k }), '', true);
+      fill();
+      fbOut('Ligado neste site ✓ Se a planilha/Supabase falharem, os pedidos vão para o Firebase. Publique o site de novo para valer.', true);
+    };
+    $('#fb-off', d).onclick = () => {
+      E().change(() => delete E().site.fb, '', true);
+      u.toast('Firebase desligado deste site.');
+      fill();
+    };
     // lista dos bancos: usar neste site, deixar como padrão, renomear, tirar da lista
     $('#db-list', d).addEventListener('click', (e) => {
       const b = e.target.closest('button');
@@ -14964,6 +15144,18 @@ function doGet(e) {
     setMotor($('#db-url', d).value ? motorOf($('#db-url', d).value) : u.store.get('dbMotor', 'planilha'));
     $('#db-all', d).checked = !!(def && def.url && def.url === $('#db-url', d).value);
     $('#db-status', d).innerHTML = site && site.db ? `<span class="pill ok">${I('check')}Este site está ligado ${isSupa(site.db.url) ? 'ao Supabase' : 'à planilha'}</span>` : `<span class="pill">${I('database')}Este site ainda não está ligado</span>`;
+    const fbd = u.store.get('fbDefault', null);
+    const fbs = (site && site.fb) || null;
+    $('#fb-p', d).value = (fbs && fbs.p) || (fbd && fbd.p) || '';
+    $('#fb-k', d).value = (fbs && fbs.k) || (fbd && fbd.k) || '';
+    $('#fb-all', d).checked = !!(fbd && fbd.p && fbd.p === $('#fb-p', d).value);
+    $('#fb-status', d).innerHTML = fbs ? `<span class="pill ok">${I('check')}Firebase ligado neste site (reserva)</span>` : `<span class="pill">${I('shield')}Firebase desligado</span>`;
+    $('#fb-off', d).hidden = !fbs;
+    const fo = $('#fb-open', d);
+    fo.hidden = !fbs;
+    if (fbs) fo.href = F.fb.consoleUrl(fbs.p);
+    $('#fb-out', d).textContent = '';
+    if (fbs) $('#db-fb', d).open = true;
     $('#db-rows-box', d).hidden = !(site && site.db);
     $('#db-off', d).hidden = !(site && site.db);
     $('#db-out', d).textContent = '';
@@ -16394,7 +16586,7 @@ self.addEventListener('fetch', (e) => {
     const pub = Object.assign({}, u.store.get('pub', {}) || {});
     delete pub.ghToken;
     delete pub.nfToken;
-    const meta = { app: 'forja', v: 1, at: Date.now(), sites, media, dbList: u.store.get('dbList', []) || [], pub };
+    const meta = { app: 'forja', v: 1, at: Date.now(), sites, media, dbList: u.store.get('dbList', []) || [], fbDefault: u.store.get('fbDefault', null), pub };
     files.unshift({ name: 'forja-backup.json', data: JSON.stringify(meta) });
     const name = 'forja-backup-' + new Date().toISOString().slice(0, 10) + '.zip';
     const blob = F.publish.zip(files);
@@ -16465,6 +16657,7 @@ self.addEventListener('fetch', (e) => {
       if (x && x.url && x.key && !L.some((y) => y.url === x.url)) L.push({ id: x.id || 'db' + Date.now().toString(36), name: x.name || 'Banco ' + (L.length + 1), url: x.url, key: x.key, admin: x.admin || '', def: false });
     });
     F.sysui.dbsSave(L);
+    if (meta.fbDefault && meta.fbDefault.p && F.fb && F.fb.valid(meta.fbDefault.p, meta.fbDefault.k) && !u.store.get('fbDefault', null)) u.store.set('fbDefault', { p: meta.fbDefault.p, k: meta.fbDefault.k });
     return { novos, atualizados, iguais, midias: nm, total: meta.sites.length, data: meta.at };
   }
 
@@ -18276,6 +18469,9 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
         const rx = rid === 'auto' ? F.sysui.dbs().find((x) => x.url !== site.db.url) : F.sysui.dbPick(rid);
         if (rx && rx.url !== site.db.url) site.db.reserva = F.sysui.dbOf(rx);
       }
+      // Firebase de reserva padrão (se você marcou "usar também nos próximos sites")
+      const fbd = input.db ? u.store.get('fbDefault', null) : null;
+      if (fbd && F.fb && F.fb.valid(fbd.p, fbd.k)) site.fb = { p: fbd.p, k: fbd.k };
       // sistemas que o Forja colocou sozinho (pelo tipo de negócio)
       const autoIds = site.sections.filter((s) => F.sys.TYPES.includes(s.type) && !(input.systems || []).includes(F.sys.kindOf(s))).map((s) => s.id);
       await wait(300);

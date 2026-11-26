@@ -482,6 +482,19 @@ function doGet(e) {
 </div>
 <section><h3>4. Cole o link aqui</h3><p class="hint" id="db-url-hint">Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>).</p><label class="fld" style="margin-bottom:8px">Nome deste banco <small>(para escolher depois)</small><input id="db-name" class="inp" maxlength="40" placeholder="Ex.: Banco da escola" autocomplete="off"></label><input id="db-url" class="inp" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><label class="tog" style="margin-top:10px"><input type="checkbox" id="db-all"><span></span>Usar este banco também nos próximos sites</label><div class="row2"><button type="button" class="btn-s" id="db-test">${I('zap')}Testar</button><button type="button" class="btn-s primary" id="db-save">${I('check')}Ligar neste site</button></div><p class="test-out" id="db-out"></p></section>
 <section id="db-rows-box"><h3>Recebidos</h3><div class="row2"><button type="button" class="btn-s" id="db-refresh">${I('redo')}Atualizar</button><a class="btn-s" id="db-sheet" target="_blank" rel="noopener" hidden>${I('external')}<span id="db-sheet-t">Abrir planilha</span></a></div><div id="db-rows" class="db-rows"></div></section>
+<section id="db-fb-box"><details id="db-fb"><summary><h3 style="display:inline">${I('shield')}Firebase — terceira reserva <small>(opcional)</small></h3></summary>
+<p class="hint">Se a planilha e o Supabase falharem ou lotarem, <b>os pedidos, agendamentos, orçamentos e mensagens vão para o Firebase</b> — nada se perde, e um horário já marcado lá também some da agenda. É grátis para começar e não precisa de código: só um projeto e 2 códigos. <i>Obs.: o Firebase guarda só os pedidos e horários; o login, as conversas e o mural ficam no banco principal.</i></p>
+<div class="db-st" id="fb-status"></div>
+<section><h4>1. Crie um projeto</h4><p class="hint">Entre em <b>console.firebase.google.com</b> com a conta do Google → <b>Criar um projeto</b> (pode desligar o Google Analytics).</p><div class="row-btns"><a class="btn-s" href="https://console.firebase.google.com/" target="_blank" rel="noopener">${I('external')}Abrir o Firebase</a></div></section>
+<section><h4>2. Ligue o Firestore</h4><p class="hint">No menu <b>Criação → Firestore Database</b> → <b>Criar banco de dados</b> → local <b>southamerica-east1 (São Paulo)</b> → modo de <b>produção</b> → Ativar.</p></section>
+<section><h4>3. Cole as regras de segurança</h4><p class="hint">No Firestore, abra a aba <b>Regras</b>, apague tudo, cole o texto abaixo e toque em <b>Publicar</b>. Elas deixam o site só <b>criar</b> pedidos — ninguém de fora consegue ler nem apagar.</p><textarea id="fb-rules" class="code" readonly rows="4"></textarea><div class="row2"><button type="button" class="btn-s" data-copyta="fb-rules">${I('copy')}Copiar regras</button><button type="button" class="btn-s" id="fb-dl">${I('download')}Baixar regras</button></div></section>
+<section><h4>4. Copie 2 códigos</h4><p class="hint">Toque na engrenagem → <b>Configurações do projeto → Geral</b>. Copie o <b>ID do projeto</b> e a <b>Chave de API da Web</b>. Se a chave não aparecer, role até “Seus aplicativos” → ícone <b>&lt;/&gt;</b> (Web) → registre com qualquer nome e copie o <code>apiKey</code>.</p>
+<label class="fld" style="margin-bottom:8px">ID do projeto<input id="fb-p" class="inp" placeholder="minha-loja-1a2b3" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label class="fld" style="margin-bottom:8px">Chave de API da Web<input id="fb-k" class="inp" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label class="tog" style="margin-top:6px"><input type="checkbox" id="fb-all"><span></span>Usar este Firebase também nos próximos sites</label>
+<div class="row2"><button type="button" class="btn-s" id="fb-test">${I('zap')}Testar</button><button type="button" class="btn-s primary" id="fb-save">${I('check')}Ligar neste site</button></div><p class="test-out" id="fb-out"></p>
+<div class="row-btns"><a class="btn-s" id="fb-open" target="_blank" rel="noopener" hidden>${I('external')}Ver pedidos no Firebase</a><button type="button" class="btn-s danger" id="fb-off" hidden>${I('x')}Desligar do site</button></div></section>
+</details></section>
 <div class="row-btns"><button type="button" class="btn-s danger" id="db-off">${I('x')}Desligar deste site</button></div>
 </div>`;
     document.body.appendChild(d);
@@ -518,7 +531,7 @@ function doGet(e) {
         const ta = $('#' + b.dataset.copyta, d);
         try {
           await navigator.clipboard.writeText(ta.value);
-          u.toast((b.dataset.copyta === 'db-sql' ? 'SQL' : 'Código') + ' copiado ✓');
+          u.toast((b.dataset.copyta === 'db-sql' ? 'SQL copiado' : b.dataset.copyta === 'fb-rules' ? 'Regras copiadas' : 'Código copiado') + ' ✓');
         } catch (e) {
           ta.focus();
           ta.select();
@@ -587,6 +600,34 @@ function doGet(e) {
       fill();
     };
     $('#db-refresh', d).onclick = () => rows();
+    /* ---- Firebase (terceira reserva) ---- */
+    const fbOut = (t, ok) => {
+      const o = $('#fb-out', d);
+      o.textContent = t;
+      o.className = 'test-out ' + (ok ? 'ok' : 'err');
+    };
+    $('#fb-rules', d).value = F.fb.RULES;
+    $('#fb-dl', d).onclick = () => u.saveFile('forja-firebase-regras.rules.txt', F.fb.RULES, 'text/plain');
+    $('#fb-test', d).onclick = async () => {
+      const p = $('#fb-p', d).value.trim(), k = $('#fb-k', d).value.trim();
+      fbOut('Testando…', true);
+      const r = await F.fb.test(p, k).catch(() => ({ ok: false, msg: 'Não consegui falar com o Firebase.' }));
+      fbOut(r.msg, r.ok);
+    };
+    $('#fb-save', d).onclick = () => {
+      const p = $('#fb-p', d).value.trim(), k = $('#fb-k', d).value.trim();
+      if (!F.fb.valid(p, k)) return fbOut(!F.fb.validP(p) ? 'O ID do projeto parece errado (ex.: minha-loja-1a2b3).' : 'A chave da API parece errada (começa com AIza…).');
+      if ($('#fb-all', d).checked) u.store.set('fbDefault', { p, k });
+      else if ((u.store.get('fbDefault', null) || {}).p === p) u.store.del('fbDefault');
+      E().change(() => (E().site.fb = { p, k }), '', true);
+      fill();
+      fbOut('Ligado neste site ✓ Se a planilha/Supabase falharem, os pedidos vão para o Firebase. Publique o site de novo para valer.', true);
+    };
+    $('#fb-off', d).onclick = () => {
+      E().change(() => delete E().site.fb, '', true);
+      u.toast('Firebase desligado deste site.');
+      fill();
+    };
     // lista dos bancos: usar neste site, deixar como padrão, renomear, tirar da lista
     $('#db-list', d).addEventListener('click', (e) => {
       const b = e.target.closest('button');
@@ -708,6 +749,18 @@ function doGet(e) {
     setMotor($('#db-url', d).value ? motorOf($('#db-url', d).value) : u.store.get('dbMotor', 'planilha'));
     $('#db-all', d).checked = !!(def && def.url && def.url === $('#db-url', d).value);
     $('#db-status', d).innerHTML = site && site.db ? `<span class="pill ok">${I('check')}Este site está ligado ${isSupa(site.db.url) ? 'ao Supabase' : 'à planilha'}</span>` : `<span class="pill">${I('database')}Este site ainda não está ligado</span>`;
+    const fbd = u.store.get('fbDefault', null);
+    const fbs = (site && site.fb) || null;
+    $('#fb-p', d).value = (fbs && fbs.p) || (fbd && fbd.p) || '';
+    $('#fb-k', d).value = (fbs && fbs.k) || (fbd && fbd.k) || '';
+    $('#fb-all', d).checked = !!(fbd && fbd.p && fbd.p === $('#fb-p', d).value);
+    $('#fb-status', d).innerHTML = fbs ? `<span class="pill ok">${I('check')}Firebase ligado neste site (reserva)</span>` : `<span class="pill">${I('shield')}Firebase desligado</span>`;
+    $('#fb-off', d).hidden = !fbs;
+    const fo = $('#fb-open', d);
+    fo.hidden = !fbs;
+    if (fbs) fo.href = F.fb.consoleUrl(fbs.p);
+    $('#fb-out', d).textContent = '';
+    if (fbs) $('#db-fb', d).open = true;
     $('#db-rows-box', d).hidden = !(site && site.db);
     $('#db-off', d).hidden = !(site && site.db);
     $('#db-out', d).textContent = '';

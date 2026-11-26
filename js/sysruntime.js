@@ -26,8 +26,48 @@
     function post1(url, body) {
       return fetch(url, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; });
     }
+    /* ---------- Firebase (Firestore): terceiro banco, reserva dos pedidos e dos horários ---------- */
+    function fbStr(v, n) { return { stringValue: String(v == null ? '' : v).slice(0, n || 500) }; }
+    function fbId() { var a = '', c = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < 20; i++) a += c.charAt(Math.floor(Math.random() * c.length)); return a; }
+    function fbBase() { return 'https://firestore.googleapis.com/v1/projects/' + S.fb.p + '/databases/(default)/documents'; }
+    function fbAdd(type, data) {
+      if (!S.fb) return Promise.resolve(null);
+      var d = data || {}, rid = fbId();
+      var dur = { integerValue: String(Math.max(0, Math.min(1440, +d.dur || 0))) };
+      var f = { site: fbStr(S.site, 80), siteName: fbStr(S.name, 120), tipo: fbStr(type, 20), nome: fbStr(d.nome, 200), contato: fbStr(d.contato, 200), item: fbStr(d.servico || d.itens || d.servicos, 800), data: fbStr(d.data, 10), hora: fbStr(d.hora, 5), dur: dur, pessoas: fbStr(d.pessoas, 20), total: fbStr(d.total, 40), obs: fbStr(d.obs || d.descricao || d.prazo, 2000), resumo: fbStr(d.resumo, 2000), saida: fbStr(d.saida, 200), criado: { timestampValue: new Date().toISOString() } };
+      var doc = 'projects/' + S.fb.p + '/databases/(default)/documents/';
+      var slot = !!(d.data && d.hora && /agendamento|reserva/.test(type));
+      var cap = Math.max(1, Math.min(50, +d.cap || 1));
+      var key = '?key=' + encodeURIComponent(S.fb.k);
+      var sidOf = function (n) { return (S.site + '_' + d.data + '_' + String(d.hora).replace(':', '') + '_' + n).replace(/[^A-Za-z0-9_-]/g, ''); };
+      // cada horário tem uma "vaga" com nome fixo: criar duas vezes a mesma vaga é recusado pelo Firebase (ninguém marca o mesmo horário duas vezes)
+      var tryN = function (n) {
+        var writes = [{ update: { name: doc + 'registros/' + rid, fields: f }, currentDocument: { exists: false } }];
+        if (slot) writes.push({ update: { name: doc + 'ocupados/' + sidOf(n), fields: { site: fbStr(S.site, 80), data: fbStr(d.data, 10), hora: fbStr(d.hora, 5), dur: dur, n: { integerValue: String(n) } } }, currentDocument: { exists: false } });
+        return fetch(fbBase() + ':commit' + key, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ writes: writes }) }).then(function (r) {
+          if (r.ok) return { ok: true, via: 'firebase' };
+          if (!slot || !/^(403|409|400|412)$/.test(String(r.status))) return { ok: false, erro: 'fb' };
+          // recusou a vaga: se ela já existe (qualquer leitor pode olhar), o horário está ocupado; senão foi outro erro
+          return fetch(fbBase() + '/ocupados/' + sidOf(n) + key).then(function (g) {
+            if (!g.ok) return { ok: false, erro: 'fb' };
+            return n < cap ? tryN(n + 1) : { ok: false, erro: 'ocupado' };
+          });
+        }).catch(function () { return { ok: false, erro: 'rede' }; });
+      };
+      return tryN(1);
+    }
+    function fbBusy(date) {
+      if (!S.fb) return Promise.resolve([]);
+      var eq = function (k, v) { return { fieldFilter: { field: { fieldPath: k }, op: 'EQUAL', value: { stringValue: v } } }; };
+      var q = { structuredQuery: { from: [{ collectionId: 'ocupados' }], where: { compositeFilter: { op: 'AND', filters: [eq('site', S.site), eq('data', date)] } }, limit: 300 } };
+      return fetch(fbBase() + ':runQuery?key=' + encodeURIComponent(S.fb.k), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(q) }).then(function (r) { return r.json(); }).then(function (arr) {
+        var out = [];
+        (Array.isArray(arr) ? arr : []).forEach(function (x) { var f = x && x.document && x.document.fields; if (f && f.hora) out.push({ h: f.hora.stringValue, dur: +(f.dur && f.dur.integerValue) || 0, n: 1 }); });
+        return out;
+      }).catch(function () { return []; });
+    }
     function db(type, data) {
-      if (!S.db || S.edit) return Promise.resolve(null);
+      if ((!S.db && !S.fb) || S.edit) return Promise.resolve(null);
       var body = { action: 'add', site: S.site, siteName: S.name, type: type, data: data, aviso: S.notify ? 1 : undefined, token: (sess && sess.token) || undefined };
       // o horário que este aparelho acabou de marcar fica guardado como ocupado
       var lembra = function (res) {
@@ -37,31 +77,43 @@
         }
         return res;
       };
+      // último recurso: o Firebase (se também falhar, fica a resposta do banco anterior)
+      var viaFb = function (prev) {
+        if (!S.fb) return lembra(prev);
+        return fbAdd(type, data).then(function (r) { return lembra(r && (r.ok || r.erro === 'ocupado') ? r : (prev || r)); });
+      };
+      if (!S.db) return viaFb(null);
       return post1(S.db, body).then(function (res) {
-        // banco reserva: o principal não respondeu, deu erro do Google ou chegou no limite → vai para o reserva
+        // banco reserva: o principal não respondeu, deu erro do Google ou chegou no limite → vai para o reserva; depois o Firebase
         var falhou = !res || (res.ok === false && !/^(ocupado|tipo|dados)$/.test(String(res.erro || '')));
-        if (!S.db2 || !falhou) return lembra(res);
+        if (!falhou) return lembra(res);
+        if (!S.db2) return viaFb(res);
         var b2 = {};
         for (var k in body) b2[k] = body[k];
         b2.token = undefined;
         b2.reserva = 1;
-        return post1(S.db2, b2).then(function (r2) { return lembra(r2 || res); });
+        return post1(S.db2, b2).then(function (r2) {
+          var f2 = !r2 || (r2.ok === false && !/^(ocupado|tipo|dados)$/.test(String(r2.erro || '')));
+          return f2 ? viaFb(r2 || res) : lembra(r2);
+        });
       });
     }
     // horários ocupados: junta o principal e o reserva (nada de marcar duas vezes o mesmo horário)
     function busy(date) {
-      if (!S.db || S.edit) return Promise.resolve([]);
+      if ((!S.db && !S.fb) || S.edit) return Promise.resolve([]);
       var KB = 'forja-busy:' + S.site + ':' + date;
       var one = function (base) {
         var u = base + (base.indexOf('?') < 0 ? '?' : '&') + 'action=busy&site=' + encodeURIComponent(S.site) + '&date=' + date;
         return fetch(u).then(function (r) { return r.json(); }).then(function (j) { return j && j.busy ? j.busy : null; }).catch(function () { return null; });
       };
-      return Promise.all([one(S.db), S.db2 ? one(S.db2) : Promise.resolve([])]).then(function (a) {
+      return Promise.all([S.db ? one(S.db) : Promise.resolve([]), S.db2 ? one(S.db2) : Promise.resolve([]), fbBusy(date)]).then(function (a) {
         var main = a[0];
         // o principal não respondeu: usa os horários ocupados que este aparelho já viu
-        if (main) { try { localStorage.setItem(KB, JSON.stringify(main)); } catch (e) {} }
-        else { try { main = JSON.parse(localStorage.getItem(KB) || '[]'); } catch (e) { main = []; } }
-        return main.concat(a[1] || []);
+        if (S.db) {
+          if (main) { try { localStorage.setItem(KB, JSON.stringify(main)); } catch (e) {} }
+          else { try { main = JSON.parse(localStorage.getItem(KB) || '[]'); } catch (e) { main = []; } }
+        }
+        return (main || []).concat(a[1] || [], a[2] || []);
       });
     }
     function cfgOf(f) { try { return JSON.parse(f.getAttribute('data-cfg') || '{}'); } catch (e) { return {}; } }
@@ -97,7 +149,7 @@
       db(type, data).then(function (res) {
         if (go) { go.disabled = false; go.innerHTML = go.getAttribute('data-t'); }
         if (res && res.ok === false && res.erro === 'ocupado') { err(f, L.taken); f.dispatchEvent(new Event('forja:refresh')); return; }
-        if (!opened && !(res && res.ok)) { if (S.mail) location.href = 'mailto:' + S.mail + '?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(msg); else if (!S.db) { err(f, L.noContact); return; } }
+        if (!opened && !(res && res.ok)) { if (S.mail) location.href = 'mailto:' + S.mail + '?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(msg); else if (!S.db && !S.fb) { err(f, L.noContact); return; } }
         showDone();
       });
       function showDone() {
@@ -478,7 +530,7 @@
     });
 
     /* ---------- formulário de contato também vai para a planilha ---------- */
-    if (S.db && !S.edit) d.addEventListener('submit', function (e) {
+    if ((S.db || S.fb) && !S.edit) d.addEventListener('submit', function (e) {
       var f = e.target;
       if (!f || !f.hasAttribute || !f.hasAttribute('data-form')) return;
       var fd = new FormData(f);

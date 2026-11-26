@@ -23,7 +23,7 @@
     const pub = Object.assign({}, u.store.get('pub', {}) || {});
     delete pub.ghToken;
     delete pub.nfToken;
-    const meta = { app: 'forja', v: 1, at: Date.now(), sites, media, dbList: u.store.get('dbList', []) || [], pub };
+    const meta = { app: 'forja', v: 1, at: Date.now(), sites, media, dbList: u.store.get('dbList', []) || [], fbDefault: u.store.get('fbDefault', null), pub };
     files.unshift({ name: 'forja-backup.json', data: JSON.stringify(meta) });
     const name = 'forja-backup-' + new Date().toISOString().slice(0, 10) + '.zip';
     const blob = F.publish.zip(files);
@@ -94,6 +94,7 @@
       if (x && x.url && x.key && !L.some((y) => y.url === x.url)) L.push({ id: x.id || 'db' + Date.now().toString(36), name: x.name || 'Banco ' + (L.length + 1), url: x.url, key: x.key, admin: x.admin || '', def: false });
     });
     F.sysui.dbsSave(L);
+    if (meta.fbDefault && meta.fbDefault.p && F.fb && F.fb.valid(meta.fbDefault.p, meta.fbDefault.k) && !u.store.get('fbDefault', null)) u.store.set('fbDefault', { p: meta.fbDefault.p, k: meta.fbDefault.k });
     return { novos, atualizados, iguais, midias: nm, total: meta.sites.length, data: meta.at };
   }
 
