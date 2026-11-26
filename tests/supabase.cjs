@@ -9,7 +9,7 @@ const S = 'site1';
 
 // ---- ligação ----
 const png = g.get({ action: 'ping', key: 'CHAVE123' });
-ok(png.ok && png.forja === 1 && png.motor === 'supabase' && png.dono === true && png.versao === 4, 'ping: Forja, motor supabase, dono (chave certa), versão 4');
+ok(png.ok && png.forja === 1 && png.motor === 'supabase' && png.dono === true && png.versao === 5, 'ping: Forja, motor supabase, dono (chave certa), versão 5');
 ok(/supabase\.com\/dashboard\/project\/abcdefgh/.test(png.planilha), 'ping dá o link do painel do projeto');
 const png2 = g.get({ action: 'ping', key: 'errada' });
 ok(png2.forja === 1 && png2.dono === false && !png2.planilha, 'chave errada: não é dono e não mostra o painel');
@@ -17,9 +17,9 @@ ok(g.get({ action: 'list', key: 'errada' }).erro === 'chave', 'lista bloqueada s
 ok(g.options() && g.raw({ kind: 'options' }).cors === '*' && g.raw({ kind: 'options' }).status === 200, 'CORS: o navegador pode perguntar antes (OPTIONS)');
 
 // ---- contas e sessões ----
-const A = g.post({ action: 'register', site: S, nome: 'Dono', email: 'dono@app.com', senha: 'senha123' });
+const A = g.post({ action: 'register', chave: 'CHAVE123', site: S, nome: 'Dono', email: 'dono@app.com', senha: 'senha123' });
 ok(A.ok && A.papel === 'admin' && A.token.length >= 30, 'primeira conta (e-mail do admin) vira admin');
-ok(g.post({ action: 'register', site: S, nome: 'Dono', email: 'dono@app.com', senha: 'senha123' }).erro === 'existe', 'e-mail repetido é recusado');
+ok(g.post({ action: 'register', chave: 'CHAVE123', site: S, nome: 'Dono', email: 'dono@app.com', senha: 'senha123' }).erro === 'existe', 'e-mail repetido é recusado');
 ok(g.post({ action: 'login', site: S, email: 'dono@app.com', senha: 'errada' }).erro === 'senha', 'senha errada não entra');
 const L = g.post({ action: 'login', site: S, email: 'dono@app.com', senha: 'senha123' });
 ok(L.ok && g.post({ action: 'me', site: S, token: L.token }).email === 'dono@app.com', 'login e "quem sou eu"');
@@ -57,7 +57,7 @@ ok(g.post({ action: 'notice', site: S, token: T, titulo: 'Reunião', texto: 'Sex
 
 // ---- muita gente ao mesmo tempo ----
 const E0 = g.dump();
-const regs = g.concurrent(Array.from({ length: 25 }, (_, i) => ({ action: 'register', site: 'sala', nome: 'Pessoa ' + i, email: 'p' + i + '@x.com', senha: 'senha123' })));
+const regs = g.concurrent(Array.from({ length: 25 }, (_, i) => ({ action: 'register', chave: 'CHAVE123', site: 'sala', nome: 'Pessoa ' + i, email: 'p' + i + '@x.com', senha: 'senha123' })));
 ok(regs.every((r) => r.ok), '25 pessoas criam conta ao mesmo tempo: todas conseguem' + (regs.every((r) => r.ok) ? '' : ' — erros: ' + regs.filter((r) => !r.ok).map((r) => r.erro).join(',')));
 const us = g.dump().abas['Usuários'].linhas.filter((r) => r[1] === 'sala');
 ok(us.length === 25 && new Set(us.map((r) => r[3])).size === 25, 'e as 25 contas estão lá, sem perder nem repetir nenhuma');

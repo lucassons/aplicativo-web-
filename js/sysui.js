@@ -74,13 +74,13 @@
 
   function script(key, admin) {
     const adm = String(admin || '').toLowerCase().replace(/[^a-z0-9@._+-]/g, '');
-    return `// Forja — banco de dados dos seus sites e apps (Google Planilhas) · versão 4
+    return `// Forja — banco de dados dos seus sites e apps (Google Planilhas) · versão 5
 // Guarda agendamentos, reservas, pedidos, orçamentos e formulários,
 // os cadastros (alunos, clientes, produtos…), os avisos do app,
 // as conversas, os grupos, o mural (curtidas e comentários) e os perfis,
 // e cuida do login dos apps: contas, senhas protegidas e permissões.
 // Cole em Extensões → Apps Script e publique como "App da Web" (Qualquer pessoa).
-const VERSAO = 4;
+const VERSAO = 5;
 const CHAVE = '${key}'; // senha do painel do Forja — não mostre para ninguém
 const ADMIN = '${adm}'; // e-mail do administrador dos apps (vira "admin" ao criar a conta)
 const ABA = 'Registros';
@@ -179,7 +179,7 @@ function nega_() { return json_({ ok: false, erro: 'permissao' }); }
 function add_(p, site) {
   if (['agendamento', 'reserva', 'pedido', 'orcamento', 'contato', 'formulario'].indexOf(String(p.type)) < 0) return json_({ ok: false, erro: 'tipo' });
   // no máximo 40 registros por minuto (protege contra robôs)
-  if (limite_('rl' + Math.floor(Date.now() / 60000), 40, 120)) return json_({ ok: false, erro: 'limite' });
+  if (limite_('rl_' + site + '_' + Math.floor(Date.now() / 60000), 40, 120)) return json_({ ok: false, erro: 'limite' });
   const d = p.data || {};
   if (d.data && d.hora) {
     const ini = min_(d.hora), fim = ini + (Number(d.dur) || 30);
@@ -262,13 +262,15 @@ function doPost(e) {
     if (a === 'add') return add_(p, site);
 
     if (a === 'register') {
-      if (limite_('rg' + Math.floor(Date.now() / 600000), 30, 700)) return json_({ ok: false, erro: 'limite' });
+      if (limite_('rg_' + site + '_' + Math.floor(Date.now() / 600000), 30, 700)) return json_({ ok: false, erro: 'limite' });
       const email = email_(p.email), nome = String(p.nome || '').trim().slice(0, 80), senha = String(p.senha || '');
       if (!site) return json_({ ok: false, erro: 'dados' });
       if (!email) return json_({ ok: false, erro: 'email' });
       if (nome.length < 2) return json_({ ok: false, erro: 'nome' });
       if (senha.length < 6 || senha.length > 100) return json_({ ok: false, erro: 'senha_curta' });
       if (conta_(site, email)) return json_({ ok: false, erro: 'existe' });
+      // o e-mail do administrador é público: quem cria essa conta precisa provar que é o dono com a chave (guardada só no Forja)
+      if (ADMIN && email === ADMIN && String(p.chave || '') !== CHAVE) return json_({ ok: false, erro: 'admin_chave' });
       const sal = Utilities.getUuid();
       const papel = ADMIN && email === ADMIN ? 'admin' : 'cliente';
       usuarios_().appendRow([new Date(), t_(site), t_(nome), t_(email), papel, t_(sal), t_(hash_(sal, senha)), 'sim']);
@@ -296,7 +298,7 @@ function doPost(e) {
     if (a === 'mine') {
       const mine = [];
       linhas_().forEach(function (r, i) {
-        if (r[14] === site && (r[16] === u.email || String(r[4]).trim().toLowerCase() === u.email)) mine.push(registro_(r, i));
+        if (r[14] === site && r[16] === u.email) mine.push(registro_(r, i));
       });
       return json_({ ok: true, rows: mine.slice(-100).reverse().map(function (r) { return { quando: r.quando, tipo: r.tipo, item: r.item, data: r.data, hora: r.hora, status: r.status }; }) });
     }
@@ -475,7 +477,7 @@ function doGet(e) {
 </div>
 <div data-steps="planilha">
 <section><h3>1. Crie uma planilha</h3><p class="hint">Entre na sua conta Google e abra <b>sheets.new</b>. Pode dar o nome do cliente (ex.: “Agenda Navalha de Ouro”). Uma planilha pode servir vários sites.</p><div class="row-btns"><a class="btn-s" href="https://sheets.new" target="_blank" rel="noopener">${I('external')}Abrir sheets.new</a></div></section>
-<section><h3>2. Cole o código</h3><p class="hint">Na planilha, toque em <b>Extensões → Apps Script</b>. Apague o que estiver escrito, cole o código abaixo e clique no disquete (Salvar).</p><textarea id="db-code" class="code" readonly rows="5"></textarea><div class="row2"><button type="button" class="btn-s" id="db-copy">${I('copy')}Copiar código</button><button type="button" class="btn-s" id="db-dl">${I('download')}Baixar código</button></div></section>
+<section><h3>2. Cole o código</h3><p class="hint">Na planilha, toque em <b>Extensões → Apps Script</b>. Apague o que estiver escrito, cole o código abaixo e clique no disquete (Salvar).</p><label class="fld" style="margin:0 0 10px">Chave do administrador <small>(só você tem; quem cria a conta do administrador no app escreve esta chave em “Sou o administrador”. Sem ela, ninguém consegue virar administrador só sabendo o seu e-mail.)</small><div class="inline-in"><input id="db-keyshow" class="inp" readonly><button type="button" class="btn-s" id="db-keycopy">${I('copy')}Copiar</button></div></label><textarea id="db-code" class="code" readonly rows="5"></textarea><div class="row2"><button type="button" class="btn-s" id="db-copy">${I('copy')}Copiar código</button><button type="button" class="btn-s" id="db-dl">${I('download')}Baixar código</button></div></section>
 <section><h3>3. Publique</h3><p class="hint">No Apps Script: <b>Implantar → Nova implantação</b> → na engrenagem escolha <b>App da Web</b> → “Executar como”: <b>Eu</b> → “Quem pode acessar”: <b>Qualquer pessoa</b> → <b>Implantar</b>. O Google pede autorização: escolha sua conta → <b>Avançado</b> → <b>Acessar</b> (o código é seu).</p></section>
 </div>
 <section><h3>4. Cole o link aqui</h3><p class="hint" id="db-url-hint">Copie a <b>URL do app da Web</b> (termina em <code>/exec</code>).</p><label class="fld" style="margin-bottom:8px">Nome deste banco <small>(para escolher depois)</small><input id="db-name" class="inp" maxlength="40" placeholder="Ex.: Banco da escola" autocomplete="off"></label><input id="db-url" class="inp" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><label class="tog" style="margin-top:10px"><input type="checkbox" id="db-all"><span></span>Usar este banco também nos próximos sites</label><div class="row2"><button type="button" class="btn-s" id="db-test">${I('zap')}Testar</button><button type="button" class="btn-s primary" id="db-save">${I('check')}Ligar neste site</button></div><p class="test-out" id="db-out"></p></section>
@@ -535,6 +537,15 @@ function doGet(e) {
       if (b) setMotor(b.dataset.motor, true);
     });
     $('#db-dl', d).onclick = () => u.saveFile('forja-banco-de-dados.gs.txt', $('#db-code', d).value, 'text/plain');
+    $('#db-keycopy', d).onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($('#db-keyshow', d).value);
+        u.toast('Chave do administrador copiada ✓');
+      } catch (e) {
+        $('#db-keyshow', d).select();
+        u.toast('Segure no texto → Copiar.', 'warn', 4000);
+      }
+    };
     $('#db-test', d).onclick = async () => {
       const url = $('#db-url', d).value.trim();
       if (!validUrl(url)) return out(motor() === 'supabase' ? 'Esse link não parece o da função do Supabase. Ele é assim: https://SEU-PROJETO.supabase.co/functions/v1/forja' : 'Esse link não parece o do Apps Script. Ele começa com https://script.google.com/macros/s/ e termina em /exec.');
@@ -547,6 +558,7 @@ function doGet(e) {
         if (!r || !r.forja) return out(supa ? 'Respondeu, mas não é o código do Forja. Cole o código do passo 3 na função e toque em Deploy de novo.' : 'Respondeu, mas não é o código do Forja. Cole o código do passo 2 e publique de novo.');
         if (supa && !r.dono) return out('Funciona, mas a senha é de outro código. Copie o código do passo 3 de novo, cole na função e toque em Deploy.');
         if (!r.dono) return out('Funciona, mas a senha é de outro código. Copie o código do passo 2 de novo, cole e faça uma nova implantação.');
+        if (E().site.meta.login && (Number(r.versao) || 1) < 5) return out('Funciona, mas o código da planilha é antigo e tem uma falha de segurança no cadastro do administrador (qualquer pessoa poderia virar administrador). Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
         if (E().site.meta.login && (Number(r.versao) || 1) < 2) return out('Funciona, mas o código da planilha é antigo e não tem login. Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
         const ver = Number(r.versao) || 1;
         if (E().site.meta.social && ver < 4) return out('Funciona, mas o código da planilha é antigo e não tem conversas nem mural. Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
@@ -688,6 +700,7 @@ function doGet(e) {
     $('#db-name', d).value = mine ? mine.name : dbs().length ? 'Banco ' + (dbs().length + 1) : 'Banco 1';
     // cada site mostra o próprio administrador (ou o da planilha de todos os sites)
     $('#db-admin', d).value = (site && site.db && site.db.admin) || (def && def.admin) || '';
+    $('#db-keyshow', d).value = key;
     $('#db-code', d).value = script(key, $('#db-admin', d).value);
     $('#db-fn', d).value = supaCode(key, $('#db-admin', d).value);
     $('#db-sql', d).value = F.supaSql;

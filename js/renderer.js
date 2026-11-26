@@ -4,6 +4,8 @@
   const F = (window.F = window.F || {});
   const u = F.u;
   const esc = u.esc;
+  // dados dentro de <script>: nada pode fechar o bloco nem virar HTML (</script>, <!--, &, separadores de linha)
+  const jsonJs = (o) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const fmt = (v) => esc(v).replace(/\n/g, '<br>');
 
   // ---------- helpers de marcação (com ganchos de edição quando ctx.edit) ----------
@@ -64,9 +66,14 @@
     const t = site.theme;
     const C = t.colors;
     const dark = u.isDark(C.bg);
+    // texto sempre legível (WCAG AA): cinza, destaque e cor principal usados como TEXTO ganham contraste mínimo em cima do fundo, do cartão e de um fundo levemente tingido
+    const tints = [C.bg, C.surface, u.mix(C.bg, C.text, 0.1), u.mix(C.surface, C.text, 0.08)];
+    const mutedOk = u.ensureContrast(C.muted, tints, 4.7, C.text);
+    const accentT = u.ensureContrast(C.accent, tints, 4.6, C.text);
+    const primaryT = u.ensureContrast(C.primary, tints, 4.6, C.text);
     const btnR = t.button === 'pill' ? '999px' : t.button === 'soft' ? Math.max(8, t.radius) + 'px' : Math.min(t.radius, 4) + 'px';
     return `
-:root{--bdshade:${dark ? 'rgba(0,0,0,.6)' : 'color-mix(in srgb,' + C.bg + ' 80%,transparent)'};--bg:${C.bg};--surface:${C.surface};--text:${C.text};--muted:${C.muted};--primary:${C.primary};--accent:${C.accent};--border:${C.border};--on-primary:${u.onColor(C.primary)};--on-accent:${u.onColor(C.accent)};--r:${Math.min(t.radius, 28)}px;--btn-r:${btnR};--fd:'${t.fonts.display}',Georgia,serif;--fb:'${t.fonts.body}',system-ui,-apple-system,Segoe UI,sans-serif;--fl:'${t.fonts.label || t.fonts.body}',system-ui,sans-serif;--dw:${t.displayWeight};--dcase:${t.displayCase};--dtrack:${t.displayTracking};--ltrack:${t.labelTracking};--ov:${t.overlay};--imgf:${t.imgFilter || 'none'};--glass:${dark ? 'rgba(10,12,18,.42)' : 'rgba(255,255,255,.55)'};--line:${dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)'};--ease:cubic-bezier(.2,.7,.1,1)}
+:root{--bdshade:${dark ? 'rgba(0,0,0,.6)' : 'color-mix(in srgb,' + C.bg + ' 80%,transparent)'};--bg:${C.bg};--surface:${C.surface};--text:${C.text};--muted:${mutedOk};--accent-t:${accentT};--primary-t:${primaryT};--primary:${C.primary};--accent:${C.accent};--border:${C.border};--on-primary:${u.onColor(C.primary)};--on-accent:${u.onColor(C.accent)};--r:${Math.min(t.radius, 28)}px;--btn-r:${btnR};--fd:'${t.fonts.display}',Georgia,serif;--fb:'${t.fonts.body}',system-ui,-apple-system,Segoe UI,sans-serif;--fl:'${t.fonts.label || t.fonts.body}',system-ui,sans-serif;--dw:${t.displayWeight};--dcase:${t.displayCase};--dtrack:${t.displayTracking};--ltrack:${t.labelTracking};--ov:${t.overlay};--imgf:${t.imgFilter || 'none'};--glass:${dark ? 'rgba(10,12,18,.42)' : 'rgba(255,255,255,.55)'};--line:${dark ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.1)'};--ease:cubic-bezier(.2,.7,.1,1)}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:17px;line-height:1.62;overflow-x:hidden;-webkit-font-smoothing:antialiased;transition:background-color .9s var(--ease),color .6s}
@@ -99,7 +106,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .media{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 18% 12%,color-mix(in srgb,var(--text) 15%,transparent),transparent 62%),radial-gradient(90% 80% at 88% 92%,color-mix(in srgb,var(--text) 7%,transparent),transparent 60%),var(--surface)}
 .media img{width:100%;height:100%;object-fit:cover;filter:var(--imgf);transition:opacity .8s}
 .media img.fail{opacity:0}
-.foot-priv{opacity:.8}
+.foot-priv{opacity:1}
 .app-tabs{display:none}
 @media (max-width:760px){
 .app-tabs{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--border)}
@@ -107,7 +114,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .app-tabs a span,.app-tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app-tabs a svg,.app-tabs button svg{width:21px;height:21px}
 .app-tabs a.on{color:var(--text)}
-.app-tabs a.on svg{color:var(--primary)}
+.app-tabs a.on svg{color:var(--primary-t,var(--primary))}
 body.has-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 body.has-tabs .wa,body.has-tabs .shr-b{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
 body.has-tabs .chatw{transform:translateY(-62px)}
@@ -133,7 +140,7 @@ body.has-tabs .app-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .choice-card .cc-n{font-size:12px;letter-spacing:.2em;color:var(--muted)}
 .choice-card h3{font-size:clamp(22px,2.4vw,30px);line-height:1.1}
 .choice-card p{color:var(--muted);line-height:1.55}
-.choice-card .cc-go{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--primary)}
+.choice-card .cc-go{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--primary-t,var(--primary))}
 .choice-card .cc-go svg{width:16px;height:16px;transition:transform .3s}
 .choice-card:hover .cc-go svg{transform:translateX(4px)}
 @media (max-width:760px){[data-only="d"]{display:none!important}}
@@ -170,7 +177,7 @@ body.has-tabs .app-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .pg-txt .wrap{position:relative;height:100%}
 .pg-t{position:absolute;left:0;bottom:clamp(70px,12vw,150px);max-width:min(780px,100%);opacity:0;transform:translateY(30px);will-change:opacity,transform;pointer-events:auto}
 .pg-t:first-child{opacity:1;transform:none}
-.pg-n{font-family:var(--fl);font-size:12px;letter-spacing:.3em;color:var(--accent)}
+.pg-n{font-family:var(--fl);font-size:12px;letter-spacing:.3em;color:var(--accent-t,var(--accent))}
 .pg-t .h2{font-size:clamp(42px,7vw,112px);margin-top:12px}
 .pg-t p{margin-top:16px;font-size:clamp(17px,1.5vw,21px);color:rgba(255,255,255,.84);max-width:46ch}
 .pg-dots{position:absolute;right:clamp(14px,3vw,40px);top:50%;transform:translateY(-50%);display:grid;gap:12px;z-index:2}
@@ -357,11 +364,11 @@ body.has-bd{background:transparent!important}
 .hp-orb{position:relative;aspect-ratio:1;width:min(560px,100%);margin-inline:auto}
 .hp-orb .media{position:absolute;inset:14%;border-radius:50%;box-shadow:0 0 0 1px var(--line),0 0 120px -10px color-mix(in srgb,var(--primary) 70%,transparent);animation:float 7s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-14px) rotate(-1.5deg)}}
-.hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--primary)}
+.hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:var(--primary-t,var(--primary))}
 .hud .r1{transform-origin:50% 50%;animation:spin 40s linear infinite}
 .hud .r2{transform-origin:50% 50%;animation:spin 26s linear infinite reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
-.hero-product .label{color:var(--accent)}
+.hero-product .label{color:var(--accent-t,var(--accent))}
 .hero-product .lead{color:var(--muted)}
 .hero-product .h1{font-size:clamp(44px,7vw,112px)}
 .hero-product .btn-ghost{color:var(--text)}
@@ -375,7 +382,7 @@ body.has-bd{background:transparent!important}
 .mq-track{display:inline-flex;gap:.5em;font-family:var(--fd);font-weight:var(--dw);text-transform:uppercase;letter-spacing:-.03em;font-size:clamp(56px,11vw,190px);line-height:1;will-change:transform}
 .mq-track span{display:inline-flex;align-items:center;gap:.4em}
 .mq-track span:nth-child(even){-webkit-text-stroke:1.2px var(--text);color:transparent}
-.mq-track svg{width:.4em;height:.4em;color:var(--accent);stroke-width:1.2}
+.mq-track svg{width:.4em;height:.4em;color:var(--accent-t,var(--accent));stroke-width:1.2}
 /* SOBRE */
 .about-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(36px,6vw,110px);align-items:center}
 .about-img{aspect-ratio:4/5;border-radius:var(--r)}
@@ -383,7 +390,7 @@ body.has-bd{background:transparent!important}
 .about p.lead{margin-top:28px}
 .hl{list-style:none;margin-top:36px;display:grid;gap:14px}
 .hl li{display:flex;gap:14px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.hl li .ic{color:var(--accent);width:20px;height:20px}
+.hl li .ic{color:var(--accent-t,var(--accent));width:20px;height:20px}
 /* SERVIÇOS */
 .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:clamp(44px,6vw,80px);flex-wrap:wrap}
 .sec-head .lead{max-width:44ch}
@@ -391,7 +398,7 @@ body.has-bd{background:transparent!important}
 .card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:clamp(26px,3vw,40px);transition:transform .6s var(--ease),border-color .4s,background .4s;transform-style:preserve-3d;min-height:250px;display:flex;flex-direction:column}
 .card:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--border))}
 .card .num{font-family:var(--fl);font-size:12px;letter-spacing:.2em;color:var(--muted)}
-.card .cic{width:54px;height:54px;border-radius:calc(var(--r)*.6 + 6px);display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);margin:26px 0 auto}
+.card .cic{width:54px;height:54px;border-radius:calc(var(--r)*.6 + 6px);display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-t,var(--accent));margin:26px 0 auto}
 .card .cic .ic{width:26px;height:26px}
 .card .h3{margin-top:30px}
 .card p{color:var(--muted);margin-top:10px;font-size:15.5px}
@@ -400,7 +407,7 @@ body.has-bd{background:transparent!important}
 .stat{padding:clamp(30px,4vw,56px) clamp(10px,2vw,30px) 0;border-right:1px solid var(--line)}
 .stat:last-child{border-right:0}
 .stat b{display:block;font-family:var(--fd);font-weight:var(--dw);font-size:clamp(46px,6vw,96px);line-height:1;letter-spacing:-.03em}
-.stat b em{font-style:normal;color:var(--accent)}
+.stat b em{font-style:normal;color:var(--accent-t,var(--accent))}
 .stat span{display:block;margin-top:14px;color:var(--muted);font-size:15px;max-width:22ch}
 /* HISTÓRIA (scroll fixado) */
 .story{position:relative}
@@ -482,7 +489,7 @@ body.has-bd{background:transparent!important}
 .cat-row{display:flex;align-items:baseline;gap:14px}
 .cat-row .h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cat-row i{flex:1;border-bottom:1px dotted color-mix(in srgb,var(--muted) 70%,transparent);transform:translateY(-6px)}
-.cat-row b{font-family:var(--fd);font-weight:var(--dw);font-size:clamp(20px,1.8vw,26px);color:var(--accent);white-space:nowrap}
+.cat-row b{font-family:var(--fd);font-weight:var(--dw);font-size:clamp(20px,1.8vw,26px);color:var(--accent-t,var(--accent));white-space:nowrap}
 .cat-item p{color:var(--muted);margin-top:6px;font-size:15px}
 /* PLANOS */
 .plans{grid-template-columns:repeat(3,1fr);align-items:stretch}
@@ -494,9 +501,9 @@ body.has-bd{background:transparent!important}
 .plan .price small{font-family:var(--fb);font-size:15px;font-weight:400;opacity:.7;letter-spacing:0;margin-left:4px}
 .plan ul{list-style:none;margin:28px 0 32px;display:grid;gap:12px;flex:1}
 .plan li{display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:15.5px}
-.plan li .ic{width:18px;height:18px;color:var(--accent);margin-top:3px}
+.plan li .ic{width:18px;height:18px;color:var(--accent-t,var(--accent));margin-top:3px}
 .plan.hi li .ic{color:currentColor}
-.plan.hi .btn-primary{background:var(--on-primary);color:var(--primary)}
+.plan.hi .btn-primary{background:var(--on-primary);color:var(--primary-t,var(--primary))}
 /* ETAPAS */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;counter-reset:st;position:relative}
 .step{position:relative;padding-top:34px}
@@ -509,7 +516,7 @@ body.has-bd{background:transparent!important}
 /* DEPOIMENTOS */
 .tests{grid-template-columns:repeat(3,1fr)}
 .test{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:clamp(26px,3vw,38px);display:flex;flex-direction:column;gap:22px}
-.stars{display:flex;gap:4px;color:var(--accent)}
+.stars{display:flex;gap:4px;color:var(--accent-t,var(--accent))}
 .stars svg{width:16px;height:16px;fill:currentColor}
 .test blockquote{font-family:var(--fd);font-size:clamp(20px,1.9vw,26px);line-height:1.3;text-transform:none;letter-spacing:-.01em;flex:1}
 .who{display:flex;align-items:center;gap:14px}
@@ -543,7 +550,7 @@ body.has-bd{background:transparent!important}
 .ct-list{list-style:none;margin-top:38px;display:grid;gap:6px}
 .ct-list a,.ct-list div{display:flex;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);transition:padding .4s var(--ease)}
 .ct-list a:hover{padding-left:10px}
-.ct-list .ic{color:var(--accent)}
+.ct-list .ic{color:var(--accent-t,var(--accent))}
 .ct-list small{display:block;font-family:var(--fl);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .form{background:var(--surface);border:1px solid var(--border);border-radius:calc(var(--r) + 4px);padding:clamp(26px,3.4vw,44px);display:grid;gap:16px;align-content:start}
 .form label{display:grid;gap:8px;font-size:13px;color:var(--muted);font-family:var(--fl);letter-spacing:.06em}
@@ -551,7 +558,7 @@ body.has-bd{background:transparent!important}
 .form input:focus,.form textarea:focus{border-color:var(--accent)}
 .form textarea{min-height:130px;resize:vertical}
 .form .btn{width:100%;margin-top:6px}
-.form .ok{display:none;color:var(--accent);font-size:14px}
+.form .ok{display:none;color:var(--accent-t,var(--accent));font-size:14px}
 .map{margin-top:clamp(40px,6vw,80px);border-radius:var(--r);overflow:hidden;border:1px solid var(--border);height:340px;filter:${dark ? 'invert(.9) hue-rotate(180deg) saturate(.6)' : 'saturate(.8)'}}
 .map iframe{width:100%;height:100%;border:0}
 /* RODAPÉ */
@@ -629,7 +636,7 @@ body.has-bd{background:transparent!important}
  .hgal-track .gal-item{width:78vw;scroll-snap-align:center}
  .wa{width:54px;height:54px;right:16px;bottom:16px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}[data-r],[data-split] .wi{opacity:1!important;transform:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}[data-r],[data-split] .wi,.mf-text .mw{opacity:1!important;transform:none!important}}
 ${site.customCss || ''}`;
   }
 
@@ -843,7 +850,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const d = s.data;
     const items = d.items || [];
     if (s.variant === 'horizontal') {
-      return `<section class="hgal" id="${c.id}" data-sid="${s.id}" data-hgal style="height:${Math.max(220, items.length * 55)}svh"><div class="hgal-pin"><div class="wrap"><div class="label">${T(c, 'label', d.label || 'Galeria')}</div>${T(c, 'title', d.title, 'h2', 'h2')}</div><div class="hgal-track" data-hgal-track>${galItems(s, c, items).replace(/ data-r/g, '')}</div></div></section>`;
+      return `<section class="hgal" id="${c.id}" data-sid="${s.id}" data-hgal style="height:${Math.max(220, items.length * 55)}svh"><div class="hgal-pin"><div class="wrap"><div class="label">${T(c, 'label', d.label || 'Galeria')}</div>${T(c, 'title', d.title, 'h2', 'h2')}</div><div class="hgal-track" data-hgal-track tabindex="0" role="region" aria-label="${esc(d.title || 'Galeria')}">${galItems(s, c, items).replace(/ data-r/g, '')}</div></div></section>`;
     }
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Galeria')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div></div><div class="gal-grid">${galItems(s, c, items)}</div></div></section>`;
   };
@@ -882,7 +889,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
   };
   R.process = (s, site, c) => {
     const d = s.data;
-    const st = (d.steps || []).map((x, i) => `<div class="step" data-r style="--d:${i}"><div class="n">${String(i + 1).padStart(2, '0')}</div>${T(c, `steps.${i}.title`, x.title, 'h3', 'h3')}${T(c, `steps.${i}.text`, x.text, 'p')}</div>`).join('');
+    const st = (d.steps || []).map((x, i) => `<div class="step" data-r style="--d:${i}"><div class="n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</div>${T(c, `steps.${i}.title`, x.title, 'h3', 'h3')}${T(c, `steps.${i}.text`, x.text, 'p')}</div>`).join('');
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Processo')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div></div><div class="steps">${st}</div></div></section>`;
   };
 
@@ -1025,7 +1032,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
 
     const tones = (site.theme.colors.shift || [site.theme.colors.primary, site.theme.colors.accent]).slice();
     let toneI = 0;
-    const body = visible
+    const parts = visible
       .map((s) => {
         const c = Object.assign({}, base, { sid: s.id, id: s._anchor || s.type });
         let html = R[s.type](s, site, c);
@@ -1035,9 +1042,13 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
           const col = u.mix(site.theme.colors.bg, tones[toneI++ % tones.length], s.type === 'testimonials' || s.type === 'pricing' ? 0.05 : 0.09);
           html = html.replace(/^<(section|div)/, `<$1 data-bg="${col}"`);
         }
-        return html;
-      })
-      .join('\n');
+        return { t: s.type, html };
+      });
+    // o miolo da página (entre o menu e o rodapé) vai dentro de <main>
+    const firstMain = parts.findIndex((x) => x.t !== 'nav');
+    let lastMain = parts.length - 1;
+    while (lastMain >= 0 && parts[lastMain].t === 'footer') lastMain--;
+    const body = parts.map((x, i) => (i === firstMain && firstMain <= lastMain ? '<main id="conteudo">\n' : '') + x.html + (i === lastMain && firstMain <= lastMain ? '\n</main>' : '')).join('\n');
 
     const m = site.meta;
     const heroS = hero ? hero.data : {};
@@ -1107,7 +1118,7 @@ ${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self'
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${fontsUrl}">
 <script>addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'){t.classList.add('fail')}},true)</script>
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+<script type="application/ld+json">${jsonJs(ld)}</script>
 <style>${css(site)}${hasSys || visible.some((s) => s.type === 'apphome') ? F.sys.CSS : ''}${needRt ? F.sysRuntimeCss : ''}${SO ? F.socialRuntimeCss : ''}${edit ? EDIT_CSS : ''}</style>
 </head>
 <body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}${m.appStyle ? ' has-tabs' : ''}">
@@ -1115,10 +1126,10 @@ ${extras}
 ${body}
 ${m.appStyle ? appTabs(site, base) : ''}
 ${Array.from(usedMedia).map((id) => `<script type="text/plain" id="media-${id}" data-type="${esc(opts.exportMedia[id].type)}">${opts.exportMedia[id].b64}</script>`).join('\n')}
-<script>(${F.runtime.toString()})(${JSON.stringify(cfg)});</script>
+<script>(${F.runtime.toString()})(${jsonJs(cfg)});</script>
 ${share && F.QR_SRC ? `<script>${F.QR_SRC}</script>` : ''}
-${needRt ? `<script>(${F.sysRuntime.toString()})(${JSON.stringify(sysCfg).replace(/</g, '\\u003c')});</script>` : ''}
-${SO ? `<script>(${F.socialRuntime.toString()})(${JSON.stringify({ db: dbUrl, site: site.id, name: m.name, edit, lang, tx: SOCIAL_TX[lang === 'en' || lang === 'es' ? lang : 'pt-BR'], f: SO, cfg: { chatModo: SO.chatModo || 'todos', gruposQuem: SO.gruposQuem || 'admin', postarQuem: SO.postarQuem || 'todos' }, roles: (authCfg(site, lang) || {}).roles }).replace(/</g, '\\u003c')});</script>` : ''}
+${needRt ? `<script>(${F.sysRuntime.toString()})(${jsonJs(sysCfg)});</script>` : ''}
+${SO ? `<script>(${F.socialRuntime.toString()})(${jsonJs({ db: dbUrl, site: site.id, name: m.name, edit, lang, tx: SOCIAL_TX[lang === 'en' || lang === 'es' ? lang : 'pt-BR'], f: SO, cfg: { chatModo: SO.chatModo || 'todos', gruposQuem: SO.gruposQuem || 'admin', postarQuem: SO.postarQuem || 'todos' }, roles: (authCfg(site, lang) || {}).roles })});</script>` : ''}
 ${edit ? `<script>(${F.editBridge.toString()})();</script>` : ''}
 ${prod && protect.images ? `<script>document.addEventListener('contextmenu',function(e){var t=e.target;if(t&&t.closest&&t.closest('img,video,.media,.film-media'))e.preventDefault()});document.addEventListener('dragstart',function(e){if(e.target&&(e.target.tagName==='IMG'||e.target.tagName==='VIDEO'))e.preventDefault()})</script>` : ''}
 </body>
@@ -1127,9 +1138,9 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
 
   // textos da área de login (pt, en, es) e nomes dos papéis por tipo de negócio
   const AUTH_TX = {
-    'pt-BR': { enter: 'Entrar', myArea: 'Minha área', newAccount: 'Criar conta', create: 'Criar conta', name: 'Nome completo', email: 'E-mail', pass: 'Senha', passHint: 'Mínimo de 6 caracteres.', forgot: 'Esqueceu a senha? Peça uma senha nova para a administração.', forgotWa: 'Olá! Esqueci a senha da minha conta no app.', priv: 'Seus dados ficam protegidos e são usados só para o seu atendimento (LGPD).', close: 'Fechar', hello: 'Olá', loading: 'Carregando…', logout: 'Sair da conta', mine: 'Minhas solicitações', news: 'Comunicados', all: 'Solicitações', users: 'Usuários', post: 'Publicar', mineEmpty: 'Nada ainda. Os pedidos e formulários que você enviar com a conta aberta aparecem aqui, com o andamento.', newsEmpty: 'Nenhum comunicado por enquanto.', allEmpty: 'Nada encontrado.', allStatus: 'Todos os status', search: 'Buscar por nome, telefone…', total: 'no total', status: 'Status', details: 'Ver respostas', internal: 'Equipe', blocked: 'bloqueada', newPass: 'Senha nova', tempPass: 'Senha nova:', block: 'Bloquear', unblock: 'Desbloquear', title: 'Título', text: 'Texto', to: 'Para', toAll: 'Todos', toTeam: 'Só a equipe', publish: 'Publicar comunicado', del: 'Apagar', stNovo: 'Recebida', stAnalise: 'Em análise', stDoc: 'Aguardando documentação', stOk: 'Aprovada', stNo: 'Recusada', stDone: 'Concluída', stCancel: 'Cancelada', errGen: 'Não deu certo. Tente de novo.', err: { senha: 'E-mail ou senha incorretos.', existe: 'Já existe uma conta com esse e-mail. Toque em Entrar.', email: 'Confira o e-mail.', nome: 'Escreva o seu nome.', senha_curta: 'A senha precisa ter pelo menos 6 caracteres.', limite: 'Muitas tentativas. Espere alguns minutos e tente de novo.', rede: 'Sem conexão. Confira a internet e tente de novo.', acao: 'O banco de dados deste app precisa ser atualizado. Avise a administração.', permissao: 'Você não tem permissão para isso.', sessao: 'Sua sessão acabou. Entre de novo.', dados: 'Confira os dados.', offline: 'O login funciona no app publicado.' } },
-    en: { enter: 'Sign in', myArea: 'My account', newAccount: 'Create account', create: 'Create account', name: 'Full name', email: 'Email', pass: 'Password', passHint: 'At least 6 characters.', forgot: 'Forgot your password? Ask the team for a new one.', forgotWa: 'Hi! I forgot my app password.', priv: 'Your data is protected and only used to serve you.', close: 'Close', hello: 'Hi', loading: 'Loading…', logout: 'Sign out', mine: 'My requests', news: 'Notices', all: 'Requests', users: 'Users', post: 'Publish', mineEmpty: 'Nothing yet. Requests you send while signed in show up here with their status.', newsEmpty: 'No notices yet.', allEmpty: 'Nothing found.', allStatus: 'All statuses', search: 'Search by name, phone…', total: 'in total', status: 'Status', details: 'See answers', internal: 'Team', blocked: 'blocked', newPass: 'New password', tempPass: 'New password:', block: 'Block', unblock: 'Unblock', title: 'Title', text: 'Text', to: 'To', toAll: 'Everyone', toTeam: 'Team only', publish: 'Publish notice', del: 'Delete', stNovo: 'Received', stAnalise: 'In review', stDoc: 'Waiting for documents', stOk: 'Approved', stNo: 'Declined', stDone: 'Done', stCancel: 'Cancelled', errGen: 'Something went wrong. Try again.', err: { senha: 'Wrong email or password.', existe: 'There is already an account with this email. Sign in.', email: 'Check the email.', nome: 'Type your name.', senha_curta: 'The password needs at least 6 characters.', limite: 'Too many attempts. Wait a few minutes.', rede: 'No connection. Try again.', acao: 'This app database needs an update. Tell the team.', permissao: 'You are not allowed to do this.', sessao: 'Your session ended. Sign in again.', dados: 'Check the data.', offline: 'Sign-in works on the published app.' } },
-    es: { enter: 'Entrar', myArea: 'Mi cuenta', newAccount: 'Crear cuenta', create: 'Crear cuenta', name: 'Nombre completo', email: 'Correo', pass: 'Contraseña', passHint: 'Mínimo 6 caracteres.', forgot: '¿Olvidaste la contraseña? Pide una nueva a la administración.', forgotWa: '¡Hola! Olvidé la contraseña de la app.', priv: 'Tus datos están protegidos y solo se usan para atenderte.', close: 'Cerrar', hello: 'Hola', loading: 'Cargando…', logout: 'Cerrar sesión', mine: 'Mis solicitudes', news: 'Avisos', all: 'Solicitudes', users: 'Usuarios', post: 'Publicar', mineEmpty: 'Nada aún. Lo que envíes con la sesión abierta aparece aquí con su estado.', newsEmpty: 'Ningún aviso por ahora.', allEmpty: 'Nada encontrado.', allStatus: 'Todos los estados', search: 'Buscar por nombre, teléfono…', total: 'en total', status: 'Estado', details: 'Ver respuestas', internal: 'Equipo', blocked: 'bloqueada', newPass: 'Contraseña nueva', tempPass: 'Contraseña nueva:', block: 'Bloquear', unblock: 'Desbloquear', title: 'Título', text: 'Texto', to: 'Para', toAll: 'Todos', toTeam: 'Solo el equipo', publish: 'Publicar aviso', del: 'Borrar', stNovo: 'Recibida', stAnalise: 'En análisis', stDoc: 'Esperando documentos', stOk: 'Aprobada', stNo: 'Rechazada', stDone: 'Concluida', stCancel: 'Cancelada', errGen: 'No funcionó. Inténtalo de nuevo.', err: { senha: 'Correo o contraseña incorrectos.', existe: 'Ya existe una cuenta con ese correo. Entra.', email: 'Revisa el correo.', nome: 'Escribe tu nombre.', senha_curta: 'La contraseña necesita al menos 6 caracteres.', limite: 'Demasiados intentos. Espera unos minutos.', rede: 'Sin conexión. Inténtalo de nuevo.', acao: 'La base de datos de esta app necesita actualizarse.', permissao: 'No tienes permiso para esto.', sessao: 'Tu sesión terminó. Entra de nuevo.', dados: 'Revisa los datos.', offline: 'El acceso funciona en la app publicada.' } },
+    'pt-BR': { enter: 'Entrar', myArea: 'Minha área', newAccount: 'Criar conta', create: 'Criar conta', name: 'Nome completo', email: 'E-mail', pass: 'Senha', passHint: 'Mínimo de 6 caracteres.', forgot: 'Esqueceu a senha? Peça uma senha nova para a administração.', forgotWa: 'Olá! Esqueci a senha da minha conta no app.', priv: 'Seus dados ficam protegidos e são usados só para o seu atendimento (LGPD).', close: 'Fechar', hello: 'Olá', loading: 'Carregando…', logout: 'Sair da conta', mine: 'Minhas solicitações', news: 'Comunicados', all: 'Solicitações', users: 'Usuários', post: 'Publicar', mineEmpty: 'Nada ainda. Os pedidos e formulários que você enviar com a conta aberta aparecem aqui, com o andamento.', newsEmpty: 'Nenhum comunicado por enquanto.', allEmpty: 'Nada encontrado.', allStatus: 'Todos os status', search: 'Buscar por nome, telefone…', total: 'no total', status: 'Status', details: 'Ver respostas', internal: 'Equipe', blocked: 'bloqueada', newPass: 'Senha nova', tempPass: 'Senha nova:', block: 'Bloquear', unblock: 'Desbloquear', title: 'Título', text: 'Texto', to: 'Para', toAll: 'Todos', toTeam: 'Só a equipe', publish: 'Publicar comunicado', del: 'Apagar', stNovo: 'Recebida', stAnalise: 'Em análise', stDoc: 'Aguardando documentação', stOk: 'Aprovada', stNo: 'Recusada', stDone: 'Concluída', stCancel: 'Cancelada', errGen: 'Não deu certo. Tente de novo.', adminSum: 'Sou o administrador', adminKey: 'Chave do administrador', adminHint: 'Só o dono do app tem esta chave (está na janela “Banco de dados” do Forja). Os clientes não precisam disto.', err: { admin_chave: 'Este e-mail é do administrador. Abra “Sou o administrador” e escreva a chave do administrador.', senha: 'E-mail ou senha incorretos.', existe: 'Já existe uma conta com esse e-mail. Toque em Entrar.', email: 'Confira o e-mail.', nome: 'Escreva o seu nome.', senha_curta: 'A senha precisa ter pelo menos 6 caracteres.', limite: 'Muitas tentativas. Espere alguns minutos e tente de novo.', rede: 'Sem conexão. Confira a internet e tente de novo.', acao: 'O banco de dados deste app precisa ser atualizado. Avise a administração.', permissao: 'Você não tem permissão para isso.', sessao: 'Sua sessão acabou. Entre de novo.', dados: 'Confira os dados.', offline: 'O login funciona no app publicado.' } },
+    en: { enter: 'Sign in', myArea: 'My account', newAccount: 'Create account', create: 'Create account', name: 'Full name', email: 'Email', pass: 'Password', passHint: 'At least 6 characters.', forgot: 'Forgot your password? Ask the team for a new one.', forgotWa: 'Hi! I forgot my app password.', priv: 'Your data is protected and only used to serve you.', close: 'Close', hello: 'Hi', loading: 'Loading…', logout: 'Sign out', mine: 'My requests', news: 'Notices', all: 'Requests', users: 'Users', post: 'Publish', mineEmpty: 'Nothing yet. Requests you send while signed in show up here with their status.', newsEmpty: 'No notices yet.', allEmpty: 'Nothing found.', allStatus: 'All statuses', search: 'Search by name, phone…', total: 'in total', status: 'Status', details: 'See answers', internal: 'Team', blocked: 'blocked', newPass: 'New password', tempPass: 'New password:', block: 'Block', unblock: 'Unblock', title: 'Title', text: 'Text', to: 'To', toAll: 'Everyone', toTeam: 'Team only', publish: 'Publish notice', del: 'Delete', stNovo: 'Received', stAnalise: 'In review', stDoc: 'Waiting for documents', stOk: 'Approved', stNo: 'Declined', stDone: 'Done', stCancel: 'Cancelled', errGen: 'Something went wrong. Try again.', adminSum: 'I am the administrator', adminKey: 'Administrator key', adminHint: 'Only the app owner has this key (it is in the Forja “Database” window). Customers do not need it.', err: { admin_chave: 'This email belongs to the administrator. Open “I am the administrator” and type the administrator key.', senha: 'Wrong email or password.', existe: 'There is already an account with this email. Sign in.', email: 'Check the email.', nome: 'Type your name.', senha_curta: 'The password needs at least 6 characters.', limite: 'Too many attempts. Wait a few minutes.', rede: 'No connection. Try again.', acao: 'This app database needs an update. Tell the team.', permissao: 'You are not allowed to do this.', sessao: 'Your session ended. Sign in again.', dados: 'Check the data.', offline: 'Sign-in works on the published app.' } },
+    es: { enter: 'Entrar', myArea: 'Mi cuenta', newAccount: 'Crear cuenta', create: 'Crear cuenta', name: 'Nombre completo', email: 'Correo', pass: 'Contraseña', passHint: 'Mínimo 6 caracteres.', forgot: '¿Olvidaste la contraseña? Pide una nueva a la administración.', forgotWa: '¡Hola! Olvidé la contraseña de la app.', priv: 'Tus datos están protegidos y solo se usan para atenderte.', close: 'Cerrar', hello: 'Hola', loading: 'Cargando…', logout: 'Cerrar sesión', mine: 'Mis solicitudes', news: 'Avisos', all: 'Solicitudes', users: 'Usuarios', post: 'Publicar', mineEmpty: 'Nada aún. Lo que envíes con la sesión abierta aparece aquí con su estado.', newsEmpty: 'Ningún aviso por ahora.', allEmpty: 'Nada encontrado.', allStatus: 'Todos los estados', search: 'Buscar por nombre, teléfono…', total: 'en total', status: 'Estado', details: 'Ver respuestas', internal: 'Equipo', blocked: 'bloqueada', newPass: 'Contraseña nueva', tempPass: 'Contraseña nueva:', block: 'Bloquear', unblock: 'Desbloquear', title: 'Título', text: 'Texto', to: 'Para', toAll: 'Todos', toTeam: 'Solo el equipo', publish: 'Publicar aviso', del: 'Borrar', stNovo: 'Recibida', stAnalise: 'En análisis', stDoc: 'Esperando documentos', stOk: 'Aprobada', stNo: 'Rechazada', stDone: 'Concluida', stCancel: 'Cancelada', errGen: 'No funcionó. Inténtalo de nuevo.', adminSum: 'Soy el administrador', adminKey: 'Clave del administrador', adminHint: 'Solo el dueño de la app tiene esta clave (está en la ventana “Base de datos” del Forja). Los clientes no la necesitan.', err: { admin_chave: 'Este correo es del administrador. Abre “Soy el administrador” y escribe la clave del administrador.', senha: 'Correo o contraseña incorrectos.', existe: 'Ya existe una cuenta con ese correo. Entra.', email: 'Revisa el correo.', nome: 'Escribe tu nombre.', senha_curta: 'La contraseña necesita al menos 6 caracteres.', limite: 'Demasiados intentos. Espera unos minutos.', rede: 'Sin conexión. Inténtalo de nuevo.', acao: 'La base de datos de esta app necesita actualizarse.', permissao: 'No tienes permiso para esto.', sessao: 'Tu sesión terminó. Entra de nuevo.', dados: 'Revisa los datos.', offline: 'El acceso funciona en la app publicada.' } },
   };
   const AUTH_TX2 = {
     'pt-BR': { askAccess: 'Pedir acesso', staffUp: 'Peça o seu acesso. A administração libera e você entra com o mesmo e-mail e senha.', staffIn: 'Área da equipe. Entre com o e-mail e a senha da sua conta.', access: 'Acesso', waiting: 'Seu acesso está aguardando liberação da administração. Assim que for liberado, é só entrar de novo.', cad: 'Cadastros', newRec: 'Novo cadastro', editRec: 'Editar', save: 'Salvar', back: 'Voltar', updated: 'Atualizado', sure: 'Apagar este cadastro?', search2: 'Buscar…', cadEmpty: 'Nenhum cadastro ainda. Toque em “Novo cadastro”.', invite: 'Adicionar pessoa da equipe', role: 'Papel', invited: 'Conta criada. Envie para a pessoa a senha:', toPublic: 'Todo mundo que abre o app', myAreaStaff: 'Área da equipe', pendingRole: 'Aguardando liberação' },
@@ -1179,7 +1190,7 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
       if (SO.notifs) it.push({ sx: 'notifs', icon: 'bell', label: tx.notifs, badge: 'notifs' });
       else if (site.meta.notices) it.push({ av: true, icon: 'bell', label: F.i18n.t(c.lang, 'notices') });
       it.push({ sx: 'me', icon: 'user', label: tx.profile });
-      return `<nav class="app-tabs" aria-label="${esc(L(c, 'mainNav'))}" style="grid-template-columns:repeat(${it.length},1fr)">${it.map((x) => (x.sx ? `<button type="button" data-sx="${x.sx}">${I(x.icon)}<span>${esc(x.label)}</span>${x.badge ? `<i class="sx-bd" data-sx-badge="${x.badge}" hidden></i>` : ''}</button>` : x.av ? `<button type="button" data-av-open>${I(x.icon)}<span>${esc(x.label)}</span><i class="ah-b tab-b" data-av-badge hidden></i></button>` : `<a href="${esc(x.href)}" data-tab-link>${I(x.icon)}<span>${esc(x.label)}</span></a>`)).join('')}</nav>`;
+      return `<nav class="app-tabs" aria-label="${esc(L(c, 'mainNav'))} (app)" style="grid-template-columns:repeat(${it.length},1fr)">${it.map((x) => (x.sx ? `<button type="button" data-sx="${x.sx}">${I(x.icon)}<span>${esc(x.label)}</span>${x.badge ? `<i class="sx-bd" data-sx-badge="${x.badge}" hidden></i>` : ''}</button>` : x.av ? `<button type="button" data-av-open>${I(x.icon)}<span>${esc(x.label)}</span><i class="ah-b tab-b" data-av-badge hidden></i></button>` : `<a href="${esc(x.href)}" data-tab-link>${I(x.icon)}<span>${esc(x.label)}</span></a>`)).join('')}</nav>`;
     }
     const ICON = { pages: 'film', story: 'film', about: 'star', manifesto: 'star', services: 'layers', selector: 'sliders', gallery: 'image', gallery3d: 'image', team: 'users', choice: 'edit', form: 'edit', booking: 'calendar', order: 'bag', shop: 'bag', quote: 'edit', calc: 'sliders', catalog: 'book', pricing: 'book', process: 'compass', faq: 'book', testimonials: 'message' };
     const wa = waLink(site.meta);
@@ -1194,7 +1205,7 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
       .concat(avTab ? [{ av: true, icon: 'bell', label: F.i18n.t(c.lang, 'notices') }] : [])
       .concat(accTab ? [{ auth: true, icon: 'user', label: F.i18n.t(c.lang, 'auEnter') }] : [])
       .concat([wa ? { href: wa, icon: 'whatsapp', label: 'WhatsApp', ext: true } : { href: '#' + (c.anchor.contact || 'contato'), icon: 'phone', label: F.i18n.nav(c.lang, 'contact') }]);
-    return `<nav class="app-tabs" aria-label="${esc(L(c, 'mainNav'))}" style="grid-template-columns:repeat(${items.length},1fr)">${items.map((it) => (it.av ? `<button type="button" data-av-open>${I(it.icon)}<span>${esc(it.label)}</span><i class="ah-b tab-b" data-av-badge hidden></i></button>` : it.auth ? `<button type="button" data-auth-open>${I(it.icon)}<span data-auth-lb>${esc(it.label)}</span></button>` : `<a href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ''} data-tab-link>${I(it.icon)}<span>${esc(it.label)}</span></a>`)).join('')}</nav>`;
+    return `<nav class="app-tabs" aria-label="${esc(L(c, 'mainNav'))} (app)" style="grid-template-columns:repeat(${items.length},1fr)">${items.map((it) => (it.av ? `<button type="button" data-av-open>${I(it.icon)}<span>${esc(it.label)}</span><i class="ah-b tab-b" data-av-badge hidden></i></button>` : it.auth ? `<button type="button" data-auth-open>${I(it.icon)}<span data-auth-lb>${esc(it.label)}</span></button>` : `<a href="${esc(it.href)}"${it.ext ? ' target="_blank" rel="noopener"' : ''} data-tab-link>${I(it.icon)}<span>${esc(it.label)}</span></a>`)).join('')}</nav>`;
   }
 
   // ícone da aba do navegador: a inicial do nome na cor do site (sem arquivo extra)

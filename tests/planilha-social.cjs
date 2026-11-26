@@ -7,7 +7,7 @@ const g = makeGas(gasSrc('K', 'dono@app.com'));
 const S = 'app1';
 let falhas = 0;
 const ok = (c, m) => { if (!c) falhas++; console.log((c ? '✓ ' : '✗ ') + m); };
-const reg = (nome, email) => g.post({ action: 'register', site: S, nome, email, senha: 'senha123' });
+const reg = (nome, email) => g.post({ action: 'register', chave: 'K', site: S, nome, email, senha: 'senha123' });
 const A = reg('Dono', 'dono@app.com'), B = reg('Bia', 'bia@x.com'), C = reg('Caio', 'caio@x.com'), Z = reg('Zé', 'ze@x.com');
 const call = (who, action, body) => g.post(Object.assign({ action, site: S, token: who.token }, body || {}));
 ok(A.papel === 'admin' && B.papel === 'cliente', 'contas: admin e clientes');

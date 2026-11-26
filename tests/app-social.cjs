@@ -73,6 +73,7 @@ function png(w, h) {
     await q.fill('.au input[name=nome]', nome);
     await q.fill('.au input[name=email]', email);
     await q.fill('.au input[name=senha]', 'senha123');
+    await q.evaluate(() => { const c = document.querySelector('.au input[name=chave]'); if (c) c.value = 'K'; });
     await tap(q, '.au .au-go');
     await q.waitForTimeout(900);
   };

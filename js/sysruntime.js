@@ -578,6 +578,7 @@
             '<label>' + esc(T.email || 'E-mail') + '<input name="email" type="email" autocomplete="email" maxlength="120" required></label>' +
             '<label>' + esc(T.pass || 'Senha') + '<input name="senha" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" minlength="6" maxlength="100" required></label>' +
             (up ? '<p class="au-hint">' + esc(T.passHint || 'Mínimo de 6 caracteres.') + '</p>' : '') +
+            (up ? '<details class="au-adm" data-au-adm><summary>' + esc(T.adminSum || 'Sou o administrador') + '</summary><label>' + esc(T.adminKey || 'Chave do administrador') + '<input name="chave" type="password" autocomplete="off" maxlength="80"></label><p class="au-hint">' + esc(T.adminHint || 'Só o dono do app tem esta chave.') + '</p></details>' : '') +
             '<p class="au-err" data-au-err></p><button type="submit" class="btn btn-primary au-go">' + esc(up ? (T.create || 'Criar conta') : (T.enter || 'Entrar')) + '</button>' +
             (up ? '' : '<p class="au-hint">' + esc(T.forgot || 'Esqueceu a senha? Peça uma senha nova para a administração.') + (S.wa ? ' <a target="_blank" rel="noopener" href="' + esc(waUrl(T.forgotWa || 'Olá! Esqueci a senha da minha conta.')) + '">WhatsApp</a>' : '') + '</p>') +
             '<p class="au-priv">' + esc(T.priv || 'Seus dados ficam protegidos e são usados só para o seu atendimento.') + '</p></form></div>';
@@ -588,13 +589,14 @@
             var em = $('[data-au-err]', f), go = $('.au-go', f);
             var body = { email: f.elements.email.value.trim(), senha: f.elements.senha.value };
             if (up) body.nome = f.elements.nome.value.trim();
+            if (up && f.elements.chave && f.elements.chave.value) body.chave = f.elements.chave.value.trim();
             if (up && (!body.nome || body.nome.length < 2)) { em.textContent = ERR('nome'); return; }
             if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(body.email)) { em.textContent = ERR('email'); return; }
             if (body.senha.length < 6) { em.textContent = ERR(up ? 'senha_curta' : 'senha'); return; }
             go.disabled = true; em.textContent = '';
             api(up ? 'register' : 'login', body).then(function (r) {
               go.disabled = false;
-              if (!r || !r.ok) { em.textContent = ERR(r && r.erro); return; }
+              if (!r || !r.ok) { if (r && r.erro === 'admin_chave') { var dt = $('[data-au-adm]', f); if (dt) dt.open = true; } em.textContent = ERR(r && r.erro); return; }
               saveSess({ token: r.token, nome: r.nome, papel: r.papel, email: r.email });
               tab = ''; draw(); syncBtns();
             });
@@ -824,6 +826,7 @@
 .au-err{color:#e5484d;font-size:13.5px;min-height:1em;margin:0}
 .au-hint,.au-priv{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
 .au-hint a{color:inherit;text-decoration:underline}
+.au-adm{font-size:13px;color:var(--muted)}.au-adm summary{cursor:pointer;padding:6px 0;min-height:32px}.au-adm label{margin-top:6px}
 .au-body{display:grid;gap:10px}
 .au-it{display:grid;gap:6px;padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--bg)}
 .au-it-h{display:flex;justify-content:space-between;align-items:center;gap:10px}

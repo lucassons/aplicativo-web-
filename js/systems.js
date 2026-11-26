@@ -287,7 +287,7 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
 .sys-go{width:100%}
 .sys-go[disabled]{opacity:.6;pointer-events:none}
 .sys-done{text-align:center;display:grid;gap:14px;justify-items:center;padding:8px 0}
-.sys-done .ok-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.sys-done .ok-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-t,var(--accent))}
 .sys-done .ok-ic svg{width:30px;height:30px}
 .sys-done h3{font-family:var(--fd);font-size:26px;line-height:1.15}
 .sys-done p{color:var(--muted)}
@@ -303,7 +303,7 @@ ${who(c, 3)}${tail(c, d.button)}${done}</div></form></div></section>`;
 .ord-tx{flex:1;min-width:0;display:grid;gap:4px}
 .ord-tx b{font-weight:600}
 .ord-tx p{color:var(--muted);font-size:14px;line-height:1.45}
-.ord-pr{font-weight:600;color:var(--accent);font-size:15px}
+.ord-pr{font-weight:600;color:var(--accent-t,var(--accent));font-size:15px}
 .ord-q{display:flex;align-items:center;gap:8px;flex:none}
 .ord-q button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:19px;line-height:1;display:grid;place-items:center;color:var(--text)}
 .ord-q button[data-inc]{background:var(--primary);color:var(--on-primary);border-color:transparent}

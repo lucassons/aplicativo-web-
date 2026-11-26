@@ -621,7 +621,7 @@ body.sx-open{overflow:hidden}
 .sx-nav{display:flex;border-top:1px solid var(--border);background:var(--surface);padding-bottom:env(safe-area-inset-bottom,0px)}
 .sx-nav button{position:relative;flex:1;display:grid;justify-items:center;gap:3px;padding:9px 4px 10px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
 .sx-nav button svg{width:23px;height:23px}
-.sx-nav button.on{color:var(--primary)}
+.sx-nav button.on{color:var(--primary-t,var(--primary))}
 .sx-bd{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font:700 11.5px/20px system-ui,sans-serif;text-align:center;font-style:normal}
 .sx-nav .sx-bd{position:absolute;top:4px;left:calc(50% + 6px)}
 .sx-bd[hidden]{display:none}
@@ -630,7 +630,7 @@ body.sx-open{overflow:hidden}
 .sx-empty{display:grid;justify-items:center;gap:10px;text-align:center;padding:60px 28px}
 .sx-empty b{font-size:18px}
 .sx-empty p{color:var(--muted);margin:0;max-width:320px;line-height:1.5}
-.sx-big{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary)}
+.sx-big{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary-t,var(--primary))}
 .sx-big svg{width:34px;height:34px}
 .sx-btn{padding:12px 20px;border:0;border-radius:999px;background:var(--primary);color:var(--on-primary,#fff);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .sx-btn:disabled{opacity:.6}
@@ -700,7 +700,7 @@ body.sx-open{overflow:hidden}
 .sx-cmt p{margin:2px 0;font-size:14.5px;overflow-wrap:anywhere}
 .sx-cmt small{color:var(--muted);font-size:11.5px}
 .sx-prof{display:grid;gap:10px;padding:20px 16px}
-.sx-pav{justify-self:center;display:grid;justify-items:center;gap:8px;border:0;background:transparent;color:var(--primary);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.sx-pav{justify-self:center;display:grid;justify-items:center;gap:8px;border:0;background:transparent;color:var(--primary-t,var(--primary));font:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .sx-toast{position:absolute;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1f1f22;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;transition:.3s;max-width:90%;text-align:center}
 .sx-toast.on{opacity:1;transform:translate(-50%,0)}
 .sx-zoom{position:fixed;inset:0;z-index:9900;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px;cursor:zoom-out}

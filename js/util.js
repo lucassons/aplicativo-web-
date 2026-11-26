@@ -150,7 +150,20 @@
     return `rgba(${c[0]},${c[1]},${c[2]},${a})`;
   };
   // cor legível sobre um fundo
-  const onColor = (h) => (luminance(h) > 0.45 ? '#0b0b0f' : '#ffffff');
+  // contraste (WCAG): 1 a 21; texto normal precisa de 4,5 ou mais
+  const contrast = (a, b) => {
+    const l1 = luminance(a),
+      l2 = luminance(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  };
+  // texto em cima de uma cor: branco se der contraste 4,5; senão escuro (cores médias, como laranja, ficavam ilegíveis com branco)
+  const onColor = (h) => (contrast('#ffffff', h) >= 4.5 ? '#ffffff' : '#0b0b0f');
+  // acerta a cor do texto até ter o contraste mínimo com todos os fundos (anda em direção à cor "toward")
+  function ensureContrast(fg, bgs, min, toward) {
+    let c = fg;
+    for (let i = 0; i < 24 && bgs.some((b) => contrast(c, b) < min); i++) c = mix(c, toward, 0.1);
+    return c;
+  }
 
   function download(filename, text, type = 'text/html') {
     const blob = new Blob([text], { type: type + ';charset=utf-8' });
@@ -248,5 +261,5 @@
   // tira os avisos que ainda estão na tela (ex.: "Site criado!" não fica por cima do "App criado!")
   toast.clear = () => document.querySelectorAll('#toasts .toast').forEach((el) => el.remove());
 
-  F.u = { esc, uid, norm, cap, titleCase, rng, hash, pick, shuffle, fill, clone, debounce, getPath, setPath, store, hexToRgb, rgbToHex, mix, luminance, isDark, rgba, onColor, download, saveFile, ask, slug, toast };
+  F.u = { contrast, ensureContrast, esc, uid, norm, cap, titleCase, rng, hash, pick, shuffle, fill, clone, debounce, getPath, setPath, store, hexToRgb, rgbToHex, mix, luminance, isDark, rgba, onColor, download, saveFile, ask, slug, toast };
 })();

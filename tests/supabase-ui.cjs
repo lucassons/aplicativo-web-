@@ -111,6 +111,8 @@ const ok = (c, m) => { if (!c) falhas++; console.log((c ? '✓ ' : '✗ ') + m);
   await q.fill('.au input[name=nome]', 'Direção Horizonte');
   await q.fill('.au input[name=email]', 'dono@negocio.com');
   await q.fill('.au input[name=senha]', 'segredo123');
+  // o administrador prova que é o dono com a chave que o Forja mostra na janela do banco de dados
+  await q.evaluate((k) => { document.querySelector('.au input[name=chave]').value = k; }, site.db.key);
   await click('.au .au-go');
   await q.waitForTimeout(900);
   const tabs = await q.$$eval('.au [data-au-t]', (a) => a.map((x) => x.textContent).join(' | '));
