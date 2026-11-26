@@ -97,7 +97,19 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 7. Faça um agendamento de teste no site publicado: ele tem que aparecer na planilha (e o horário some da agenda).
 8. Faça um **Backup de tudo** e guarde no Google Drive.
 
-## 6. Como rodar os testes
+## 6. Resultado dos testes (rodada final, versão `forja-v6`)
+
+| Bateria | Resultado |
+|---|---|
+| ESLint (35 arquivos de código) | **0 erros, 0 avisos** |
+| Clicar em tudo no computador | **412 cliques, sem erros**, exportação ok |
+| Clicar em tudo no celular (versão do link do Claude) | **434 cliques, sem erros**, exportação ok |
+| Testes do repositório (`tests/`) | **27 de 27 passaram** (inclui `seguranca`, `backup`, `firebase`, `vendas`, `perguntas`, `app-social`, `supabase`, `trava`) |
+| Testes antigos (31 + 32 de fluxo) | **63 de 63 passaram** |
+
+Dois testes antigos tiveram de ser ajustados (não eram defeitos do app): `perguntas` esperava os textos ainda nas caixas depois de criar (hoje elas são limpas de propósito, para nada vazar) e passou a conferir que uma criação nova pergunta de novo e que um prompt longo não pergunta.
+
+## 7. Como rodar os testes
 
 ```bash
 npm run build                 # gera dist/forja.html
