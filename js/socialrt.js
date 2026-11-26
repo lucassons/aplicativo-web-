@@ -377,7 +377,6 @@
         var atEnd = bd.scrollHeight - bd.scrollTop - bd.clientHeight < 80;
         msgs.forEach(function (m) {
           if ($('[data-mid="' + m.id + '"]', list)) return;
-          var day = when(m.id) === when(Date.now() + '000') ? '' : '';
           list.insertAdjacentHTML('beforeend', bubble(m));
           if (String(m.id) > lastId) lastId = String(m.id);
         });

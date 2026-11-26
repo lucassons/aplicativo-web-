@@ -39,6 +39,9 @@ O Forja é **seu**: são arquivos de texto (HTML, CSS e JavaScript). Ele funcion
 | Quais IAs o Forja aceita (Gemini, Groq, ChatGPT, Claude…), como reconhece a chave, modelo automático | `js/ai.js` (lista `PROV`) |
 | Banco de dados: código da planilha | `js/sysui.js` (função `script`) e `js/social-gs.js` |
 | Banco de dados no Supabase (SQL e função) | `js/supa-gs.js` |
+| Firebase (a terceira reserva): regras, teste e mensagens de erro | `js/firebase.js` (o envio dos pedidos fica no começo de `js/sysruntime.js`) |
+| Painel de vendas e proposta pronta | `js/vendas.js` |
+| Backup e restaurar tudo | `js/backup.js` |
 | Perguntas do Forja ("O Forja quer saber mais") | `js/ask.js` |
 | Abas e cartões de Sites, Apps, Sistemas e Bancos | `js/parts.js` (tipos) e `js/app.js` (lista) |
 | Tela de criar e geração do site | `js/app.js` |
@@ -111,6 +114,10 @@ node tests/vazamento.cjs
 - `vazamento.cjs`: nada do negócio anterior vaza para o próximo (site da escola → app de advocacia; boutique, casamento, jogos, barbearia em sequência).
 - `trava.cjs`: o link real travado até o cliente pagar o Pix (só a tela de pagamento vai para o ar; liberar publica o site; a tela do cliente abre sozinha).
 - `ia-varias.cjs`: várias IAs (Gemini, Groq, OpenRouter, ChatGPT) simuladas: reconhecer a chave, escolher o modelo e passar para a reserva.
+- `seguranca.cjs`: segurança e acessibilidade — chave do administrador (ninguém vira administrador só sabendo o e-mail), privacidade dos registros, limites por site, códigos injetados em 12 tipos de página (3 ataques cada), contraste das cores (4,5:1), landmarks e navegação por teclado; roda nos dois bancos.
+- `backup.cjs`: faz backup com fotos, apaga tudo, restaura e confere; erros de arquivo errado/corrompido; aviso quando o navegador não deixa salvar.
+- `firebase.cjs`: a janela do Firebase (passos, regras, teste, ligar) e o site publicado mandando para o Firestore (simulado, com as mesmas regras) quando a planilha cai — inclusive dois clientes disputando o mesmo horário.
+- `vendas.cjs`: painel de vendas (aguardando, pagos, mês, demonstrações), "Liberar", proposta pronta (valor, entrada, manutenção, WhatsApp) e valor indo para a trava.
 - `banco-reserva.cjs`: o banco principal cai e o agendamento vai para o reserva (as perguntas do Forja aparecem; rode com elas puladas ou responda).
 
 Se aparecer **no errors** em tudo, pode usar.

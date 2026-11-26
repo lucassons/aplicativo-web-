@@ -224,6 +224,8 @@ O Forja guarda **vários bancos de dados com nome** (ex.: "Banco da escola" e "B
 
 **Banco reserva:** na janela Banco de dados ("Banco reserva deste app"), nas perguntas do Forja ou no prompt do banco ("usar os dois bancos", "backup"). Se o banco principal não responder, der erro do Google ou chegar no limite, os **pedidos, agendamentos, matrículas e formulários vão para o reserva** — nada se perde (e o WhatsApp continua recebendo). A agenda junta os horários ocupados dos dois. O **login, as conversas, o mural e os cadastros ficam só no principal** (as contas e as conversas não podem ficar divididas). Melhor ainda se o reserva estiver numa **conta Google diferente** (os limites do Google são por conta). Durante uma queda do principal, outra pessoa pode ver livre um horário que já tinha sido marcado no principal: a equipe confere os dois e confirma pelo WhatsApp. Em "Recebidos" (no Forja) aparece também o que foi para o reserva.
 
+**Firebase (terceira reserva, opcional):** na mesma janela há a seção **Firebase — terceira reserva**, com os passos (criar projeto, ligar o Firestore, colar as regras de segurança, copiar o *ID do projeto* e a *Chave de API da Web*), botão **Testar** (lê os horários e grava um registro de teste) e **Ligar neste site**. Se a planilha e o Supabase falharem, os **pedidos, agendamentos, orçamentos e mensagens vão para o Firebase** e os horários marcados lá somem da agenda; cada horário vira uma "vaga" que só pode ser criada uma vez, então dois clientes não levam o mesmo horário nem na queda. Não precisa de código no servidor: o site fala direto com o Firestore e as **regras** que o Forja gera deixam o site só **criar** registros (ler, mudar e apagar só você, no console do Firebase). Também funciona sozinho (sem planilha nem Supabase). Marque "usar também nos próximos sites" para todo site novo já nascer com ele. Limites: o Firebase guarda só pedidos e horários (login, conversas e mural ficam no banco principal) e, por ser aberto para criar, não tem a trava por e-mail/IP da planilha — as regras só aceitam registros no formato certo e com tamanho limitado.
+
 ### Cada criação no seu espaço
 
 Site, Aplicativo, Sistema e Banco de dados têm **espaço e visual próprios**: em **Minhas criações** há abas (Todos · Sites · Apps · Sistemas · Bancos) com contagem; cada tipo tem seu cartão (o app aparece como um celular, o sistema e o banco como painéis) e mostra o que tem dentro. A tela de espera diz o que está sendo criado ("Forjando seu app…", "…seu sistema…", "…os 4 juntos…"). Ao abrir, o estúdio já vem do jeito certo: app no formato de celular, sistema na aba dos sistemas, banco de dados na aba do negócio. Aba vazia → "Criar" já vem com a parte marcada.
@@ -420,6 +422,16 @@ Limites honestos do Supabase por enquanto: (a) o **aviso por e-mail** de novo pe
 
 **Planilha do Google:** um Apps Script gerado pelo Forja (grátis, sem limite de sites). Guarda agendamentos, reservas, pedidos, orçamentos e mensagens do formulário de contato; bloqueia horários já marcados (inclusive dois clientes tentando o mesmo horário ao mesmo tempo); e mostra os registros dentro do Forja. A senha do painel fica só no Forja e no script, nunca no site publicado.
 
+## Vendas: painel e proposta pronta
+
+Em **Minhas criações** aparece o painel **Vendas**: quanto está *aguardando pagamento*, quantos já foram *pagos e liberados*, quanto você *recebeu neste mês* e quantas *demonstrações* estão no ar, com a lista de cada cliente e o atalho **Liberar** (abre a criação já na janela "Cliente pagou — liberar"). O valor só entra em "recebido" quando você toca em liberar (é assim que o Forja sabe que o dinheiro caiu).
+
+**Criar proposta pronta**: escolha a criação, coloque o nome do cliente, o valor, a entrada (30% / 50%), a manutenção mensal (opcional), a entrega e a validade. O Forja monta a mensagem com o que está incluído (lido do que ele montou: seções, agendamento, login, banco…), o link da demonstração e o Pix, para **copiar** ou **mandar no WhatsApp** do cliente. O valor fica guardado na criação e já aparece na trava de pagamento. Arquivo: `js/vendas.js`.
+
+## Backup e restaurar
+
+Em **Minhas criações**: **Backup de tudo** baixa um `.zip` com todas as criações, fotos e vídeos que você enviou, os bancos de dados salvos e o Firebase padrão (as **chaves de IA e os tokens do GitHub/Netlify não entram**). **Restaurar backup** devolve tudo (o que já existe e está mais novo é mantido). Se o navegador não deixar salvar, o Forja avisa na hora ("O navegador não deixou salvar… toque aqui para baixar um backup agora") em vez de dizer "Salvo". Arquivo: `js/backup.js`. O `.zip` é sem compressão; se outro programa recompactar, o Forja avisa para usar o original.
+
 ## Idiomas e compartilhar
 
 - **Idioma do site**: português, inglês ou espanhol, inclusive sem IA (menus, botões, formulários, sistemas e textos prontos). Com IA, os textos ficam sob medida e dá para usar outros idiomas.
@@ -448,6 +460,9 @@ js/sysruntime.js      código dos sistemas, compartilhar e demonstração dentro
 js/sysui.js           botões "Adicionar sistema" e "Banco de dados" (planilha do Google ou Supabase) + código do Apps Script
 js/social-gs.js       parte social do código da planilha (perfis, conversas, grupos, mural)
 js/supa-gs.js         banco no Supabase: SQL + Edge Function (mesma lógica da planilha)
+js/firebase.js        Firebase (Firestore): regras de segurança, teste e explicação dos erros (a terceira reserva)
+js/vendas.js          painel de vendas e proposta pronta (WhatsApp)
+js/backup.js          backup e restauração de tudo (.zip com fotos e vídeos)
 js/socialrt.js        o app social dentro do site gerado (conversas, grupos, mural)
 js/parts.js           as 4 partes (site, app, sistema, banco) e os tipos de criação
 js/ask.js             "O Forja quer saber mais" (perguntas)
@@ -495,6 +510,10 @@ Testes específicos (em `tests/`, rode com `node tests/NOME.cjs` depois de `npm 
 - `modelo-pronto.cjs`: sem descrever nada, app/sistema/banco saem completos pelo tipo de negócio; o caso "site da escola e depois o app"; as perguntas só aparecem se ligadas.
 - `rotulos.cjs`: cada tipo fala a sua palavra (botão de criar, janela e botão de publicar: site, app, sistema, banco de dados).
 - `trava.cjs`: a trava de pagamento de ponta a ponta com o GitHub simulado — Pix igual ao de uma biblioteca independente; publicar travado (só a tela do Pix vai para o ar, nenhum texto do site); encerrar a demonstração; atualizar mantém a trava; liberar publica o site no mesmo repositório; a tela do cliente abre o site sozinha.
+- `seguranca.cjs`: segurança e acessibilidade — chave do administrador (ninguém vira administrador só sabendo o e-mail), privacidade dos registros, limites por site, códigos injetados em 12 tipos de página (3 ataques cada), contraste das cores (4,5:1), landmarks e navegação por teclado; roda nos dois bancos.
+- `backup.cjs`: faz backup com fotos, apaga tudo, restaura e confere; erros de arquivo errado/corrompido; aviso quando o navegador não deixa salvar.
+- `firebase.cjs`: a janela do Firebase (passos, regras, teste, ligar) e o site publicado mandando para o Firestore (simulado, com as mesmas regras) quando a planilha cai — inclusive dois clientes disputando o mesmo horário.
+- `vendas.cjs`: painel de vendas (aguardando, pagos, mês, demonstrações), "Liberar", proposta pronta (valor, entrada, manutenção, WhatsApp) e valor indo para a trava.
 - `ia-varias.cjs`: Gemini, Groq, OpenRouter, ChatGPT e chave errada, tudo simulado: reconhece a chave, descobre o modelo, passa para a próxima IA quando uma falha.
 - `ia-pedido-livre.cjs`: o pedido livre para a IA não apaga agenda nem vídeo.
 - `comandos-app.cjs`, `video-mp4.cjs`, `espacos.cjs`, `entender.cjs`: comandos do app, vídeo MP4 do início ao fim, abas e espaço de cada criação, perguntas de entendimento.

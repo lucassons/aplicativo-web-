@@ -1,0 +1,111 @@
+# Forja — análise do código: defeitos e não defeitos
+
+Revisão completa feita por leitura do código, análise automática (ESLint), ataques de segurança simulados, checagem de acessibilidade (axe + contraste), testes de falha (internet caindo, banco fora do ar, navegador sem espaço) e clique em tudo (computador e celular).
+
+**Tamanho:** 35 arquivos de código (≈ 18.400 linhas de JavaScript), 1,8 MB em um arquivo só (`forja.html`), mais de 30 testes automáticos.
+
+## Resumo em 5 linhas
+
+1. Achei e **corrigi 12 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
+2. Nada que eu encontrei ficou sem teste: cada correção tem um teste que falha se o defeito voltar.
+3. **Novidades nesta rodada:** Firebase como 3º banco de reserva, painel de vendas, proposta pronta para o WhatsApp, backup/restaurar de tudo, salvamento honesto.
+4. Análise estática: **0 erros e 0 avisos** (o ESLint começou com 4 avisos de variáveis sem uso; limpei).
+5. O que **ainda não foi provado na vida real** (só em simulação): Pix de verdade, Supabase/Firebase/Planilha reais, GitHub/Netlify reais e as IAs reais. O primeiro uso de verdade é o teste final — veja o roteiro no fim.
+
+---
+
+## 1. Defeitos encontrados (e o que foi feito)
+
+| # | Gravidade | O que era | Risco na prática | Correção | Prova |
+|---|---|---|---|---|---|
+| 1 | **Alta** | Texto com `</script>` digitado em formulários/dados era colocado dentro do código do site gerado | Um visitante mal-intencionado poderia rodar código no site do seu cliente | Todo dado embutido no site passa por um escape (`jsonJs`) | 12 tipos de página × 3 ataques, nenhum executa |
+| 2 | **Alta** | Quem soubesse o e-mail do administrador conseguia criar a conta de administrador do app | Roubo do painel e dos dados do cliente | Chave do administrador (só você tem); o código da planilha passou para a **versão 5** | `seguranca.cjs` nos dois bancos |
+| 3 | **Alta** | Um cliente podia listar os registros de outras pessoas (`mine` sem filtro de dono) | Vazamento de nome/telefone/pedidos | Cada pessoa só vê o que é dela | `seguranca.cjs` |
+| 4 | **Média** | O limite de pedidos por minuto era compartilhado entre todos os sites da mesma planilha | Um site cheio derrubava os outros | Limite por site | `seguranca.cjs` |
+| 5 | **Alta** | O editor mostrava **"Salvo"** mesmo quando o navegador não conseguia salvar | Perder o trabalho sem saber | Aviso vermelho "O navegador não deixou salvar… toque para baixar um backup" | `backup.cjs` |
+| 6 | **Média** | Texto branco sobre laranja/amarelo com contraste 2,6:1 (difícil de ler) | Botões ilegíveis para quem enxerga mal | Cálculo de contraste (mínimo 4,5:1) escolhe a cor do texto | `seguranca.cjs` |
+| 7 | **Baixa** | Faltavam marcações de acessibilidade (`<main>`, nome das abas, rolagem por teclado nas galerias) | Leitor de tela e teclado | Adicionadas | `seguranca.cjs` (axe) |
+| 8 | **Alta** | Site da escola → app da advocacia saía como app da **escola** | Entregar o negócio errado ao cliente | Cada criação só usa o que foi pedido nela | `vazamento.cjs` |
+| 9 | **Média** | Palavra "App" no texto era lida como nicho de tecnologia e apagava o que o usuário escreveu | Texto do usuário sumia | Regra endurecida (só com nicho concreto) | `vazamento.cjs` |
+| 10 | **Média** | Restaurar backup falhava ("dbsSave is not a function") | Restauração quebrada | Função exportada | `backup.cjs` |
+| 11 | **Média** | Não havia backup: tudo fica só no navegador do aparelho | Perder todos os clientes se limpasse o navegador | **Backup de tudo / Restaurar** (zip com fotos e vídeos) | `backup.cjs` |
+| 12 | **Média** | Se a planilha falhasse, pedido e agendamento se perdiam; a 2ª reserva só existia em Supabase | Cliente sem resposta, horário vendido duas vezes | Reserva em cadeia: **Planilha → Supabase → Firebase**, com vaga única por horário | `banco-reserva.cjs`, `firebase.cjs` |
+
+### Pequenas limpezas
+- 4 variáveis sem uso removidas (backup, gerador de prompts, deslizar da galeria, app social).
+- Atualização do service worker (`forja-v6`) para o app instalado pegar a versão nova.
+
+---
+
+## 2. Limites que continuam (honestos)
+
+Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou coisas que só dá para confirmar com contas reais.
+
+| Limite | O que significa | Como lidar |
+|---|---|---|
+| **Só testado em simulação** | Pix, Supabase, Firebase, GitHub, Netlify, planilha e IAs foram testados com "bancos de mentira" fiéis ao comportamento real, mas não com as contas de verdade | Faça o roteiro de teste real abaixo (≈ 30 min) antes da primeira venda |
+| **Link do Claude bloqueia a internet** | Dentro do link do Claude não dá para publicar, usar IA nem buscar no Pixabay | Use o `forja.html` baixado no Chrome |
+| **Dados ficam no aparelho** | Criações ficam no navegador (IndexedDB). Limpar dados do navegador apaga | Use **Backup de tudo** toda semana (o Forja lembra) |
+| **Chaves de IA ficam no aparelho** | Quem usar o seu celular desbloqueado vê as chaves em Configurações | Bloqueie o aparelho; as chaves **não** entram no backup |
+| **Liberação do Pix é manual** | O Forja não vê o banco; você toca em "Cliente pagou — liberar" | Confira o app do banco antes (comprovante pode ser falso) |
+| **Demonstração tem o site inteiro** | Enquanto a demo está no ar, o cliente poderia copiar | Encerre a demo quando ele fechar (botão pronto) |
+| **Planilhas antigas** | Quem já instalou o código antigo precisa colar o v5 (senão o aviso "código antigo" aparece) | O Forja avisa no teste e diz o que fazer |
+| **Firebase só guarda pedidos e horários** | Login, conversas e mural ficam só no banco principal | Normal: contas não podem ficar divididas |
+| **Firebase é aberto para criar** | Sem a trava por e-mail/IP da planilha; as regras só aceitam o formato certo e tamanho limitado | Se alguém spammar, é só trocar a chave no console |
+| **Aviso por e-mail** | Só existe na planilha do Google | Supabase/Firebase: veja no painel |
+| **Backup é .zip sem compressão** | Se outro programa recompactar, o Forja não lê | O Forja avisa para usar o arquivo original |
+| **GitHub do projeto** | O Claude não tem acesso ao repositório `lucassons/aplicativo-web-` (push dá 403) | O código completo vai no `.zip`; se instalar o app do Claude no GitHub, o push funciona |
+
+---
+
+## 3. Não defeitos — o que está sólido
+
+- **Sem erros no console** em todos os testes (computador e celular), sem rolagem lateral no celular.
+- **Cada criação vale só para o que foi pedido nela**; nada do negócio anterior passa para o próximo (testado com escola → advocacia → boutique → casamento → jogos).
+- **Qualquer nicho**: 30 arquétipos + 94 nichos, mais um modelo pronto para os que o Forja não conhece.
+- **4 partes independentes** (site, aplicativo, sistema, banco de dados) com prompt próprio; saem completas mesmo sem descrever nada.
+- **Qualquer IA**: reconhece a chave sozinho, descobre o modelo, passa para a próxima se uma falhar; funciona também sem IA (comandos de texto).
+- **Segurança de saída**: política de conteúdo (CSP), HTTPS, links externos seguros, anti-clickjacking, anti-robô nos formulários, senhas protegidas na planilha, limite de pedidos por site.
+- **Pix correto**: "copia e cola" confere com uma biblioteca independente (CRC16 e campos do Banco Central); chave validada (CPF/CNPJ/celular/e-mail/aleatória).
+- **Trava de pagamento**: antes de pagar só vai para o ar a tela do Pix (nenhum texto do site); liberar põe o site de verdade no mesmo link.
+- **Falha de banco não perde pedido**: planilha → Supabase → Firebase; horário marcado no reserva também some da agenda; duas pessoas no mesmo horário: só uma consegue.
+- **Vídeo MP4** de ponta a ponta (enviar, buscar no Pixabay pela referência, usar no site).
+- **Acessibilidade**: contraste ≥ 4,5:1, marcações de leitor de tela, teclado nas galerias.
+- **Funciona offline** e instala como app (service worker, ícone, tela cheia).
+- **Código limpo**: ESLint sem erros e sem avisos; textos do site em português, inglês e espanhol.
+
+---
+
+## 4. Novidades desta rodada
+
+1. **Firebase (Firestore) como 3º banco**: passos na própria janela, regras de segurança prontas para copiar, botão Testar (lê e grava um registro de teste), "usar nos próximos sites", entra no backup.
+2. **Painel de vendas** em Minhas criações: aguardando pagamento, pagos, recebido no mês, demonstrações no ar, atalho **Liberar**.
+3. **Proposta pronta**: valor, entrada 30/50%, manutenção, entrega, validade, itens incluídos (lidos do que o Forja montou), link da demo; copia ou manda no WhatsApp do cliente; o valor já vai para a trava.
+4. **Backup e restaurar** tudo, com fotos e vídeos; aviso honesto quando não consegue salvar.
+5. **Segurança v5** na planilha e no Supabase (chave do administrador, privacidade, limites por site).
+
+---
+
+## 5. Roteiro do primeiro teste de verdade (≈ 30 min, uma vez só)
+
+1. Abra o `forja.html` no **Chrome** (não no link do Claude).
+2. **Configurações → IA**: cole a chave da sua IA (qualquer uma). Toque em **Testar**.
+3. **Configurações → Pixabay**: cole a chave para fotos e vídeos reais.
+4. Crie um site de teste (ex.: barbearia) e abra **Banco de dados**: cole o código na planilha, publique, cole o link, **Testar** (tem que aparecer "Funcionando ✓").
+5. (Opcional) **Firebase**: siga os 4 passos, cole as regras, **Testar**. No console do Firebase deve aparecer um registro de teste.
+6. **Publicar → Site oficial** com **trava** e valor **R$ 1**: pague com o Pix do seu celular para outra conta sua, confira que o dinheiro caiu e toque em **Cliente pagou — liberar**. O site de verdade aparece no mesmo link.
+7. Faça um agendamento de teste no site publicado: ele tem que aparecer na planilha (e o horário some da agenda).
+8. Faça um **Backup de tudo** e guarde no Google Drive.
+
+## 6. Como rodar os testes
+
+```bash
+npm run build                 # gera dist/forja.html
+node tests/seguranca.cjs      # segurança + acessibilidade
+node tests/backup.cjs         # backup e restaurar
+node tests/firebase.cjs       # Firebase de reserva
+node tests/vendas.cjs         # painel de vendas e proposta
+node tests/banco-reserva.cjs  # planilha cai → reserva
+```
+
+A lista completa (arquivos em `tests/`) está no `README.md`, seção **Testes**.

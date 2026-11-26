@@ -309,8 +309,8 @@
     var g3 = $$('[data-g3d]').map(function (st) {
       var ring = $('[data-g3d-ring]', st), items = $$('.gal-item', ring);
       var o = { st: st, ring: ring, items: items, a: 0, v: 0, drag: false, R: 400 };
-      var sx = 0, last = 0;
-      st.addEventListener('pointerdown', function (e) { if (C.edit && e.target.closest('[data-e],[data-ei]')) return; o.drag = true; sx = e.clientX; last = e.clientX; st.setPointerCapture && st.setPointerCapture(e.pointerId); });
+      var last = 0;
+      st.addEventListener('pointerdown', function (e) { if (C.edit && e.target.closest('[data-e],[data-ei]')) return; o.drag = true; last = e.clientX; st.setPointerCapture && st.setPointerCapture(e.pointerId); });
       st.addEventListener('pointermove', function (e) { if (!o.drag) return; var dx = e.clientX - last; last = e.clientX; o.a += dx * 0.25; o.v = dx * 0.25; });
       var end = function () { o.drag = false; };
       st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); st.addEventListener('pointerleave', end);

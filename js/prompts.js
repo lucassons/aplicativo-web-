@@ -154,7 +154,6 @@
   }
   const seg = (key, map, cur) => `<div class="gp-seg">${Object.entries(map).map(([k, v]) => `<button type="button" data-gp="${key}" data-v="${k}" class="${cur === k ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>`;
   function render() {
-    const site = F.editor.site;
     const d = dialog();
     const ESTNOME = Object.fromEntries(Object.keys(ESTILO).map((k) => [k, (F.styles.STYLES[k] || { name: k }).name]));
     const video = ['scroll', 'cinema'].includes(st.tipo);

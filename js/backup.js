@@ -4,7 +4,6 @@
   'use strict';
   const F = (window.F = window.F || {});
   const u = F.u;
-  const te = new TextEncoder();
   const td = new TextDecoder();
 
   async function exportAll() {
