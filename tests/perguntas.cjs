@@ -55,18 +55,47 @@ require('fs').mkdirSync(OUT, { recursive: true });
   // criar de novo com os mesmos prompts: não pergunta outra vez
   await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); document.querySelector('.top-nav [data-go=create]').click(); });
   await p.waitForTimeout(300);
+  // depois de criar, as caixas ficam limpas (nada vaza para a próxima criação): escreve os MESMOS prompts de novo
+  await p.evaluate(() => ['app', 'db'].forEach((k) => { const x = document.querySelector('[data-part=' + k + ']'); if (!x.classList.contains('on')) x.click(); }));
+  await p.fill('#quick-cmd', 'Site para uma comunidade de moradores em Natal');
+  await p.fill('#q-p-app', 'Um app nível WhatsApp e Facebook para os moradores conversarem, criarem grupos e publicarem no mural.');
+  await p.fill('#q-p-sys', 'Agendamento do salão de festas e formulário de cadastro de morador.');
+  await p.fill('#q-p-db', 'Guardar tudo.');
   await p.evaluate(() => document.getElementById('quick-go').click());
   await p.waitForTimeout(600);
-  console.log('mesmos prompts → pergunta de novo?', await p.evaluate(() => !!document.querySelector('#dlg-perguntas[open]')));
+  // cada criação é nova (nada da anterior passa): os mesmos prompts perguntam de novo, e "Criar" segue sem as respostas antigas
+  const again = await p.evaluate(() => !!document.querySelector('#dlg-perguntas[open]'));
+  console.log('mesmos prompts → pergunta de novo?', again);
+  if (again) await p.evaluate(() => document.querySelector('#dlg-perguntas [data-ok]').click());
   await p.waitForSelector('#view-studio.on', { timeout: 90000 });
   // prompt completo de site simples: nenhuma pergunta
-  await p.evaluate(() => { document.querySelector('.top-nav [data-go=create]').click(); ['app', 'db'].forEach((k) => document.querySelector('[data-part=' + k + ']').click()); });
+  await p.evaluate(() => { document.querySelector('.top-nav [data-go=create]').click(); ['app', 'db'].forEach((k) => { const x = document.querySelector('[data-part=' + k + ']'); if (x.classList.contains('on')) x.click(); }); });
+  // prompt curto: o Forja pergunta o que falta (objetivo, público, serviços, diferenciais, jeito de falar)
   await p.fill('#quick-cmd', 'Site básico para padaria Pão Bom em Natal');
   await p.evaluate(() => document.getElementById('quick-go').click());
   await p.waitForTimeout(600);
-  console.log('site simples completo → pergunta?', await p.evaluate(() => !!document.querySelector('#dlg-perguntas[open]')));
+  const curto = await p.evaluate(() => !!document.querySelector('#dlg-perguntas[open]'));
+  console.log('site simples curto → pergunta?', curto);
+  await p.evaluate(() => document.querySelector('#dlg-perguntas [data-ok]') && document.querySelector('#dlg-perguntas [data-ok]').click());
+  await p.waitForSelector('#view-studio.on', { timeout: 90000 });
+  // prompt completo (objetivo, público, serviços, diferenciais, tom): nenhuma pergunta
+  await p.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); document.querySelector('.top-nav [data-go=create]').click(); });
+  await p.waitForTimeout(300);
+  await p.fill('#quick-cmd', 'Site para a padaria Pão Bom em Natal, no bairro de Lagoa Nova. O objetivo principal é receber encomendas de bolos e salgados pelo WhatsApp (84) 98888-1234 e mostrar o cardápio. O público são famílias do bairro e empresas que pedem café da manhã e lanche para reuniões. Serviços: pães artesanais, bolos de festa, salgados para festas, café da manhã para empresas, cestas de presente. Diferenciais: forno a lenha, pão quente toda hora, entrega no mesmo dia, 20 anos de tradição no bairro, ingredientes sem conservantes. O tom é próximo, simpático e acolhedor, com cores quentes de trigo e chocolate. Aceitamos Pix e cartão, abrimos todos os dias das 6h às 20h e queremos que o site mostre depoimentos de clientes, fotos dos produtos e o endereço no mapa para facilitar a visita.');
+  await p.evaluate(() => document.getElementById('quick-go').click());
+  await p.waitForTimeout(800);
+  const completo = await p.evaluate(() => !!document.querySelector('#dlg-perguntas[open]'));
+  console.log('site completo (prompt longo) → pergunta?', completo);
+  if (completo) console.log('  ainda perguntou:', await p.$$eval('#dlg-perguntas .ask-q > b', (a) => a.map((x) => x.textContent)));
   console.log(errs.length ? errs : 'no errors');
+  const bad = [];
+  if (!again) bad.push('os mesmos prompts depois de criar deveriam perguntar de novo (cada criação é nova)');
+  if (!curto) bad.push('prompt curto deveria perguntar');
+  if (completo) bad.push('prompt completo não deveria perguntar');
+  if (errs.length) bad.push('erros de JavaScript');
+  console.log(bad.length ? 'FALHA: ' + bad.join(' | ') : 'Tudo certo.');
   await b.close();
+  if (bad.length) process.exit(1);
 })().catch((e) => {
   console.error('TEST FAIL', e);
   process.exit(1);

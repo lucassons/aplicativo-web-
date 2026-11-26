@@ -4595,8 +4595,8 @@ body[data-view="studio"] .toast.in{transform:none}
     var g3 = $$('[data-g3d]').map(function (st) {
       var ring = $('[data-g3d-ring]', st), items = $$('.gal-item', ring);
       var o = { st: st, ring: ring, items: items, a: 0, v: 0, drag: false, R: 400 };
-      var sx = 0, last = 0;
-      st.addEventListener('pointerdown', function (e) { if (C.edit && e.target.closest('[data-e],[data-ei]')) return; o.drag = true; sx = e.clientX; last = e.clientX; st.setPointerCapture && st.setPointerCapture(e.pointerId); });
+      var last = 0;
+      st.addEventListener('pointerdown', function (e) { if (C.edit && e.target.closest('[data-e],[data-ei]')) return; o.drag = true; last = e.clientX; st.setPointerCapture && st.setPointerCapture(e.pointerId); });
       st.addEventListener('pointermove', function (e) { if (!o.drag) return; var dx = e.clientX - last; last = e.clientX; o.a += dx * 0.25; o.v = dx * 0.25; });
       var end = function () { o.drag = false; };
       st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end); st.addEventListener('pointerleave', end);
@@ -8325,7 +8325,6 @@ body.has-demo{padding-bottom:64px}
         var atEnd = bd.scrollHeight - bd.scrollTop - bd.clientHeight < 80;
         msgs.forEach(function (m) {
           if ($('[data-mid="' + m.id + '"]', list)) return;
-          var day = when(m.id) === when(Date.now() + '000') ? '' : '';
           list.insertAdjacentHTML('beforeend', bubble(m));
           if (String(m.id) > lastId) lastId = String(m.id);
         });
@@ -16854,7 +16853,6 @@ ${rows ? `<ul class="sale-list">${rows}</ul>` : '<p class="hint">Quando você pu
   'use strict';
   const F = (window.F = window.F || {});
   const u = F.u;
-  const te = new TextEncoder();
   const td = new TextDecoder();
 
   async function exportAll() {
@@ -17116,7 +17114,6 @@ ${rows ? `<ul class="sale-list">${rows}</ul>` : '<p class="hint">Quando você pu
   }
   const seg = (key, map, cur) => `<div class="gp-seg">${Object.entries(map).map(([k, v]) => `<button type="button" data-gp="${key}" data-v="${k}" class="${cur === k ? 'on' : ''}">${esc(v)}</button>`).join('')}</div>`;
   function render() {
-    const site = F.editor.site;
     const d = dialog();
     const ESTNOME = Object.fromEntries(Object.keys(ESTILO).map((k) => [k, (F.styles.STYLES[k] || { name: k }).name]));
     const video = ['scroll', 'cinema'].includes(st.tipo);
