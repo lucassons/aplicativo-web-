@@ -66,10 +66,23 @@
       site.updatedAt = Date.now();
       const copy = JSON.parse(JSON.stringify(site));
       const db = await open();
-      if (db) return tx(db, 'sites', 'readwrite', (st) => st.put(copy));
+      if (db) {
+        try {
+          return await tx(db, 'sites', 'readwrite', (st) => st.put(copy));
+        } catch (e) {
+          // o IndexedDB recusou (memória cheia ou bloqueado): tenta o localStorage; se também não der, o erro sobe para o editor avisar
+          const all2 = lsAll();
+          all2[site.id] = copy;
+          if (!u.store.set('sites', all2)) throw e;
+          return;
+        }
+      }
       const all = lsAll();
       all[site.id] = copy;
-      if (!u.store.set('sites', all)) u.toast('Espaço do navegador cheio — exporte o projeto (.json) para não perder.', 'warn', 5000);
+      if (!u.store.set('sites', all)) {
+        u.toast('Espaço do navegador cheio — baixe um backup (Minhas criações → Backup) para não perder.', 'warn', 6000);
+        throw new Error('sem espaço para salvar');
+      }
     },
     async del(id) {
       const db = await open();
@@ -100,6 +113,15 @@
           u.toast('Este navegador não guarda fotos e vídeos depois de fechar. Baixe o site antes de sair.', 'warn', 6000);
         }
       }
+      urls[id] = URL.createObjectURL(blob);
+      types[id] = blob.type || 'video/mp4';
+      return id;
+    },
+    // guarda uma mídia com um id já conhecido (restaurar backup)
+    async putAs(id, blob) {
+      const db = await open();
+      if (db) await tx(db, 'media', 'readwrite', (st) => st.put(blob, id));
+      else mem[id] = blob;
       urls[id] = URL.createObjectURL(blob);
       types[id] = blob.type || 'video/mp4';
       return id;

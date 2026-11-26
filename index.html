@@ -276,6 +276,11 @@
     </div>
   </section>
   <div class="kind-tabs" id="kind-tabs" role="tablist" aria-label="Tipo de criação"></div>
+  <div class="bk-row" id="bk-row">
+    <button type="button" class="btn-s" id="bk-export"><span data-icon="download"></span>Backup de tudo</button>
+    <label class="btn-s" for="bk-import"><span data-icon="upload"></span>Restaurar backup</label><input type="file" id="bk-import" class="vh-file" accept=".zip,application/zip">
+    <small class="bk-note" id="bk-note"></small>
+  </div>
   <div class="sites-grid" id="sites-grid"></div>
 </main>
 
@@ -458,6 +463,7 @@
 <script src="js/pix.js"></script>
 <script src="js/lock.js"></script>
 <script src="js/publish.js"></script>
+<script src="js/backup.js"></script>
 <script src="js/prompts.js"></script>
 <script src="js/fprompt.js"></script>
 <script src="js/ref.js"></script>

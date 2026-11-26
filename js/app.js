@@ -570,7 +570,53 @@
     const all = await F.db.all();
     $('#sites-count').textContent = all.length || '';
   }
+  // backup: lembrete e botões
+  function bkNote() {
+    const el = $('#bk-note');
+    if (!el) return;
+    const d = F.backup.dias();
+    el.className = 'bk-note';
+    if (d == null) {
+      el.classList.add('warn');
+      el.textContent = 'Você ainda não fez backup. As criações ficam só neste aparelho: se limpar os dados do navegador, somem. Toque em “Backup de tudo”.';
+    } else if (d >= 7) {
+      el.classList.add('warn');
+      el.textContent = `Faz ${d} dias do último backup. Faça um novo para não perder as criações de agora.`;
+    } else el.textContent = d === 0 ? 'Último backup: hoje ✓' : `Último backup: há ${d} dia${d > 1 ? 's' : ''} ✓`;
+  }
+  function bindBackup() {
+    const ex = $('#bk-export');
+    if (!ex) return;
+    ex.addEventListener('click', async () => {
+      ex.disabled = true;
+      try {
+        const r = await F.backup.exportAll();
+        if (r.empty) u.toast('Ainda não há nada para guardar. Crie um site primeiro.', 'warn', 4000);
+        else if (r.saved) u.toast(`Backup baixado ✓ ${r.sites} criação(ões)${r.media ? ' e ' + r.media + ' foto(s)/vídeo(s)' : ''} — guarde o arquivo ${r.name} num lugar seguro (Drive, e-mail).`, 'ok', 7000);
+      } catch (e) {
+        u.toast('Não consegui fazer o backup: ' + e.message, 'err', 6000);
+      } finally {
+        ex.disabled = false;
+        bkNote();
+      }
+    });
+    $('#bk-import').addEventListener('change', async (e) => {
+      const f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        u.toast('Restaurando…', 'ok', 2500);
+        const r = await F.backup.importFile(f);
+        await renderSites();
+        refreshCount();
+        u.toast(`Backup restaurado ✓ ${r.novos} nova(s), ${r.atualizados} atualizada(s)${r.iguais ? ', ' + r.iguais + ' já estavam iguais' : ''}.`, 'ok', 7000);
+      } catch (err) {
+        u.toast('Não consegui restaurar: ' + err.message, 'err', 7000);
+      }
+    });
+  }
   async function renderSites() {
+    bkNote();
     const everything = await F.db.all();
     const g = $('#sites-grid');
     const K = F.parts.KINDS;
@@ -1570,6 +1616,7 @@
       e.target.value = '';
     });
     bindSettings();
+    bindBackup();
     watchPickers();
     if (window.FORJA_ARTIFACT) $('#px-link-note').hidden = false;
     $('#px-test').addEventListener('click', async () => {

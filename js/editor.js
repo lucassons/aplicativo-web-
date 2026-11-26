@@ -53,13 +53,26 @@
     after(true);
   }
   // estado de salvamento na barra ("Salvando…" → "Salvo")
-  function saveState(ok) {
+  function saveState(ok, failed) {
     const el = $('#save-st');
     if (!el) return;
-    el.classList.toggle('busy', !ok);
-    el.lastElementChild.textContent = ok ? 'Salvo' : 'Salvando…';
+    el.classList.toggle('busy', !ok && !failed);
+    el.classList.toggle('err', !!failed);
+    el.lastElementChild.textContent = failed ? 'Não salvou' : ok ? 'Salvo' : 'Salvando…';
   }
-  const saveNow = u.debounce(() => E.site && F.db.put(E.site).then(() => { if (F.app) F.app.refreshCount(); saveState(true); }).catch(() => saveState(true)), 700);
+  // o navegador recusou salvar: nada de fingir "Salvo" — avisa e oferece o backup na hora
+  let lastSaveWarn = 0;
+  function saveFailed() {
+    saveState(false, true);
+    if (Date.now() - lastSaveWarn < 60000) return;
+    lastSaveWarn = Date.now();
+    const t = u.toast('⚠ O navegador não deixou salvar (memória cheia ou bloqueada). Toque aqui para baixar um backup agora.', 'err', 15000);
+    if (t) {
+      t.style.cursor = 'pointer';
+      t.addEventListener('click', () => F.backup && F.backup.exportAll().then((r) => r && r.saved && u.toast('Backup baixado ✓', 'ok', 3000)));
+    }
+  }
+  const saveNow = u.debounce(() => E.site && F.db.put(E.site).then(() => { if (F.app) F.app.refreshCount(); saveState(true); }).catch(saveFailed), 700);
   const save = () => { saveState(false); saveNow(); };
   const previewSoon = u.debounce(() => preview(), 260);
   function after(panelToo) {

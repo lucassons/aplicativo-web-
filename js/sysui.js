@@ -845,7 +845,7 @@ ${!site.meta.whatsapp ? `<p class="hint warn">${I('whatsapp')}Coloque o WhatsApp
     if (s) ed.change(() => (s.data.items || []).forEach((p) => (p.isNew = false)), '', true);
   });
 
-  F.sysui = { openDb, openSys, script, keyFor, validUrl, ping, shopPanel, dbs, dbPick, dbOf, dbUpsert };
+  F.sysui = { openDb, openSys, script, keyFor, validUrl, ping, shopPanel, dbs, dbsSave, dbPick, dbOf, dbUpsert };
 })();
 
 // atalhos que aparecem dentro do painel (aba Dados)
