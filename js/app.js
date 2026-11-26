@@ -618,9 +618,28 @@
       }
     });
   }
+  // painel de vendas (Minhas criações): proposta pronta e atalho "Liberar"
+  function bindSales() {
+    $('#sales-box').addEventListener('click', async (e) => {
+      const p = e.target.closest('[data-sale-prop]');
+      if (p) return F.sales.openProposal(p.dataset.saleProp || '');
+      const b = e.target.closest('[data-sale-open]');
+      if (!b) return;
+      const s = await F.db.get(b.dataset.saleOpen);
+      await siteAction(b.dataset.saleOpen, 'open');
+      if (s && s.publish && s.publish.lock && s.publish.lock.on) setTimeout(() => F.publish.open(), 250);
+    });
+    document.addEventListener('forja:sales', () => {
+      if ($('#view-sites').classList.contains('on')) renderSites();
+    });
+  }
   async function renderSites() {
     bkNote();
     const everything = await F.db.all();
+    const sb = $('#sales-box');
+    const was = sb.querySelector('details') ? sb.querySelector('details').open : null;
+    sb.innerHTML = F.sales.panel(everything);
+    if (was !== null && sb.querySelector('details')) sb.querySelector('details').open = was;
     const g = $('#sites-grid');
     const K = F.parts.KINDS;
     const cur = state.kindTab || u.store.get('kindTab', 'all') || 'all';
@@ -655,7 +674,7 @@
           : kd === 'sys' || kd === 'db'
           ? `<div class="sc-prev sc-tool" data-act="open" style="--kc:${KI.color}"><span class="sc-big">${I(KI.icon)}</span><b>${esc(s.meta.name)}</b></div>`
           : `<div class="sc-prev" style="${bg}" data-act="open"><b>${esc(s.meta.name)}</b></div>`;
-        return `<article class="site-card kind-${kd}" data-id="${s.id}" style="--kc:${KI.color}">${prev}<div class="sc-body"><div class="sc-kind">${I(KI.icon)}<b>${esc(KI.label)}</b><small>${esc(parts)}</small></div><p class="sc-in">${esc(inside)}</p>${s.publish && s.publish.lock && s.publish.lock.on ? `<p class="sc-lock">${I('lock')}Travado até pagar${s.publish.lock.price ? ' · ' + esc(F.pix.brl(s.publish.lock.price)) : ''}</p>` : s.publish && s.publish.lock && s.publish.lock.releasedAt ? `<p class="sc-lock ok">${I('check')}Liberado</p>` : ''}<div class="sc-meta"><span>${esc(s.meta.nicheLabel)}</span><span>${esc(F.gen.LEVELS[s.meta.level].name)}</span><span>${esc((F.styles.STYLES[s.theme.style] || {}).name || '')}</span><span>${esc(when)}</span></div><div class="sc-acts"><button class="btn-s primary" data-act="open">${I('edit')}Abrir</button><button class="btn-s" data-act="dup" title="Duplicar">${I('copy')}</button><button class="btn-s" data-act="dl" title="Baixar HTML">${I('download')}</button><button class="btn-s danger" data-act="del" title="Excluir">${I('trash')}</button></div></div></article>`;
+        return `<article class="site-card kind-${kd}" data-id="${s.id}" style="--kc:${KI.color}">${prev}<div class="sc-body"><div class="sc-kind">${I(KI.icon)}<b>${esc(KI.label)}</b><small>${esc(parts)}</small></div><p class="sc-in">${esc(inside)}</p>${s.publish && s.publish.lock && s.publish.lock.on ? `<p class="sc-lock">${I('lock')}Travado até pagar${s.publish.lock.price ? ' · ' + esc(F.pix.brl(s.publish.lock.price)) : ''}</p>` : s.publish && s.publish.lock && s.publish.lock.releasedAt ? `<p class="sc-lock ok">${I('check')}Liberado</p>` : F.sales.badge(s) ? `<p class="sc-lock">${F.sales.badge(s)}</p>` : ''}<div class="sc-meta"><span>${esc(s.meta.nicheLabel)}</span><span>${esc(F.gen.LEVELS[s.meta.level].name)}</span><span>${esc((F.styles.STYLES[s.theme.style] || {}).name || '')}</span><span>${esc(when)}</span></div><div class="sc-acts"><button class="btn-s primary" data-act="open">${I('edit')}Abrir</button><button class="btn-s" data-act="dup" title="Duplicar">${I('copy')}</button><button class="btn-s" data-act="dl" title="Baixar HTML">${I('download')}</button><button class="btn-s danger" data-act="del" title="Excluir">${I('trash')}</button></div></div></article>`;
       })
       .join('');
   }
@@ -1620,6 +1639,7 @@
     });
     bindSettings();
     bindBackup();
+    bindSales();
     watchPickers();
     if (window.FORJA_ARTIFACT) $('#px-link-note').hidden = false;
     $('#px-test').addEventListener('click', async () => {

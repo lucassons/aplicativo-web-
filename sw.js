@@ -31,6 +31,7 @@ const SHELL = [
   'js/social-gs.js',
   'js/supa-gs.js',
   'js/firebase.js',
+  'js/vendas.js',
   'js/sysui.js',
   'js/pix.js',
   'js/lock.js',
