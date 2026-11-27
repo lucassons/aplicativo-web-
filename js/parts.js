@@ -68,7 +68,7 @@
     [/pesquisa de satisfacao|avaliacao do atendimento|\bnps\b|opiniao dos clientes/, 'form-pesquisa'],
     [/trabalhe conosco|\bcurricul|\bvagas? de (?:emprego|trabalho)/, 'form-vagas'],
     [/reservas? de mesas?|reservar (?:uma )?mesa/, 'mesa'],
-    [/reserva de (?:quarto|estadia|hospedagem|chale|suite)|\bhospedage|\bcheck-?in\b|\bdiarias?\b/, 'estadia'],
+    [/reservas? (?:de |da |do |das |dos )?(?:quartos?|estadias?|hospedagens?|chales?|suites?|acomodac\w+)|reservar (?:a |o |as |os |uma |um |sua |seu )?(?:quartos?|estadias?|hospedagens?|chales?|suites?|acomodac\w+)|\bhospedage|\bcheck-?in\b|\bdiarias?\b/, 'estadia'],
     [/\bagend|marcar (?:um |uma )?(?:horario|consulta|aula|visita|avaliacao|sessao|exame)|horarios? (?:livres?|disponiveis)|\bconsultas?\b/, 'agenda'],
     [/\bpedidos?\b|\bdelivery\b|\bcarrinho\b|\bencomendas?\b/, 'order'],
     [/\borcamentos?\b/, 'quote'],
@@ -159,7 +159,7 @@
       const piece = raw.slice(start, start + sv[1].length);
       c.services = splitList(piece)
         .map((x) => {
-          const p = x.match(/^(.*?)\s*(?:[-–(]\s*)?((?:R\$|\$|€)\s*[\d.,]+)\)?\s*$/i);
+          const p = x.match(/^(.*?)\s*(?:[-–(]\s*)?((?:R\$|\$|€)\s*[\d.,]+)\)?(?:\s*(?:\/|a |por |p\/ ?|cada )\s*(?:noite|di[aá]ria|dia|hora|sess[aã]o|aula|m[eê]s|pessoa|unidade)s?)?\s*$/i);
           return p ? { name: cap(p[1].replace(/[-–(]\s*$/, '')), price: p[2].replace(/\s+/, ' ') } : { name: cap(x), price: '' };
         })
         .filter((x) => x.name)
@@ -171,7 +171,7 @@
       const start = it.index + it[0].length - it[1].length;
       c.items = splitList(raw.slice(start, start + it[1].length))
         .map((x) => {
-          const p = x.match(/^(.*?)\s*(?:[-–(]\s*)?((?:R\$|\$|€)\s*[\d.,]+)\)?\s*$/i);
+          const p = x.match(/^(.*?)\s*(?:[-–(]\s*)?((?:R\$|\$|€)\s*[\d.,]+)\)?(?:\s*(?:\/|a |por |p\/ ?|cada )\s*(?:noite|di[aá]ria|dia|hora|sess[aã]o|aula|m[eê]s|pessoa|unidade)s?)?\s*$/i);
           return p ? { name: cap(p[1].replace(/[-–(]\s*$/, '')), price: F.sys.price(p[2]) } : { name: cap(x), price: 0 };
         })
         .filter((x) => x.name)

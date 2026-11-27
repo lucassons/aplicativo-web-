@@ -408,7 +408,7 @@ body.has-bd{background:transparent!important}
 .stat:last-child{border-right:0}
 .stat b{display:block;font-family:var(--fd);font-weight:var(--dw);font-size:clamp(46px,6vw,96px);line-height:1;letter-spacing:-.03em}
 .stat b em{font-style:normal;color:var(--accent-t,var(--accent))}
-.stat span{display:block;margin-top:14px;color:var(--muted);font-size:15px;max-width:22ch}
+.stat>span{display:block;margin-top:14px;color:var(--muted);font-size:15px;max-width:22ch}
 /* HISTÓRIA (scroll fixado) */
 .story{position:relative}
 .story-pin{position:sticky;top:0;height:100svh;overflow:hidden;color:#fff}

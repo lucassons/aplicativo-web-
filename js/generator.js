@@ -737,9 +737,10 @@
     }
     const heroVariant = level === 'personalizado' ? (['scroll', 'film', 'cinematic'].includes(input.hero) ? input.hero : recipe.hero) : level === 'basico' ? (F.styles.STYLES[style].heroVariant === 'cinematic' ? 'cinematic' : 'split') : F.styles.STYLES[style].heroVariant;
 
-    let types = resolveSections(level, pack, input.custom);
-    // com a capa "vídeo no scroll", não repete outro vídeo controlado pelo scroll (as 5 páginas continuam)
+    // só vale a lista de seções do usuário se ele mexeu nela; senão o Forja escolhe pelo nicho (tarifas de hotel, cardápio de restaurante…)
     const chose = input.custom && input.custom.sections && input.custom.sections.length && !input.custom.sectionsDefault;
+    let types = resolveSections(level, pack, chose ? input.custom : null);
+    // com a capa "vídeo no scroll", não repete outro vídeo controlado pelo scroll (as 5 páginas continuam)
     if (level === 'personalizado' && heroVariant === 'scroll' && !chose) types = types.filter((t) => t !== 'scrub');
     const sections = [buildSection('nav', pack, ctx, r)];
     sections[0].data = { brand: name, cta: pack.hero.cta1 };
