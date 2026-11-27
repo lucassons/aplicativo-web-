@@ -6492,7 +6492,8 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
         if (K.mode === 'mesa') d.maxPeople = 12;
       }
       d.button = tx('button');
-      d.nav = F.i18n.nav(lang, 'booking');
+      // hotel e restaurante "reservam"; o resto "agenda"
+      d.nav = K.mode === 'estadia' || K.mode === 'mesa' ? { en: 'Reserve' }[lang] || 'Reservar' : F.i18n.nav(lang, 'booking');
       // nicho com agenda própria (ex.: escola → visita e conversa com a coordenação, sem preço)
       const nb = det.niche && det.niche.booking;
       if (nb && li === 0 && K.mode === 'agenda') {
