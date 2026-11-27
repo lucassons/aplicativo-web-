@@ -2,11 +2,11 @@
 
 Revisão completa feita por leitura do código, análise automática (ESLint), ataques de segurança simulados, checagem de acessibilidade (axe + contraste), testes de falha (internet caindo, banco fora do ar, navegador sem espaço) e clique em tudo (computador e celular).
 
-**Tamanho:** 35 arquivos de código (≈ 18.400 linhas de JavaScript), 1,8 MB em um arquivo só (`forja.html`), mais de 30 testes automáticos.
+**Tamanho:** 35 arquivos de código (≈ 18.500 linhas de JavaScript), 1,8 MB em um arquivo só (`forja.html`), mais de 30 testes automáticos.
 
 ## Resumo em 5 linhas
 
-1. Achei e **corrigi 12 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
+1. Achei e **corrigi 17 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
 2. Nada que eu encontrei ficou sem teste: cada correção tem um teste que falha se o defeito voltar.
 3. **Novidades nesta rodada:** Firebase como 3º banco de reserva, painel de vendas, proposta pronta para o WhatsApp, backup/restaurar de tudo, salvamento honesto.
 4. Análise estática: **0 erros e 0 avisos** (o ESLint começou com 4 avisos de variáveis sem uso; limpei).
@@ -30,6 +30,18 @@ Revisão completa feita por leitura do código, análise automática (ESLint), a
 | 10 | **Média** | Restaurar backup falhava ("dbsSave is not a function") | Restauração quebrada | Função exportada | `backup.cjs` |
 | 11 | **Média** | Não havia backup: tudo fica só no navegador do aparelho | Perder todos os clientes se limpasse o navegador | **Backup de tudo / Restaurar** (zip com fotos e vídeos) | `backup.cjs` |
 | 12 | **Média** | Se a planilha falhasse, pedido e agendamento se perdiam; a 2ª reserva só existia em Supabase | Cliente sem resposta, horário vendido duas vezes | Reserva em cadeia: **Planilha → Supabase → Firebase**, com vaga única por horário | `banco-reserva.cjs`, `firebase.cjs` |
+
+### Achados na comparação com os vídeos de referência (olhando as telas)
+
+Estes só aparecem olhando a tela (o site abria sem erro, então os testes automáticos não pegavam):
+
+| # | Gravidade | O que era | Correção | Prova |
+|---|---|---|---|---|
+| 13 | **Alta** | Nos blocos de números ("12 anos", "98% de avaliações") o número ficava pequeno e apagado; só o símbolo aparecia grande. Em todo site acima do Básico | A regra de estilo do rótulo passou a valer só para o rótulo | `nicho-conteudo.cjs` |
+| 14 | **Alta** | O Personalizado de hotel vinha com "Planos: Essencial R$ 99/mês" genérico (a lista padrão de seções ignorava o nicho) | Sem mexer na lista, o Forja escolhe pelo nicho (tarifas de hotel, cardápio…) | `nicho-conteudo.cjs` |
+| 15 | **Média** | 10 tipos de negócio (imobiliária, viagens, agro, mentor, portfólio…) recebiam o "Contato → Diagnóstico → Execução" genérico | Passos próprios | varredura de 94 nichos × 3 níveis |
+| 16 | **Média** | App de hotel: "reservar a estadia" virava "Agende seu horário" de 60 minutos | Vira reserva de estadia (entrada, saída); aba e menu dizem "Reservar" | `nicho-conteudo.cjs` |
+| 17 | **Média** | "Master R$ 1.380 a noite" virava o nome da suíte, sem preço | Lê o preço com "a noite", "por sessão", "/hora" | `nicho-conteudo.cjs` |
 
 ### Pequenas limpezas
 - 4 variáveis sem uso removidas (backup, gerador de prompts, deslizar da galeria, app social).
