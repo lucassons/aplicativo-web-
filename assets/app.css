@@ -1043,3 +1043,6 @@ body[data-view="studio"] .toast.in{transform:none}
 .sale-pill.ok{border-color:var(--ok);color:var(--ok)}
 #dlg-prop textarea{font:inherit;line-height:1.45;width:100%}
 #pp-send[aria-disabled=true]{opacity:.55}
+#db-fb>summary{cursor:pointer;padding:4px 0}
+#db-fb>summary .ic{width:18px;height:18px;margin:0 8px -3px 6px}
+#db-fb>summary h3{font-size:16px}

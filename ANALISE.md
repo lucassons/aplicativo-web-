@@ -117,6 +117,7 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 | Clicar em tudo no computador | **412 cliques, sem erros**, exportação ok |
 | Clicar em tudo no celular (versão do link do Claude) | **435 cliques, sem erros**, exportação ok |
 | Testes do repositório (`tests/`) | **28 de 28 passaram** (inclui `seguranca`, `backup`, `firebase`, `vendas`, `nicho-conteudo`, `perguntas`, `app-social`, `supabase`, `trava`) |
+| Varredura visual: 94 tipos de negócio × 4 níveis × (celular e computador) = 752 telas | **0 achados** (rolagem lateral, texto fora do lugar, imagem quebrada, texto minúsculo, número pequeno, texto cortado). Foi testada antes com defeitos plantados de propósito, e os detectou |
 | Testes antigos (31 + 32 de fluxo) | **63 de 63 passaram** (o `social-e2e` falhou uma vez por demora com o computador ocupado e passou ao rodar de novo) |
 
 Dois testes antigos tiveram de ser ajustados (não eram defeitos do app): `perguntas` esperava os textos ainda nas caixas depois de criar (hoje elas são limpas de propósito, para nada vazar) e passou a conferir que uma criação nova pergunta de novo e que um prompt longo não pergunta.
