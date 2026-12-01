@@ -1,0 +1,25 @@
+# Dependências e builds
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Dados privados (banco SQLite e imagens) — NUNCA versionar
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+npm-debug.log*
