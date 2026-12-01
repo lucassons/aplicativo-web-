@@ -1,0 +1,8 @@
+// Configuração raiz apenas para editores. A checagem real usa:
+//   tsconfig.server.json  → backend (server/, shared/, tests/)
+//   tsconfig.client.json  → frontend (client/src/, shared/)
+// Rode: npm run typecheck
+{
+  "extends": "./tsconfig.client.json",
+  "include": ["client/src", "shared"]
+}

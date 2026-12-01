@@ -1,0 +1,111 @@
+/* ==========================================================================
+   NEXUS — design tokens
+   Tema escuro é o padrão. Tema claro e cores de destaque via data-attributes
+   em <html>: data-theme="dark|light" e data-accent="blue|cyan|violet".
+   ========================================================================== */
+
+:root {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur: 220ms;
+  --dur-slow: 380ms;
+
+  --sidebar-w: 264px;
+  --topbar-h: 60px;
+
+  color-scheme: dark;
+
+  /* Tema escuro (padrão) */
+  --bg: #04060c;
+  --bg-grad-1: rgba(37, 99, 235, 0.16);
+  --bg-grad-2: rgba(34, 211, 238, 0.06);
+  --surface: #0a1020;
+  --surface-2: #0f1729;
+  --surface-3: #152036;
+  --surface-hover: #131d33;
+  --overlay: rgba(2, 4, 10, 0.72);
+  --border: rgba(140, 160, 220, 0.11);
+  --border-strong: rgba(140, 160, 220, 0.22);
+  --text: #e9edf7;
+  --text-2: #a3adc6;
+  --text-3: #6c7793;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+  --shadow-lg: 0 30px 80px -30px rgba(0, 0, 0, 0.95);
+  --grid-line: rgba(120, 150, 255, 0.045);
+
+  --success: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.13);
+  --warning: #f5a524;
+  --warning-soft: rgba(245, 165, 36, 0.13);
+  --danger: #f43f5e;
+  --danger-soft: rgba(244, 63, 94, 0.13);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.12);
+  --neutral-soft: rgba(148, 163, 184, 0.13);
+
+  /* Destaque: azul elétrico */
+  --accent: #2f7bff;
+  --accent-strong: #1f63f0;
+  --accent-2: #22d3ee;
+  --accent-text: #8fb6ff;
+  --accent-soft: rgba(47, 123, 255, 0.14);
+  --accent-ring: rgba(47, 123, 255, 0.45);
+  --accent-contrast: #ffffff;
+}
+
+:root[data-accent='cyan'] {
+  --accent: #06b6d4;
+  --accent-strong: #0891b2;
+  --accent-2: #3b82f6;
+  --accent-text: #67e8f9;
+  --accent-soft: rgba(6, 182, 212, 0.14);
+  --accent-ring: rgba(6, 182, 212, 0.45);
+  --bg-grad-1: rgba(6, 182, 212, 0.13);
+}
+
+:root[data-accent='violet'] {
+  --accent: #7c5cff;
+  --accent-strong: #6544f0;
+  --accent-2: #2f7bff;
+  --accent-text: #b6a5ff;
+  --accent-soft: rgba(124, 92, 255, 0.15);
+  --accent-ring: rgba(124, 92, 255, 0.45);
+  --bg-grad-1: rgba(124, 92, 255, 0.15);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f5fb;
+  --bg-grad-1: rgba(47, 123, 255, 0.1);
+  --bg-grad-2: rgba(34, 211, 238, 0.06);
+  --surface: #ffffff;
+  --surface-2: #f6f8fc;
+  --surface-3: #eceff7;
+  --surface-hover: #f0f3fa;
+  --overlay: rgba(15, 23, 42, 0.45);
+  --border: rgba(15, 30, 80, 0.09);
+  --border-strong: rgba(15, 30, 80, 0.18);
+  --text: #0c1324;
+  --text-2: #475271;
+  --text-3: #7a849e;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -20px rgba(15, 23, 42, 0.25);
+  --shadow-lg: 0 30px 80px -30px rgba(15, 23, 42, 0.35);
+  --grid-line: rgba(30, 60, 160, 0.05);
+  --accent-text: var(--accent-strong);
+  --success-soft: rgba(34, 197, 94, 0.12);
+  --warning-soft: rgba(245, 165, 36, 0.15);
+  --danger-soft: rgba(244, 63, 94, 0.1);
+  --info-soft: rgba(56, 189, 248, 0.14);
+}
