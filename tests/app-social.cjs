@@ -61,7 +61,7 @@ function png(w, h) {
   };
   // espera o botão aparecer (o celular pode estar lento) e toca
   const tap = async (q, sel) => {
-    await q.waitForSelector(sel, { state: 'attached', timeout: 15000 }).catch(() => {});
+    await q.waitForSelector(sel, { state: 'attached', timeout: 40000 }).catch(() => {});
     return q.evaluate((s) => { const el = document.querySelector(s); if (!el) throw new Error('não achei ' + s); el.click(); }, sel);
   };
   const signup = async (q, nome, email) => {
