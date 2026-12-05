@@ -50,16 +50,22 @@ const CHECK = () => {
     const gen = await b.newPage();
     await gen.route(/^https?:\/\//, (r) => r.abort());
     await gen.goto('file://' + require('path').resolve(__dirname, '..', 'dist', 'forja.html') + ''); await gen.waitForTimeout(400);
-    const mctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-    const dctx = await b.newContext({ viewport: { width: 1366, height: 800 } });
-    await wire(mctx); await wire(dctx);
+    // os "contextos" do navegador de teste ficam instáveis depois de centenas de páginas: recria de tempos em tempos (e quando falhar)
+    const OPTS = { m: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, d: { viewport: { width: 1366, height: 800 } } };
+    const C = {};
+    const fresh = async (tag) => { if (C[tag]) await C[tag].close().catch(() => {}); C[tag] = await b.newContext(OPTS[tag]); await wire(C[tag]); };
+    await fresh('m'); await fresh('d');
+    let feitas = 0;
     while (jobs.length) {
+      if (feitas && feitas % 25 === 0) { await fresh('m'); await fresh('d'); }
+      feitas++;
       const j = jobs.shift();
       if (!j) break;
       let html;
       try { html = await gen.evaluate(async ({ n, l, city }) => { const s = await F.gen.generate({ niche: n, level: l, name: 'Casa Aurora', city: city || undefined }); return F.render(s, { edit: false, noPreloader: true }); }, j); } catch (e) { findings.push({ ...j, v: 'gerar', msg: 'ERRO ao gerar: ' + String(e.message).slice(0, 80) }); continue; }
-      for (const [tag, ctx] of [['m', mctx], ['d', dctx]]) {
-        const p = await ctx.newPage();
+      for (const tag of ['m', 'd']) {
+        let p;
+        try { p = await C[tag].newPage(); } catch (e) { await fresh(tag); p = await C[tag].newPage(); }
         const errs = [];
         p.on('pageerror', (e) => errs.push(e.message));
         try {
