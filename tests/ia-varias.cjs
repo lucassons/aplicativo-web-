@@ -128,7 +128,7 @@ function shapeOf(text) {
     return Object.assign(r, { hits: hits.join(' ') });
   };
   let r1 = await gen('Gemini primeiro:');
-  ok(/Gemini/.test(r1.usada) && r1.titulo.includes('Gemini') && r1.stats === '1200,1200,1200,1200', 'escreve o site com o Gemini; "1.200+" escrito como texto vira número');
+  ok(/Gemini/.test(r1.usada) && r1.titulo.includes('Gemini') && r1.stats === '-', 'escreve o site com o Gemini; números inventados pela IA ("1.200+") NÃO entram: o bloco de números só existe com dado real');
   // Groq primeiro, mas ela bate o limite → o Forja passa para a próxima
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('forja:settings')); s.ai.primary = 'groq'; localStorage.setItem('forja:settings', JSON.stringify(s)); });
   r1 = await gen('Groq no limite:');

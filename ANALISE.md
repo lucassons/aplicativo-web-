@@ -6,7 +6,7 @@ Revisão completa feita por leitura do código, análise automática (ESLint), a
 
 ## Resumo em 5 linhas
 
-1. Achei e **corrigi 17 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
+1. Achei e **corrigi 19 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
 2. Nada que eu encontrei ficou sem teste: cada correção tem um teste que falha se o defeito voltar.
 3. **Novidades nesta rodada:** Firebase como 3º banco de reserva, painel de vendas, proposta pronta para o WhatsApp, backup/restaurar de tudo, salvamento honesto.
 4. Análise estática: **0 erros e 0 avisos** (o ESLint começou com 4 avisos de variáveis sem uso; limpei).
@@ -43,6 +43,13 @@ Estes só aparecem olhando a tela (o site abria sem erro, então os testes autom
 | 16 | **Média** | App de hotel: "reservar a estadia" virava "Agende seu horário" de 60 minutos | Vira reserva de estadia (entrada, saída); aba e menu dizem "Reservar" | `nicho-conteudo.cjs` |
 | 17 | **Média** | "Master R$ 1.380 a noite" virava o nome da suíte, sem preço | Lê o preço com "a noite", "por sessão", "/hora" | `nicho-conteudo.cjs` |
 
+### Achados depois que você usou (dezembro)
+
+| # | Gravidade | O que era | Correção | Prova |
+|---|---|---|---|---|
+| 18 | **Alta** | Todo site vinha com **avaliações de clientes, perguntas frequentes, números ("98% de satisfação", "12 anos") e equipe inventados** (com nomes e fotos de desconhecidos). Avaliação falsa engana o cliente do seu cliente e pode dar problema legal | Esses blocos só entram com **dado real**: Google Maps (nota, total e comentários reais), perguntas montadas só com fatos (endereço, horário, como reservar, contato) ou o que a pessoa preencher no editor. Seção vazia nasce vazia e **não vai para o site publicado**. A IA é proibida de inventar e ignorada se tentar. O horário de funcionamento também deixou de ser inventado | `dados-reais.cjs` (94 nichos × 3 níveis) |
+| 19 | **Alta** | Dois sites do mesmo nicho (dois hotéis) saíam com **as mesmas fotos**: o banco de hotel tinha só 9 fotos | O banco de cada nicho "empresta" fotos de cenários vizinhos (hotel: +viagem, natureza, imóveis = 40 fotos) e a foto usada nos últimos sites vai para o fim da fila; busca online pega 30 resultados e sorteia por site. Dois hotéis seguidos: **0 fotos em comum** (antes quase todas). Aviso na criação e antes de publicar: fotos, preços e textos são de exemplo até serem trocados | `dados-reais.cjs` |
+
 ### Pequenas limpezas
 - 4 variáveis sem uso removidas (backup, gerador de prompts, deslizar da galeria, app social).
 - Atualização do service worker (`forja-v6`) para o app instalado pegar a versão nova.
@@ -65,6 +72,8 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 | **Firebase só guarda pedidos e horários** | Login, conversas e mural ficam só no banco principal | Normal: contas não podem ficar divididas |
 | **Firebase é aberto para criar** | Sem a trava por e-mail/IP da planilha; as regras só aceitam o formato certo e tamanho limitado | Se alguém spammar, é só trocar a chave no console |
 | **Aviso por e-mail** | Só existe na planilha do Google | Supabase/Firebase: veja no painel |
+| **Textos de apresentação, serviços e preços de exemplo** | O "Sobre", os serviços (ex.: "Concierge 24 horas") e as tarifas são **modelos do nicho**, iguais entre sites do mesmo nicho. O Forja avisa; o cliente precisa revisar | Troque pelos do cliente, use o Google Maps (traz dados reais) ou a IA para reescrever |
+| **Fotos de banco são de exemplo** | Sem as fotos do cliente, o site usa fotos gratuitas de banco (agora variadas, mas ainda de banco) | Envie as fotos do cliente: o site usa só elas |
 | **Backup é .zip sem compressão** | Se outro programa recompactar, o Forja não lê | O Forja avisa para usar o arquivo original |
 | **GitHub do projeto** | O Claude não tem acesso ao repositório `lucassons/aplicativo-web-` (push dá 403) | O código completo vai no `.zip`; se instalar o app do Claude no GitHub, o push funciona |
 

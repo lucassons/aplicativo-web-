@@ -482,7 +482,7 @@
         else setTimeout(() => { if (F.sysui && F.sysui.openDb) F.sysui.openDb({ novo: pickId === 'new' && F.sysui.dbs().length > 0 }); u.toast('Falta só ligar a planilha: siga os passos da janela (uma vez só, depois vale para todos os sites).', 'ok', 7000); }, 900);
       }
       // fotos de banco são de exemplo: avisa para trocar pelas do cliente
-      if (/images\.unsplash\.com|pixabay\.com|images\.pexels\.com|pollinations\.ai/.test(JSON.stringify(site.sections)) && !(site.meta.ownRefs || []).length) setTimeout(() => u.toast('As fotos são de EXEMPLO (banco gratuito). Para o site ficar único, envie as fotos do cliente: ferramenta Páginas.', 'warn', 9000), 4800);
+      if (/images\.unsplash\.com|pixabay\.com|images\.pexels\.com|pollinations\.ai/.test(JSON.stringify(site.sections)) && !(site.meta.ownRefs || []).length) setTimeout(() => u.toast('Fotos, preços e textos de apresentação são de EXEMPLO. Para o site ficar único, troque pelos do cliente (fotos: ferramenta Páginas) antes de publicar.', 'warn', 9000), 4800);
       if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: ferramenta Páginas.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: ferramenta Páginas.', 'ok', 7000);
       else u.toast((F.parts.KINDS[F.parts.kindOfSite(site)] || { label: 'Site' }).label + (window.innerWidth <= 760 ? ' criado! Use as ferramentas embaixo para ajustar qualquer coisa.' : ' criado! Use as ferramentas à esquerda ou peça uma mudança na barra de baixo.'), 'ok', 4000);
     } catch (err) {

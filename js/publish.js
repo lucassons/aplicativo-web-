@@ -460,6 +460,7 @@ self.addEventListener('fetch', (e) => {
     d.innerHTML = `<div class="dlg-in">
 <header><h2>${I('rocket')}Publicar ${esc(kw(site))}</h2><button class="ib" data-close title="Fechar">${I('x')}</button></header>
 ${done('demo', 'Demonstração:') + done('live', pub.live && pub.live.locked ? cap(kw(site)) + ' oficial (travado):' : cap(kw(site)) + ' oficial:')}${lockPanel}${pub.live && pub.live.url ? `<details class="pb-again"><summary>${I('share')}Divulgar o site oficial</summary>${shareBlock(pub.live.url, site)}</details>` : ''}
+<p class="hint pb-conf">${I('shield')}<span><b>Antes de mandar ao cliente, confira:</b> fotos, preços e textos de apresentação são <b>modelos de exemplo</b> até você trocar pelos do cliente. Depoimentos, perguntas e números só aparecem se forem reais.</span></p>
 <section><h3>1. Que link você quer?</h3>
 <div class="pb-kinds">
 <label class="pb-card${st.kind === 'demo' ? ' on' : ''}"><input type="radio" name="pb-kind" value="demo"${st.kind === 'demo' ? ' checked' : ''}><span class="pb-ic">${I('eye')}</span><span><b>Link de demonstração</b><small>O “domínio falso”: para mandar ao cliente antes de fechar (ex.: quem você achou no Google Maps). Tem uma faixa “Demonstração” com o seu WhatsApp e não aparece no Google.</small></span></label>

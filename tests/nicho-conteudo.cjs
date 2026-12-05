@@ -15,7 +15,7 @@ const ok = (c, m) => { if (!c) falhas++; console.log((c ? '✓ ' : '✗ ') + m);
   await p.waitForTimeout(500);
 
   // 1) estatísticas: o número é GRANDE (antes uma regra de estilo do rótulo encolhia o número para 15px)
-  const html = await p.evaluate(async () => { const s = await F.gen.generate({ niche: 'Hotel boutique', level: 'avancado', name: 'Hotel Aurora', skipImages: true }); return F.render(s, { edit: false, noPreloader: true }); });
+  const html = await p.evaluate(async () => { const s = await F.gen.generate({ niche: 'Hotel boutique', level: 'avancado', name: 'Hotel Aurora', skipImages: true }); F.maps.apply(s, { isMaps: true, rating: '4,7', count: '312', reviews: [] }); return F.render(s, { edit: false, noPreloader: true }); });
   const OUT = require('os').tmpdir() + '/forja-testes/';
   fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(OUT + 'nicho-stats.html', html);
@@ -26,7 +26,7 @@ const ok = (c, m) => { if (!c) falhas++; console.log((c ? '✓ ' : '✗ ') + m);
   await q.evaluate(() => document.querySelector('.stat').scrollIntoView({ block: 'center' }));
   await q.waitForTimeout(3500);
   const st = await q.evaluate(() => [...document.querySelectorAll('.stat')].map((s) => { const n = s.querySelector('b span'); const l = s.querySelector(':scope > span'); return { num: parseFloat(getComputedStyle(n).fontSize), lab: parseFloat(getComputedStyle(l).fontSize), txt: n.textContent }; }));
-  ok(st.length >= 3 && st.every((x) => x.num >= 36 && x.lab <= 18 && x.txt && x.txt !== '0'), 'estatísticas: número grande (' + st.map((x) => x.txt + ' ' + Math.round(x.num) + 'px').join(', ') + ') e rótulo pequeno');
+  ok(st.length >= 2 && st.every((x) => x.num >= 36 && x.lab <= 18 && x.txt && x.txt !== '0'), 'estatísticas: número grande (' + st.map((x) => x.txt + ' ' + Math.round(x.num) + 'px').join(', ') + ') e rótulo pequeno');
   await q.close();
 
   // 2) Personalizado de hotel não leva "Planos R$ 99/mês" genérico: leva as tarifas do hotel

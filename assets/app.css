@@ -1046,3 +1046,5 @@ body[data-view="studio"] .toast.in{transform:none}
 #db-fb>summary{cursor:pointer;padding:4px 0}
 #db-fb>summary .ic{width:18px;height:18px;margin:0 8px -3px 6px}
 #db-fb>summary h3{font-size:16px}
+.pb-conf{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid color-mix(in srgb,var(--warn) 55%,transparent);border-radius:12px;background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+.pb-conf svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--warn)}
