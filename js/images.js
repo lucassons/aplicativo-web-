@@ -79,19 +79,41 @@
   }
 
   // pool de imagens curadas para um conjunto de categorias
+  // cenários parecidos: o banco de um nicho é pequeno (hotel tem 9 fotos), então ele "empresta" fotos de cenários vizinhos para dois sites do mesmo nicho não ficarem iguais
+  const RELATED = {
+    hospitality: ['travel', 'nature', 'realestate', 'food'], ski: ['nature', 'hospitality', 'travel'], nature: ['travel', 'ski', 'agro'],
+    food: ['coffee', 'drinks', 'events'], coffee: ['food', 'drinks'], drinks: ['food', 'events', 'music'],
+    health: ['beauty', 'yoga', 'services'], beauty: ['health', 'fashion', 'yoga'], barber: ['beauty', 'fashion', 'services'],
+    fitness: ['yoga', 'health', 'community'], yoga: ['fitness', 'health', 'nature'],
+    realestate: ['tower', 'hospitality', 'construction'], tower: ['realestate', 'construction', 'office'], construction: ['realestate', 'tower', 'services'],
+    office: ['finance', 'law', 'tech'], law: ['office', 'finance', 'services'], finance: ['office', 'law', 'tech'], tech: ['office', 'gaming', 'product'],
+    product: ['tech', 'cosmetics', 'fashion'], cosmetics: ['beauty', 'product', 'fashion'], fashion: ['retail', 'beauty', 'creative'], creative: ['fashion', 'music', 'tech'],
+    music: ['events', 'creative', 'drinks'], education: ['community', 'office', 'creative'], events: ['music', 'food', 'hospitality'], travel: ['nature', 'hospitality', 'ski'],
+    auto: ['services', 'tech', 'product'], pets: ['community', 'nature', 'services'], community: ['education', 'events', 'services'], retail: ['fashion', 'product', 'services'],
+    flowers: ['nature', 'events', 'retail'], services: ['office', 'community', 'construction'], agro: ['nature', 'food', 'community'], solar: ['construction', 'tech', 'nature'], gaming: ['tech', 'creative', 'music'],
+  };
   function pool(sets) {
     const ids = [];
-    (sets || []).forEach((k) => (LIB[k] || []).forEach((id) => ids.includes(id) || ids.push(id)));
+    const add = (k) => (LIB[k] || []).forEach((id) => ids.includes(id) || ids.push(id));
+    (sets || []).forEach(add);
+    // o do próprio nicho vem primeiro; só complementa com cenários vizinhos até ter fotos suficientes
+    (sets || []).forEach((k) => ids.length < 34 && (RELATED[k] || []).forEach((r) => ids.length < 34 && add(r)));
     if (ids.length < 6) LIB.abstract.forEach((id) => ids.includes(id) || ids.push(id));
     return ids;
   }
+  // memória do que já apareceu nos últimos sites (neste aparelho): a foto repetida vai para o fim da fila
+  const recent = () => { try { return u.store.get('photosUsed', []) || []; } catch (e) { return []; } };
+  const remember = (list) => { try { u.store.set('photosUsed', recent().filter((x) => !list.includes(x)).concat(list).slice(-120)); } catch (e) { /* sem memória: tudo bem */ } };
+  const fresh = (arr) => { const used = recent(); return arr.map((x, i) => [x, i]).sort((a, b) => (used.includes(a[0]) ? 1 : 0) - (used.includes(b[0]) ? 1 : 0) || a[1] - b[1]).map((x) => x[0]); };
 
   // escolhe N imagens distintas do banco curado
   function curated(sets, n, seed, w) {
     const r = u.rng(seed);
-    const ids = u.shuffle(r, pool(sets));
+    const ids = fresh(u.shuffle(r, pool(sets)));
     const out = [];
-    for (let i = 0; i < n; i++) out.push(unsplash(ids[i % ids.length], w));
+    const used = [];
+    for (let i = 0; i < n; i++) { used.push(ids[i % ids.length]); out.push(unsplash(ids[i % ids.length], w)); }
+    remember(used);
     return out;
   }
 
@@ -107,7 +129,7 @@
     const s = Object.assign({}, settings(), { imageProvider: effProvider() });
     try {
       if (s.imageProvider === 'unsplash' && s.unsplashKey) {
-        const res = await fetch(`https://api.unsplash.com/search/photos?per_page=${n}&orientation=landscape&query=${encodeURIComponent(query)}&client_id=${encodeURIComponent(s.unsplashKey)}`);
+        const res = await fetch(`https://api.unsplash.com/search/photos?per_page=${Math.min(30, n)}&orientation=landscape&query=${encodeURIComponent(query)}&client_id=${encodeURIComponent(s.unsplashKey)}`);
         if (!res.ok) throw new Error('Unsplash ' + res.status);
         const j = await res.json();
         return (j.results || []).map((p) => p.urls && (p.urls.regular || p.urls.full)).filter(Boolean);
@@ -232,10 +254,12 @@
       const byQ = {};
       slots.forEach((sl) => (byQ[sl.query] = byQ[sl.query] || []).push(sl));
       const qs = Object.keys(byQ).slice(0, 8);
-      const results = await Promise.all(qs.map((q) => searchOnline(q, Math.max(6, byQ[q].length + 2))));
+      // pede bastante resultado (30) e sorteia por site: dois sites do mesmo nicho pegam fotos diferentes
+      const results = await Promise.all(qs.map((q) => searchOnline(q, Math.max(30, byQ[q].length * 4))));
       const r = u.rng(seed);
       qs.forEach((q, qi) => {
-        const list = u.shuffle(r, results[qi]);
+        const list = fresh(u.shuffle(r, results[qi]));
+        remember(list.slice(0, byQ[q].length));
         byQ[q].forEach((sl, i) => {
           if (list[i]) out[sl.key] = list[i];
         });

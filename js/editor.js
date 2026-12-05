@@ -1296,7 +1296,8 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
       save();
       setTimeout(() => post({ type: 'scrollTo', sid: s.id }), 700);
     });
-    u.toast(`Seção “${secName(s)}” adicionada.`);
+    if ((F.gen.REAL_ONLY || []).includes(type)) u.toast(`Seção “${secName(s)}” adicionada VAZIA: preencha só com dados reais do cliente. Sem conteúdo, ela não aparece no site publicado.`, 'warn', 7000);
+    else u.toast(`Seção “${secName(s)}” adicionada.`);
   }
 
   function applyStyle(id) {

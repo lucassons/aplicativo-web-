@@ -532,6 +532,7 @@ body.has-bd{background:transparent!important}
 .member .h3{margin-top:16px;font-size:20px}
 .member span{color:var(--muted);font-size:14.5px}
 /* FAQ */
+.empty-note{border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--muted);font-size:15px;max-width:70ch;margin:0 auto}
 .faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(30px,6vw,100px);align-items:start}
 .faq details{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px 0;font-size:clamp(18px,1.6vw,22px);font-weight:500}
@@ -802,6 +803,7 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
   };
 
   R.stats = (s, site, c) => {
+    if (c.edit && !(s.data.items || []).length) return emptyNote(s, c, 'Números: coloque só números REAIS do negócio (ex.: 12 anos de mercado). Enquanto estiver vazio, esta seção não aparece no site publicado.');
     const items = (s.data.items || []).map((it, i) => {
       const v = Number(it.value);
       const dec = String(it.value).includes('.') ? 1 : 0;
@@ -893,8 +895,12 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Processo')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div></div><div class="steps">${st}</div></div></section>`;
   };
 
+  // aviso (só no editor) de seção que espera conteúdo REAL
+  const emptyNote = (s, c, txt) => `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="empty-note">${esc(txt)}</div></div></section>`;
+
   R.testimonials = (s, site, c) => {
     const d = s.data;
+    if (c.edit && !(d.items || []).length) return emptyNote(s, c, 'Depoimentos: coloque aqui o que clientes REAIS falaram (no painel: Adicionar item, com o nome e o texto da pessoa). Enquanto estiver vazio, esta seção não aparece no site publicado.');
     const star = '<svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>';
     c = Object.assign({}, c, { personIni: true });
     const it = (d.items || []).map((t, i) => `<figure class="test" data-r style="--d:${i}"><div class="stars">${star.repeat(5)}</div>${T(c, `items.${i}.text`, '“' + String(t.text).replace(/^[“"]|[”"]$/g, '') + '”', 'blockquote')}<figcaption class="who">${IMG(c, `items.${i}.image`, t.image, '', t.name)}<div>${T(c, `items.${i}.name`, t.name, 'b')}${T(c, `items.${i}.role`, t.role)}</div></figcaption></figure>`).join('');
@@ -903,6 +909,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
 
   R.team = (s, site, c) => {
     const d = s.data;
+    if (c.edit && !(d.items || []).length) return emptyNote(s, c, 'Equipe: coloque as pessoas REAIS (nome, cargo e foto). Enquanto estiver vazia, esta seção não aparece no site publicado.');
     c = Object.assign({}, c, { personIni: true });
     const it = (d.items || []).map((m, i) => `<div class="member" data-r style="--d:${i}">${IMG(c, `items.${i}.image`, m.image, '', m.name)}${T(c, `items.${i}.name`, m.name, 'h3', 'h3')}${T(c, `items.${i}.role`, m.role)}</div>`).join('');
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Equipe')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div></div><div class="grid team">${it}</div></div></section>`;
@@ -910,6 +917,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
 
   R.faq = (s, site, c) => {
     const d = s.data;
+    if (c.edit && !(d.items || []).length) return emptyNote(s, c, 'Perguntas frequentes: escreva as perguntas que os clientes REALMENTE fazem e as respostas verdadeiras. Enquanto estiver vazia, esta seção não aparece no site publicado.');
     const it = (d.items || []).map((x, i) => `<details${i === 0 ? ' open' : ''} data-r style="--d:${i}"><summary>${T(c, `items.${i}.q`, x.q)}<span class="pm">${I('plus')}</span></summary>${T(c, `items.${i}.a`, x.a, 'p')}</details>`).join('');
     return `<section class="sec faq" id="${c.id}" data-sid="${s.id}"><div class="wrap faq-grid"><div><div class="label" data-r>${T(c, 'label', d.label || 'Dúvidas')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div><div>${it}</div></div></section>`;
   };
@@ -970,7 +978,9 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
       fx.cursor = false;
     }
     if (opts.noPreloader) fx.preloader = false;
-    const visible = site.sections.filter((s) => !s.hidden && R[s.type]);
+    // depoimentos, perguntas, números e equipe sem conteúdo real NÃO vão para o site publicado (no editor aparece um aviso para preencher)
+    const emptyReal = (s) => ['testimonials', 'faq', 'stats', 'team'].includes(s.type) && !(s.data.items || []).length;
+    const visible = site.sections.filter((s) => !s.hidden && R[s.type] && (edit || !emptyReal(s)));
     // âncoras e links do menu
     const anchor = {};
     const used = {};

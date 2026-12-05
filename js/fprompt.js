@@ -40,10 +40,10 @@
       st.secoes = ['galeria'];
       st.sis = sug.slice(0, 1);
     } else if (st.nivel === 'intermediario') {
-      st.secoes = ['galeria', 'depoimentos', 'perguntas frequentes'].concat(ex.includes('catalog') ? ['cardápio'] : [], ex.includes('pricing') ? ['planos'] : []);
+      st.secoes = ['galeria'].concat(ex.includes('catalog') ? ['cardápio'] : [], ex.includes('pricing') ? ['planos'] : []);
       st.sis = sug.slice(0, 1).concat(['chat']);
     } else {
-      st.secoes = ['galeria', 'depoimentos', 'perguntas frequentes', 'números'].concat(ex.includes('catalog') ? ['cardápio'] : [], ex.includes('pricing') ? ['planos'] : [], ex.includes('process') ? ['como funciona'] : [], ex.includes('selector') ? ['seletor interativo'] : []);
+      st.secoes = ['galeria'].concat(ex.includes('catalog') ? ['cardápio'] : [], ex.includes('pricing') ? ['planos'] : [], ex.includes('process') ? ['como funciona'] : [], ex.includes('selector') ? ['seletor interativo'] : []);
       st.sis = sug.slice(0, 2).concat(['chat']);
     }
     st.paginas = 5;

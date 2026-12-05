@@ -599,7 +599,7 @@ Writing rules:
 - Write ALL visible text in the requested site language. Keep "imageQuery" and "imageStyle" in English (they feed stock-photo search and image generation).
 - Be specific to the niche, the location and the business description: real services, real vocabulary, concrete benefits. Never use lorem ipsum, never mention that the site was generated.
 - Premium, confident, concise. Hero titles: 2–6 words, memorable (e.g. "Built to last.", "Where time slows."). Subtitles: 1–2 sentences. Card texts: max ~18 words.
-- Stats, prices, testimonials and team names are realistic placeholders the owner will edit; prices use the local currency of the language/location.
+- NEVER invent facts: no testimonials or reviews, no statistics or numbers about customers/years/awards, no team members, no FAQ answers about policies. Those sections are filled by the owner with real data, so leave testimonials, faq, stats and team out of "order" and out of "sections". Prices are realistic placeholders the owner will edit and use the local currency of the language/location.
 - Button labels are short calls to action (2–3 words).
 - "label" fields are short section eyebrows (1–3 words). "unit" is what the selector chooses (e.g. "Floor", "Suite", "Flavor").
 - "imageQuery": a short English photo-search phrase describing the exact image for that slot (e.g. "luxury ski chalet interior fireplace night"). Each slot should be different.
@@ -781,7 +781,7 @@ Style ids: ${'${STYLES}'}`;
       `Preferred visual style: ${input.style && input.style !== 'auto' ? input.style : 'choose the best one'}`,
       `Site language: ${lang}`,
       `Sections to write (keep this exact set): ${types.join(', ')}`,
-      `Counts: pages = keep the same number of pages (each page: a 2–5 word title and one sentence), manifesto 1 paragraph of 35–55 words, scrub 3 captions, services 6 items, stats 4, story 3 scenes, selector 3–4 options, product 4 features, marquee 4 words, gallery 6 items, gallery3d 8 items, catalog 4–6 items, pricing 3 plans (one highlight), process 4 steps, testimonials 3, team 4, faq 4–5.`,
+      `Counts: pages = keep the same number of pages (each page: a 2–5 word title and one sentence), manifesto 1 paragraph of 35–55 words, scrub 3 captions, services 6 items, story 3 scenes, selector 3–4 options, product 4 features, marquee 4 words, gallery 6 items, gallery3d 8 items, catalog 4–6 items, pricing 3 plans (one highlight), process 4 steps. Never write testimonials, statistics, team members or FAQ answers: they are filled by the owner with real data.`,
     ]
       .filter(Boolean)
       .join('\n');
@@ -826,11 +826,12 @@ Style ids: ${'${STYLES}'}`;
     if (res.imageStyle) site.meta.tone = res.imageStyle;
     // estrutura
     // ordem que a IA mandou; se vier vazia ou estranha (IAs menores erram), fica a ordem atual
-    const valid = (Array.isArray(res.order) ? res.order : []).filter((t, i, a) => sectionSchemas()[t] && a.indexOf(t) === i);
-    const order = valid.length >= Math.min(2, current.order.length) && valid.length ? valid : current.order.slice();
+    const REAL = F.gen.REAL_ONLY || [];
+    const valid = (Array.isArray(res.order) ? res.order : []).filter((t, i, a) => sectionSchemas()[t] && a.indexOf(t) === i && !REAL.includes(t));
+    const order = valid.length >= Math.min(2, current.order.length) && valid.length ? valid : current.order.filter((t) => !REAL.includes(t));
     // o que a IA não escreve (agenda, pedidos, vídeo, app…) continua no mesmo lugar
     current.order.forEach((t, idx) => {
-      if (sectionSchemas()[t] || order.includes(t)) return;
+      if ((sectionSchemas()[t] && !REAL.includes(t)) || order.includes(t)) return;
       const nextT = current.order.slice(idx + 1).find((x) => order.includes(x));
       order.splice(nextT ? order.indexOf(nextT) : order.length, 0, t);
     });
@@ -844,7 +845,7 @@ Style ids: ${'${STYLES}'}`;
       if (!sec) sec = F.gen.newSection(site, t);
       sec.hidden = false;
       used.add(sec);
-      if (res.sections && res.sections[t]) mergeSection(sec, res.sections[t]);
+      if (res.sections && res.sections[t] && !REAL.includes(t)) mergeSection(sec, res.sections[t]);
       next.push(sec);
     });
     next.push(site.sections.find((s) => s.type === 'footer'));

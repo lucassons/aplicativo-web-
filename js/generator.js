@@ -91,8 +91,8 @@
     intermediario: {
       name: 'Intermediário',
       tag: 'Completo',
-      desc: 'Site completo com números, galeria, depoimentos, perguntas e preços.',
-      features: ['9 a 11 seções', 'Contadores e parallax', 'Galeria e depoimentos', 'Cardápio, planos ou etapas'],
+      desc: 'Site completo com galeria, preços e muito mais. Depoimentos, perguntas e números aparecem quando você tiver os reais.',
+      features: ['9 a 11 seções', 'Parallax e zoom na capa', 'Galeria e cardápio, planos ou etapas', 'Depoimentos e números só os reais'],
       sections: ['hero', 'about', 'services', 'stats', '$extra1', 'gallery', 'testimonials', 'faq', 'cta', 'contact'],
       effects: ['reveal', 'counters', 'parallax', 'heroZoom', 'whatsappFloat', 'splitText', 'imgReveal'],
     },
@@ -114,6 +114,9 @@
     },
   };
 
+  // Só entra o que é REAL: depoimentos, perguntas, números e equipe não são inventados.
+  // Eles vêm do Google Maps, do que a pessoa escreveu ou do que ela preenche no editor; sem dado, a seção não aparece.
+  const REAL_ONLY = ['testimonials', 'faq', 'stats', 'team'];
   const NAV = { about: 'Sobre', pages: 'Experiência', manifesto: 'Manifesto', scrub: 'Processo', services: 'Serviços', story: 'Experiência', selector: 'Explorar', product: 'Destaque', gallery: 'Galeria', gallery3d: 'Galeria', catalog: 'Preços', pricing: 'Planos', process: 'Como funciona', testimonials: 'Depoimentos', team: 'Equipe', faq: 'Dúvidas', contact: 'Contato' };
 
   function styleFx(style) {
@@ -240,7 +243,7 @@
         Object.assign(d, { label: pack.services.title, title: f(pack.services.title), subtitle: f(pack.services.sub), items: pack.services.items.map((it) => ({ icon: it[0], title: f(it[1]), text: f(it[2]) })) });
         break;
       case 'stats':
-        Object.assign(d, { items: pack.stats.map((s) => ({ value: s[0], suffix: s[1], label: f(s[2]) })) });
+        Object.assign(d, { items: [] });
         break;
       case 'story':
         Object.assign(d, { label: g('experience'), scenes: pack.story.map((s) => ({ title: f(s[0]), text: f(s[1]), image: '', video: '', q: f(s[2]) })) });
@@ -277,17 +280,15 @@
         Object.assign(d, { label: g('process'), title: f(pack.process.title), steps: pack.process.steps.map((s) => ({ title: f(s[0]), text: f(s[1]) })) });
         break;
       case 'testimonials': {
-        const names = u.shuffle(r, F.niches.NAMES);
-        Object.assign(d, { label: g('testimonials'), title: g('testiTitle'), items: pack.testimonials.map((t, i) => ({ text: f(t[0]), name: names[i], role: f(t[1]), image: '' })) });
+        Object.assign(d, { label: g('testimonials'), title: g('testiTitle'), items: [] });
         break;
       }
       case 'team': {
-        const names = u.shuffle(r, F.niches.NAMES);
-        Object.assign(d, { label: g('team'), title: g('teamTitle'), items: F.i18n.roles(lang).slice(0, 4).map((role, i) => ({ name: names[i], role, image: '' })) });
+        Object.assign(d, { label: g('team'), title: g('teamTitle'), items: [] });
         break;
       }
       case 'faq':
-        Object.assign(d, { label: g('faq'), title: g('faqTitle'), items: f(pack.faq).concat(f(A().generic.faq).slice(2)).slice(0, 5).map((x) => ({ q: x[0], a: x[1] })) });
+        Object.assign(d, { label: g('faq'), title: g('faqTitle'), items: [] });
         break;
       case 'cta':
         Object.assign(d, { title: f(pack.cta.title), text: f(pack.cta.text), button: f(pack.cta.button), image: '', video: '', q: pack.q || ctx.q });
@@ -297,7 +298,7 @@
         break;
       case 'contact':
         const pc = lang === 'pt-BR' && pack.contact;
-        Object.assign(d, { label: g('contact'), title: pc ? f(pc.title) : g('ctTitle'), text: pc ? f(pc.text) : g('ctText'), hours: pc ? pc.hours : g('ctHours') });
+        Object.assign(d, { label: g('contact'), title: pc ? f(pc.title) : g('ctTitle'), text: pc ? f(pc.text) : g('ctText'), hours: '' });
         break;
     }
     if (nav) d.nav = nav;
@@ -520,7 +521,7 @@
       // seção de vídeo: a capa (poster) é o próprio vídeo, sem foto de banco
       if ('image' in d && !(s.type === 'video' && d.video)) add('image', d.q);
       ['scenes', 'options', 'items'].forEach((arr) => {
-        if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && typeof it === 'object' && 'image' in it && !((s.type === 'testimonials' || s.type === 'team') && site.meta.noFaces) && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
+        if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && typeof it === 'object' && 'image' in it && !(s.type === 'testimonials' || s.type === 'team') && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
       });
       if (Array.isArray(d.pages)) d.pages.forEach((pg, i) => pg && Array.isArray(pg.images) && !pg.images.length && add('pages.' + i + '.images.0', pg.q));
     });
@@ -803,8 +804,52 @@
     if (pack.noPrices && !(input.custom && input.custom.sections && input.custom.sections.length && !input.custom.sectionsDefault)) site.sections = site.sections.filter((s) => !['pricing', 'catalog'].includes(s.type));
     // briefing longo por último: manda no conteúdo (séries, turnos, formulários, menu)
     if (input.brief) applyBrief(site, input.brief, pack, ctx, r);
+    // nada inventado: perguntas só com fatos do negócio; depoimentos, números e equipe só com dado real (ou se a pessoa escolheu a seção)
+    factsFaq(site);
+    const explicit = new Set(chose ? input.custom.sections : []);
+    site.sections = site.sections.filter((s) => !(REAL_ONLY.includes(s.type) && !(s.data.items || []).length && !explicit.has(s.type)));
     if (!input.skipImages) await fillImages(site, { pack, seed });
     return site;
+  }
+
+  // perguntas frequentes feitas só com FATOS do negócio (endereço, horário, contato, como reservar). Sem 2 fatos, não cria nada.
+  function factsFaq(site) {
+    const fq = site.sections.find((s) => s.type === 'faq');
+    // se a pessoa já escreveu as perguntas dela, não mexe; as que o Forja montou sozinho (auto) são refeitas com os fatos novos (ex.: Google Maps)
+    if (!fq || ((fq.data.items || []).length && !fq.data.auto)) return fq;
+    const m = site.meta, lang = m.lang === 'en' || m.lang === 'es' ? m.lang : 'pt-BR';
+    const ct = site.sections.find((s) => s.type === 'contact');
+    const has = (t) => site.sections.some((s) => s.type === t);
+    const hours = ct && typeof ct.data.hours === 'string' ? ct.data.hours.trim() : '';
+    const tx = {
+      'pt-BR': { where: `Onde fica ${m.name}?`, when: 'Qual o horário de atendimento?', talk: 'Como falo com vocês?', wa: (w) => `Pelo WhatsApp ${w}.`, book: 'Como faço a reserva ou o agendamento?', order: 'Como faço um pedido?', quote: 'Como peço um orçamento?', how: (wa) => 'Pelo próprio site: escolha as opções e envie.' + (wa ? ' A equipe confirma pelo WhatsApp.' : '') },
+      en: { where: `Where is ${m.name}?`, when: 'What are your opening hours?', talk: 'How can I reach you?', wa: (w) => `On WhatsApp ${w}.`, book: 'How do I book?', order: 'How do I place an order?', quote: 'How do I ask for a quote?', how: (wa) => 'Right on this site: pick your options and send.' + (wa ? ' The team confirms on WhatsApp.' : '') },
+      es: { where: `¿Dónde queda ${m.name}?`, when: '¿Cuál es el horario de atención?', talk: '¿Cómo hablo con ustedes?', wa: (w) => `Por WhatsApp ${w}.`, book: '¿Cómo hago la reserva?', order: '¿Cómo hago un pedido?', quote: '¿Cómo pido un presupuesto?', how: (wa) => 'En este mismo sitio: elige las opciones y envía.' + (wa ? ' El equipo confirma por WhatsApp.' : '') },
+    }[lang];
+    const items = [];
+    if (m.address) items.push({ q: tx.where, a: m.address });
+    if (hours) items.push({ q: tx.when, a: hours });
+    if (has('booking')) items.push({ q: tx.book, a: tx.how(!!m.whatsapp) });
+    else if (has('order')) items.push({ q: tx.order, a: tx.how(!!m.whatsapp) });
+    else if (has('quote')) items.push({ q: tx.quote, a: tx.how(!!m.whatsapp) });
+    if (m.whatsapp) items.push({ q: tx.talk, a: tx.wa(m.whatsapp) + (m.phone ? ' · ' + m.phone : '') + (m.email ? ' · ' + m.email : '') });
+    if (items.length >= 2) {
+      fq.data.items = items.slice(0, 5);
+      fq.data.auto = true;
+    } else fq.data.items = [];
+    return fq;
+  }
+  // garante a seção (ex.: o Google Maps trouxe avaliações reais e o site ainda não tinha a seção de depoimentos), no lugar natural da página
+  function ensureSection(site, type) {
+    let s = site.sections.find((x) => x.type === type);
+    if (s) return s;
+    s = newSection(site, type);
+    const my = ORDER.indexOf(type);
+    let at = site.sections.findIndex((x, i) => i > 0 && ORDER.indexOf(x.type) > my);
+    if (at < 0) at = site.sections.findIndex((x) => x.type === 'contact');
+    if (at < 0) at = site.sections.length - 1;
+    site.sections.splice(at, 0, s);
+    return s;
   }
   const ctxOf = (site) => ({ name: site.meta.name, niche: site.meta.nicheLabel.toLowerCase(), Niche: site.meta.nicheLabel, city: site.meta.city, em_city: site.meta.city ? F.i18n.t(site.meta.lang, 'in') + site.meta.city : '', q: site.meta.q, lang: F.i18n.code(site.meta.lang) });
 
@@ -833,7 +878,7 @@
     const r = u.rng(seed);
     const ctx = ctxOf(site);
     site.sections.forEach((s) => {
-      if (['nav', 'footer', 'apphome', 'video'].includes(s.type) || F.sys.TYPES.includes(s.type)) return;
+      if (['nav', 'footer', 'apphome', 'video'].includes(s.type) || F.sys.TYPES.includes(s.type) || REAL_ONLY.includes(s.type)) return;
       const fresh = buildSection(s.type, pack, ctx, r, { pages: (s.data.pages || []).length || 5 }).data;
       // preserva imagens existentes
       const keepImg = (from, to) => {
@@ -861,5 +906,5 @@
     return site;
   }
 
-  F.gen = { videoSection, autoFilm, autoScroll, scrollPrompt, seqPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
+  F.gen = { videoSection, autoFilm, autoScroll, scrollPrompt, seqPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, REAL_ONLY, factsFaq, ensureSection, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
 })();

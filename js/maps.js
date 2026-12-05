@@ -231,21 +231,23 @@
     if (mp.address) m.address = mp.address;
     const ct = site.sections.find((s) => s.type === 'contact');
     if (ct && mp.hours) ct.data.hours = mp.hours;
+    // só o que veio do Maps (real): a nota e o total de avaliações viram os números; os comentários viram os depoimentos
     if (mp.rating) {
-      const st = site.sections.find((s) => s.type === 'stats');
-      const label = 'nota no Google' + (mp.count ? ` (${mp.count} avaliações)` : '');
-      const item = { value: mp.rating.replace(',', '.'), suffix: '★', label };
-      if (st && st.data.items) st.data.items[0] = item;
+      const st = F.gen.ensureSection(site, 'stats');
+      const items = [{ value: mp.rating.replace(',', '.'), suffix: '★', label: 'nota no Google' }];
+      const n = parseInt(String(mp.count || '').replace(/\D/g, ''), 10);
+      if (n > 0) items.push({ value: n, suffix: '', label: 'avaliações no Google' });
+      st.data.items = items;
       m.rating = { value: mp.rating, count: mp.count };
     }
     if (mp.reviews.length) {
-      const te = site.sections.find((s) => s.type === 'testimonials');
-      if (te) {
-        const base = te.data.items[0] || {};
-        te.data.items = mp.reviews.slice(0, Math.max(3, Math.min(6, mp.reviews.length))).map((t) => Object.assign({}, base, { text: t, name: 'Cliente no Google', role: mp.rating ? `Avaliação no Google · nota ${mp.rating}` : 'Avaliação no Google', image: '' }));
-        if (te.data.items.length < (te.data.min || 0)) te.data.items.length = te.data.min;
-      }
+      const te = F.gen.ensureSection(site, 'testimonials');
+      te.data.items = mp.reviews.slice(0, Math.max(3, Math.min(6, mp.reviews.length))).map((t) => ({ text: t, name: 'Cliente no Google', role: mp.rating ? `Avaliação no Google · nota ${mp.rating}` : 'Avaliação no Google', image: '' }));
     }
+    // perguntas só com fatos (endereço, horário, como reservar, contato)
+    const fq = F.gen.ensureSection(site, 'faq');
+    F.gen.factsFaq(site);
+    if (!(fq.data.items || []).length) site.sections = site.sections.filter((s) => s !== fq);
     return site;
   }
 

@@ -65,7 +65,7 @@ Na aba **Comandos** do editor, escreva o que quer mudar. Dá para juntar vários
 | Nível | O que vem |
 |---|---|
 | **Básico** | Página única e rápida: capa, sobre, serviços e contato, com animações suaves e botão de WhatsApp. |
-| **Intermediário** | Site completo: números animados, galeria, depoimentos, perguntas frequentes, chamada final e cardápio, planos ou etapas, conforme o nicho. Parallax e zoom na capa. |
+| **Intermediário** | Site completo: galeria, chamada final e cardápio, tarifas, planos ou etapas, conforme o nicho. Parallax e zoom na capa. Depoimentos, perguntas e números aparecem **só quando forem reais** (veja "Nada inventado"). |
 | **Avançado** | Site completo, bonito e organizado: seletor interativo ou produto com anéis HUD, galeria 3D curva, faixa de texto gigante, números, planos e animações elegantes. Sem scroll-telling. |
 | **Personalizado** | Nível Awwwards, como nos vídeos de referência: **scroll-telling com vídeo de fundo** (as cenas mudam e dão zoom enquanto você rola), **vídeo controlado pelo scroll** (ele avança e volta conforme a rolagem, como a casa sendo construída ou a cabeça que vira fibras), **manifesto** (o texto acende palavra por palavra), galeria com rolagem lateral, tela de abertura, cursor e textura de filme. Você envia suas imagens e vídeos e ainda pode escolher cada seção, efeito, cor e fonte. |
 
@@ -412,6 +412,21 @@ Na seção **Loja**, o botão **"Chegou novidade? Envie as fotos"** transforma c
 
 Todo site publicado sai com: cadeado HTTPS (ligado automaticamente no GitHub Pages), política de segurança de conteúdo (CSP: bloqueia códigos de fora), proteção contra ser colocado dentro de outro site, links externos seguros (`noopener noreferrer`), campo-armadilha e limite de envios contra robôs nos formulários, limite de tamanho e de envios por minuto na planilha, senha do banco de dados fora do site e, como opção (ligada por padrão), fotos protegidas contra "salvar imagem". Fotos e vídeos publicados viram arquivos separados, o que deixa o site mais leve.
 
+## Nada inventado: avaliações, perguntas e números só reais
+
+O Forja **não inventa** depoimentos, avaliações, números ("98% de satisfação", "12 anos"), equipe nem perguntas frequentes: isso engana o cliente do seu cliente. Esses blocos só entram com dado **real**:
+
+- **Google Maps** (cole a ficha no Prompt do site): a **nota** e o **total de avaliações** viram os números ("4,7★ nota no Google", "312 avaliações no Google") e os **comentários reais** viram os depoimentos (sem foto de desconhecido; a pessoa aparece com as iniciais).
+- **Perguntas frequentes** são montadas só com **fatos** do negócio (endereço, horário, como reservar, contato) e só existem com pelo menos 2 fatos.
+- **No editor**: "Adicionar seção → Depoimentos / Perguntas / Números / Equipe" cria a seção **vazia**, com um aviso para você preencher com dados reais do cliente. Seção vazia **não aparece no site publicado**.
+- **IA**: o pedido à IA proíbe inventar esses blocos, e o Forja ignora se ela tentar.
+- O horário no "Contato" também não é mais inventado: só aparece se vier do Google Maps ou do que você escrever.
+
+Os textos de apresentação, serviços e tarifas de exemplo do nicho continuam sendo **modelos para você editar** (ou reescrever com a IA).
+
+### Fotos de exemplo
+Sem fotos do cliente, o Forja usa fotos de um banco gratuito (Unsplash/Pixabay) e **avisa** que são de exemplo. Para dois sites do mesmo nicho não saírem iguais, o banco de cada nicho "empresta" fotos de cenários vizinhos (um hotel usa também viagem, natureza e imóveis) e a **foto que apareceu nos últimos sites vai para o fim da fila**: dois hotéis seguidos não repetem fotos. Com a chave do Pixabay, a busca pega 30 resultados e sorteia por site. **O melhor é enviar as fotos do cliente** (ferramenta Páginas): aí o site usa só elas.
+
 ## Banco de dados (botão "Banco de dados")
 
 **Onde guardar:** a janela tem duas opções, no mesmo lugar: **Planilha do Google** (mais fácil) ou **Supabase** (para crescer). Os sites e apps funcionam igual nos dois; o Forja reconhece pelo link colado.
@@ -514,6 +529,7 @@ Testes específicos (em `tests/`, rode com `node tests/NOME.cjs` depois de `npm 
 - `backup.cjs`: faz backup com fotos, apaga tudo, restaura e confere; erros de arquivo errado/corrompido; aviso quando o navegador não deixa salvar.
 - `firebase.cjs`: a janela do Firebase (passos, regras, teste, ligar) e o site publicado mandando para o Firestore (simulado, com as mesmas regras) quando a planilha cai — inclusive dois clientes disputando o mesmo horário.
 - `varredura-visual.cjs`: abre cada um dos 94 tipos de negócio no celular e no computador e procura o que o teste normal não vê: rolagem lateral, texto fora do lugar (`{cidade}`, `undefined`), imagem quebrada, texto minúsculo, número de estatística pequeno, texto cortado, seção vazia. Uso: `node tests/varredura-visual.cjs 3 intermediario,personalizado` (os 4 níveis levam uns 20 minutos).
+- `dados-reais.cjs`: nada de depoimentos, perguntas, números, equipe nem horário inventados em nenhum dos 94 nichos; o Google Maps entra com nota, comentários e fatos; seção vazia só aparece no editor; uma IA que tenta inventar é ignorada; dois hotéis seguidos não repetem fotos.
 - `nicho-conteudo.cjs`: o que o cliente vê — número grande nas estatísticas, nada genérico fora do lugar (varredura de 94 nichos × 3 níveis), hotel reserva estadia (app e sistema) e preços com "a noite" lidos certo.
 - `vendas.cjs`: painel de vendas (aguardando, pagos, mês, demonstrações), "Liberar", proposta pronta (valor, entrada, manutenção, WhatsApp) e valor indo para a trava.
 - `ia-varias.cjs`: Gemini, Groq, OpenRouter, ChatGPT e chave errada, tudo simulado: reconhece a chave, descobre o modelo, passa para a próxima IA quando uma falha.

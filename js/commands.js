@@ -544,6 +544,7 @@
             L().splice(at > 0 ? at : L().length - 1, 0, s);
           }
           ac.sid = s.id;
+          if ((F.gen.REAL_ONLY || []).includes(ac.type)) ac.desc = (ac.desc || '') + ' — vazia: preencha só com dados reais (sem conteúdo, não aparece no site)';
           site._needImages = true;
           break;
         }

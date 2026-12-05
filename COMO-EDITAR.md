@@ -22,7 +22,7 @@ O Forja é **seu**: são arquivos de texto (HTML, CSS e JavaScript). Ele funcion
 
 | Quero mudar… | Arquivo |
 |---|---|
-| Textos de cada nicho (títulos, serviços, perguntas, depoimentos) e criar nichos novos | `js/niches.js` |
+| Textos de cada nicho (títulos, serviços, tarifas) e criar nichos novos. Depoimentos, perguntas e números **não** são inventados (veja `REAL_ONLY` em `js/generator.js`) | `js/niches.js` |
 | Cores e fontes dos estilos (Luxo, Cinematográfico, Minimalista…) | `js/styles.js` |
 | Quais seções cada nível tem (Básico, Intermediário, Avançado, Personalizado) e os efeitos ligados | `js/generator.js` |
 | Como cada seção aparece no site (HTML e CSS das seções) | `js/renderer.js` |
@@ -118,6 +118,7 @@ node tests/vazamento.cjs
 - `backup.cjs`: faz backup com fotos, apaga tudo, restaura e confere; erros de arquivo errado/corrompido; aviso quando o navegador não deixa salvar.
 - `firebase.cjs`: a janela do Firebase (passos, regras, teste, ligar) e o site publicado mandando para o Firestore (simulado, com as mesmas regras) quando a planilha cai — inclusive dois clientes disputando o mesmo horário.
 - `varredura-visual.cjs`: abre cada um dos 94 tipos de negócio no celular e no computador e procura o que o teste normal não vê: rolagem lateral, texto fora do lugar (`{cidade}`, `undefined`), imagem quebrada, texto minúsculo, número de estatística pequeno, texto cortado, seção vazia. Uso: `node tests/varredura-visual.cjs 3 intermediario,personalizado` (os 4 níveis levam uns 20 minutos).
+- `dados-reais.cjs`: nada de depoimentos, perguntas, números, equipe nem horário inventados em nenhum dos 94 nichos; o Google Maps entra com nota, comentários e fatos; seção vazia só aparece no editor; uma IA que tenta inventar é ignorada; dois hotéis seguidos não repetem fotos.
 - `nicho-conteudo.cjs`: o que o cliente vê — número grande nas estatísticas, nada genérico fora do lugar (varredura de 94 nichos × 3 níveis), hotel reserva estadia (app e sistema) e preços com "a noite" lidos certo.
 - `vendas.cjs`: painel de vendas (aguardando, pagos, mês, demonstrações), "Liberar", proposta pronta (valor, entrada, manutenção, WhatsApp) e valor indo para a trava.
 - `banco-reserva.cjs`: o banco principal cai e o agendamento vai para o reserva (as perguntas do Forja aparecem; rode com elas puladas ou responda).
