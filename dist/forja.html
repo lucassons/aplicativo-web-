@@ -1313,7 +1313,7 @@ body[data-view="studio"] .toast.in{transform:none}
       <div class="frame" id="frame"><iframe id="preview" title="Pré-visualização do site"></iframe></div>
       <button class="full-exit" id="full-exit"><span data-icon="x"></span>Sair da tela cheia</button>
       <div class="edit-tip" id="edit-tip"><span data-icon="edit"></span>Clique em qualquer texto para escrever ou em qualquer imagem para trocar.</div>
-      <form class="cmdbar" id="cmdbar" autocomplete="off"><span data-icon="message"></span><input id="cmdbar-in" maxlength="400" placeholder="Peça uma mudança: “fundo preto”, “adicione depoimentos”…" aria-label="Pedir mudança por texto"><button type="submit" class="cmdbar-go" title="Aplicar"><span data-icon="arrow-right"></span></button></form>
+      <form class="cmdbar" id="cmdbar" autocomplete="off"><span data-icon="message"></span><input id="cmdbar-in" maxlength="400" placeholder="Peça uma mudança: “fundo preto”, “adicione uma galeria”…" aria-label="Pedir mudança por texto"><button type="submit" class="cmdbar-go" title="Aplicar"><span data-icon="arrow-right"></span></button></form>
     </div>
   </div>
 </main>
@@ -5997,7 +5997,7 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
 
   R.stats = (s, site, c) => {
     if (c.edit && !(s.data.items || []).length) return emptyNote(s, c, 'Números: coloque só números REAIS do negócio (ex.: 12 anos de mercado). Enquanto estiver vazio, esta seção não aparece no site publicado.');
-    const items = (s.data.items || []).map((it, i) => {
+    const items = listOf(s, c).map((it, i) => {
       const v = Number(it.value);
       const dec = String(it.value).includes('.') ? 1 : 0;
       const shown = c.lang === 'en' ? String(it.value) : String(it.value).replace(/^(\d+)\.(\d{1,2})$/, '$1,$2');
@@ -6089,6 +6089,10 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
   };
 
   // aviso (só no editor) de seção que espera conteúdo REAL
+  // item deixado em branco no editor não vai para o site publicado
+  const MAINK = { testimonials: 'text', faq: 'q', stats: 'label', team: 'name' };
+  const realItems = (s) => (s.data.items || []).filter((it) => it && typeof it === 'object' && String(it[MAINK[s.type]] == null ? '' : it[MAINK[s.type]]).trim());
+  const listOf = (s, c) => (c.edit ? s.data.items || [] : realItems(s));
   const emptyNote = (s, c, txt) => `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="empty-note">${esc(txt)}</div></div></section>`;
 
   R.testimonials = (s, site, c) => {
@@ -6096,7 +6100,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     if (c.edit && !(d.items || []).length) return emptyNote(s, c, 'Depoimentos: coloque aqui o que clientes REAIS falaram (no painel: Adicionar item, com o nome e o texto da pessoa). Enquanto estiver vazio, esta seção não aparece no site publicado.');
     const star = '<svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>';
     c = Object.assign({}, c, { personIni: true });
-    const it = (d.items || []).map((t, i) => `<figure class="test" data-r style="--d:${i}"><div class="stars">${star.repeat(5)}</div>${T(c, `items.${i}.text`, '“' + String(t.text).replace(/^[“"]|[”"]$/g, '') + '”', 'blockquote')}<figcaption class="who">${IMG(c, `items.${i}.image`, t.image, '', t.name)}<div>${T(c, `items.${i}.name`, t.name, 'b')}${T(c, `items.${i}.role`, t.role)}</div></figcaption></figure>`).join('');
+    const it = listOf(s, c).map((t, i) => `<figure class="test" data-r style="--d:${i}"><div class="stars">${star.repeat(5)}</div>${T(c, `items.${i}.text`, '“' + String(t.text).replace(/^[“"]|[”"]$/g, '') + '”', 'blockquote')}<figcaption class="who">${IMG(c, `items.${i}.image`, t.image, '', t.name)}<div>${T(c, `items.${i}.name`, t.name, 'b')}${T(c, `items.${i}.role`, t.role)}</div></figcaption></figure>`).join('');
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Depoimentos')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div></div><div class="grid tests">${it}</div></div></section>`;
   };
 
@@ -6104,14 +6108,14 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const d = s.data;
     if (c.edit && !(d.items || []).length) return emptyNote(s, c, 'Equipe: coloque as pessoas REAIS (nome, cargo e foto). Enquanto estiver vazia, esta seção não aparece no site publicado.');
     c = Object.assign({}, c, { personIni: true });
-    const it = (d.items || []).map((m, i) => `<div class="member" data-r style="--d:${i}">${IMG(c, `items.${i}.image`, m.image, '', m.name)}${T(c, `items.${i}.name`, m.name, 'h3', 'h3')}${T(c, `items.${i}.role`, m.role)}</div>`).join('');
+    const it = listOf(s, c).map((m, i) => `<div class="member" data-r style="--d:${i}">${IMG(c, `items.${i}.image`, m.image, '', m.name)}${T(c, `items.${i}.name`, m.name, 'h3', 'h3')}${T(c, `items.${i}.role`, m.role)}</div>`).join('');
     return `<section class="sec" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="sec-head"><div><div class="label" data-r>${T(c, 'label', d.label || 'Equipe')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div></div><div class="grid team">${it}</div></div></section>`;
   };
 
   R.faq = (s, site, c) => {
     const d = s.data;
     if (c.edit && !(d.items || []).length) return emptyNote(s, c, 'Perguntas frequentes: escreva as perguntas que os clientes REALMENTE fazem e as respostas verdadeiras. Enquanto estiver vazia, esta seção não aparece no site publicado.');
-    const it = (d.items || []).map((x, i) => `<details${i === 0 ? ' open' : ''} data-r style="--d:${i}"><summary>${T(c, `items.${i}.q`, x.q)}<span class="pm">${I('plus')}</span></summary>${T(c, `items.${i}.a`, x.a, 'p')}</details>`).join('');
+    const it = listOf(s, c).map((x, i) => `<details${i === 0 ? ' open' : ''} data-r style="--d:${i}"><summary>${T(c, `items.${i}.q`, x.q)}<span class="pm">${I('plus')}</span></summary>${T(c, `items.${i}.a`, x.a, 'p')}</details>`).join('');
     return `<section class="sec faq" id="${c.id}" data-sid="${s.id}"><div class="wrap faq-grid"><div><div class="label" data-r>${T(c, 'label', d.label || 'Dúvidas')}</div>${T(c, 'title', d.title, 'h2', 'h2', split(c))}</div><div>${it}</div></div></section>`;
   };
 
@@ -6172,7 +6176,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     }
     if (opts.noPreloader) fx.preloader = false;
     // depoimentos, perguntas, números e equipe sem conteúdo real NÃO vão para o site publicado (no editor aparece um aviso para preencher)
-    const emptyReal = (s) => ['testimonials', 'faq', 'stats', 'team'].includes(s.type) && !(s.data.items || []).length;
+    const emptyReal = (s) => ['testimonials', 'faq', 'stats', 'team'].includes(s.type) && !realItems(s).length;
     const visible = site.sections.filter((s) => !s.hidden && R[s.type] && (edit || !emptyReal(s)));
     // âncoras e links do menu
     const anchor = {};
@@ -10604,7 +10608,7 @@ body.sx-open{overflow:hidden}
     'estilo luxo',
     'adicione uma seção de planos',
     'adicione 3 páginas',
-    'remova os depoimentos',
+    'remova a galeria',
     'mova a galeria para o topo',
     'título: Bem-vindo à nossa casa',
     'subtítulo: O melhor da cidade desde 1998',
@@ -10625,9 +10629,9 @@ body.sx-open{overflow:hidden}
   ];
   const EXAMPLES_CREATE = [
     'Site básico para escola de surf "Onda Livre" em Florianópolis, cor azul, Instagram @ondalivre',
-    'Site intermediário para clínica odontológica "Sorriso Pleno" em Recife, estilo corporativo, com equipe e perguntas frequentes',
+    'Site intermediário para clínica odontológica "Sorriso Pleno" em Recife, estilo corporativo, com agendamento de consulta e galeria',
     'Site avançado para barbearia "Navalha de Ouro" em São Paulo, estilo escuro, cor dourada, WhatsApp (11) 99999-8888, com planos, galeria e agendamento online',
-    'Site personalizado para hotel boutique "Amélia" em Salvador, estilo luxo, capa com vídeo no scroll, com reserva de estadia, galeria e depoimentos',
+    'Site personalizado para hotel boutique "Amélia" em Salvador, estilo luxo, capa com vídeo no scroll, com reserva de estadia e galeria',
   ];
 
   F.cmd = { briefOf, isLong, parseEdit, parseCreate, apply, splitCommands, tintTheme, setMode, COLORS, EXAMPLES_EDIT, EXAMPLES_CREATE };
@@ -12575,7 +12579,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
   function panelAI() {
     const has = F.ai.hasKey();
     const EX = F.cmd.EXAMPLES_EDIT;
-    const quick = ['mude a cor para verde', 'fundo preto', 'adicione uma seção de planos', 'remova os depoimentos', 'estilo luxo', 'título: Bem-vindo', 'fotos mais escuras', 'troque as imagens'];
+    const quick = ['mude a cor para verde', 'fundo preto', 'adicione uma seção de planos', 'remova a galeria', 'estilo luxo', 'título: Bem-vindo', 'fotos mais escuras', 'troque as imagens'];
     const off = `<div class="ph">Ações rápidas</div><div class="row2"><button type="button" class="btn-s" data-vary="texts">${I('edit')}Outros textos</button><button type="button" class="btn-s" data-vary="images">${I('image')}Outras imagens</button><button type="button" class="btn-s" data-vary="palette">${I('palette')}Outra paleta</button><button type="button" class="btn-s" data-vary="style">${I('layers')}Outro estilo</button></div>`;
     const cmd = `<div class="ph">Comando de texto — sem IA, grátis</div><p class="hint">Escreva o que quer mudar. Pode juntar vários: “mude a cor para verde e adicione uma seção de planos”.</p><label class="fld"><textarea id="cmd-in" rows="3" placeholder="Ex.: fundo preto, título: Bem-vindo à Altana e adicione uma seção de planos"></textarea></label><button type="button" class="btn-gen btn-wide" id="cmd-run" style="justify-content:center">${I('zap')}Executar comando</button><div class="cmd-log" id="cmd-log"></div><div class="qchips">${quick.map((c) => `<button type="button" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div><details class="cmd-help"><summary>Ver tudo o que dá para pedir</summary><ul>${EX.map((c) => `<li><button type="button" data-cmd="${esc(c)}">${esc(c)}</button></li>`).join('')}</ul></details>`;
     const chips = ['Deixe mais luxuoso e sofisticado', 'Textos mais curtos e diretos', 'Tom jovem e descontraído', 'Foco em vendas e urgência', 'Traduza o site para inglês'];
@@ -13210,7 +13214,10 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
             const arr = u.getPath(s.data, p);
             const last = arr[arr.length - 1];
             const blank = (v) => (Array.isArray(v) ? [] : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'icon' ? x : typeof x === 'number' ? 0 : typeof x === 'boolean' ? false : Array.isArray(x) ? [] : k === 'q' ? x : typeof x === 'string' ? (k === 'image' ? '' : 'Novo') : blank(x)])) : 'Novo');
-            arr.push(last != null ? blank(last) : 'Novo');
+            // seção que nasce vazia (depoimentos, perguntas, números, equipe): o primeiro item já vem com os campos certos
+            const FIRST = { testimonials: { text: '', name: '', role: '', image: '' }, faq: { q: '', a: '' }, stats: { value: 0, suffix: '', label: '' }, team: { name: '', role: '', image: '' } };
+            // nessas seções todo item novo nasce EM BRANCO (nada de "Novo" indo para o site como se fosse um depoimento)
+            arr.push(p === 'items' && FIRST[s.type] ? Object.assign({}, FIRST[s.type]) : last != null ? blank(last) : 'Novo');
           } else {
             const parts = p.split('.');
             const idx = +parts.pop();
@@ -18214,23 +18221,28 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     if (mp.address) m.address = mp.address;
     const ct = site.sections.find((s) => s.type === 'contact');
     if (ct && mp.hours) ct.data.hours = mp.hours;
-    // só o que veio do Maps (real): a nota e o total de avaliações viram os números; os comentários viram os depoimentos
+    // só o que veio do Maps (real): a nota e o total de avaliações viram os números; os comentários viram os depoimentos.
+    // Esses blocos só são CRIADOS quando há a vitrine (parte Site); em app, sistema ou banco sozinhos, só preenchem o que já existir.
+    const vitrine = !F.parts || !F.parts.partsOf || F.parts.partsOf(site).includes('site');
+    const sec = (t) => (vitrine ? F.gen.ensureSection(site, t) : site.sections.find((x) => x.type === t));
     if (mp.rating) {
-      const st = F.gen.ensureSection(site, 'stats');
+      const st = sec('stats');
       const items = [{ value: mp.rating.replace(',', '.'), suffix: '★', label: 'nota no Google' }];
       const n = parseInt(String(mp.count || '').replace(/\D/g, ''), 10);
       if (n > 0) items.push({ value: n, suffix: '', label: 'avaliações no Google' });
-      st.data.items = items;
+      if (st) st.data.items = items;
       m.rating = { value: mp.rating, count: mp.count };
     }
     if (mp.reviews.length) {
-      const te = F.gen.ensureSection(site, 'testimonials');
-      te.data.items = mp.reviews.slice(0, Math.max(3, Math.min(6, mp.reviews.length))).map((t) => ({ text: t, name: 'Cliente no Google', role: mp.rating ? `Avaliação no Google · nota ${mp.rating}` : 'Avaliação no Google', image: '' }));
+      const te = sec('testimonials');
+      if (te) te.data.items = mp.reviews.slice(0, Math.max(3, Math.min(6, mp.reviews.length))).map((t) => ({ text: t, name: 'Cliente no Google', role: mp.rating ? `Avaliação no Google · nota ${mp.rating}` : 'Avaliação no Google', image: '' }));
     }
     // perguntas só com fatos (endereço, horário, como reservar, contato)
-    const fq = F.gen.ensureSection(site, 'faq');
-    F.gen.factsFaq(site);
-    if (!(fq.data.items || []).length) site.sections = site.sections.filter((s) => s !== fq);
+    const fq = sec('faq');
+    if (fq) {
+      F.gen.factsFaq(site);
+      if (!(fq.data.items || []).length) site.sections = site.sections.filter((s) => s !== fq);
+    }
     return site;
   }
 

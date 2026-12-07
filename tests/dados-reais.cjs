@@ -81,6 +81,30 @@ const ok = (c, m) => { if (!c) falhas++; console.log((c ? '✓ ' : '✗ ') + m);
   ok(ed.novaVazia && ed.editor && !ed.publicado, 'seção adicionada nasce vazia: aparece com aviso no editor e NÃO vai para o site publicado');
   ok(ed.comConteudo && ed.sobrevive, 'com depoimento real preenchido ela aparece, e "reescrever textos" não apaga o que é real');
 
+  // 4b) "Adicionar" no editor: o primeiro item já vem com os campos certos; item deixado em branco não vai para o site
+  const add = await p.evaluate(async () => {
+    const s = await F.gen.generate({ niche: 'Hotel boutique', level: 'basico', name: 'Hotel Sol', skipImages: true });
+    const out = {};
+    for (const [t, filled, main] of [['testimonials', { text: 'Ótima estadia.', name: 'Ana', role: 'Hóspede', image: '' }, 'text'], ['faq', { q: 'Tem estacionamento?', a: 'Sim.' }, 'q'], ['stats', { value: 12, suffix: '', label: 'anos de mercado' }, 'label'], ['team', { name: 'Ana Souza', role: 'Gerente', image: '' }, 'name']]) {
+      const x = F.gen.newSection(s, t);
+      x.data.items = [filled, Object.fromEntries(Object.keys(filled).map((k) => [k, typeof filled[k] === 'number' ? 0 : '']))];
+      s.sections.splice(-2, 0, x);
+    }
+    const d = document.createElement('div');
+    d.innerHTML = F.render(s, { edit: false, noPreloader: true }).replace(/<script[\s\S]*?<\/script>/g, '');
+    return { test: d.querySelectorAll('.test').length, faq: d.querySelectorAll('.faq details').length, stat: d.querySelectorAll('.stat').length, team: d.querySelectorAll('.member').length, lixo: /undefined|\bNovo\b/.test(d.textContent) };
+  });
+  ok(add.test === 1 && add.faq === 1 && add.stat === 1 && add.team === 1 && !add.lixo, 'item em branco não aparece no site publicado (só o preenchido: depoimento, pergunta, número e pessoa da equipe)');
+
+  // 4c) Google Maps num APP/SISTEMA/BANCO sem a parte Site: não enfia nota e avaliações dentro deles
+  const mApp = await p.evaluate(async () => {
+    const s = await F.gen.generate({ niche: 'Hotel boutique', level: 'basico', name: 'Hotel Sol', skipImages: true });
+    s.meta.parts = { site: false, app: false, sys: false, db: true };
+    F.maps.apply(s, { isMaps: true, address: 'Rua das Dunas 100', hours: '24 horas', rating: '4,7', count: '312', reviews: ['Ótimo.', 'Muito bom.', 'Voltarei.'] });
+    return s.sections.map((x) => x.type);
+  });
+  ok(!mApp.includes('stats') && !mApp.includes('testimonials') && !mApp.includes('faq'), 'Maps num banco de dados sem a parte Site: não cria nota, depoimentos nem perguntas dentro dele');
+
   // 5) escolha explícita: se a pessoa marca "Depoimentos" na lista de seções, a seção existe (vazia, esperando o dado real)
   const ex = await p.evaluate(async () => {
     const s = await F.gen.generate({ niche: 'Hotel boutique', level: 'personalizado', name: 'Hotel Sol', skipImages: true, custom: { sections: ['hero', 'manifesto', 'testimonials', 'faq'], sectionsDefault: false } });

@@ -126,7 +126,7 @@ O editor funciona como os editores profissionais de sites: **ferramentas à esqu
   - **Referência**: copiar o clima de um vídeo, print ou link.
   - **Comandos**: pedidos em texto, sem IA (e pedidos livres com a chave da Claude).
   - **+ Adicionar**: seção, página do scroll, imagens, sistema, banco de dados e prompts para fotos e vídeos.
-- **Barra de comando** embaixo da prévia: escreva "fundo preto", "adicione depoimentos", "estilo luxo"… e aplica na hora.
+- **Barra de comando** embaixo da prévia: escreva "fundo preto", "adicione uma galeria", "estilo luxo"… e aplica na hora.
 - **Clique em qualquer texto** do site para escrever direto nele e **em qualquer imagem** para trocar.
 
 ### Animações dos sites: Forja Motion

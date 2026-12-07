@@ -594,7 +594,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
   function panelAI() {
     const has = F.ai.hasKey();
     const EX = F.cmd.EXAMPLES_EDIT;
-    const quick = ['mude a cor para verde', 'fundo preto', 'adicione uma seção de planos', 'remova os depoimentos', 'estilo luxo', 'título: Bem-vindo', 'fotos mais escuras', 'troque as imagens'];
+    const quick = ['mude a cor para verde', 'fundo preto', 'adicione uma seção de planos', 'remova a galeria', 'estilo luxo', 'título: Bem-vindo', 'fotos mais escuras', 'troque as imagens'];
     const off = `<div class="ph">Ações rápidas</div><div class="row2"><button type="button" class="btn-s" data-vary="texts">${I('edit')}Outros textos</button><button type="button" class="btn-s" data-vary="images">${I('image')}Outras imagens</button><button type="button" class="btn-s" data-vary="palette">${I('palette')}Outra paleta</button><button type="button" class="btn-s" data-vary="style">${I('layers')}Outro estilo</button></div>`;
     const cmd = `<div class="ph">Comando de texto — sem IA, grátis</div><p class="hint">Escreva o que quer mudar. Pode juntar vários: “mude a cor para verde e adicione uma seção de planos”.</p><label class="fld"><textarea id="cmd-in" rows="3" placeholder="Ex.: fundo preto, título: Bem-vindo à Altana e adicione uma seção de planos"></textarea></label><button type="button" class="btn-gen btn-wide" id="cmd-run" style="justify-content:center">${I('zap')}Executar comando</button><div class="cmd-log" id="cmd-log"></div><div class="qchips">${quick.map((c) => `<button type="button" data-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div><details class="cmd-help"><summary>Ver tudo o que dá para pedir</summary><ul>${EX.map((c) => `<li><button type="button" data-cmd="${esc(c)}">${esc(c)}</button></li>`).join('')}</ul></details>`;
     const chips = ['Deixe mais luxuoso e sofisticado', 'Textos mais curtos e diretos', 'Tom jovem e descontraído', 'Foco em vendas e urgência', 'Traduza o site para inglês'];
@@ -1229,7 +1229,10 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
             const arr = u.getPath(s.data, p);
             const last = arr[arr.length - 1];
             const blank = (v) => (Array.isArray(v) ? [] : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'icon' ? x : typeof x === 'number' ? 0 : typeof x === 'boolean' ? false : Array.isArray(x) ? [] : k === 'q' ? x : typeof x === 'string' ? (k === 'image' ? '' : 'Novo') : blank(x)])) : 'Novo');
-            arr.push(last != null ? blank(last) : 'Novo');
+            // seção que nasce vazia (depoimentos, perguntas, números, equipe): o primeiro item já vem com os campos certos
+            const FIRST = { testimonials: { text: '', name: '', role: '', image: '' }, faq: { q: '', a: '' }, stats: { value: 0, suffix: '', label: '' }, team: { name: '', role: '', image: '' } };
+            // nessas seções todo item novo nasce EM BRANCO (nada de "Novo" indo para o site como se fosse um depoimento)
+            arr.push(p === 'items' && FIRST[s.type] ? Object.assign({}, FIRST[s.type]) : last != null ? blank(last) : 'Novo');
           } else {
             const parts = p.split('.');
             const idx = +parts.pop();

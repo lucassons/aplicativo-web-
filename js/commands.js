@@ -1078,7 +1078,7 @@
     'estilo luxo',
     'adicione uma seção de planos',
     'adicione 3 páginas',
-    'remova os depoimentos',
+    'remova a galeria',
     'mova a galeria para o topo',
     'título: Bem-vindo à nossa casa',
     'subtítulo: O melhor da cidade desde 1998',
@@ -1099,9 +1099,9 @@
   ];
   const EXAMPLES_CREATE = [
     'Site básico para escola de surf "Onda Livre" em Florianópolis, cor azul, Instagram @ondalivre',
-    'Site intermediário para clínica odontológica "Sorriso Pleno" em Recife, estilo corporativo, com equipe e perguntas frequentes',
+    'Site intermediário para clínica odontológica "Sorriso Pleno" em Recife, estilo corporativo, com agendamento de consulta e galeria',
     'Site avançado para barbearia "Navalha de Ouro" em São Paulo, estilo escuro, cor dourada, WhatsApp (11) 99999-8888, com planos, galeria e agendamento online',
-    'Site personalizado para hotel boutique "Amélia" em Salvador, estilo luxo, capa com vídeo no scroll, com reserva de estadia, galeria e depoimentos',
+    'Site personalizado para hotel boutique "Amélia" em Salvador, estilo luxo, capa com vídeo no scroll, com reserva de estadia e galeria',
   ];
 
   F.cmd = { briefOf, isLong, parseEdit, parseCreate, apply, splitCommands, tintTheme, setMode, COLORS, EXAMPLES_EDIT, EXAMPLES_CREATE };

@@ -6,7 +6,7 @@ Revisão completa feita por leitura do código, análise automática (ESLint), a
 
 ## Resumo em 5 linhas
 
-1. Achei e **corrigi 19 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
+1. Achei e **corrigi 21 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
 2. Nada que eu encontrei ficou sem teste: cada correção tem um teste que falha se o defeito voltar.
 3. **Novidades nesta rodada:** Firebase como 3º banco de reserva, painel de vendas, proposta pronta para o WhatsApp, backup/restaurar de tudo, salvamento honesto.
 4. Análise estática: **0 erros e 0 avisos** (o ESLint começou com 4 avisos de variáveis sem uso; limpei).
@@ -49,6 +49,8 @@ Estes só aparecem olhando a tela (o site abria sem erro, então os testes autom
 |---|---|---|---|---|
 | 18 | **Alta** | Todo site vinha com **avaliações de clientes, perguntas frequentes, números ("98% de satisfação", "12 anos") e equipe inventados** (com nomes e fotos de desconhecidos). Avaliação falsa engana o cliente do seu cliente e pode dar problema legal | Esses blocos só entram com **dado real**: Google Maps (nota, total e comentários reais), perguntas montadas só com fatos (endereço, horário, como reservar, contato) ou o que a pessoa preencher no editor. Seção vazia nasce vazia e **não vai para o site publicado**. A IA é proibida de inventar e ignorada se tentar. O horário de funcionamento também deixou de ser inventado | `dados-reais.cjs` (94 nichos × 3 níveis) |
 | 19 | **Alta** | Dois sites do mesmo nicho (dois hotéis) saíam com **as mesmas fotos**: o banco de hotel tinha só 9 fotos | O banco de cada nicho "empresta" fotos de cenários vizinhos (hotel: +viagem, natureza, imóveis = 40 fotos) e a foto usada nos últimos sites vai para o fim da fila; busca online pega 30 resultados e sorteia por site. Dois hotéis seguidos: **0 fotos em comum** (antes quase todas). Aviso na criação e antes de publicar: fotos, preços e textos são de exemplo até serem trocados | `dados-reais.cjs` |
+| 20 | **Média** | No editor, "Adicionar" numa seção que nasce vazia (depoimentos, perguntas, números, equipe) criava um texto solto "Novo", sem os campos de nome e texto, e o site podia mostrar "Novo" como se fosse um depoimento | O primeiro item já vem com os campos certos; todo item novo nasce em branco; item deixado em branco não vai para o site publicado | `dados-reais.cjs` |
+| 21 | **Baixa** | Colar a ficha do Google Maps criando só Sistema ou só Banco de dados colocava nota e avaliações do Google dentro deles | Esses blocos só são criados quando existe a parte Site (a vitrine) | `dados-reais.cjs` |
 
 ### Pequenas limpezas
 - 4 variáveis sem uso removidas (backup, gerador de prompts, deslizar da galeria, app social).

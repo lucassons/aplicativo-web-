@@ -231,23 +231,28 @@
     if (mp.address) m.address = mp.address;
     const ct = site.sections.find((s) => s.type === 'contact');
     if (ct && mp.hours) ct.data.hours = mp.hours;
-    // só o que veio do Maps (real): a nota e o total de avaliações viram os números; os comentários viram os depoimentos
+    // só o que veio do Maps (real): a nota e o total de avaliações viram os números; os comentários viram os depoimentos.
+    // Esses blocos só são CRIADOS quando há a vitrine (parte Site); em app, sistema ou banco sozinhos, só preenchem o que já existir.
+    const vitrine = !F.parts || !F.parts.partsOf || F.parts.partsOf(site).includes('site');
+    const sec = (t) => (vitrine ? F.gen.ensureSection(site, t) : site.sections.find((x) => x.type === t));
     if (mp.rating) {
-      const st = F.gen.ensureSection(site, 'stats');
+      const st = sec('stats');
       const items = [{ value: mp.rating.replace(',', '.'), suffix: '★', label: 'nota no Google' }];
       const n = parseInt(String(mp.count || '').replace(/\D/g, ''), 10);
       if (n > 0) items.push({ value: n, suffix: '', label: 'avaliações no Google' });
-      st.data.items = items;
+      if (st) st.data.items = items;
       m.rating = { value: mp.rating, count: mp.count };
     }
     if (mp.reviews.length) {
-      const te = F.gen.ensureSection(site, 'testimonials');
-      te.data.items = mp.reviews.slice(0, Math.max(3, Math.min(6, mp.reviews.length))).map((t) => ({ text: t, name: 'Cliente no Google', role: mp.rating ? `Avaliação no Google · nota ${mp.rating}` : 'Avaliação no Google', image: '' }));
+      const te = sec('testimonials');
+      if (te) te.data.items = mp.reviews.slice(0, Math.max(3, Math.min(6, mp.reviews.length))).map((t) => ({ text: t, name: 'Cliente no Google', role: mp.rating ? `Avaliação no Google · nota ${mp.rating}` : 'Avaliação no Google', image: '' }));
     }
     // perguntas só com fatos (endereço, horário, como reservar, contato)
-    const fq = F.gen.ensureSection(site, 'faq');
-    F.gen.factsFaq(site);
-    if (!(fq.data.items || []).length) site.sections = site.sections.filter((s) => s !== fq);
+    const fq = sec('faq');
+    if (fq) {
+      F.gen.factsFaq(site);
+      if (!(fq.data.items || []).length) site.sections = site.sections.filter((s) => s !== fq);
+    }
     return site;
   }
 
