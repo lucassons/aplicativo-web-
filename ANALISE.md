@@ -6,7 +6,7 @@ Revisão completa feita por leitura do código, análise automática (ESLint), a
 
 ## Resumo em 5 linhas
 
-1. Achei e **corrigi 21 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
+1. Achei e **corrigi 22 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
 2. Nada que eu encontrei ficou sem teste: cada correção tem um teste que falha se o defeito voltar.
 3. **Novidades nesta rodada:** Firebase como 3º banco de reserva, painel de vendas, proposta pronta para o WhatsApp, backup/restaurar de tudo, salvamento honesto.
 4. Análise estática: **0 erros e 0 avisos** (o ESLint começou com 4 avisos de variáveis sem uso; limpei).
@@ -51,6 +51,7 @@ Estes só aparecem olhando a tela (o site abria sem erro, então os testes autom
 | 19 | **Alta** | Dois sites do mesmo nicho (dois hotéis) saíam com **as mesmas fotos**: o banco de hotel tinha só 9 fotos | O banco de cada nicho "empresta" fotos de cenários vizinhos (hotel: +viagem, natureza, imóveis = 40 fotos) e a foto usada nos últimos sites vai para o fim da fila; busca online pega 30 resultados e sorteia por site. Dois hotéis seguidos: **0 fotos em comum** (antes quase todas). Aviso na criação e antes de publicar: fotos, preços e textos são de exemplo até serem trocados | `dados-reais.cjs` |
 | 20 | **Média** | No editor, "Adicionar" numa seção que nasce vazia (depoimentos, perguntas, números, equipe) criava um texto solto "Novo", sem os campos de nome e texto, e o site podia mostrar "Novo" como se fosse um depoimento | O primeiro item já vem com os campos certos; todo item novo nasce em branco; item deixado em branco não vai para o site publicado | `dados-reais.cjs` |
 | 21 | **Baixa** | Colar a ficha do Google Maps criando só Sistema ou só Banco de dados colocava nota e avaliações do Google dentro deles | Esses blocos só são criados quando existe a parte Site (a vitrine) | `dados-reais.cjs` |
+| 22 | **Baixa** | Os cartões de nível na tela de criar prometiam "9 a 11 seções" (Intermediário) e "12+ seções" e "números" (Avançado), o que deixou de ser verdade quando os blocos inventados saíram | Textos com as contagens reais medidas nos 94 nichos: Básico 4–6, Intermediário 7–8, Avançado 9–10, Personalizado 10–12 | medição nos 94 nichos |
 
 ### Pequenas limpezas
 - 4 variáveis sem uso removidas (backup, gerador de prompts, deslizar da galeria, app social).
@@ -77,7 +78,7 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 | **Textos de apresentação, serviços e preços de exemplo** | O "Sobre", os serviços (ex.: "Concierge 24 horas") e as tarifas são **modelos do nicho**, iguais entre sites do mesmo nicho. O Forja avisa; o cliente precisa revisar | Troque pelos do cliente, use o Google Maps (traz dados reais) ou a IA para reescrever |
 | **Fotos de banco são de exemplo** | Sem as fotos do cliente, o site usa fotos gratuitas de banco (agora variadas, mas ainda de banco) | Envie as fotos do cliente: o site usa só elas |
 | **Backup é .zip sem compressão** | Se outro programa recompactar, o Forja não lê | O Forja avisa para usar o arquivo original |
-| **GitHub do projeto** | O Claude não tem acesso ao repositório `lucassons/aplicativo-web-` (push dá 403) | O código completo vai no `.zip`; se instalar o app do Claude no GitHub, o push funciona |
+| **GitHub do projeto** | O código está no seu GitHub (`lucassons/aplicativo-web-`, branch `claude/site-generator-app-r9ds2q`); o envio voltou a funcionar em dezembro | Para levar ao ramo principal, abra um pull request no GitHub quando quiser |
 
 ---
 

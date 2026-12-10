@@ -48,7 +48,7 @@ Na aba **Comandos** do editor, escreva o que quer mudar. Dá para juntar vários
 | `mude a cor para verde` · `cor de destaque #ff5500` · `fundo preto` | Cores (aceita nomes e códigos #) |
 | `deixe o site claro` · `modo escuro` | Tema claro ou escuro |
 | `estilo luxo` · `deixe mais minimalista` | Troca o estilo |
-| `adicione uma seção de planos` · `remova os depoimentos` · `esconda a faixa` | Seções |
+| `adicione uma seção de planos` · `remova a galeria` · `esconda a faixa` | Seções |
 | `mova a galeria para o topo` · `coloque a galeria depois dos serviços` | Ordem das seções |
 | `título: Bem-vindo` · `subtítulo: …` · `botão: Agendar agora` · `título dos serviços: O que fazemos` | Textos |
 | `nome: Navalha de Ouro` · `whatsapp (11) 99999-8888` · `endereço: …` | Dados do negócio |
@@ -66,7 +66,7 @@ Na aba **Comandos** do editor, escreva o que quer mudar. Dá para juntar vários
 |---|---|
 | **Básico** | Página única e rápida: capa, sobre, serviços e contato, com animações suaves e botão de WhatsApp. |
 | **Intermediário** | Site completo: galeria, chamada final e cardápio, tarifas, planos ou etapas, conforme o nicho. Parallax e zoom na capa. Depoimentos, perguntas e números aparecem **só quando forem reais** (veja "Nada inventado"). |
-| **Avançado** | Site completo, bonito e organizado: seletor interativo ou produto com anéis HUD, galeria 3D curva, faixa de texto gigante, números, planos e animações elegantes. Sem scroll-telling. |
+| **Avançado** | Site completo, bonito e organizado: seletor interativo ou produto com anéis HUD, galeria 3D curva, faixa de texto gigante, tarifas ou planos e animações elegantes. Sem scroll-telling. |
 | **Personalizado** | Nível Awwwards, como nos vídeos de referência: **scroll-telling com vídeo de fundo** (as cenas mudam e dão zoom enquanto você rola), **vídeo controlado pelo scroll** (ele avança e volta conforme a rolagem, como a casa sendo construída ou a cabeça que vira fibras), **manifesto** (o texto acende palavra por palavra), galeria com rolagem lateral, tela de abertura, cursor e textura de filme. Você envia suas imagens e vídeos e ainda pode escolher cada seção, efeito, cor e fonte. |
 
 ### Adicionar imagens
