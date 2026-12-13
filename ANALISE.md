@@ -126,16 +126,16 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 7. Faça um agendamento de teste no site publicado: ele tem que aparecer na planilha (e o horário some da agenda).
 8. Faça um **Backup de tudo** e guarde no Google Drive.
 
-## 6. Resultado dos testes (rodada final, versão `forja-v6`)
+## 6. Resultado dos testes (última revisão, dezembro)
 
 | Bateria | Resultado |
 |---|---|
 | ESLint (35 arquivos de código) | **0 erros, 0 avisos** |
-| Clicar em tudo no computador | **388 cliques, sem erros**, exportação ok (eram 412: o site não tem mais as perguntas inventadas para clicar) |
-| Clicar em tudo no celular (versão do link do Claude) | **424 cliques, sem erros**, exportação ok |
-| Testes do repositório (`tests/`) | **29 de 29 passaram** (inclui `dados-reais`, `seguranca`, `backup`, `firebase`, `vendas`, `nicho-conteudo`, `perguntas`, `app-social`, `supabase`, `trava`) |
-| Varredura visual: 94 tipos de negócio × 4 níveis × (celular e computador) = 752 telas (refeita depois de tirar o conteúdo inventado) | **0 achados** (rolagem lateral, texto fora do lugar, imagem quebrada, texto minúsculo, número pequeno, texto cortado). Foi testada antes com defeitos plantados de propósito, e os detectou |
-| Testes antigos (31 + 32 de fluxo) | **63 de 63 passaram** (na revisão de dezembro o `all4-e2e` falhou uma vez por demora com o computador ocupado e passou 2 de 2 ao rodar de novo) |
+| Clicar em tudo no computador | **388 cliques, sem erros**, exportação ok |
+| Clicar em tudo no celular (versão do link do Claude) | **384 cliques, sem erros**, exportação ok (a versão anterior dava 386 no mesmo teste; o número muda um pouco com os sites gerados) |
+| Testes do repositório (`tests/`) | **32 de 32 passaram** (inclui o novo `textos-nichos`, `video-scroll`, `dados-reais`, `seguranca`, `backup`, `firebase`, `vendas`, `nicho-conteudo`, `perguntas`, `app-social`, `supabase`, `trava`). O `textos-nichos` falhou uma vez porque eu reforcei o teste no meio da rodada; corrigi os textos e ele passou |
+| Varredura visual: 94 tipos de negócio × 4 níveis × (celular e computador) = 752 telas (refeita depois dos textos novos) | **0 achados** (rolagem lateral, texto fora do lugar, imagem quebrada, texto minúsculo, número pequeno, texto cortado). Foi testada antes com defeitos plantados de propósito, e os detectou |
+| Testes antigos (31 + 32 de fluxo) | **63 de 63 passaram** na revisão anterior (não foram refeitos nesta rodada: os 32 testes do repositório cobrem as mesmas partes) |
 
 Dois testes antigos tiveram de ser ajustados (não eram defeitos do app): `perguntas` esperava os textos ainda nas caixas depois de criar (hoje elas são limpas de propósito, para nada vazar) e passou a conferir que uma criação nova pergunta de novo e que um prompt longo não pergunta.
 
