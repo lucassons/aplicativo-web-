@@ -368,16 +368,17 @@
 <p class="hint">Como nos sites das referências: a pessoa rola e o vídeo anda <b>quadro a quadro</b> (a casa vai sendo construída, a porta abre, o produto gira), com os textos aparecendo no caminho. No fim, o vídeo encolhe para um quadro com o fundo desfocado. Use <b>um vídeo contínuo de 6 a 12 segundos, sem cortes</b>.</p>
 <div class="seg" style="margin-bottom:4px"><button type="button" class="on">Vídeo no scroll</button><button type="button" data-herovar="film">Cinema (sequência)</button><button type="button" data-herovar="cinematic">Normal</button></div>
 ${heroS.data.seq ? `<div class="strip"><div class="thumb vthumb" style="background-image:url('${esc(heroS.data.image && /^media:/.test(heroS.data.image) ? F.media.url(heroS.data.image.slice(6)) : heroS.data.image || '')}');background-size:cover"><span class="tn">vídeo no scroll ✓</span><div class="th-acts"><button type="button" data-seqdel title="Tirar o vídeo">${I('x')}</button></div></div></div>` : `<p class="hint">Ainda sem vídeo: por enquanto as fotos viram o “vídeo” ao rolar.</p>`}
-<p class="hint"><b>Grátis:</b> escolha um vídeo do Pixabay, envie um vídeo seu, ou <b>forje o vídeo com fotos</b> (2 a 6 fotos: a câmera avança e uma foto se dissolve na outra, quadro a quadro).</p>
+<p class="hint"><b>Grátis:</b> escolha um vídeo do Pixabay, envie um vídeo seu, ou <b>monte com fotos suas</b> do mesmo ângulo (2 a 6 fotos, ex.: terreno → obra → casa pronta: uma se transforma na outra, quadro a quadro). Fotos diferentes não viram vídeo: sem vídeo, a capa fica com uma foto só.</p>
 <label class="btn-s primary btn-wide">${I('upload')}Enviar o vídeo do scroll<input type="file" accept="video/*" data-upseq="hero" class="vh-file"></label>
 ${F.images.canWeb() ? `<button type="button" class="btn-s btn-wide" data-seqpick>${I('search')}Escolher vídeo grátis do Pixabay</button>` : ''}
-<label class="btn-s btn-wide">${I('image')}Forjar o vídeo com fotos (grátis)<input type="file" accept="image/*" multiple data-seqimgs="hero" class="vh-file"></label>
-<button type="button" class="btn-s btn-wide" data-seqsite>${I('sparkles')}Forjar com as fotos que já estão no site</button>
+<label class="btn-s btn-wide">${I('image')}Montar com fotos suas do mesmo ângulo<input type="file" accept="image/*" multiple data-seqimgs="hero" class="vh-file"></label>
 <button type="button" class="btn-gen btn-wide" data-gpopen="scroll" style="justify-content:center">${I('wand')}Abrir o gerador de prompts</button>
 <details class="pgc-pr"><summary>Prompts prontos (em português)</summary><div class="mp"><span>3 fotos do mesmo ângulo (ex.: terreno → obra → casa pronta)</span><p>${esc(F.prompts.fotos(E.site))}</p><button type="button" class="btn-s" data-cpseqimg>${I('copy')}Copiar</button></div><div class="mp"><span>Se usar uma IA de vídeo (plano contínuo, sem cortes)</span><p>${esc(pr)}</p><button type="button" class="btn-s" data-cpseq>${I('copy')}Copiar</button></div></details>
 <div class="sep"></div>`;
     } else if (heroS) {
       const hv = (heroS.data.videos || []).filter(Boolean);
+      // capa pensada para "vídeo no scroll" que ficou com foto porque não havia vídeo de verdade
+      if (heroS.data.wantScroll && heroS.variant !== 'film') html += `<p class="hint warn">${I('film')}<span>Esta capa foi pensada para <b>vídeo no scroll</b>, mas ainda não tem um vídeo de verdade, então ficou com foto. Toque em <b>Vídeo no scroll</b> e envie um vídeo contínuo de 6 a 12 s (ou escolha um do Pixabay).</span></p>`;
       html += `<div class="seg" style="margin-bottom:4px"><button type="button" data-herovar="scroll">Vídeo no scroll</button><button type="button"${heroS.variant === 'film' ? ' class="on"' : ' data-herovar="film"'}>Cinema (sequência)</button><button type="button"${heroS.variant !== 'film' ? ' class="on"' : ' data-herovar="cinematic"'}>Normal</button></div><div class="ph">Capa em vídeo · cinema</div>
 <p class="hint">Como os sites das referências: <b>vídeos reais na tela inteira</b>, um depois do outro, com o nome do negócio grande no meio. Mande de 2 a 4 vídeos curtos (5 a 10 segundos), por exemplo: o chef cortando → o fogo → o prato pronto. Sem vídeo, ela usa as imagens do plano de fundo como um vídeo.</p>
 <label class="tog"><input type="checkbox" data-filmon${heroS.variant === 'film' ? ' checked' : ''}><span></span>Usar a capa cinema</label>
@@ -1023,13 +1024,6 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
         setTimeout(() => $('#vid-search').click(), 150);
         return;
       }
-      if (t.hasAttribute('data-seqsite')) {
-        const h = E.site.sections.find((s) => s.type === 'hero');
-        const bdo = E.site.backdrop || {};
-        const refs = [h.data.image].concat(bdo.images || [], ...E.site.sections.map((s) => [].concat(((s.data.pages || [])[0] || {}).images || [], s.type === 'gallery' || s.type === 'gallery3d' ? (s.data.items || []).map((x) => x.image) : []))).filter((x, i, a) => x && a.indexOf(x) === i && !/sf-poster/.test(x)).slice(0, 5);
-        if (refs.length < 2) return u.toast('Preciso de pelo menos 2 fotos no site (plano de fundo, páginas ou galeria).', 'warn', 5000);
-        return seqFromImages(h, refs).catch((err) => u.toast('Não consegui forjar: ' + err.message + (window.FORJA_ARTIFACT ? ' (fotos da internet são bloqueadas no link do Claude; use fotos enviadas)' : ''), 'err', 6000));
-      }
       if (t.hasAttribute('data-seqpx')) {
         if (!F.images.hasVideoSource()) {
           u.toast('Cole a chave do Pixabay em Ajustes primeiro.', 'warn', 4000);
@@ -1421,11 +1415,20 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     if (!s) return;
     const tt = u.toast('Preparando o vídeo do scroll…', 'ok', 60000);
     const before = JSON.stringify(E.site);
-    await F.seq.attach(E.site, s, ref, (x) => tt && tt.querySelector && (tt.textContent = 'Preparando o vídeo do scroll… ' + Math.round(x * 100) + '%'));
+    let direto = false;
+    try {
+      await F.seq.attach(E.site, s, ref, (x) => tt && tt.querySelector && (tt.textContent = 'Preparando o vídeo do scroll… ' + Math.round(x * 100) + '%'));
+    } catch (err) {
+      // celular que não deixa tirar os quadros: o site toca o PRÓPRIO vídeo acompanhando a rolagem
+      console.warn('[Forja] vídeo do scroll sem quadros, usando o vídeo direto:', err && err.message);
+      s.data.video = ref;
+      s.data.seq = null;
+      direto = true;
+    }
     E.hist.push(before);
     E.fut = [];
     if (tt && tt.remove) tt.remove();
-    u.toast('Vídeo do scroll pronto ✓ Role a pré-visualização para ver.');
+    u.toast(direto ? 'Vídeo do scroll pronto ✓ (neste aparelho o site toca o vídeo junto com a rolagem). Role a pré-visualização para ver.' : 'Vídeo do scroll pronto ✓ Role a pré-visualização para ver.');
     after(true);
   }
   function bindImageDlg() {

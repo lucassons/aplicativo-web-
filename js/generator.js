@@ -264,7 +264,9 @@
       case 'gallery':
       case 'gallery3d': {
         const caps = pack.gallery && pack.gallery.items ? pack.gallery.items.map(f) : pack.services.items.map((it) => f(it[1]));
-        Object.assign(d, { label: g('gallery'), title: f((pack.gallery && pack.gallery.title) || g('gallery')), items: u.shuffle(r, caps).slice(0, type === 'gallery3d' ? 8 : 6).concat(caps).slice(0, type === 'gallery3d' ? 8 : 6).map((c, i) => ({ caption: c, image: '', q: (pack.q || ctx.q) + ' ' + (i % 2 ? 'detail' : 'ambience') })) });
+        // uma foto por legenda (a galeria 3D vai até 8): nada de "Suítes" duas vezes na mesma galeria
+        const nG = type === 'gallery3d' ? Math.min(8, Math.max(6, caps.length)) : 6;
+        Object.assign(d, { label: g('gallery'), title: f((pack.gallery && pack.gallery.title) || g('gallery')), items: u.shuffle(r, caps).slice(0, nG).concat(caps).slice(0, nG).map((c, i) => ({ caption: c, image: '', q: (pack.q || ctx.q) + ' ' + (i % 2 ? 'detail' : 'ambience') })) });
         break;
       }
       case 'catalog': {
@@ -453,7 +455,14 @@
     if (!pick) return false;
     onStep && onStep('baixando o vídeo do scroll');
     const ref = await F.images.keepLocal(pick.hd || pick.url);
-    await F.seq.attach(site, hero, ref, (x) => onStep && onStep('preparando o vídeo do scroll ' + Math.round(x * 100) + '%'));
+    try {
+      await F.seq.attach(site, hero, ref, (x) => onStep && onStep('preparando o vídeo do scroll ' + Math.round(x * 100) + '%'));
+    } catch (err) {
+      // não deu para transformar em quadros (comum no celular): o site toca o PRÓPRIO vídeo acompanhando a rolagem
+      console.warn('[Forja] vídeo do scroll sem quadros, usando o vídeo direto:', err && err.message);
+      hero.data.video = ref;
+      hero.data.seq = null;
+    }
     return true;
   }
   // pedido para a sua IA de vídeo (Kling, Veo, Higgsfield…): um plano contínuo que vira o scroll
@@ -511,6 +520,36 @@
     return n;
   }
 
+  // assunto da legenda → foto do assunto certo ("Gastronomia autoral" pega foto de prato, não de mapa de viagem)
+  const TOPICS = [
+    [/gastronom|restaurante|cozinha|jantar|almoco|cafe da manha|cardapio|pratos?\b|\bchef|culinar|dining|cuisine|comida|cocina/, ['food'], 'gourmet restaurant dish plating'],
+    [/\bcafes?\b|cafeteria|barista|coffee|confeitaria|\bdoces?\b|\bbolos?\b|padaria/, ['coffee'], 'coffee shop latte pastry'],
+    [/\bbar\b|bebidas?|drinks?|coquet|cocktail|vinhos?|\bwine|cerveja|beer|adega/, ['drinks'], 'cocktail bar drinks night'],
+    [/\bspa\b|massag|sauna|relax|bem-estar|wellness|yoga|medita|pilates|terapia|ofuro/, ['yoga'], 'spa wellness massage relaxation'],
+    [/academia|treino|muscula|fitness|crossfit|funcional|\bgym/, ['fitness'], 'gym workout training'],
+    [/praia|\bmar\b|natureza|trilha|montanha|cachoeira|\blagos?\b|passeios?|roteiros?|experiencias? loca|aventura|\bbeach|nature|paisage/, ['nature'], 'scenic nature landscape'],
+    [/suites?\b|quartos?\b|acomoda|\bcama|hospedagem|chale|\bvilla|\brooms?\b|\bsuite/, ['hospitality'], 'luxury hotel suite bedroom'],
+    [/piscina|\bpool/, ['hospitality'], 'resort swimming pool'],
+    [/transfer|estacionamento|\bcarros?\b|veiculo|parking|motorista|garagem/, ['auto'], 'car driver parking'],
+    [/wi.?fi|internet|coworking|escritorio|reuniao|business|trabalho remoto/, ['office'], 'modern workspace laptop'],
+    [/eventos?\b|casamento|festas?\b|celebra|wedding|party/, ['events'], 'elegant event celebration'],
+    [/flores|florist|buque/, ['flowers'], 'flower arrangement'],
+    [/\bpets?\b|cachorro|\bgatos?\b|veterin/, ['pets'], 'pets dog cat'],
+    [/cabelo|corte de cabelo|barba|manicure|maquiagem|estetica|beleza|salao de beleza/, ['beauty', 'barber'], 'beauty salon hair'],
+    [/dentist|odonto|clinica|consultas?\b|medic|exames?\b/, ['health'], 'modern clinic healthcare'],
+    [/\baulas?\b|escola|cursos?\b|alunos?\b|ensino|matricula|educa/, ['education'], 'students classroom learning'],
+    [/\bobras?\b|constru|reforma|engenharia|arquitet/, ['construction'], 'architecture construction'],
+    [/musica|\bshows?\b|\bbanda|\bdj\b|palco/, ['music'], 'live music concert'],
+    [/\bmoda\b|roupas?|vestidos?|colecao|\blooks?\b/, ['fashion'], 'fashion clothing boutique'],
+  ];
+  const nrm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  function topicOf(text) {
+    const t = nrm(text);
+    if (!t.trim()) return null;
+    for (const [re, sets, q] of TOPICS) if (re.test(t)) return { sets, q };
+    return null;
+  }
+
   // lista de "vagas" de imagem do site
   function imageSlots(site, pack) {
     const sets = pack ? pack.images : site.meta.imageSets || ['abstract'];
@@ -521,7 +560,15 @@
       // seção de vídeo: a capa (poster) é o próprio vídeo, sem foto de banco
       if ('image' in d && !(s.type === 'video' && d.video)) add('image', d.q);
       ['scenes', 'options', 'items'].forEach((arr) => {
-        if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && typeof it === 'object' && 'image' in it && !(s.type === 'testimonials' || s.type === 'team') && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
+        if (Array.isArray(d[arr]))
+          d[arr].forEach((it, i) => {
+            if (!it || typeof it !== 'object' || !('image' in it) || s.type === 'testimonials' || s.type === 'team') return;
+            // a legenda manda no assunto da foto
+            // foto com legenda: SÓ do grupo do assunto (ou do próprio nicho), sem emprestar fotos de vizinhos
+            const cap = arr !== 'scenes' ? it.caption || it.title || it.label || it.name : '';
+            const tp = cap ? topicOf(cap) : null;
+            add(arr + '.' + i + '.image', tp ? tp.q : it.q, cap ? { sets: tp ? tp.sets : sets, strict: true } : null);
+          });
       });
       if (Array.isArray(d.pages)) d.pages.forEach((pg, i) => pg && Array.isArray(pg.images) && !pg.images.length && add('pages.' + i + '.images.0', pg.q));
     });
@@ -906,5 +953,5 @@
     return site;
   }
 
-  F.gen = { videoSection, autoFilm, autoScroll, scrollPrompt, seqPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, REAL_ONLY, factsFaq, ensureSection, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
+  F.gen = { videoSection, autoFilm, autoScroll, scrollPrompt, seqPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, topicOf, newSection, rewriteTexts, REAL_ONLY, factsFaq, ensureSection, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
 })();

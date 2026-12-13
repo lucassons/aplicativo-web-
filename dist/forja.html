@@ -2541,23 +2541,22 @@ body[data-view="studio"] .toast.in{transform:none}
 
   // pool de imagens curadas para um conjunto de categorias
   // cenários parecidos: o banco de um nicho é pequeno (hotel tem 9 fotos), então ele "empresta" fotos de cenários vizinhos para dois sites do mesmo nicho não ficarem iguais
+  // só vizinhos que parecem o mesmo lugar (hotel ↔ interiores de casas): nada de mapa de viagem num hotel
   const RELATED = {
-    hospitality: ['travel', 'nature', 'realestate', 'food'], ski: ['nature', 'hospitality', 'travel'], nature: ['travel', 'ski', 'agro'],
-    food: ['coffee', 'drinks', 'events'], coffee: ['food', 'drinks'], drinks: ['food', 'events', 'music'],
-    health: ['beauty', 'yoga', 'services'], beauty: ['health', 'fashion', 'yoga'], barber: ['beauty', 'fashion', 'services'],
-    fitness: ['yoga', 'health', 'community'], yoga: ['fitness', 'health', 'nature'],
-    realestate: ['tower', 'hospitality', 'construction'], tower: ['realestate', 'construction', 'office'], construction: ['realestate', 'tower', 'services'],
-    office: ['finance', 'law', 'tech'], law: ['office', 'finance', 'services'], finance: ['office', 'law', 'tech'], tech: ['office', 'gaming', 'product'],
-    product: ['tech', 'cosmetics', 'fashion'], cosmetics: ['beauty', 'product', 'fashion'], fashion: ['retail', 'beauty', 'creative'], creative: ['fashion', 'music', 'tech'],
-    music: ['events', 'creative', 'drinks'], education: ['community', 'office', 'creative'], events: ['music', 'food', 'hospitality'], travel: ['nature', 'hospitality', 'ski'],
-    auto: ['services', 'tech', 'product'], pets: ['community', 'nature', 'services'], community: ['education', 'events', 'services'], retail: ['fashion', 'product', 'services'],
-    flowers: ['nature', 'events', 'retail'], services: ['office', 'community', 'construction'], agro: ['nature', 'food', 'community'], solar: ['construction', 'tech', 'nature'], gaming: ['tech', 'creative', 'music'],
+    hospitality: ['realestate'], ski: ['hospitality'], travel: ['nature'],
+    food: ['drinks'], coffee: ['food'], drinks: ['food'],
+    beauty: ['barber'], barber: ['beauty'],
+    realestate: ['hospitality'], tower: ['realestate'], construction: ['realestate'],
+    office: ['finance', 'law'], law: ['office', 'finance'], finance: ['office', 'law'], tech: ['office'],
+    product: ['cosmetics'], cosmetics: ['product'], fashion: ['retail'], retail: ['fashion'],
+    music: ['events'], events: ['music'], education: ['community'], community: ['education'],
   };
-  function pool(sets) {
+  function pool(sets, strict) {
     const ids = [];
     const add = (k) => (LIB[k] || []).forEach((id) => ids.includes(id) || ids.push(id));
     (sets || []).forEach(add);
-    // o do próprio nicho vem primeiro; só complementa com cenários vizinhos até ter fotos suficientes
+    // foto com legenda (strict): só o grupo pedido. Capa e "Sobre": complementa com cenários vizinhos para variar entre sites
+    if (strict && ids.length) return ids;
     (sets || []).forEach((k) => ids.length < 34 && (RELATED[k] || []).forEach((r) => ids.length < 34 && add(r)));
     if (ids.length < 6) LIB.abstract.forEach((id) => ids.includes(id) || ids.push(id));
     return ids;
@@ -2568,9 +2567,9 @@ body[data-view="studio"] .toast.in{transform:none}
   const fresh = (arr) => { const used = recent(); return arr.map((x, i) => [x, i]).sort((a, b) => (used.includes(a[0]) ? 1 : 0) - (used.includes(b[0]) ? 1 : 0) || a[1] - b[1]).map((x) => x[0]); };
 
   // escolhe N imagens distintas do banco curado
-  function curated(sets, n, seed, w) {
+  function curated(sets, n, seed, w, strict) {
     const r = u.rng(seed);
-    const ids = fresh(u.shuffle(r, pool(sets)));
+    const ids = fresh(u.shuffle(r, pool(sets, strict)));
     const out = [];
     const used = [];
     for (let i = 0; i < n; i++) { used.push(ids[i % ids.length]); out.push(unsplash(ids[i % ids.length], w)); }
@@ -2731,11 +2730,12 @@ body[data-view="studio"] .toast.in{transform:none}
     if (missing.length) {
       const bySet = {};
       missing.forEach((sl) => {
-        const k = (sl.sets || ['abstract']).join(',');
+        const k = (sl.strict ? '!' : '') + (sl.sets || ['abstract']).join(',');
         (bySet[k] = bySet[k] || []).push(sl);
       });
       Object.keys(bySet).forEach((k, gi) => {
-        const list = curated(k.split(','), bySet[k].length, seed + gi * 7);
+        const strict = k[0] === '!';
+        const list = curated(k.replace(/^!/, '').split(','), bySet[k].length, seed + gi * 7, undefined, strict);
         bySet[k].forEach((sl, i) => (out[sl.key] = sl.w && sl.w < 900 ? list[i].replace('w=1600', 'w=' + sl.w) : list[i]));
       });
     }
@@ -3715,7 +3715,9 @@ body[data-view="studio"] .toast.in{transform:none}
       case 'gallery':
       case 'gallery3d': {
         const caps = pack.gallery && pack.gallery.items ? pack.gallery.items.map(f) : pack.services.items.map((it) => f(it[1]));
-        Object.assign(d, { label: g('gallery'), title: f((pack.gallery && pack.gallery.title) || g('gallery')), items: u.shuffle(r, caps).slice(0, type === 'gallery3d' ? 8 : 6).concat(caps).slice(0, type === 'gallery3d' ? 8 : 6).map((c, i) => ({ caption: c, image: '', q: (pack.q || ctx.q) + ' ' + (i % 2 ? 'detail' : 'ambience') })) });
+        // uma foto por legenda (a galeria 3D vai até 8): nada de "Suítes" duas vezes na mesma galeria
+        const nG = type === 'gallery3d' ? Math.min(8, Math.max(6, caps.length)) : 6;
+        Object.assign(d, { label: g('gallery'), title: f((pack.gallery && pack.gallery.title) || g('gallery')), items: u.shuffle(r, caps).slice(0, nG).concat(caps).slice(0, nG).map((c, i) => ({ caption: c, image: '', q: (pack.q || ctx.q) + ' ' + (i % 2 ? 'detail' : 'ambience') })) });
         break;
       }
       case 'catalog': {
@@ -3904,7 +3906,14 @@ body[data-view="studio"] .toast.in{transform:none}
     if (!pick) return false;
     onStep && onStep('baixando o vídeo do scroll');
     const ref = await F.images.keepLocal(pick.hd || pick.url);
-    await F.seq.attach(site, hero, ref, (x) => onStep && onStep('preparando o vídeo do scroll ' + Math.round(x * 100) + '%'));
+    try {
+      await F.seq.attach(site, hero, ref, (x) => onStep && onStep('preparando o vídeo do scroll ' + Math.round(x * 100) + '%'));
+    } catch (err) {
+      // não deu para transformar em quadros (comum no celular): o site toca o PRÓPRIO vídeo acompanhando a rolagem
+      console.warn('[Forja] vídeo do scroll sem quadros, usando o vídeo direto:', err && err.message);
+      hero.data.video = ref;
+      hero.data.seq = null;
+    }
     return true;
   }
   // pedido para a sua IA de vídeo (Kling, Veo, Higgsfield…): um plano contínuo que vira o scroll
@@ -3962,6 +3971,36 @@ body[data-view="studio"] .toast.in{transform:none}
     return n;
   }
 
+  // assunto da legenda → foto do assunto certo ("Gastronomia autoral" pega foto de prato, não de mapa de viagem)
+  const TOPICS = [
+    [/gastronom|restaurante|cozinha|jantar|almoco|cafe da manha|cardapio|pratos?\b|\bchef|culinar|dining|cuisine|comida|cocina/, ['food'], 'gourmet restaurant dish plating'],
+    [/\bcafes?\b|cafeteria|barista|coffee|confeitaria|\bdoces?\b|\bbolos?\b|padaria/, ['coffee'], 'coffee shop latte pastry'],
+    [/\bbar\b|bebidas?|drinks?|coquet|cocktail|vinhos?|\bwine|cerveja|beer|adega/, ['drinks'], 'cocktail bar drinks night'],
+    [/\bspa\b|massag|sauna|relax|bem-estar|wellness|yoga|medita|pilates|terapia|ofuro/, ['yoga'], 'spa wellness massage relaxation'],
+    [/academia|treino|muscula|fitness|crossfit|funcional|\bgym/, ['fitness'], 'gym workout training'],
+    [/praia|\bmar\b|natureza|trilha|montanha|cachoeira|\blagos?\b|passeios?|roteiros?|experiencias? loca|aventura|\bbeach|nature|paisage/, ['nature'], 'scenic nature landscape'],
+    [/suites?\b|quartos?\b|acomoda|\bcama|hospedagem|chale|\bvilla|\brooms?\b|\bsuite/, ['hospitality'], 'luxury hotel suite bedroom'],
+    [/piscina|\bpool/, ['hospitality'], 'resort swimming pool'],
+    [/transfer|estacionamento|\bcarros?\b|veiculo|parking|motorista|garagem/, ['auto'], 'car driver parking'],
+    [/wi.?fi|internet|coworking|escritorio|reuniao|business|trabalho remoto/, ['office'], 'modern workspace laptop'],
+    [/eventos?\b|casamento|festas?\b|celebra|wedding|party/, ['events'], 'elegant event celebration'],
+    [/flores|florist|buque/, ['flowers'], 'flower arrangement'],
+    [/\bpets?\b|cachorro|\bgatos?\b|veterin/, ['pets'], 'pets dog cat'],
+    [/cabelo|corte de cabelo|barba|manicure|maquiagem|estetica|beleza|salao de beleza/, ['beauty', 'barber'], 'beauty salon hair'],
+    [/dentist|odonto|clinica|consultas?\b|medic|exames?\b/, ['health'], 'modern clinic healthcare'],
+    [/\baulas?\b|escola|cursos?\b|alunos?\b|ensino|matricula|educa/, ['education'], 'students classroom learning'],
+    [/\bobras?\b|constru|reforma|engenharia|arquitet/, ['construction'], 'architecture construction'],
+    [/musica|\bshows?\b|\bbanda|\bdj\b|palco/, ['music'], 'live music concert'],
+    [/\bmoda\b|roupas?|vestidos?|colecao|\blooks?\b/, ['fashion'], 'fashion clothing boutique'],
+  ];
+  const nrm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  function topicOf(text) {
+    const t = nrm(text);
+    if (!t.trim()) return null;
+    for (const [re, sets, q] of TOPICS) if (re.test(t)) return { sets, q };
+    return null;
+  }
+
   // lista de "vagas" de imagem do site
   function imageSlots(site, pack) {
     const sets = pack ? pack.images : site.meta.imageSets || ['abstract'];
@@ -3972,7 +4011,15 @@ body[data-view="studio"] .toast.in{transform:none}
       // seção de vídeo: a capa (poster) é o próprio vídeo, sem foto de banco
       if ('image' in d && !(s.type === 'video' && d.video)) add('image', d.q);
       ['scenes', 'options', 'items'].forEach((arr) => {
-        if (Array.isArray(d[arr])) d[arr].forEach((it, i) => it && typeof it === 'object' && 'image' in it && !(s.type === 'testimonials' || s.type === 'team') && add(arr + '.' + i + '.image', it.q, s.type === 'testimonials' || s.type === 'team' ? { sets: ['portraits'], query: 'portrait person smiling', w: 400 } : null));
+        if (Array.isArray(d[arr]))
+          d[arr].forEach((it, i) => {
+            if (!it || typeof it !== 'object' || !('image' in it) || s.type === 'testimonials' || s.type === 'team') return;
+            // a legenda manda no assunto da foto
+            // foto com legenda: SÓ do grupo do assunto (ou do próprio nicho), sem emprestar fotos de vizinhos
+            const cap = arr !== 'scenes' ? it.caption || it.title || it.label || it.name : '';
+            const tp = cap ? topicOf(cap) : null;
+            add(arr + '.' + i + '.image', tp ? tp.q : it.q, cap ? { sets: tp ? tp.sets : sets, strict: true } : null);
+          });
       });
       if (Array.isArray(d.pages)) d.pages.forEach((pg, i) => pg && Array.isArray(pg.images) && !pg.images.length && add('pages.' + i + '.images.0', pg.q));
     });
@@ -4357,7 +4404,7 @@ body[data-view="studio"] .toast.in{transform:none}
     return site;
   }
 
-  F.gen = { videoSection, autoFilm, autoScroll, scrollPrompt, seqPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, newSection, rewriteTexts, REAL_ONLY, factsFaq, ensureSection, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
+  F.gen = { videoSection, autoFilm, autoScroll, scrollPrompt, seqPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, topicOf, newSection, rewriteTexts, REAL_ONLY, factsFaq, ensureSection, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
 })();
 
 </script>
@@ -5970,7 +6017,8 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
     const d = s.data;
     const sq = c.seq(d.seq);
     const vid = !sq && d.video ? VID(c, 'video', d.video, 'scrub') : '';
-    const stills = !sq && !vid ? (o.stills || []).filter(Boolean).slice(0, 5).map((im, i) => `<div class="sf-still"${i === 0 ? ' style="opacity:1"' : ''}>${imgTag(c, im, '', i === 0)}</div>`).join('') : '';
+    // sem vídeo de verdade: UMA foto com zoom suave (nada de trocar fotos diferentes fingindo ser vídeo)
+    const stills = !sq && !vid ? (o.stills || []).filter(Boolean).slice(0, 1).map((im, i) => `<div class="sf-still"${i === 0 ? ' style="opacity:1"' : ''}>${imgTag(c, im, '', i === 0)}</div>`).join('') : '';
     const poster = d.image && (sq || !stills) ? `<div class="media sf-poster">${imgTag(c, d.image, d.title || site.meta.name, !!o.hero)}</div>` : '';
     const caps = o.caps.map((x) => `<div class="sf-cap${x.first ? ' first' : ''}" data-sfcap>${x.html}</div>`).join('');
     const h = Math.max(3.4, o.caps.length * 1.3 + 1.7);
@@ -12353,16 +12401,17 @@ Style ids: ${'${STYLES}'}`;
 <p class="hint">Como nos sites das referências: a pessoa rola e o vídeo anda <b>quadro a quadro</b> (a casa vai sendo construída, a porta abre, o produto gira), com os textos aparecendo no caminho. No fim, o vídeo encolhe para um quadro com o fundo desfocado. Use <b>um vídeo contínuo de 6 a 12 segundos, sem cortes</b>.</p>
 <div class="seg" style="margin-bottom:4px"><button type="button" class="on">Vídeo no scroll</button><button type="button" data-herovar="film">Cinema (sequência)</button><button type="button" data-herovar="cinematic">Normal</button></div>
 ${heroS.data.seq ? `<div class="strip"><div class="thumb vthumb" style="background-image:url('${esc(heroS.data.image && /^media:/.test(heroS.data.image) ? F.media.url(heroS.data.image.slice(6)) : heroS.data.image || '')}');background-size:cover"><span class="tn">vídeo no scroll ✓</span><div class="th-acts"><button type="button" data-seqdel title="Tirar o vídeo">${I('x')}</button></div></div></div>` : `<p class="hint">Ainda sem vídeo: por enquanto as fotos viram o “vídeo” ao rolar.</p>`}
-<p class="hint"><b>Grátis:</b> escolha um vídeo do Pixabay, envie um vídeo seu, ou <b>forje o vídeo com fotos</b> (2 a 6 fotos: a câmera avança e uma foto se dissolve na outra, quadro a quadro).</p>
+<p class="hint"><b>Grátis:</b> escolha um vídeo do Pixabay, envie um vídeo seu, ou <b>monte com fotos suas</b> do mesmo ângulo (2 a 6 fotos, ex.: terreno → obra → casa pronta: uma se transforma na outra, quadro a quadro). Fotos diferentes não viram vídeo: sem vídeo, a capa fica com uma foto só.</p>
 <label class="btn-s primary btn-wide">${I('upload')}Enviar o vídeo do scroll<input type="file" accept="video/*" data-upseq="hero" class="vh-file"></label>
 ${F.images.canWeb() ? `<button type="button" class="btn-s btn-wide" data-seqpick>${I('search')}Escolher vídeo grátis do Pixabay</button>` : ''}
-<label class="btn-s btn-wide">${I('image')}Forjar o vídeo com fotos (grátis)<input type="file" accept="image/*" multiple data-seqimgs="hero" class="vh-file"></label>
-<button type="button" class="btn-s btn-wide" data-seqsite>${I('sparkles')}Forjar com as fotos que já estão no site</button>
+<label class="btn-s btn-wide">${I('image')}Montar com fotos suas do mesmo ângulo<input type="file" accept="image/*" multiple data-seqimgs="hero" class="vh-file"></label>
 <button type="button" class="btn-gen btn-wide" data-gpopen="scroll" style="justify-content:center">${I('wand')}Abrir o gerador de prompts</button>
 <details class="pgc-pr"><summary>Prompts prontos (em português)</summary><div class="mp"><span>3 fotos do mesmo ângulo (ex.: terreno → obra → casa pronta)</span><p>${esc(F.prompts.fotos(E.site))}</p><button type="button" class="btn-s" data-cpseqimg>${I('copy')}Copiar</button></div><div class="mp"><span>Se usar uma IA de vídeo (plano contínuo, sem cortes)</span><p>${esc(pr)}</p><button type="button" class="btn-s" data-cpseq>${I('copy')}Copiar</button></div></details>
 <div class="sep"></div>`;
     } else if (heroS) {
       const hv = (heroS.data.videos || []).filter(Boolean);
+      // capa pensada para "vídeo no scroll" que ficou com foto porque não havia vídeo de verdade
+      if (heroS.data.wantScroll && heroS.variant !== 'film') html += `<p class="hint warn">${I('film')}<span>Esta capa foi pensada para <b>vídeo no scroll</b>, mas ainda não tem um vídeo de verdade, então ficou com foto. Toque em <b>Vídeo no scroll</b> e envie um vídeo contínuo de 6 a 12 s (ou escolha um do Pixabay).</span></p>`;
       html += `<div class="seg" style="margin-bottom:4px"><button type="button" data-herovar="scroll">Vídeo no scroll</button><button type="button"${heroS.variant === 'film' ? ' class="on"' : ' data-herovar="film"'}>Cinema (sequência)</button><button type="button"${heroS.variant !== 'film' ? ' class="on"' : ' data-herovar="cinematic"'}>Normal</button></div><div class="ph">Capa em vídeo · cinema</div>
 <p class="hint">Como os sites das referências: <b>vídeos reais na tela inteira</b>, um depois do outro, com o nome do negócio grande no meio. Mande de 2 a 4 vídeos curtos (5 a 10 segundos), por exemplo: o chef cortando → o fogo → o prato pronto. Sem vídeo, ela usa as imagens do plano de fundo como um vídeo.</p>
 <label class="tog"><input type="checkbox" data-filmon${heroS.variant === 'film' ? ' checked' : ''}><span></span>Usar a capa cinema</label>
@@ -13008,13 +13057,6 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
         setTimeout(() => $('#vid-search').click(), 150);
         return;
       }
-      if (t.hasAttribute('data-seqsite')) {
-        const h = E.site.sections.find((s) => s.type === 'hero');
-        const bdo = E.site.backdrop || {};
-        const refs = [h.data.image].concat(bdo.images || [], ...E.site.sections.map((s) => [].concat(((s.data.pages || [])[0] || {}).images || [], s.type === 'gallery' || s.type === 'gallery3d' ? (s.data.items || []).map((x) => x.image) : []))).filter((x, i, a) => x && a.indexOf(x) === i && !/sf-poster/.test(x)).slice(0, 5);
-        if (refs.length < 2) return u.toast('Preciso de pelo menos 2 fotos no site (plano de fundo, páginas ou galeria).', 'warn', 5000);
-        return seqFromImages(h, refs).catch((err) => u.toast('Não consegui forjar: ' + err.message + (window.FORJA_ARTIFACT ? ' (fotos da internet são bloqueadas no link do Claude; use fotos enviadas)' : ''), 'err', 6000));
-      }
       if (t.hasAttribute('data-seqpx')) {
         if (!F.images.hasVideoSource()) {
           u.toast('Cole a chave do Pixabay em Ajustes primeiro.', 'warn', 4000);
@@ -13406,11 +13448,20 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     if (!s) return;
     const tt = u.toast('Preparando o vídeo do scroll…', 'ok', 60000);
     const before = JSON.stringify(E.site);
-    await F.seq.attach(E.site, s, ref, (x) => tt && tt.querySelector && (tt.textContent = 'Preparando o vídeo do scroll… ' + Math.round(x * 100) + '%'));
+    let direto = false;
+    try {
+      await F.seq.attach(E.site, s, ref, (x) => tt && tt.querySelector && (tt.textContent = 'Preparando o vídeo do scroll… ' + Math.round(x * 100) + '%'));
+    } catch (err) {
+      // celular que não deixa tirar os quadros: o site toca o PRÓPRIO vídeo acompanhando a rolagem
+      console.warn('[Forja] vídeo do scroll sem quadros, usando o vídeo direto:', err && err.message);
+      s.data.video = ref;
+      s.data.seq = null;
+      direto = true;
+    }
     E.hist.push(before);
     E.fut = [];
     if (tt && tt.remove) tt.remove();
-    u.toast('Vídeo do scroll pronto ✓ Role a pré-visualização para ver.');
+    u.toast(direto ? 'Vídeo do scroll pronto ✓ (neste aparelho o site toca o vídeo junto com a rolagem). Role a pré-visualização para ver.' : 'Vídeo do scroll pronto ✓ Role a pré-visualização para ver.');
     after(true);
   }
   function bindImageDlg() {
@@ -17176,7 +17227,7 @@ ${rows ? `<ul class="sale-list">${rows}</ul>` : '<p class="hint">Quando você pu
     if (tipo === 'scroll')
       out.push({ titulo: 'Vídeo do scroll (um plano só)', onde: 'Cole na sua IA de vídeo (Kling, Hailuo, Pika, Veo, Higgsfield…).', p: `Vídeo cinematográfico de ${st.dur} segundos, em um único plano contínuo, sem nenhum corte: ${c.scroll}. ${CAMERA[st.cam] || CAMERA.avancar}. O movimento é constante do primeiro ao último quadro, sem pausas, porque o site vai tocar o vídeo para frente e para trás conforme a pessoa rola a página. Luz: ${luz}. Estilo: ${est}. ${comp(tipo)}. ${QUAL}. Formato ${fmt}. ${ctx}${extra()}` });
     if (tipo === 'fotos') {
-      out.push({ titulo: 'As 3 fotos de uma vez', onde: 'Cole na sua IA de imagem (Gemini, ChatGPT, Bing, Leonardo…). Depois envie as 3 fotos em “Forjar o vídeo com fotos”.', p: `Crie 3 fotos com EXATAMENTE a mesma posição de câmera, a mesma lente e o mesmo enquadramento — só a cena muda, como num time-lapse: (1) ${c.fotos[0]}; (2) ${c.fotos[1]}; (3) ${c.fotos[2]}. Luz: ${luz}. Estilo: ${est}. ${comp(tipo)}. Fotografia realista, 4K, lente de 35 mm, nitidez alta. Formato ${fmt}. ${ctx}${extra()}` });
+      out.push({ titulo: 'As 3 fotos de uma vez', onde: 'Cole na sua IA de imagem (Gemini, ChatGPT, Bing, Leonardo…). Depois envie as 3 fotos em “Montar com fotos suas do mesmo ângulo” (Páginas).', p: `Crie 3 fotos com EXATAMENTE a mesma posição de câmera, a mesma lente e o mesmo enquadramento — só a cena muda, como num time-lapse: (1) ${c.fotos[0]}; (2) ${c.fotos[1]}; (3) ${c.fotos[2]}. Luz: ${luz}. Estilo: ${est}. ${comp(tipo)}. Fotografia realista, 4K, lente de 35 mm, nitidez alta. Formato ${fmt}. ${ctx}${extra()}` });
       c.fotos.forEach((f, i) => out.push({ titulo: `Foto ${i + 1} de 3 (se a IA fizer uma por vez)`, p: `Foto ${i + 1} de uma sequência de 3, sempre com a mesma câmera, a mesma lente e o mesmo enquadramento das outras: ${f}. Luz: ${luz}. Estilo: ${est}. ${comp(tipo)}. Fotografia realista, 4K, lente de 35 mm. Formato ${fmt}. ${ctx}${extra()}` }));
     }
     if (tipo === 'cinema')
@@ -18851,6 +18902,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     try {
       await wait(350);
       ov(true, 1);
+      let noRealVideo = false;
       let site = await F.gen.generate(Object.assign({}, input, { skipImages: true }));
       // o banco escolhido (ou o padrão); "Novo banco" = liga depois de criar
       const pickId = (input.plan && input.plan.dbId) || state.dbId;
@@ -18923,22 +18975,27 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
         } catch (err) {
           console.warn(err);
         }
-      } else if (window.FORJA_ARTIFACT && (u.store.get('settings', {}) || {}).pixabayKey && !state._pxWarned) {
+      } else if (window.FORJA_ARTIFACT && (u.store.get('settings', {}) || {}).pixabayKey && !state._pxWarned && (site.sections.find((s) => s.type === 'hero') || {}).variant !== 'scroll') {
+        // (com capa "vídeo no scroll", o aviso da capa logo abaixo já explica o bloqueio)
         state._pxWarned = true;
         u.toast('Neste link do Claude o Pixabay é bloqueado. Para vídeos e fotos automáticos use o forja.html no Chrome — ou mande suas fotos no chat.', 'warn', 8000);
       }
-      // capa "vídeo no scroll" ainda sem vídeo: forja o vídeo com as fotos (grátis)
+      // capa "vídeo no scroll" ainda sem vídeo: só vira "time-lapse" com fotos se VOCÊ mandou as fotos (mesmo ângulo).
+      // Nada de falso vídeo com fotos de banco: sem vídeo de verdade, a capa fica com foto e o Forja diz como ter o vídeo.
       const hs2 = site.sections.find((s) => s.type === 'hero');
-      if (hs2 && hs2.variant === 'scroll' && !hs2.data.seq) {
+      if (hs2 && hs2.variant === 'scroll' && !hs2.data.seq && !hs2.data.video) {
         const up = state.uploads.filter((x) => !x.video).map((x) => x.ref);
-        const bdo = site.backdrop || {};
-        const refs = (up.length >= 2 ? up : [hs2.data.image].concat(bdo.images || [], ...site.sections.map((s) => ((s.data.pages || [])[0] || {}).images || []))).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 4);
-        if (refs.length >= 2 && (up.length >= 2 || !window.FORJA_ARTIFACT)) {
+        if (up.length >= 2) {
           try {
-            await F.seq.attachImages(site, hs2, refs, (x) => ov(true, 3, 'Forjando o vídeo do scroll com fotos… ' + Math.round(x * 100) + '%'));
+            await F.seq.attachImages(site, hs2, up.slice(0, 6), (x) => ov(true, 3, 'Montando o vídeo do scroll com as suas fotos… ' + Math.round(x * 100) + '%'));
           } catch (err) {
             console.warn(err);
           }
+        }
+        if (!hs2.data.seq) {
+          hs2.variant = 'cinematic';
+          hs2.data.wantScroll = true;
+          noRealVideo = true;
         }
       }
       ov(true, 4);
@@ -18960,6 +19017,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       }
       // fotos de banco são de exemplo: avisa para trocar pelas do cliente
       if (/images\.unsplash\.com|pixabay\.com|images\.pexels\.com|pollinations\.ai/.test(JSON.stringify(site.sections)) && !(site.meta.ownRefs || []).length) setTimeout(() => u.toast('Fotos, preços e textos de apresentação são de EXEMPLO. Para o site ficar único, troque pelos do cliente (fotos: ferramenta Páginas) antes de publicar.', 'warn', 9000), 4800);
+      if (noRealVideo) setTimeout(() => u.toast(window.FORJA_ARTIFACT ? 'A capa "vídeo no scroll" precisa de um VÍDEO de verdade, e neste link do Claude a busca de vídeos é bloqueada. Envie um vídeo seu em Páginas → "Vídeo no scroll", ou crie pelo forja.html baixado (com a chave grátis do Pixabay em Ajustes). Por enquanto a capa ficou com foto.' : F.images.hasVideoSource() ?'Não achei um vídeo de verdade para a capa agora. Ela ficou com foto: em Páginas → "Vídeo no scroll", envie um vídeo ou toque em "Vídeos reais da internet".' : 'A capa "vídeo no scroll" precisa de um VÍDEO de verdade: coloque a chave grátis do Pixabay em Ajustes (o Forja busca sozinho) ou envie um vídeo em Páginas. Por enquanto a capa ficou com foto.', 'warn', 11000), 2600);
       if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: ferramenta Páginas.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: ferramenta Páginas.', 'ok', 7000);
       else u.toast((F.parts.KINDS[F.parts.kindOfSite(site)] || { label: 'Site' }).label + (window.innerWidth <= 760 ? ' criado! Use as ferramentas embaixo para ajustar qualquer coisa.' : ' criado! Use as ferramentas à esquerda ou peça uma mudança na barra de baixo.'), 'ok', 4000);
     } catch (err) {

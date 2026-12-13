@@ -349,8 +349,9 @@ Como funciona: o Forja transforma o vídeo numa sequência de quadros (WebP) den
 
 - o vídeo que você enviar (**Páginas e fundo → Enviar o vídeo do scroll**: um plano contínuo de 6 a 12 s, sem cortes);
 - um vídeo contínuo do **Pixabay** (com a chave);
-- **forjado com fotos (grátis)**: 2 a 6 fotos viram um vídeo quadro a quadro, com a câmera avançando e uma foto se dissolvendo na outra. Com fotos do mesmo ângulo (terreno → obra → casa pronta) fica como um time-lapse. O editor traz o prompt para criar essas 3 fotos numa IA de imagem grátis;
-- sem nada disso, as fotos do site viram o "vídeo" ao rolar.
+- **as suas fotos**: se **você** mandar 2 a 6 fotos do mesmo ângulo (terreno → obra → casa pronta), elas viram um "time-lapse" quadro a quadro. O editor traz o prompt para criar essas fotos numa IA de imagem grátis;
+- **sem vídeo de verdade, o Forja não finge**: a capa fica com uma foto (com zoom suave) e ele avisa como ter o vídeo (chave grátis do Pixabay ou enviar um vídeo). Ele **não** mistura as fotos de exemplo para parecer um vídeo.
+- Se não der para transformar o vídeo em quadros (acontece em alguns celulares), o site toca o **próprio vídeo** acompanhando a rolagem.
 
 O editor também mostra o **prompt pronto** para criar o vídeo perfeito na sua IA de vídeo (Kling, Veo, Higgsfield…).
 
@@ -425,7 +426,7 @@ O Forja **não inventa** depoimentos, avaliações, números ("98% de satisfaç�
 Os textos de apresentação, serviços e tarifas de exemplo do nicho continuam sendo **modelos para você editar** (ou reescrever com a IA).
 
 ### Fotos de exemplo
-Sem fotos do cliente, o Forja usa fotos de um banco gratuito (Unsplash/Pixabay) e **avisa** que são de exemplo. Para dois sites do mesmo nicho não saírem iguais, o banco de cada nicho "empresta" fotos de cenários vizinhos (um hotel usa também viagem, natureza e imóveis) e a **foto que apareceu nos últimos sites vai para o fim da fila**: dois hotéis seguidos não repetem fotos. Com a chave do Pixabay, a busca pega 30 resultados e sorteia por site. **O melhor é enviar as fotos do cliente** (ferramenta Páginas): aí o site usa só elas.
+Sem fotos do cliente, o Forja usa fotos de um banco gratuito (Unsplash/Pixabay) e **avisa** que são de exemplo. Para dois sites do mesmo nicho não saírem iguais, a capa e o "Sobre" usam também fotos de cenários que combinam (um hotel usa também interiores e imóveis, nunca viagem) e a **foto que apareceu nos últimos sites vai para o fim da fila**: dois hotéis seguidos não saem com as mesmas fotos (a capa nunca repete). **Foto com legenda segue a legenda**: na galeria, "Gastronomia" é sempre foto de prato, "Spa" de bem-estar, "Suítes" de quarto de hotel, "Transfer" de carro; nunca uma foto fora do assunto. Com a chave do Pixabay, a busca pega 30 resultados e sorteia por site. **O melhor é enviar as fotos do cliente** (ferramenta Páginas): aí o site usa só elas.
 
 ## Banco de dados (botão "Banco de dados")
 
@@ -529,7 +530,8 @@ Testes específicos (em `tests/`, rode com `node tests/NOME.cjs` depois de `npm 
 - `backup.cjs`: faz backup com fotos, apaga tudo, restaura e confere; erros de arquivo errado/corrompido; aviso quando o navegador não deixa salvar.
 - `firebase.cjs`: a janela do Firebase (passos, regras, teste, ligar) e o site publicado mandando para o Firestore (simulado, com as mesmas regras) quando a planilha cai — inclusive dois clientes disputando o mesmo horário.
 - `varredura-visual.cjs`: abre cada um dos 94 tipos de negócio no celular e no computador e procura o que o teste normal não vê: rolagem lateral, texto fora do lugar (`{cidade}`, `undefined`), imagem quebrada, texto minúsculo, número de estatística pequeno, texto cortado, seção vazia. Uso: `node tests/varredura-visual.cjs 3 intermediario,personalizado` (os 4 níveis levam uns 20 minutos).
-- `dados-reais.cjs`: nada de depoimentos, perguntas, números, equipe nem horário inventados em nenhum dos 94 nichos; o Google Maps entra com nota, comentários e fatos; seção vazia só aparece no editor; uma IA que tenta inventar é ignorada; dois hotéis seguidos não repetem fotos.
+- `dados-reais.cjs`: nada de depoimentos, perguntas, números, equipe nem horário inventados em nenhum dos 94 nichos; o Google Maps entra com nota, comentários e fatos; seção vazia só aparece no editor; uma IA que tenta inventar é ignorada; dois hotéis seguidos não saem com as mesmas fotos (a capa nunca repete).
+- `video-scroll.cjs`: a capa "vídeo no scroll" usa vídeo de verdade (Pixabay ou o seu) e o site publicado anda com a rolagem; sem vídeo, fica uma foto só e o Forja avisa (nunca fotos de exemplo trocando para fingir vídeo); se o celular não deixar tirar quadros, toca o próprio vídeo; na galeria, cada foto é do assunto da legenda ("Gastronomia" = prato).
 - `nicho-conteudo.cjs`: o que o cliente vê — número grande nas estatísticas, nada genérico fora do lugar (varredura de 94 nichos × 3 níveis), hotel reserva estadia (app e sistema) e preços com "a noite" lidos certo.
 - `vendas.cjs`: painel de vendas (aguardando, pagos, mês, demonstrações), "Liberar", proposta pronta (valor, entrada, manutenção, WhatsApp) e valor indo para a trava.
 - `ia-varias.cjs`: Gemini, Groq, OpenRouter, ChatGPT e chave errada, tudo simulado: reconhece a chave, descobre o modelo, passa para a próxima IA quando uma falha.

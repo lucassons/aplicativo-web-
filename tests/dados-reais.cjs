@@ -121,15 +121,19 @@ const ok = (c, m) => { if (!c) falhas++; console.log((c ? '✓ ' : '✗ ') + m);
   });
   ok(!ai.inventou && !['testimonials', 'faq', 'stats', 'team'].some((t) => ai.tipos.includes(t)), 'IA que tenta empurrar depoimento, números, equipe e perguntas inventados: nada disso entra (ela só reescreveu o texto da capa: "' + ai.hero + '")');
 
-  // 7) fotos: dois hotéis em sequência não repetem as mesmas fotos
+  // 7) fotos: dois hotéis em sequência não saem com as mesmas fotos
   const ph = await p.evaluate(async () => {
     localStorage.removeItem('forja:photosUsed');
     const ids = (site) => { const out = new Set(); const walk = (o) => { if (typeof o === 'string') { const m = o.match(/photo-([0-9a-z-]+)/); if (m) out.add(m[1]); } else if (o && typeof o === 'object') Object.values(o).forEach(walk); }; walk(site.sections); return out; };
-    const a = ids(await F.gen.generate({ niche: 'Hotel boutique', level: 'avancado', name: 'Hotel Um', city: 'Natal' }));
-    const c = ids(await F.gen.generate({ niche: 'Hotel boutique', level: 'avancado', name: 'Hotel Dois', city: 'Recife' }));
-    return { a: a.size, c: c.size, iguais: [...a].filter((x) => c.has(x)).length };
+    const capa = (s) => (String(s.sections.find((x) => x.type === 'hero').data.image).match(/photo-([0-9a-z-]+)/) || [])[1];
+    const sa = await F.gen.generate({ niche: 'Hotel boutique', level: 'avancado', name: 'Hotel Um', city: 'Natal' });
+    const sc = await F.gen.generate({ niche: 'Hotel boutique', level: 'avancado', name: 'Hotel Dois', city: 'Recife' });
+    const a = ids(sa), c = ids(sc);
+    return { a: a.size, c: c.size, iguais: [...a].filter((x) => c.has(x)).length, capaIgual: capa(sa) === capa(sc) };
   });
-  ok(ph.a >= 10 && ph.c >= 10 && ph.iguais <= 2, `dois hotéis seguidos: ${ph.a} e ${ph.c} fotos, só ${ph.iguais} em comum (antes quase todas)`);
+  // cada foto com legenda vem SÓ do assunto (suíte = quarto de hotel); o banco curado tem 9 fotos de quarto,
+  // então dois hotéis podem dividir algumas fotos de quarto. A capa nunca repete. Com a chave do Pixabay, cada site busca as suas.
+  ok(ph.a >= 10 && ph.c >= 10 && !ph.capaIgual && ph.iguais <= 5, `dois hotéis seguidos: ${ph.a} e ${ph.c} fotos, capa diferente, ${ph.iguais} em comum (só fotos de quarto; antes quase todas)`);
 
   ok(errs.length === 0, 'sem erros no console' + (errs.length ? ': ' + errs.join(' | ') : ''));
   console.log(falhas ? falhas + ' FALHA(S)' : 'Tudo certo.');

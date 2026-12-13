@@ -80,23 +80,22 @@
 
   // pool de imagens curadas para um conjunto de categorias
   // cenários parecidos: o banco de um nicho é pequeno (hotel tem 9 fotos), então ele "empresta" fotos de cenários vizinhos para dois sites do mesmo nicho não ficarem iguais
+  // só vizinhos que parecem o mesmo lugar (hotel ↔ interiores de casas): nada de mapa de viagem num hotel
   const RELATED = {
-    hospitality: ['travel', 'nature', 'realestate', 'food'], ski: ['nature', 'hospitality', 'travel'], nature: ['travel', 'ski', 'agro'],
-    food: ['coffee', 'drinks', 'events'], coffee: ['food', 'drinks'], drinks: ['food', 'events', 'music'],
-    health: ['beauty', 'yoga', 'services'], beauty: ['health', 'fashion', 'yoga'], barber: ['beauty', 'fashion', 'services'],
-    fitness: ['yoga', 'health', 'community'], yoga: ['fitness', 'health', 'nature'],
-    realestate: ['tower', 'hospitality', 'construction'], tower: ['realestate', 'construction', 'office'], construction: ['realestate', 'tower', 'services'],
-    office: ['finance', 'law', 'tech'], law: ['office', 'finance', 'services'], finance: ['office', 'law', 'tech'], tech: ['office', 'gaming', 'product'],
-    product: ['tech', 'cosmetics', 'fashion'], cosmetics: ['beauty', 'product', 'fashion'], fashion: ['retail', 'beauty', 'creative'], creative: ['fashion', 'music', 'tech'],
-    music: ['events', 'creative', 'drinks'], education: ['community', 'office', 'creative'], events: ['music', 'food', 'hospitality'], travel: ['nature', 'hospitality', 'ski'],
-    auto: ['services', 'tech', 'product'], pets: ['community', 'nature', 'services'], community: ['education', 'events', 'services'], retail: ['fashion', 'product', 'services'],
-    flowers: ['nature', 'events', 'retail'], services: ['office', 'community', 'construction'], agro: ['nature', 'food', 'community'], solar: ['construction', 'tech', 'nature'], gaming: ['tech', 'creative', 'music'],
+    hospitality: ['realestate'], ski: ['hospitality'], travel: ['nature'],
+    food: ['drinks'], coffee: ['food'], drinks: ['food'],
+    beauty: ['barber'], barber: ['beauty'],
+    realestate: ['hospitality'], tower: ['realestate'], construction: ['realestate'],
+    office: ['finance', 'law'], law: ['office', 'finance'], finance: ['office', 'law'], tech: ['office'],
+    product: ['cosmetics'], cosmetics: ['product'], fashion: ['retail'], retail: ['fashion'],
+    music: ['events'], events: ['music'], education: ['community'], community: ['education'],
   };
-  function pool(sets) {
+  function pool(sets, strict) {
     const ids = [];
     const add = (k) => (LIB[k] || []).forEach((id) => ids.includes(id) || ids.push(id));
     (sets || []).forEach(add);
-    // o do próprio nicho vem primeiro; só complementa com cenários vizinhos até ter fotos suficientes
+    // foto com legenda (strict): só o grupo pedido. Capa e "Sobre": complementa com cenários vizinhos para variar entre sites
+    if (strict && ids.length) return ids;
     (sets || []).forEach((k) => ids.length < 34 && (RELATED[k] || []).forEach((r) => ids.length < 34 && add(r)));
     if (ids.length < 6) LIB.abstract.forEach((id) => ids.includes(id) || ids.push(id));
     return ids;
@@ -107,9 +106,9 @@
   const fresh = (arr) => { const used = recent(); return arr.map((x, i) => [x, i]).sort((a, b) => (used.includes(a[0]) ? 1 : 0) - (used.includes(b[0]) ? 1 : 0) || a[1] - b[1]).map((x) => x[0]); };
 
   // escolhe N imagens distintas do banco curado
-  function curated(sets, n, seed, w) {
+  function curated(sets, n, seed, w, strict) {
     const r = u.rng(seed);
-    const ids = fresh(u.shuffle(r, pool(sets)));
+    const ids = fresh(u.shuffle(r, pool(sets, strict)));
     const out = [];
     const used = [];
     for (let i = 0; i < n; i++) { used.push(ids[i % ids.length]); out.push(unsplash(ids[i % ids.length], w)); }
@@ -270,11 +269,12 @@
     if (missing.length) {
       const bySet = {};
       missing.forEach((sl) => {
-        const k = (sl.sets || ['abstract']).join(',');
+        const k = (sl.strict ? '!' : '') + (sl.sets || ['abstract']).join(',');
         (bySet[k] = bySet[k] || []).push(sl);
       });
       Object.keys(bySet).forEach((k, gi) => {
-        const list = curated(k.split(','), bySet[k].length, seed + gi * 7);
+        const strict = k[0] === '!';
+        const list = curated(k.replace(/^!/, '').split(','), bySet[k].length, seed + gi * 7, undefined, strict);
         bySet[k].forEach((sl, i) => (out[sl.key] = sl.w && sl.w < 900 ? list[i].replace('w=1600', 'w=' + sl.w) : list[i]));
       });
     }

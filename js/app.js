@@ -374,6 +374,7 @@
     try {
       await wait(350);
       ov(true, 1);
+      let noRealVideo = false;
       let site = await F.gen.generate(Object.assign({}, input, { skipImages: true }));
       // o banco escolhido (ou o padrão); "Novo banco" = liga depois de criar
       const pickId = (input.plan && input.plan.dbId) || state.dbId;
@@ -446,22 +447,27 @@
         } catch (err) {
           console.warn(err);
         }
-      } else if (window.FORJA_ARTIFACT && (u.store.get('settings', {}) || {}).pixabayKey && !state._pxWarned) {
+      } else if (window.FORJA_ARTIFACT && (u.store.get('settings', {}) || {}).pixabayKey && !state._pxWarned && (site.sections.find((s) => s.type === 'hero') || {}).variant !== 'scroll') {
+        // (com capa "vídeo no scroll", o aviso da capa logo abaixo já explica o bloqueio)
         state._pxWarned = true;
         u.toast('Neste link do Claude o Pixabay é bloqueado. Para vídeos e fotos automáticos use o forja.html no Chrome — ou mande suas fotos no chat.', 'warn', 8000);
       }
-      // capa "vídeo no scroll" ainda sem vídeo: forja o vídeo com as fotos (grátis)
+      // capa "vídeo no scroll" ainda sem vídeo: só vira "time-lapse" com fotos se VOCÊ mandou as fotos (mesmo ângulo).
+      // Nada de falso vídeo com fotos de banco: sem vídeo de verdade, a capa fica com foto e o Forja diz como ter o vídeo.
       const hs2 = site.sections.find((s) => s.type === 'hero');
-      if (hs2 && hs2.variant === 'scroll' && !hs2.data.seq) {
+      if (hs2 && hs2.variant === 'scroll' && !hs2.data.seq && !hs2.data.video) {
         const up = state.uploads.filter((x) => !x.video).map((x) => x.ref);
-        const bdo = site.backdrop || {};
-        const refs = (up.length >= 2 ? up : [hs2.data.image].concat(bdo.images || [], ...site.sections.map((s) => ((s.data.pages || [])[0] || {}).images || []))).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 4);
-        if (refs.length >= 2 && (up.length >= 2 || !window.FORJA_ARTIFACT)) {
+        if (up.length >= 2) {
           try {
-            await F.seq.attachImages(site, hs2, refs, (x) => ov(true, 3, 'Forjando o vídeo do scroll com fotos… ' + Math.round(x * 100) + '%'));
+            await F.seq.attachImages(site, hs2, up.slice(0, 6), (x) => ov(true, 3, 'Montando o vídeo do scroll com as suas fotos… ' + Math.round(x * 100) + '%'));
           } catch (err) {
             console.warn(err);
           }
+        }
+        if (!hs2.data.seq) {
+          hs2.variant = 'cinematic';
+          hs2.data.wantScroll = true;
+          noRealVideo = true;
         }
       }
       ov(true, 4);
@@ -483,6 +489,7 @@
       }
       // fotos de banco são de exemplo: avisa para trocar pelas do cliente
       if (/images\.unsplash\.com|pixabay\.com|images\.pexels\.com|pollinations\.ai/.test(JSON.stringify(site.sections)) && !(site.meta.ownRefs || []).length) setTimeout(() => u.toast('Fotos, preços e textos de apresentação são de EXEMPLO. Para o site ficar único, troque pelos do cliente (fotos: ferramenta Páginas) antes de publicar.', 'warn', 9000), 4800);
+      if (noRealVideo) setTimeout(() => u.toast(window.FORJA_ARTIFACT ? 'A capa "vídeo no scroll" precisa de um VÍDEO de verdade, e neste link do Claude a busca de vídeos é bloqueada. Envie um vídeo seu em Páginas → "Vídeo no scroll", ou crie pelo forja.html baixado (com a chave grátis do Pixabay em Ajustes). Por enquanto a capa ficou com foto.' : F.images.hasVideoSource() ?'Não achei um vídeo de verdade para a capa agora. Ela ficou com foto: em Páginas → "Vídeo no scroll", envie um vídeo ou toque em "Vídeos reais da internet".' : 'A capa "vídeo no scroll" precisa de um VÍDEO de verdade: coloque a chave grátis do Pixabay em Ajustes (o Forja busca sozinho) ou envie um vídeo em Páginas. Por enquanto a capa ficou com foto.', 'warn', 11000), 2600);
       if (site.meta.level === 'personalizado') u.toast((site.sections.find((s) => s.type === 'hero') || {}).variant === 'scroll' ? 'Site no nível das referências criado! Role a prévia para ver o vídeo andar com o scroll. Para trocar o vídeo: ferramenta Páginas.' : 'Site cinematográfico criado! Para colocar seus vídeos e imagens: ferramenta Páginas.', 'ok', 7000);
       else u.toast((F.parts.KINDS[F.parts.kindOfSite(site)] || { label: 'Site' }).label + (window.innerWidth <= 760 ? ' criado! Use as ferramentas embaixo para ajustar qualquer coisa.' : ' criado! Use as ferramentas à esquerda ou peça uma mudança na barra de baixo.'), 'ok', 4000);
     } catch (err) {

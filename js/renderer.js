@@ -777,7 +777,8 @@ ${MEDIA(c, 'image', d.image, 'video', d.video, 'hc-img', site.meta.name, true, '
     const d = s.data;
     const sq = c.seq(d.seq);
     const vid = !sq && d.video ? VID(c, 'video', d.video, 'scrub') : '';
-    const stills = !sq && !vid ? (o.stills || []).filter(Boolean).slice(0, 5).map((im, i) => `<div class="sf-still"${i === 0 ? ' style="opacity:1"' : ''}>${imgTag(c, im, '', i === 0)}</div>`).join('') : '';
+    // sem vídeo de verdade: UMA foto com zoom suave (nada de trocar fotos diferentes fingindo ser vídeo)
+    const stills = !sq && !vid ? (o.stills || []).filter(Boolean).slice(0, 1).map((im, i) => `<div class="sf-still"${i === 0 ? ' style="opacity:1"' : ''}>${imgTag(c, im, '', i === 0)}</div>`).join('') : '';
     const poster = d.image && (sq || !stills) ? `<div class="media sf-poster">${imgTag(c, d.image, d.title || site.meta.name, !!o.hero)}</div>` : '';
     const caps = o.caps.map((x) => `<div class="sf-cap${x.first ? ' first' : ''}" data-sfcap>${x.html}</div>`).join('');
     const h = Math.max(3.4, o.caps.length * 1.3 + 1.7);
