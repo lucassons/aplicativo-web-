@@ -218,7 +218,7 @@
           video: '',
           q: pack.q || ctx.q,
           hint: g('scrollHint'),
-          captions: (SCRUB[pack.archetype] && lang === 'pt-BR' ? SCRUB[pack.archetype].caps : pack.story.map((x) => [x[0], x[1]])).map((x) => ({ title: f(x[0]), text: f(x[1]) })),
+          captions: ((pack.scrub || SCRUB[pack.archetype]) && lang === 'pt-BR' ? (pack.scrub || SCRUB[pack.archetype]).caps : pack.story.map((x) => [x[0], x[1]])).map((x) => ({ title: f(x[0]), text: f(x[1]) })),
         });
         break;
       }
@@ -231,7 +231,7 @@
         Object.assign(d, { label: g('manifesto'), text: f(pack.about.text) });
         break;
       case 'scrub': {
-        const sc = SCRUB[pack.archetype] || null;
+        const sc = pack.scrub || SCRUB[pack.archetype] || null;
         const caps = sc && lang === 'pt-BR' ? sc.caps : pack.story.map((s) => [s[0], s[1]]);
         Object.assign(d, { label: g('startEnd'), video: '', image: '', q: sc ? sc.q : f(pack.story[1] ? pack.story[1][2] : ctx.q) + ', continuous cinematic sequence', captions: caps.map((c) => ({ title: f(c[0]), text: f(c[1]) })) });
         break;
@@ -411,12 +411,18 @@
     homeservices: ['electrician working', 'plumber repair', 'house cleaning'], agro: ['farm field aerial', 'harvest farm', 'tractor field'], energy: ['solar panels', 'wind turbines', 'sunrise landscape'],
     personal: ['portrait person', 'city walking', 'laptop work'], gaming: ['gaming setup neon', 'esports gamer', 'video game controller'],
   };
+  // o nicho do site (para usar o vídeo, as legendas e os prompts PRÓPRIOS dele)
+  const nx = (site) => {
+    const m = site.meta || {};
+    return F.niches.LIST.find((n) => n.label === (m.nicheKey || m.nicheLabel)) || {};
+  };
   async function autoFilm(site, onStep, used) {
     if (!F.images.hasVideoSource()) return 0;
     const hero = site.sections.find((s) => s.type === 'hero');
     if (!hero || (hero.data.videos || []).length || hero.data.video) return 0;
     const first = String(site.meta.q || site.meta.nicheLabel).split(/[,.;]/)[0].split(/\s+/).slice(0, 4).join(' ');
-    const qs = [first].concat(FILMQ[site.meta.archetype] || [first + ' people', first + ' detail']).slice(0, 4);
+    const own = nx(site).vq;
+    const qs = (own ? [].concat(own) : [first].concat(FILMQ[site.meta.archetype] || [first + ' people', first + ' detail'])).slice(0, 4);
     used = used || new Set();
     const refs = [];
     if (site.meta.videoQ) qs.unshift('pt:' + site.meta.videoQ, 'pt:' + site.meta.videoQ);
@@ -443,7 +449,8 @@
     const hero = site.sections.find((s) => s.type === 'hero');
     if (!hero || hero.variant !== 'scroll' || hero.data.seq || !F.images.hasVideoSource()) return false;
     const rc = recipeOf(site.meta.archetype);
-    const qs = [rc.q, (FILMQ[site.meta.archetype] || [])[0], String(site.meta.q || site.meta.nicheLabel).split(/\s+/).slice(0, 3).join(' ')].filter(Boolean);
+    const own = nx(site).vq;
+    const qs = (own ? [].concat(own) : [rc.q, (FILMQ[site.meta.archetype] || [])[0]]).concat(String(site.meta.q || site.meta.nicheLabel).split(/\s+/).slice(0, 3).join(' ')).filter(Boolean);
     let pick = null;
     if (site.meta.videoQ) qs.unshift('pt:' + site.meta.videoQ);
     for (const q of qs) {
@@ -467,7 +474,7 @@
   }
   // pedido para a sua IA de vídeo (Kling, Veo, Higgsfield…): um plano contínuo que vira o scroll
   function scrollPrompt(site) {
-    const sc = SCRUB[site.meta.archetype];
+    const sc = nx(site).scrub || SCRUB[site.meta.archetype];
     const tone = TONE[site.theme.style] || TONE.cinematico;
     const subj = sc ? sc.q : (site.meta.q || site.meta.nicheLabel) + ', slow continuous camera move forward through the space';
     return `Cinematic 8–10 second video: ${subj}. One single continuous shot, no cuts, steady forward progression from the first to the last frame (a website plays it with the scroll). ${tone}. Smooth stabilized camera, realistic, 4K, 16:9, no text, no logos.`;
@@ -487,7 +494,7 @@
     energy: ['a house roof without panels at sunrise', 'workers installing solar panels on the same roof', 'the same house fully covered with solar panels at sunset'],
   };
   function seqPrompt(site) {
-    const steps = SEQP[site.meta.archetype] || [`${site.meta.q || site.meta.nicheLabel}, wide establishing shot`, `${site.meta.q || site.meta.nicheLabel}, closer view of the same scene`, `${site.meta.q || site.meta.nicheLabel}, the final result in the same scene`];
+    const steps = nx(site).seqp || SEQP[site.meta.archetype] || [`${site.meta.q || site.meta.nicheLabel}, wide establishing shot`, `${site.meta.q || site.meta.nicheLabel}, closer view of the same scene`, `${site.meta.q || site.meta.nicheLabel}, the final result in the same scene`];
     const tone = TONE[site.theme.style] || TONE.cinematico;
     return `Create 3 photos with the EXACT same camera position, lens and framing (only the scene changes), photorealistic, 16:9, ${tone}, no text, no logos: (1) ${steps[0]}; (2) ${steps[1]}; (3) ${steps[2]}.`;
   }
@@ -521,32 +528,41 @@
   }
 
   // assunto da legenda → foto do assunto certo ("Gastronomia autoral" pega foto de prato, não de mapa de viagem)
+  // ordem importa: o primeiro que casar decide (os mais específicos vêm antes)
   const TOPICS = [
+    // cômodos e móveis: só em nichos de casa/obra (num hotel "quartos" são suítes; num restaurante, "cozinha" é comida)
+    [/cozinha|banheiro|closet|planejad|marcenar|\bmoveis\b|armario|dormitorio|quartos?\b|sala de estar/, ['realestate'], 'modern home interior', ['realestate', 'construction']],
+    [/\bpets?\b|cachorr|\bcaes\b|\bcao\b|\bgatos?\b|veterin|\btosa\b|\bracao\b/, ['pets'], 'pets dog cat'],
+    [/automotiv|lava.?jato|polimento|funilaria|vitrific|\bpneus?\b/, ['auto'], 'car detailing polishing'],
     [/gastronom|restaurante|cozinha|jantar|almoco|cafe da manha|cardapio|pratos?\b|\bchef|culinar|dining|cuisine|comida|cocina/, ['food'], 'gourmet restaurant dish plating'],
     [/\bcafes?\b|cafeteria|barista|coffee|confeitaria|\bdoces?\b|\bbolos?\b|padaria/, ['coffee'], 'coffee shop latte pastry'],
     [/\bbar\b|bebidas?|drinks?|coquet|cocktail|vinhos?|\bwine|cerveja|beer|adega/, ['drinks'], 'cocktail bar drinks night'],
-    [/\bspa\b|massag|sauna|relax|bem-estar|wellness|yoga|medita|pilates|terapia|ofuro/, ['yoga'], 'spa wellness massage relaxation'],
-    [/academia|treino|muscula|fitness|crossfit|funcional|\bgym/, ['fitness'], 'gym workout training'],
+    [/\bspa\b|massag|sauna|relax|bem-estar|wellness|yoga|medita|pilates|massoterap|aromaterap|ofuro/, ['yoga'], 'spa wellness massage relaxation'],
+    [/academia|treino|muscula|fitness|crossfit|\bgym/, ['fitness'], 'gym workout training'],
     [/praia|\bmar\b|natureza|trilha|montanha|cachoeira|\blagos?\b|passeios?|roteiros?|experiencias? loca|aventura|\bbeach|nature|paisage/, ['nature'], 'scenic nature landscape'],
-    [/suites?\b|quartos?\b|acomoda|\bcama|hospedagem|chale|\bvilla|\brooms?\b|\bsuite/, ['hospitality'], 'luxury hotel suite bedroom'],
+    [/suites?\b|quartos?\b|acomoda|\bcamas?\b|hospedagem|chale|\bvilla|(?<!escape )\brooms?\b|\bsuite/, ['hospitality'], 'luxury hotel suite bedroom'],
     [/piscina|\bpool/, ['hospitality'], 'resort swimming pool'],
     [/transfer|estacionamento|\bcarros?\b|veiculo|parking|motorista|garagem/, ['auto'], 'car driver parking'],
-    [/wi.?fi|internet|coworking|escritorio|reuniao|business|trabalho remoto/, ['office'], 'modern workspace laptop'],
+    [/wi.?fi|internet|coworking|escritorio|business|trabalho remoto/, ['office'], 'modern workspace laptop'],
     [/eventos?\b|casamento|festas?\b|celebra|wedding|party/, ['events'], 'elegant event celebration'],
     [/flores|florist|buque/, ['flowers'], 'flower arrangement'],
-    [/\bpets?\b|cachorro|\bgatos?\b|veterin/, ['pets'], 'pets dog cat'],
-    [/cabelo|corte de cabelo|barba|manicure|maquiagem|estetica|beleza|salao de beleza/, ['beauty', 'barber'], 'beauty salon hair'],
-    [/dentist|odonto|clinica|consultas?\b|medic|exames?\b/, ['health'], 'modern clinic healthcare'],
-    [/\baulas?\b|escola|cursos?\b|alunos?\b|ensino|matricula|educa/, ['education'], 'students classroom learning'],
-    [/\bobras?\b|constru|reforma|engenharia|arquitet/, ['construction'], 'architecture construction'],
+    [/dentist|odonto|dental|\bdentes?\b|clareamento|ortodont|implante|fisioterap|clinica|medic(?!ao|oes)|exames?\b/, ['health'], 'modern clinic healthcare'],
+    [/barba|barbear|barbeiro|navalha/, ['barber'], 'barber shop beard haircut'],
+    // cabelo serve a salão e barbearia: fica com o grupo do próprio nicho
+    [/cabelo|manicure|maquiagem|estetica|beleza|salao de beleza/, ['beauty', 'barber'], 'beauty salon hair'],
+    [/escola|\bcursos?\b|alunos?\b|ensino|matricula|educa/, ['education'], 'students classroom learning'],
+    [/\bobras? (civis|residenc|comerc)|constru|reforma|engenharia|arquitet/, ['construction'], 'architecture construction'],
     [/musica|\bshows?\b|\bbanda|\bdj\b|palco/, ['music'], 'live music concert'],
     [/\bmoda\b|roupas?|vestidos?|colecao|\blooks?\b/, ['fashion'], 'fashion clothing boutique'],
   ];
   const nrm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  function topicOf(text) {
+  function topicOf(text, own) {
     const t = nrm(text);
     if (!t.trim()) return null;
-    for (const [re, sets, q] of TOPICS) if (re.test(t)) return { sets, q };
+    for (const [re, sets, q, gate] of TOPICS) {
+      if (gate && !(own || []).some((x) => gate.includes(x))) continue;
+      if (re.test(t)) return { sets, q };
+    }
     return null;
   }
 
@@ -566,8 +582,10 @@
             // a legenda manda no assunto da foto
             // foto com legenda: SÓ do grupo do assunto (ou do próprio nicho), sem emprestar fotos de vizinhos
             const cap = arr !== 'scenes' ? it.caption || it.title || it.label || it.name : '';
-            const tp = cap ? topicOf(cap) : null;
-            add(arr + '.' + i + '.image', tp ? tp.q : it.q, cap ? { sets: tp ? tp.sets : sets, strict: true } : null);
+            const tp = cap ? topicOf(cap, sets) : null;
+            // assunto com mais de um grupo (ex.: cabelo → salão ou barbearia): prefere o grupo do próprio nicho
+            const own = tp ? tp.sets.filter((x) => sets.includes(x)) : [];
+            add(arr + '.' + i + '.image', tp ? tp.q : it.q, cap ? { sets: tp ? (own.length ? own : [tp.sets[0]]) : sets, strict: true } : null);
           });
       });
       if (Array.isArray(d.pages)) d.pages.forEach((pg, i) => pg && Array.isArray(pg.images) && !pg.images.length && add('pages.' + i + '.images.0', pg.q));
@@ -814,6 +832,7 @@
         name,
         niche: input.niche || label,
         nicheLabel: label,
+        nicheKey: det.niche ? det.niche.label : '',
         archetype: det.archetype,
         archetypeLabel: pack.archetypeLabel,
         level,
@@ -953,5 +972,5 @@
     return site;
   }
 
-  F.gen = { videoSection, autoFilm, autoScroll, scrollPrompt, seqPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, topicOf, newSection, rewriteTexts, REAL_ONLY, factsFaq, ensureSection, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
+  F.gen = { nicheOf: nx, videoSection, autoFilm, autoScroll, scrollPrompt, seqPrompt, RECIPE, recipeOf, FILMQ, EFFECTS, SECTIONS, LEVELS, NAV, generate, fillImages, imageSlots, topicOf, newSection, rewriteTexts, REAL_ONLY, factsFaq, ensureSection, resolveSections, resolveEffects, styleFx, mediaSlots, SCRUB, TONE, autoVideos, aiImages, pageContent, autoBackdrop };
 })();

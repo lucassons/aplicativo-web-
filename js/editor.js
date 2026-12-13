@@ -1020,7 +1020,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
         }
         const h = E.site.sections.find((s) => s.type === 'hero');
         openImage(h.id, 'image');
-        $('#vid-q').value = (F.gen.recipeOf(E.site.meta.archetype) || {}).q || E.site.meta.q || '';
+        $('#vid-q').value = [].concat(F.gen.nicheOf(E.site).vq || [])[0] || (F.gen.recipeOf(E.site.meta.archetype) || {}).q || E.site.meta.q || '';
         setTimeout(() => $('#vid-search').click(), 150);
         return;
       }
