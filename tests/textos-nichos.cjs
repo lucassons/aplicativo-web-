@@ -36,7 +36,7 @@ const ok = (c, m) => { if (!c) falhas++; console.log((c ? '✓ ' : '✗ ') + m);
         });
         const hole = txt.match(/\{[A-Za-z_]+\}/);
         if (hole) out.holes.push(n.label + ': ' + hole[0]);
-        const claim = txt.match(/mais escolhido|mais vendido|n[ºo°] ?1 |melhor da cidade|(projetos|bartenders|chefs?|profissionais) premiad|mais vendidos?\b|mais pedid|mais procurad|mais desejad|queridinhos/i);
+        const claim = txt.match(/mais escolhido|mais vendido|n[ºo°] ?1 |melhor da cidade|(projetos|bartenders|chefs?|profissionais) premiad|mais vendidos?\b|mais pedid|mais procurad|mais desejad|queridinhos|retorno garantido|performance garantida|certificad[ao]s|14 dias grátis|frete grátis|no mesmo dia|para todo o Brasil|O melhor em|Referência em|Qualidade garantida|Equipe experiente|benefícios exclusivos|por tempo limitado/i);
         if (claim) out.claims.push(n.label + ': ' + claim[0]);
       }
     }

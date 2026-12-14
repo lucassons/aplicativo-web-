@@ -14,11 +14,35 @@
     return `<${tag}${cls ? ` class="${cls}"` : ''}${a}${extra}>${fmt(val)}</${tag}>`;
   }
   // <img> que entende imagens enviadas ("media:<id>")
+  // tipo de negócio para o Google (schema.org): restaurante, dentista, barbearia… em vez de "negócio local" genérico
+  const SCHEMA_NICHE = {
+    'Hotel boutique': 'Hotel', Pousada: 'BedAndBreakfast', 'Resort de esqui': 'Resort', Padaria: 'Bakery', Confeitaria: 'Bakery', 'Cervejaria artesanal': 'Brewery', Vinícola: 'Winery',
+    Dentista: 'Dentist', 'Clínica veterinária': 'VeterinaryCare', Fisioterapia: 'Physiotherapy', Ótica: 'Optician', 'Estúdio de tatuagem': 'TattooParlor', Spa: 'DaySpa',
+    'Escritório de advocacia': 'LegalService', Contabilidade: 'AccountingService', 'Corretora de seguros': 'InsuranceAgency', 'Investimentos & finanças': 'FinancialService',
+    Eletricista: 'Electrician', Encanador: 'Plumber', Climatização: 'HVACBusiness', 'Concessionária & seminovos': 'AutoDealer', 'Estética automotiva': 'AutoWash', Autoescola: 'DrivingSchool',
+    Joalheria: 'JewelryStore', 'Tênis & streetwear': 'ShoeStore', 'Fones & eletrônicos': 'ElectronicsStore', 'Mercado & empório': 'GroceryStore', Floricultura: 'Florist', Igreja: 'Church', Escola: 'School',
+    'ONG / projeto social': 'NGO', 'Banda / músico': 'MusicGroup',
+  };
+  const SCHEMA_ARCH = {
+    hospitality: 'LodgingBusiness', food: 'Restaurant', cafe: 'CafeOrCoffeeShop', bar: 'BarOrPub', health: 'MedicalClinic', beauty: 'BeautySalon', barber: 'HairSalon', fitness: 'ExerciseGym',
+    wellness: 'HealthAndBeautyBusiness', realestate: 'RealEstateAgent', construction: 'GeneralContractor', professional: 'ProfessionalService', tech: 'Organization', product: 'Organization',
+    fashion: 'ClothingStore', creative: 'ProfessionalService', education: 'EducationalOrganization', travel: 'TravelAgency', auto: 'AutoRepair', pets: 'PetStore', retail: 'Store',
+    homeservices: 'HomeAndConstructionBusiness', gaming: 'EntertainmentBusiness',
+  };
+  const schemaType = (m) => SCHEMA_NICHE[m.nicheKey] || SCHEMA_NICHE[m.nicheLabel] || SCHEMA_ARCH[m.archetype] || 'LocalBusiness';
+  // foto do banco (Unsplash): o celular baixa no tamanho da tela dele, não a de 1600 px
+  function srcsetOf(src) {
+    const m = /^https:\/\/images\.unsplash\.com\/[^\s"]*[?&]w=(\d+)/.exec(src || '');
+    if (!m) return '';
+    const max = +m[1];
+    return [480, 800, 1200, 1600, 2000].filter((w) => w < max).concat(max).map((w) => src.replace(/([?&])w=\d+/, '$1w=' + w) + ' ' + w + 'w').join(', ');
+  }
   function imgTag(c, url, alt, eager) {
     if (!url) return '';
     const r = c.mres ? c.mres(url) : { src: url };
     if (!r.src && !r.attr) return '';
-    return `<img${r.src ? ` src="${esc(r.src)}"` : ''}${r.attr || ''} alt="${esc(alt || '')}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+    const ss = r.src ? srcsetOf(r.src) : '';
+    return `<img${r.src ? ` src="${esc(r.src)}"` : ''}${ss ? ` srcset="${esc(ss)}" sizes="100vw"` : ''}${r.attr || ''} alt="${esc(alt || '')}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
   }
   function IMG(c, path, url, cls = '', alt = '', eager = false, extra = '') {
     const a = c.edit ? ` data-ei="${c.sid}|${path}"` : '';
@@ -1069,10 +1093,18 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const heroS = hero ? hero.data : {};
     const title = `${m.name} — ${m.nicheLabel}${m.city ? F.i18n.t(lang, 'in') + m.city : ''}`;
     const desc = String(heroS.subtitle || m.description || '').slice(0, 160);
-    const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: m.name, description: desc };
+    const ld = { '@context': 'https://schema.org', '@type': schemaType(m), name: m.name, description: desc };
     if (m.phone || m.whatsapp) ld.telephone = m.phone || m.whatsapp;
     if (m.email) ld.email = m.email;
-    if (m.address) ld.address = m.address;
+    // endereço no formato que o Google entende (rua + cidade + país); sem endereço, a cidade vira a região atendida
+    if (m.address || m.city) {
+      const pa = { '@type': 'PostalAddress' };
+      if (m.address) pa.streetAddress = m.address;
+      if (m.city && !String(m.address || '').toLowerCase().includes(String(m.city).toLowerCase())) pa.addressLocality = m.city;
+      if ((m.lang || lang) === 'pt-BR') pa.addressCountry = 'BR';
+      if (m.address) ld.address = pa;
+      if (m.city) ld.areaServed = m.city;
+    }
     if (heroS.image && /^https?:/.test(heroS.image)) ld.image = heroS.image;
     const pubUrl = opts.url || m.url || '';
     if (pubUrl) ld.url = pubUrl;
@@ -1123,7 +1155,7 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="${esc(info.locale.replace('-', '_'))}">
-${og ? `<meta property="og:image" content="${esc(og)}">` : ''}
+${og ? `<meta property="og:image" content="${esc(og)}"><meta name="twitter:card" content="summary_large_image">` : ''}
 ${pubUrl ? `<link rel="canonical" href="${esc(pubUrl)}"><meta property="og:url" content="${esc(pubUrl)}">` : ''}
 ${demo || opts.noindex ? '<meta name="robots" content="noindex, nofollow">' : ''}
 <meta name="theme-color" content="${esc(site.theme.colors.bg)}">
