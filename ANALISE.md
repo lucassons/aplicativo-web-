@@ -115,7 +115,7 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 4. **Backup e restaurar** tudo, com fotos e vídeos; aviso honesto quando não consegue salvar.
 5. **Segurança v5** na planilha e no Supabase (chave do administrador, privacidade, limites por site).
 6. **Google entende o negócio**: o site publicado diz o tipo certo (barbearia, dentista, restaurante, hotel, tatuagem, encanador… mais de 50 tipos) e o endereço com rua, cidade e país, o que ajuda a aparecer nas buscas da região. Sem endereço, ele informa só a cidade atendida (não inventa rua).
-7. **Sites mais leves no celular**: as fotos de banco saem em 4 tamanhos e o celular baixa a menor que serve (num celular comum, cerca de metade dos dados da foto grande).
+7. **Sites mais leves no celular**: as fotos de banco saem em 4 tamanhos e o celular baixa a menor que serve (medido num celular comum: o navegador pede a foto de 1.200 px em vez da de 1.600 px, cerca de 40% menos dados por foto; no computador continua a de 1.600 px).
 8. **Link compartilhado com foto grande** (WhatsApp, Facebook, X) quando o site tem foto de capa.
 
 ---
@@ -136,10 +136,10 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 | Bateria | Resultado |
 |---|---|
 | ESLint (35 arquivos de código) | **0 erros, 0 avisos** |
-| Clicar em tudo no computador | **388 cliques, sem erros**, exportação ok |
-| Clicar em tudo no celular (versão do link do Claude) | **384 cliques, sem erros**, exportação ok (a versão anterior dava 386 no mesmo teste; o número muda um pouco com os sites gerados) |
-| Testes do repositório (`tests/`) | **32 de 32 passaram** (inclui o novo `textos-nichos`, `video-scroll`, `dados-reais`, `seguranca`, `backup`, `firebase`, `vendas`, `nicho-conteudo`, `perguntas`, `app-social`, `supabase`, `trava`). O `textos-nichos` falhou uma vez porque eu reforcei o teste no meio da rodada; corrigi os textos e ele passou |
-| Varredura visual: 94 tipos de negócio × 4 níveis × (celular e computador) = 752 telas (refeita depois dos textos novos) | **0 achados** (rolagem lateral, texto fora do lugar, imagem quebrada, texto minúsculo, número pequeno, texto cortado). Foi testada antes com defeitos plantados de propósito, e os detectou |
+| Clicar em tudo no computador | **387 cliques, sem erros**, exportação ok (o número varia 1 ou 2 cliques conforme os sites gerados) |
+| Clicar em tudo no celular (versão do link do Claude) | **384 cliques, sem erros**, exportação ok |
+| Testes do repositório (`tests/`) | **32 de 32 execuções passaram** (31 testes; o da planilha social roda duas vezes, uma com cada motor). Inclui os novos `google-velocidade` e `textos-nichos`, e também `video-scroll`, `dados-reais`, `seguranca`, `backup`, `firebase`, `vendas`, `nicho-conteudo`, `perguntas`, `app-social`, `supabase` e `trava` |
+| Varredura visual: 94 tipos de negócio × 4 níveis × (celular e computador) = 752 telas (refeita depois dos textos novos e das fotos em vários tamanhos) | **0 achados** (rolagem lateral, texto fora do lugar, imagem quebrada, texto minúsculo, número pequeno, texto cortado). Foi testada antes com defeitos plantados de propósito, e os detectou |
 | Testes antigos (31 + 32 de fluxo) | **63 de 63 passaram** na revisão anterior (não foram refeitos nesta rodada: os 32 testes do repositório cobrem as mesmas partes) |
 
 Dois testes antigos tiveram de ser ajustados (não eram defeitos do app): `perguntas` esperava os textos ainda nas caixas depois de criar (hoje elas são limpas de propósito, para nada vazar) e passou a conferir que uma criação nova pergunta de novo e que um prompt longo não pergunta.
