@@ -142,11 +142,12 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 | Bateria | Resultado |
 |---|---|
 | ESLint (35 arquivos de código) | **0 erros, 0 avisos** |
+| Teste rápido geral (`smoke.mjs`) | **40 de 40 verificações** |
 | Clicar em tudo no computador | **387 cliques, sem erros**, exportação ok (o número varia 1 ou 2 cliques conforme os sites gerados) |
-| Clicar em tudo no celular (versão do link do Claude) | **384 cliques, sem erros**, exportação ok |
-| Testes do repositório (`tests/`) | **32 de 32 execuções passaram** (31 testes; o da planilha social roda duas vezes, uma com cada motor). Inclui os novos `google-velocidade` e `textos-nichos`, e também `video-scroll`, `dados-reais`, `seguranca`, `backup`, `firebase`, `vendas`, `nicho-conteudo`, `perguntas`, `app-social`, `supabase` e `trava` |
-| Varredura visual: 94 tipos de negócio × 4 níveis × (celular e computador) = 752 telas (refeita depois dos textos novos e das fotos em vários tamanhos) | **0 achados** (rolagem lateral, texto fora do lugar, imagem quebrada, texto minúsculo, número pequeno, texto cortado). Foi testada antes com defeitos plantados de propósito, e os detectou |
-| Testes antigos (31 + 32 de fluxo) | **63 de 63 passaram** na revisão anterior (não foram refeitos nesta rodada: os 32 testes do repositório cobrem as mesmas partes) |
+| Clicar em tudo no celular (versão do link do Claude) | **386 cliques, sem erros**, exportação ok |
+| Testes do repositório (`tests/`) | **33 de 33 execuções passaram** (32 testes; o da planilha social roda duas vezes, uma com cada motor). Inclui o novo `interface` (18 verificações no celular) e `textos-nichos` com as frases novas proibidas. Na 1ª rodada o `firebase` falhou **por causa da hora** (o teste marcava horário "hoje" às 19h44, quando quase não sobram horários livres): passou com o relógio de manhã, e o teste agora usa o dia seguinte; `firebase` e `banco-reserva` foram refeitos às 19h48 e passaram |
+| Varredura visual: 94 tipos de negócio × 4 níveis × (celular e computador) = 752 telas (refeita depois desta rodada) | **0 achados** (rolagem lateral, texto fora do lugar, imagem quebrada, texto minúsculo, número pequeno, texto cortado). Foi testada antes com defeitos plantados de propósito, e os detectou |
+| Testes antigos (31 + 32 de fluxo) | **63 de 63 passaram** na revisão anterior (não foram refeitos nesta rodada: os testes do repositório cobrem as mesmas partes) |
 
 Dois testes antigos tiveram de ser ajustados (não eram defeitos do app): `perguntas` esperava os textos ainda nas caixas depois de criar (hoje elas são limpas de propósito, para nada vazar) e passou a conferir que uma criação nova pergunta de novo e que um prompt longo não pergunta.
 
