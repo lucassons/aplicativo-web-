@@ -132,6 +132,8 @@
     moreApps: ['Mais apps', 'More apps', 'Más apps'],
     close: ['Fechar', 'Close', 'Cerrar'],
     shareMsg: ['Olha que site legal: ', 'Check out this website: ', 'Mira este sitio: '],
+    shareTitleApp: ['Compartilhe este app', 'Share this app', 'Comparte esta app'],
+    shareMsgApp: ['Olha que app legal: ', 'Check out this app: ', 'Mira esta app: '],
     // demonstração
     demoTag: ['Demonstração', 'Demo', 'Demostración'],
     demoTxt: ['Prévia criada por {agency}. Este ainda não é o site oficial de {name}.', 'Preview made by {agency}. This is not yet the official website of {name}.', 'Vista previa creada por {agency}. Este aún no es el sitio oficial de {name}.'],

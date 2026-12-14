@@ -35,7 +35,7 @@ O Chrome só mostra **Instalar app** quando o Forja está num endereço de inter
 
 O app entende o nicho, o nome, a cidade, o nível, o estilo, as cores, o WhatsApp, o telefone, o e-mail, o Instagram, o endereço e as seções ou efeitos que você pediu ("com …" ou "sem …"). Ele também preenche os campos abaixo da caixa, para você corrigir o que quiser.
 
-**Manualmente:** digite o nicho, escolha o nível e o estilo, preencha os dados do negócio e clique em **Gerar site**.
+**Manualmente:** toque em **Montar passo a passo** (fica fechado para a tela começar curta no celular; o Forja lembra se você deixou aberto e abre sozinho quando precisa), digite o nicho, escolha o nível e o estilo, preencha os dados do negócio e clique em **Gerar site**.
 
 No estúdio, clique em **Editar site** para ajustar tudo. Depois use **Exportar → Baixar site (.html)**.
 
@@ -534,6 +534,7 @@ Testes específicos (em `tests/`, rode com `node tests/NOME.cjs` depois de `npm 
 - `video-scroll.cjs`: a capa "vídeo no scroll" usa vídeo de verdade (Pixabay ou o seu) e o site publicado anda com a rolagem; sem vídeo, fica uma foto só e o Forja avisa (nunca fotos de exemplo trocando para fingir vídeo); se o celular não deixar tirar quadros, toca o próprio vídeo; na galeria, cada foto é do assunto da legenda ("Gastronomia" = prato).
 - `textos-nichos.cjs`: os 94 nichos × 3 níveis falam do PRÓPRIO negócio (tatuagem sem corte de cabelo, marcenaria sem fundação, pizzaria com pizza no cardápio), sem {marcadores} sobrando, sem "mais vendido/premiado" inventado, seletor com os serviços do negócio (não "planos" genéricos), ícones que existem, foto que segue a legenda (cozinha planejada ≠ prato; barbearia ≠ salão) e vídeo/legendas/prompts de IA do nicho.
 - `google-velocidade.cjs`: o site publicado diz ao Google o TIPO do negócio (barbearia = HairSalon, dentista = Dentist…) e o endereço com rua, cidade e país (sem endereço, só a cidade atendida); foto do banco sai em vários tamanhos para o celular baixar a menor que serve; cartão grande ao compartilhar; textos prontos em pt/en/es sem "o melhor", "qualidade garantida", "14 dias grátis".
+- `interface.cjs`: no celular, a tela de criar começa curta (passos manuais guardados em "Montar passo a passo", que abre sozinho quando precisa), um toque fecha os avisos e eles não tapam o botão Criar; no app gerado não há botão flutuante repetido (WhatsApp e Compartilhar), as abas da conta não ficam cortadas e o app só de sistema usa a largura toda.
 - `nicho-conteudo.cjs`: o que o cliente vê — número grande nas estatísticas, nada genérico fora do lugar (varredura de 94 nichos × 3 níveis), hotel reserva estadia (app e sistema) e preços com "a noite" lidos certo.
 - `vendas.cjs`: painel de vendas (aguardando, pagos, mês, demonstrações), "Liberar", proposta pronta (valor, entrada, manutenção, WhatsApp) e valor indo para a trava.
 - `ia-varias.cjs`: Gemini, Groq, OpenRouter, ChatGPT e chave errada, tudo simulado: reconhece a chave, descobre o modelo, passa para a próxima IA quando uma falha.

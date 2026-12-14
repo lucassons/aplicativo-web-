@@ -1,5 +1,6 @@
 // Firebase (terceira reserva): a janela do Forja liga e testa; no site, se planilha/Supabase falham, o pedido vai para o Firestore;
 // horário marcado no Firebase some da agenda e ninguém marca o mesmo horário duas vezes. O Firestore é simulado (regras incluídas).
+// dia de amanhã nos agendamentos: “hoje” perto da noite quase não tem horário livre (o teste dependia da hora)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -186,7 +187,7 @@ async function wire(ctx, fs_, extra) {
     const page = await f.evaluate(([A]) => { const s = JSON.parse(JSON.stringify(window.__barb)); s.db = { url: A, key: 'K', admin: 'a@x.com' }; return F.render(s, { mode: 'export', noPreloader: true }); }, [A]);
     fs.writeFileSync(OUT + 'firebase-site-' + mode + '.html', page);
     const pick = async (q) => {
-      await q.evaluate(() => document.querySelector('form.sys-card [data-day]').click());
+      await q.evaluate(() => (document.querySelectorAll('form.sys-card [data-day]')[1] || document.querySelector('form.sys-card [data-day]')).click());
       await q.waitForTimeout(700);
       return q.evaluate(() => { const x = document.querySelector('form.sys-card [data-time]:not([disabled])'); x.click(); return x.getAttribute('data-time'); });
     };
@@ -213,7 +214,7 @@ async function wire(ctx, fs_, extra) {
     ok(await q2.evaluate(() => /ocupado|já foi|indispon|taken|reservad|choose another|escolha outro/i.test(document.querySelector('form.sys-card').textContent)), `[${mode}] o Bruno recebe o aviso de horário ocupado`);
     // quem abrir a agenda agora vê o horário da Ana ocupado (lido do Firebase)
     const q3 = await mk();
-    await q3.evaluate(() => document.querySelector('form.sys-card [data-day]').click());
+    await q3.evaluate(() => (document.querySelectorAll('form.sys-card [data-day]')[1] || document.querySelector('form.sys-card [data-day]')).click());
     await q3.waitForTimeout(900);
     const livres = await q3.$$eval('form.sys-card [data-time]', (a) => a.filter((x) => !x.disabled).map((x) => x.getAttribute('data-time')));
     ok(!livres.includes(t1) && livres.length > 3, `[${mode}] novo visitante: o horário ${t1} aparece ocupado e o resto livre`);
@@ -241,7 +242,7 @@ async function wire(ctx, fs_, extra) {
     q.on('pageerror', (e) => errs.push('app: ' + e.message));
     await q.goto('file://' + OUT + 'firebase-so.html');
     await q.waitForTimeout(700);
-    await q.evaluate(() => document.querySelector('form.sys-card [data-day]').click());
+    await q.evaluate(() => (document.querySelectorAll('form.sys-card [data-day]')[1] || document.querySelector('form.sys-card [data-day]')).click());
     await q.waitForTimeout(700);
     await q.evaluate(() => document.querySelector('form.sys-card [data-time]:not([disabled])').click());
     await q.evaluate(() => { const fm = document.querySelector('form.sys-card'); fm.elements.nome.value = 'Diego'; fm.elements.tel.value = '81988887777'; });

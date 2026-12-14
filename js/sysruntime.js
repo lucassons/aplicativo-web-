@@ -869,7 +869,8 @@
 .au-tabs{display:flex;gap:6px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--text) 7%,transparent)}
 .au-tabs button{flex:1;padding:9px 10px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
 .au-tabs button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 0 var(--border)}
-.au-scroll{overflow-x:auto;scrollbar-width:none}
+.au-scroll{flex-wrap:wrap}
+.au-scroll button{flex:1 1 auto}
 .au-f{display:grid;gap:12px}
 .au-f label{display:grid;gap:6px;font-size:13.5px;font-weight:600}
 .au-f input,.au-f textarea,.au-f select,.au-filt input,.au-filt select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:15px}

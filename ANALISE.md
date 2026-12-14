@@ -6,7 +6,7 @@ Revisão completa feita por leitura do código, análise automática (ESLint), a
 
 ## Resumo em 5 linhas
 
-1. Achei e **corrigi 29 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
+1. Achei e **corrigi 34 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
 2. Nada que eu encontrei ficou sem teste: cada correção tem um teste que falha se o defeito voltar.
 3. **Novidades nesta rodada:** Firebase como 3º banco de reserva, painel de vendas, proposta pronta para o WhatsApp, backup/restaurar de tudo, salvamento honesto.
 4. Análise estática: **0 erros e 0 avisos** (o ESLint começou com 4 avisos de variáveis sem uso; limpei).
@@ -59,10 +59,15 @@ Estes só aparecem olhando a tela (o site abria sem erro, então os testes autom
 | 27 | **Média** | Ainda sobravam **frases inventadas** em textos de exemplo: "Bartenders premiados", "Projetos premiados", "O mais escolhido pelos nossos clientes", "Mais vendido da semana", e na loja de produtos "Sustentável: embalagens recicláveis" e "Feito com amor: cada lote é revisado à mão" | Trocadas por frases neutras que não afirmam nada que o cliente não disse (ex.: "Troca fácil", "Pedido pelo WhatsApp", "Oferta da semana") | `textos-nichos.cjs` procura essas frases nos 282 sites |
 | 28 | **Média** | A capa e as páginas de **26 tipos de negócio** (advocacia, contabilidade, seguros, floricultura, ótica, mercado, oficina, concessionária, pet shop, barbearia, energia solar, lojas…) mostravam o texto genérico "Começa com uma ideia. / Ganha forma. / E entrega resultado." | Cada ramo ganhou a sua sequência (ex.: barbearia "A cadeira. / A navalha. / O acabamento."; ótica "A receita. / A armação. / As lentes."; advocacia "A conversa. / O plano. / O acompanhamento.") | medição nos 94 nichos × 4 níveis: 0 sites com o texto genérico (eram 48) |
 | 29 | **Média** | Textos de exemplo **prometiam coisas que o cliente talvez não ofereça**: "retorno garantido" e "25 anos de garantia" (energia solar), "14 dias grátis sem cartão", "frete grátis", "entrega no mesmo dia", "para todo o Brasil", "profissionais certificados", "ganhe benefícios exclusivos", "aula experimental grátis"; o modelo para negócio desconhecido dizia "O melhor em…", "Referência em…", "Qualidade garantida", "Equipe experiente", e os sites em inglês e espanhol "The best…", "Lo mejor…" | Frases neutras que não prometem nada que o dono não disse (ex.: "Envie sua conta de luz e receba uma simulação", "Combine a entrega pelo WhatsApp", "Tudo combinado antes"). Prazos, brindes e garantias ficam para o dono escrever | `textos-nichos.cjs` (282 sites) e `google-velocidade.cjs` (pt, en, es) |
+| 30 | **Média** | No **app gerado**, no celular, apareciam **botões repetidos**: o WhatsApp flutuante junto com a aba WhatsApp da barra de baixo, e o botão flutuante de compartilhar junto com o atalho "Compartilhar" da tela inicial. No app só de sistema, o botão flutuante ainda ficava por cima do texto | O botão flutuante some quando a mesma coisa já está na barra de abas ou nos atalhos. O atalho "Compartilhar" continua abrindo o mesmo painel com link e QR Code, que no app diz "Compartilhe este **app**" | `interface.cjs` |
+| 31 | **Baixa** | Na conta da administração do app, as abas "Minhas solicitações / Comunicados / **Cadastros**" não cabiam no celular: "Cadastros" ficava cortada na borda (dava para arrastar, mas ninguém percebe) | As abas quebram em duas linhas quando não cabem | `interface.cjs` |
+| 32 | **Baixa** | App **só de sistema** (ex.: agendamento da barbearia): os 2 atalhos ocupavam 2 de 3 colunas e deixavam um buraco do lado, seguido de um espaço vazio grande | Com 1, 2 ou 4 atalhos o celular usa 2 colunas (ocupam a largura toda) e o espaço abaixo dos atalhos ficou menor | `interface.cjs` |
+| 33 | **Média** | Ainda havia **fatos inventados** nos textos de exemplo: barbearia com "cerveja e café por conta" e "videogame", academia "aberta das 5h às 23h" com "metodologia comprovada", hotel com "concierge 24 horas", agência "suporte 24h", construtora "orçamento em até 48h", escola com "vagas limitadas", e "resultados comprovados", "testamos à exaustão", "especialistas experientes", "horários disputados", "montagem inclusa", "40h de bateria" | Frases neutras (ex.: "Corte, barba e aquele papo bom, no seu horário", "Planos para cada rotina", "Peça seu orçamento sem compromisso"). Horários, brindes, prazos e garantias ficam para o dono escrever | `textos-nichos.cjs` procura essas frases nos 282 sites |
+| 34 | **Baixa** | No Forja, os **avisos não fechavam com um toque**: o de 9 segundos ("fotos de exemplo") tapava a prévia no celular, e na tela de criar os avisos ficavam **por cima do botão Criar** | Um toque fecha qualquer aviso (os longos mostram um ×) e, fora do editor, eles aparecem acima da barra de criar | `interface.cjs` |
 
 ### Pequenas limpezas
 - 4 variáveis sem uso removidas (backup, gerador de prompts, deslizar da galeria, app social).
-- Atualização do service worker (`forja-v6`) para o app instalado pegar a versão nova.
+- Atualização do service worker (`forja-v7`) para o app instalado pegar a versão nova.
 
 ---
 
@@ -117,6 +122,7 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 6. **Google entende o negócio**: o site publicado diz o tipo certo (barbearia, dentista, restaurante, hotel, tatuagem, encanador… mais de 50 tipos) e o endereço com rua, cidade e país, o que ajuda a aparecer nas buscas da região. Sem endereço, ele informa só a cidade atendida (não inventa rua).
 7. **Sites mais leves no celular**: as fotos de banco saem em 4 tamanhos e o celular baixa a menor que serve (medido num celular comum: o navegador pede a foto de 1.200 px em vez da de 1.600 px, cerca de 40% menos dados por foto; no computador continua a de 1.600 px).
 8. **Link compartilhado com foto grande** (WhatsApp, Facebook, X) quando o site tem foto de capa.
+9. **Tela de criar mais curta no celular**: nicho, nível, estilo, dados do negócio e sistemas ficam guardados em **"Montar passo a passo"** (um toque abre; o Forja lembra se você deixou aberto e abre sozinho quando precisa, por exemplo em "Só preencher os campos"). A tela inicial caiu de ≈ 8.400 para ≈ 3.800 pixels de altura; o prompt e a IA continuam à vista.
 
 ---
 

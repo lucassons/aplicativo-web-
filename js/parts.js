@@ -609,15 +609,17 @@
         if (/^https?:\/\//.test(to)) return `<a class="ah-t" href="${esc(to)}" target="_blank" rel="noopener">${lab}</a>`;
         return '';
       };
-      const tiles = (d.tiles || []).map(tile).filter(Boolean).join('');
+      const tl = (d.tiles || []).map(tile).filter(Boolean);
+      const tiles = tl.join('');
       const top = s.variant === 'top';
-      return `<section class="sec ah${top ? ' ah-top' : ''}" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="ah-head">${T(c, 'label', d.label || '', 'div', 'label', ' data-r')}${T(c, 'title', d.title || '', top ? 'h1' : 'h2', top ? 'h1 ah-h' : 'h2', '')}${d.subtitle ? T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r') : ''}</div><div class="ah-g" data-r="scale">${tiles}</div></div></section>`;
+      return `<section class="sec ah${top ? ' ah-top' : ''}" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="ah-head">${T(c, 'label', d.label || '', 'div', 'label', ' data-r')}${T(c, 'title', d.title || '', top ? 'h1' : 'h2', top ? 'h1 ah-h' : 'h2', '')}${d.subtitle ? T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r') : ''}</div><div class="ah-g" data-n="${tl.length}" data-r="scale">${tiles}</div></div></section>`;
     };
   }
   register();
 
   const CSS = `
 .ah .ah-head{display:grid;gap:12px;margin-bottom:26px}
+.sec.ah{padding-bottom:clamp(36px,6vw,84px)}
 .ah-top{padding-top:calc(var(--nav-h,76px) + clamp(28px,6vw,64px))}
 .ah-top .ah-h{font-size:clamp(40px,8vw,88px);line-height:.98}
 .ah-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -628,7 +630,7 @@
 .ah-i svg{width:23px;height:23px}
 .ah-l{font-weight:650;font-size:15.5px;line-height:1.25}
 .ah-b{position:absolute;top:14px;right:14px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font:700 12px/22px system-ui,sans-serif;text-align:center;font-style:normal}
-@media (max-width:640px){.ah-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ah-t{min-height:104px;padding:14px 12px;gap:12px;align-items:center;text-align:center}.ah-i{width:44px;height:44px}.ah-l{font-size:13.5px}.ah-top .ah-h{font-size:clamp(36px,11vw,56px)}}
+@media (max-width:640px){.ah-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ah-g[data-n="1"],.ah-g[data-n="2"],.ah-g[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}.ah-g[data-n="1"] .ah-t{grid-column:1/-1}.ah-t{min-height:104px;padding:14px 12px;gap:12px;align-items:center;text-align:center}.ah-i{width:44px;height:44px}.ah-l{font-size:13.5px}.ah-top .ah-h{font-size:clamp(36px,11vw,56px)}}
 @media (max-width:360px){.ah-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;
   if (F.sys && !F.sys.CSS.includes('.ah-g')) F.sys.CSS += CSS;

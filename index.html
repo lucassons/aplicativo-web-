@@ -92,6 +92,10 @@
       <div class="wiz-thumbs" id="wiz-thumbs"></div>
     </section>
 
+    <!-- passos manuais: ficam guardados até a pessoa abrir (a tela inicial fica curta no celular) -->
+    <details class="manual" id="manual">
+      <summary class="manual-sum"><span class="manual-ic" data-icon="sliders"></span><span class="manual-tx"><b>Montar passo a passo</b><small>Nicho, nível, estilo visual, dados do negócio e sistemas. Tudo opcional: o prompt já faz isso sozinho.</small></span><span class="manual-chev" data-icon="chevron-down"></span></summary>
+      <div class="manual-in">
     <section class="step" id="st-niche">
       <header><span class="n">1</span><div><h2>Qual é o nicho?</h2><p>Escreva qualquer segmento, em qualquer língua. Ex.: “resort de esqui”, “barbearia”, “marca de energético”, “escola de surf”.</p></div></header>
       <div class="niche-box">
@@ -166,6 +170,9 @@
       <div class="sys-pick" id="sys-pick"></div>
     </section>
 
+      </div>
+    </details>
+
     <!-- 6. IA -->
     <section class="step ai-step" id="st-ai">
       <header><span class="n"><span data-icon="wand"></span></span><div><h2>Inteligência artificial <small>(opcional — não é necessária)</small></h2><p id="ai-status">O site é criado mesmo sem IA, com os textos prontos do nicho. Se quiser, com a chave de qualquer IA (Gemini, Groq, ChatGPT, Claude… tem grátis) cada texto é escrito sob medida — em qualquer idioma.</p></div></header>
@@ -176,7 +183,7 @@
     </section>
 
     <div class="gen-bar">
-      <div class="gen-sum" id="gen-summary">Escolha um nicho para começar</div>
+      <div class="gen-sum" id="gen-summary">Escreva o prompt acima ou monte passo a passo</div>
       <button class="btn-gen" type="submit" id="btn-generate"><span data-icon="sparkles"></span><span id="btn-generate-lb">Gerar site</span></button>
     </div>
   </form>

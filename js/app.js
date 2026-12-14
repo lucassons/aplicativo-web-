@@ -262,6 +262,12 @@
     const others = F.sys.KINDS.filter((k) => !rec.includes(k.id));
     box.innerHTML = F.sys.KINDS.filter((k) => rec.includes(k.id)).map(chip).join('') + `<details class="sp-more"${others.some((k) => on.has(k.id)) ? ' open' : ''}><summary>Mais sistemas (${others.length})</summary><div class="sys-pick">${others.map(chip).join('')}</div></details>`;
   }
+  // abre os passos manuais (nicho, nível, estilo, dados) quando algo lá precisa aparecer
+  function openManual() {
+    const d = $('#manual');
+    if (d && !d.open) d.open = true;
+  }
+
   function summary() {
     renderSysPick();
     const v = $('#in-niche').value.trim();
@@ -270,7 +276,7 @@
     const ai = ($('#use-ai').checked ? ' · com IA' : '') + (state.uploads.length ? ` · ${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}` : '');
     const P = state.parts;
     const what = Object.keys(PART_NAME).filter((k) => P[k]).map((k) => (k === 'app' && state.login ? 'app com login' : PART_NAME[k])).join(' + ');
-    $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · ${esc(what)} · nível ${esc(lv)} · ${esc(st)}${ai}` : 'Escolha um nicho para começar';
+    $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · ${esc(what)} · nível ${esc(lv)} · ${esc(st)}${ai}` : 'Escreva o prompt acima ou monte passo a passo';
   }
 
   function updAIStatus() {
@@ -365,6 +371,7 @@
     if (F.ref) F.ref.prepInput(input);
     const actions = (preset && preset.actions) || [];
     if (!input.niche) {
+      openManual();
       $('#in-niche').focus();
       return u.toast('Digite o nicho do site.', 'warn');
     }
@@ -1454,12 +1461,19 @@
     // a barra de baixo também entende os prompts (antes da checagem do campo "nicho")
     $('#btn-generate').addEventListener('click', (e) => {
       const hasPrompt = $('#quick-cmd').value.trim() || ['app', 'sys', 'db'].some((k) => state.parts[k] && ptxt(k));
+      if (!$('#in-niche').value.trim() && !hasPrompt) openManual(); // o campo “nicho” precisa aparecer para o aviso do navegador
       if ($('#in-niche').value.trim() || !hasPrompt) return;
       e.preventDefault();
       const r = quickParse();
       if (r) askFirst(r).then((ok) => ok && generate(null, r));
     });
     $('#wizard').addEventListener('submit', generate);
+    // “Montar passo a passo”: lembra se a pessoa deixou aberto
+    const man = $('#manual');
+    if (man) {
+      if (u.store.get('manualOpen')) man.open = true;
+      man.addEventListener('toggle', () => u.store.set('manualOpen', man.open));
+    }
     $('#chat-photos').addEventListener('click', (e) => {
       if (e.target.closest('#chat-refresh')) return F.chat.refresh().then((l) => u.toast(l.length ? l.length + ' fotos no álbum' : 'Nenhuma foto ainda', 'ok', 2000));
       const b = e.target.closest('[data-chat]');
@@ -1568,7 +1582,10 @@
       } else u.toast(`${LV_NAME(state.level)} escolhido. Agora toque em Gerador de prompt.`, 'ok', 3000);
     });
     $('#quick-fill').addEventListener('click', () => {
-      if (quickParse()) $('#st-niche').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (quickParse()) {
+        openManual();
+        $('#st-niche').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
     $('#quick-go').addEventListener('click', async () => {
       u.toast.clear();

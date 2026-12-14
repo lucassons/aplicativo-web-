@@ -132,6 +132,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .media img.fail{opacity:0}
 .foot-priv{opacity:1}
 .app-tabs{display:none}
+body.sh-all .shr-b{display:none}
 @media (max-width:760px){
 .app-tabs{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--border)}
 .app-tabs a,.app-tabs button{display:grid;justify-items:center;gap:3px;padding:4px 2px;color:var(--muted);font:inherit;font-size:10.5px;font-weight:600;text-decoration:none;letter-spacing:.01em;min-width:0;background:none;border:0;cursor:pointer}
@@ -141,6 +142,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .app-tabs a.on svg{color:var(--primary-t,var(--primary))}
 body.has-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 body.has-tabs .wa,body.has-tabs .shr-b{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+body.tabs-wa .wa,body.sh-tile .shr-b{display:none}
 body.has-tabs .chatw{transform:translateY(-62px)}
 body.has-tabs .app-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 }
@@ -1117,9 +1119,11 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const fbCfg = site.fb && /^[a-z0-9][a-z0-9-]{3,38}[a-z0-9]$/.test(String(site.fb.p || '')) && /^[A-Za-z0-9_-]{20,90}$/.test(String(site.fb.k || '')) ? { p: site.fb.p, k: site.fb.k } : null;
     const demo = opts.demo || null;
     const SO = socialOf(site);
+    // atalho “Compartilhar” na tela inicial do app: o botão flutuante igual some (o atalho usa o mesmo painel)
+    const shTile = visible.find((x) => x.type === 'apphome' && (x.data.tiles || []).some((t) => t.to === 'share'));
     const needRt = hasSys || share || !!demo || !!dbUrl || !!fbCfg || visible.some((s) => s.type === 'apphome') || !!SO;
     const info = F.i18n.info(lang);
-    const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
+    const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: m.appStyle ? Object.assign({}, F.i18n.pack(lang), { shareTitle: F.i18n.t(lang, 'shareTitleApp'), shareMsg: F.i18n.t(lang, 'shareMsgApp') }) : F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
     if (sysCfg && base.login) sysCfg.auth = authCfg(site, lang);
     if (sysCfg) {
       sysCfg.fb = fbCfg;
@@ -1171,7 +1175,7 @@ ${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self'
 <script type="application/ld+json">${jsonJs(ld)}</script>
 <style>${css(site)}${hasSys || visible.some((s) => s.type === 'apphome') ? F.sys.CSS : ''}${needRt ? F.sysRuntimeCss : ''}${SO ? F.socialRuntimeCss : ''}${edit ? EDIT_CSS : ''}</style>
 </head>
-<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}${m.appStyle ? ' has-tabs' : ''}">
+<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}${m.appStyle ? ' has-tabs' : ''}${m.appStyle && !SO && waLink(m) ? ' tabs-wa' : ''}${shTile ? ' sh-tile' + (shTile.only === 'm' ? '' : ' sh-all') : ''}">
 ${extras}
 ${body}
 ${m.appStyle ? appTabs(site, base) : ''}

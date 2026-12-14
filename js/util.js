@@ -248,14 +248,21 @@
       document.body.appendChild(wrap);
     }
     const el = document.createElement('div');
-    el.className = 'toast toast-' + kind;
+    el.className = 'toast toast-' + kind + (ms >= 4500 ? ' toast-long' : '');
     el.textContent = msg;
+    el.title = 'Toque para fechar';
     wrap.appendChild(el);
     requestAnimationFrame(() => el.classList.add('in'));
-    setTimeout(() => {
+    // aviso some sozinho; um toque fecha na hora (no celular ele não fica tapando a prévia)
+    let gone = false;
+    const close = () => {
+      if (gone) return;
+      gone = true;
       el.classList.remove('in');
       setTimeout(() => el.remove(), 400);
-    }, ms);
+    };
+    el.addEventListener('click', close);
+    setTimeout(close, ms);
     return el;
   }
   // tira os avisos que ainda estão na tela (ex.: "Site criado!" não fica por cima do "App criado!")

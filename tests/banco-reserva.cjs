@@ -1,4 +1,5 @@
 // Banco reserva: o principal cai → o agendamento vai para o reserva; o horário fica ocupado nos dois
+// dia de amanhã nos agendamentos: “hoje” perto da noite quase não tem horário livre (o teste dependia da hora)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const { makeGas } = require('./planilha-simulada.cjs');
@@ -53,7 +54,7 @@ const A = 'https://script.google.com/macros/s/PRINCIPAL/exec', B = 'https://scri
   await q.goto('file://' + OUT + 'reserva-app.html');
   await q.waitForTimeout(700);
   const book = async (nome) => {
-    await q.evaluate(() => document.querySelector('form.sys-card [data-day]').click());
+    await q.evaluate(() => (document.querySelectorAll('form.sys-card [data-day]')[1] || document.querySelector('form.sys-card [data-day]')).click());
     await q.waitForTimeout(500);
     const t = await q.evaluate(() => { const x = document.querySelector('form.sys-card [data-time]:not([disabled])'); x.click(); return x.getAttribute('data-time'); });
     await q.evaluate((nome) => { const f = document.querySelector('form.sys-card'); f.elements.nome.value = nome; f.elements.tel.value = '81999990000'; }, nome);
@@ -75,7 +76,7 @@ const A = 'https://script.google.com/macros/s/PRINCIPAL/exec', B = 'https://scri
   caiu = false;
   await q.reload();
   await q.waitForTimeout(700);
-  await q.evaluate(() => document.querySelector('form.sys-card [data-day]').click());
+  await q.evaluate(() => (document.querySelectorAll('form.sys-card [data-day]')[1] || document.querySelector('form.sys-card [data-day]')).click());
   await q.waitForTimeout(600);
   const livres = await q.$$eval('form.sys-card [data-time]', (a) => a.filter((x) => !x.disabled).map((x) => x.getAttribute('data-time')));
   console.log('principal voltou → horários de Ana e Bruno ocupados:', !livres.includes(t1) && !livres.includes(t2));

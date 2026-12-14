@@ -62,6 +62,20 @@ svg{flex:none}
 /* assistente */
 .wizard{max-width:1080px;margin:0 auto;padding:10px clamp(16px,3vw,28px) 140px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .step,.step *{min-width:0}
+.manual{min-width:0}
+.manual-sum{list-style:none;display:flex;align-items:center;gap:14px;padding:18px clamp(18px,3vw,26px);border:1px dashed var(--line2);border-radius:22px;background:var(--card);cursor:pointer;user-select:none;transition:border-color .2s,background .2s}
+.manual-sum::-webkit-details-marker{display:none}
+.manual-sum:hover{border-color:var(--brand);background:var(--card2)}
+.manual-ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line2);color:var(--brand)}
+.manual-ic svg{width:17px;height:17px}
+.manual-tx{flex:1;display:grid;gap:3px}
+.manual-tx b{font-size:16px;font-weight:600}
+.manual-tx small{color:var(--muted);font-size:13px;line-height:1.45}
+.manual-chev{flex:none;color:var(--muted);transition:transform .25s}
+.manual-chev svg{width:20px;height:20px}
+.manual[open]>.manual-sum{border-style:solid;margin-bottom:18px}
+.manual[open] .manual-chev{transform:rotate(180deg)}
+.manual-in{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 .step{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px)}
 .step>header{display:flex;gap:16px;align-items:flex-start;margin-bottom:20px}
 .step>header .n{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line2);font-weight:700;font-size:14px;color:var(--brand)}
@@ -358,6 +372,10 @@ input[type=color]::-webkit-color-swatch{border:1px solid rgba(255,255,255,.2);bo
 #toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;display:grid;gap:8px;justify-items:center;pointer-events:none}
 .toast{background:#f1f1ef;color:#0a0b0f;font-size:13.5px;font-weight:500;padding:10px 16px;border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.45);opacity:0;transform:translateY(10px);transition:all .35s var(--ease);max-width:min(560px,calc(100vw - 32px))}
 .toast.in{opacity:1;transform:none}
+.toast.in{pointer-events:auto;cursor:pointer}
+.toast-long{position:relative;padding-right:34px}
+body:not([data-view="studio"]) #toasts{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.toast-long::after{content:"×";position:absolute;right:12px;top:50%;transform:translateY(-52%);font-size:18px;line-height:1;opacity:.55}
 .toast-err{background:#fecaca;color:#450a0a}
 .toast-warn{background:#fde68a;color:#422006}
 
@@ -1144,6 +1162,10 @@ body[data-view="studio"] .toast.in{transform:none}
       <div class="wiz-thumbs" id="wiz-thumbs"></div>
     </section>
 
+    <!-- passos manuais: ficam guardados até a pessoa abrir (a tela inicial fica curta no celular) -->
+    <details class="manual" id="manual">
+      <summary class="manual-sum"><span class="manual-ic" data-icon="sliders"></span><span class="manual-tx"><b>Montar passo a passo</b><small>Nicho, nível, estilo visual, dados do negócio e sistemas. Tudo opcional: o prompt já faz isso sozinho.</small></span><span class="manual-chev" data-icon="chevron-down"></span></summary>
+      <div class="manual-in">
     <section class="step" id="st-niche">
       <header><span class="n">1</span><div><h2>Qual é o nicho?</h2><p>Escreva qualquer segmento, em qualquer língua. Ex.: “resort de esqui”, “barbearia”, “marca de energético”, “escola de surf”.</p></div></header>
       <div class="niche-box">
@@ -1218,6 +1240,9 @@ body[data-view="studio"] .toast.in{transform:none}
       <div class="sys-pick" id="sys-pick"></div>
     </section>
 
+      </div>
+    </details>
+
     <!-- 6. IA -->
     <section class="step ai-step" id="st-ai">
       <header><span class="n"><span data-icon="wand"></span></span><div><h2>Inteligência artificial <small>(opcional — não é necessária)</small></h2><p id="ai-status">O site é criado mesmo sem IA, com os textos prontos do nicho. Se quiser, com a chave de qualquer IA (Gemini, Groq, ChatGPT, Claude… tem grátis) cada texto é escrito sob medida — em qualquer idioma.</p></div></header>
@@ -1228,7 +1253,7 @@ body[data-view="studio"] .toast.in{transform:none}
     </section>
 
     <div class="gen-bar">
-      <div class="gen-sum" id="gen-summary">Escolha um nicho para começar</div>
+      <div class="gen-sum" id="gen-summary">Escreva o prompt acima ou monte passo a passo</div>
       <button class="btn-gen" type="submit" id="btn-generate"><span data-icon="sparkles"></span><span id="btn-generate-lb">Gerar site</span></button>
     </div>
   </form>
@@ -1741,14 +1766,21 @@ body[data-view="studio"] .toast.in{transform:none}
       document.body.appendChild(wrap);
     }
     const el = document.createElement('div');
-    el.className = 'toast toast-' + kind;
+    el.className = 'toast toast-' + kind + (ms >= 4500 ? ' toast-long' : '');
     el.textContent = msg;
+    el.title = 'Toque para fechar';
     wrap.appendChild(el);
     requestAnimationFrame(() => el.classList.add('in'));
-    setTimeout(() => {
+    // aviso some sozinho; um toque fecha na hora (no celular ele não fica tapando a prévia)
+    let gone = false;
+    const close = () => {
+      if (gone) return;
+      gone = true;
       el.classList.remove('in');
       setTimeout(() => el.remove(), 400);
-    }, ms);
+    };
+    el.addEventListener('click', close);
+    setTimeout(close, ms);
     return el;
   }
   // tira os avisos que ainda estão na tela (ex.: "Site criado!" não fica por cima do "App criado!")
@@ -1894,6 +1926,8 @@ body[data-view="studio"] .toast.in{transform:none}
     moreApps: ['Mais apps', 'More apps', 'Más apps'],
     close: ['Fechar', 'Close', 'Cerrar'],
     shareMsg: ['Olha que site legal: ', 'Check out this website: ', 'Mira este sitio: '],
+    shareTitleApp: ['Compartilhe este app', 'Share this app', 'Comparte esta app'],
+    shareMsgApp: ['Olha que app legal: ', 'Check out this app: ', 'Mira esta app: '],
     // demonstração
     demoTag: ['Demonstração', 'Demo', 'Demostración'],
     demoTxt: ['Prévia criada por {agency}. Este ainda não é o site oficial de {name}.', 'Preview made by {agency}. This is not yet the official website of {name}.', 'Vista previa creada por {agency}. Este aún no es el sitio oficial de {name}.'],
@@ -2767,7 +2801,7 @@ body[data-view="studio"] .toast.in{transform:none}
         subs: ['Suítes pensadas para o descanso, gastronomia autoral e um atendimento que lembra o seu nome.', 'Uma estadia que começa antes do check-in e continua na memória muito depois.'],
         cta1: 'Reservar estadia', cta2: 'Ver acomodações',
       },
-      about: { title: 'Uma casa para quem viaja sem pressa', text: '{name} nasceu do desejo de receber bem. Cada ambiente foi desenhado para criar pausas: luz natural, materiais nobres, silêncio e vistas que pedem contemplação{em_city}.', hl: ['Check-in personalizado', 'Café da manhã artesanal', 'Concierge 24 horas'] },
+      about: { title: 'Uma casa para quem viaja sem pressa', text: '{name} nasceu do desejo de receber bem. Cada ambiente foi desenhado para criar pausas: luz natural, materiais nobres, silêncio e vistas que pedem contemplação{em_city}.', hl: ['Check-in personalizado', 'Café da manhã artesanal', 'Recepção atenciosa'] },
       services: { title: 'Comodidades', sub: 'Tudo o que você precisa para não precisar de nada.', items: [['bed', 'Suítes exclusivas', 'Enxoval de algodão egípcio, travesseiros sob medida e blackout total.'], ['utensils', 'Gastronomia autoral', 'Menu sazonal com ingredientes locais, do café ao jantar.'], ['waves', 'Spa & piscina', 'Piscina aquecida, sauna e massagens relaxantes.'], ['wifi', 'Wi‑Fi de alta velocidade', 'Conexão estável em todos os ambientes para quem precisa.'], ['car', 'Transfer & estacionamento', 'Buscamos você e cuidamos do seu carro.'], ['sparkles', 'Experiências locais', 'Passeios e dicas da região.']] },
       stats: [[12, '+', 'anos recebendo hóspedes'], [98, '%', 'de avaliações 5 estrelas'], [42, '', 'suítes e chalés'], [24, 'h', 'de concierge']],
       story: [['Chegue devagar.', 'A porta se abre e a cidade fica para trás.', 'hotel entrance door warm light'], ['Seu quarto, sua vista.', 'Janelas do chão ao teto para acordar com a luz certa.', 'luxury hotel room view'], ['Fique o quanto quiser.', 'Porque bons lugares não têm pressa de terminar.', 'hotel lounge fireplace night']],
@@ -2784,7 +2818,7 @@ body[data-view="studio"] .toast.in{transform:none}
       label: 'Gastronomia', style: 'luxo', images: ['food'], q: 'restaurant food plating',
       kw: ['restaurante', 'pizzaria', 'hamburgueria', 'burger', 'sushi', 'japones', 'churrascaria', 'cozinha', 'bistro', 'lanchonete', 'food truck', 'marmita', 'comida', 'delivery', 'gastronomia', 'chef', 'cantina', 'trattoria', 'taqueria', 'acai', 'sorveteria', 'pastelaria', 'esfiharia', 'bar e restaurante', 'steakhouse', 'vegano', 'poke'],
       hero: { titles: ['Sabor que vira memória.', 'Feito no fogo, servido com alma.', 'A mesa está posta para você.'], subs: ['Ingredientes frescos, receitas autorais e aquele cuidado que se sente na primeira garfada.', 'Uma cozinha honesta, um ambiente acolhedor e pratos que dão vontade de voltar.'], cta1: 'Ver cardápio', cta2: 'Reservar mesa' },
-      about: { title: 'Nossa cozinha, nossa história', text: 'No {name}, cada prato começa na escolha do ingrediente. Trabalhamos com produtores locais, técnicas cuidadosas e muito respeito pelo sabor{em_city}.', hl: ['Ingredientes frescos todos os dias', 'Receitas autorais', 'Ambiente para todas as ocasiões'] },
+      about: { title: 'Nossa cozinha, nossa história', text: 'No {name}, cada prato começa na escolha do ingrediente. Trabalhamos com produtores locais, técnicas cuidadosas e muito respeito pelo sabor{em_city}.', hl: ['Ingredientes frescos', 'Receitas autorais', 'Ambiente para todas as ocasiões'] },
       services: { title: 'Experiências', sub: 'Do almoço rápido ao jantar especial.', items: [['utensils', 'Salão & reservas', 'Ambiente acolhedor para casais, famílias e grupos.'], ['truck', 'Delivery próprio', 'Seu prato chega quentinho, embalado com cuidado.'], ['wine', 'Carta de bebidas', 'Vinhos, drinks autorais e opções sem álcool.'], ['cake', 'Eventos & encomendas', 'Cardápios especiais para aniversários e empresas.'], ['leaf', 'Opções especiais', 'Pratos veganos, vegetarianos e sem glúten.'], ['award', 'Chef em destaque', 'Menu degustação assinado pelo nosso chef.']] },
       stats: [[15, 'mil', 'pratos servidos por mês'], [4.9, '★', 'nota média dos clientes'], [30, '+', 'receitas autorais'], [8, '', 'anos de história']],
       story: [['Escolhemos cada ingrediente.', 'Ingredientes frescos, escolhidos com cuidado.', 'fresh ingredients kitchen'], ['O fogo faz a sua parte.', 'Técnica, tempo e paciência em cada preparo.', 'chef cooking flames'], ['E a mesa faz o resto.', 'Boa comida é melhor quando é compartilhada.', 'restaurant table dinner friends']],
@@ -2830,9 +2864,9 @@ body[data-view="studio"] .toast.in{transform:none}
     health: {
       label: 'Saúde', style: 'corporativo', images: ['health'], q: 'modern medical clinic',
       kw: ['clinica', 'medico', 'medica', 'consultorio', 'saude', 'hospital', 'fisioterapia', 'fisioterapeuta', 'psicologo', 'psicologa', 'psicologia', 'nutricionista', 'nutricao', 'dermatologia', 'cardiologia', 'pediatra', 'ortopedia', 'oftalmologia', 'laboratorio', 'exames', 'farmacia', 'terapia', 'fonoaudiologia', 'ginecologia', 'odontologia', 'dentista', 'ortodontia', 'enfermagem', 'home care', 'quiropraxia', 'acupuntura'],
-      hero: { titles: ['Cuidado de verdade começa com escuta.', 'Saúde com ciência e acolhimento.', 'Você em boas mãos.'], subs: ['Atendimento humanizado, especialistas experientes e estrutura moderna para cuidar de você e da sua família.', 'Agende sua consulta pelo site ou WhatsApp e seja atendido com calma.'], cta1: 'Agendar consulta', cta2: 'Conhecer especialidades' },
+      hero: { titles: ['Cuidado de verdade começa com escuta.', 'Saúde com ciência e acolhimento.', 'Você em boas mãos.'], subs: ['Atendimento humanizado e cuidado de perto para você e sua família.', 'Agende sua consulta pelo site ou WhatsApp e seja atendido com calma.'], cta1: 'Agendar consulta', cta2: 'Conhecer especialidades' },
       about: { title: 'Medicina próxima, moderna e humana', text: 'Na {name}, acreditamos que cada paciente é único. Unimos protocolos atualizados, tecnologia e tempo de consulta de verdade para cuidar de você de forma completa{em_city}.', hl: ['Profissionais especializados', 'Atendimento pontual', 'Aceitamos convênios'] },
-      services: { title: 'Especialidades', sub: 'Cuidado completo em um só lugar.', items: [['stethoscope', 'Consultas', 'Avaliação completa com tempo para ouvir você.'], ['activity', 'Exames', 'Diagnóstico rápido com equipamentos modernos.'], ['heart', 'Prevenção', 'Check-ups e acompanhamento contínuo.'], ['users', 'Equipe multidisciplinar', 'Especialistas que conversam entre si.'], ['calendar', 'Agendamento online', 'Marque e remarque pelo celular.'], ['shield', 'Convênios', 'Consulte os planos aceitos.']] },
+      services: { title: 'Especialidades', sub: 'Cuidado completo em um só lugar.', items: [['stethoscope', 'Consultas', 'Avaliação completa com tempo para ouvir você.'], ['activity', 'Exames', 'Exames e diagnóstico com atenção a cada detalhe.'], ['heart', 'Prevenção', 'Check-ups e acompanhamento contínuo.'], ['users', 'Equipe multidisciplinar', 'Especialistas que conversam entre si.'], ['calendar', 'Agendamento online', 'Marque e remarque pelo celular.'], ['shield', 'Convênios', 'Consulte os planos aceitos.']] },
       stats: [[20, 'mil', 'pacientes atendidos'], [15, '+', 'especialistas'], [98, '%', 'de satisfação'], [10, '', 'anos de cuidado']],
       story: [['Primeiro, escutamos.', 'Sua história importa para o diagnóstico.', 'doctor talking with patient'], ['Depois, investigamos.', 'Exames precisos, tecnologia de ponta.', 'medical technology lab'], ['E cuidamos juntos.', 'Um plano claro, do seu jeito.', 'happy patient doctor']],
       process: { title: 'Como funciona', steps: [['Agende', 'Escolha o especialista e o melhor horário.'], ['Consulte', 'Atendimento sem pressa, com escuta ativa.'], ['Trate', 'Plano de cuidado claro e personalizado.'], ['Acompanhe', 'Retornos e suporte pelo WhatsApp.']] },
@@ -2854,7 +2888,7 @@ body[data-view="studio"] .toast.in{transform:none}
       catalog: { title: 'Tabela de serviços', sub: 'Valores a partir de.', items: [['Corte & finalização', 'Com lavagem e escova.', 'R$ 120'], ['Coloração', 'Produtos sem amônia.', 'R$ 220'], ['Limpeza de pele', 'Profunda, com extração.', 'R$ 180'], ['Massagem relaxante', '60 minutos.', 'R$ 160'], ['Manicure & pedicure', 'Esmaltação tradicional.', 'R$ 70'], ['Design de sobrancelha', 'Com henna opcional.', 'R$ 55']] },
       faq: [['Como agendo?', 'Pelo WhatsApp ou pelo botão de agendamento.'], ['Posso cancelar?', 'Sim, com até 24h de antecedência sem custo.'], ['Vocês atendem noivas?', 'Sim! Temos pacotes completos para o grande dia.']],
       testimonials: [['Saí me sentindo outra pessoa. Amei!', 'Cliente'], ['Ambiente lindo e profissionais incríveis.', 'Cliente'], ['Minha pele nunca esteve tão bonita.', 'Cliente fiel']],
-      cta: { title: 'Reserve seu momento.', text: 'Horários disputados — garanta o seu.', button: 'Agendar agora' },
+      cta: { title: 'Reserve seu momento.', text: 'Escolha o melhor horário e agende pelo WhatsApp.', button: 'Agendar agora' },
       marquee: ['Beleza', 'Cuidado', 'Ritual', 'Brilho'],
       extras: ['catalog', 'story'],
     },
@@ -2862,9 +2896,9 @@ body[data-view="studio"] .toast.in{transform:none}
       label: 'Barbearia', style: 'editorial', images: ['barber'], q: 'barbershop vintage',
       story: [['A cadeira.', 'Senta que a gente cuida do resto.', 'barber chair barbershop'], ['A navalha.', 'Corte e barba no detalhe.', 'barber shaving beard razor'], ['O acabamento.', 'Pronto para sair.', 'man fresh haircut mirror']],
       kw: ['barbearia', 'barbeiro', 'barber', 'barba'],
-      hero: { titles: ['Corte afiado. Estilo de sobra.', 'Tradição na navalha.', 'O seu corte, no seu tempo.'], subs: ['Barbeiros experientes, toalha quente, cerveja gelada e aquele papo bom.', 'Clássicos e tendências com acabamento impecável.'], cta1: 'Agendar horário', cta2: 'Ver serviços' },
-      about: { title: 'Barbearia de verdade', text: 'A {name} une a tradição da barbearia clássica com técnicas modernas. Aqui você relaxa, sai alinhado e com vontade de voltar{em_city}.', hl: ['Agendamento sem espera', 'Toalha quente e navalha', 'Cerveja e café por conta'] },
-      services: { title: 'Serviços', sub: 'Do clássico ao moderno.', items: [['scissors', 'Corte', 'Degradê, clássico, tesoura ou máquina.'], ['flame', 'Barba', 'Toalha quente, navalha e balm.'], ['sparkles', 'Tratamentos', 'Hidratação, pigmentação e relaxamento.'], ['user', 'Pai & filho', 'Pacote especial para dois.'], ['crown', 'Dia do noivo', 'Experiência completa para o grande dia.'], ['coffee', 'Lounge', 'Café, cerveja e videogame enquanto espera.']] },
+      hero: { titles: ['Corte afiado. Estilo de sobra.', 'Tradição na navalha.', 'O seu corte, no seu tempo.'], subs: ['Corte, barba e aquele papo bom, no seu horário.', 'Clássicos e tendências com acabamento impecável.'], cta1: 'Agendar horário', cta2: 'Ver serviços' },
+      about: { title: 'Barbearia de verdade', text: 'A {name} une a tradição da barbearia clássica com técnicas modernas. Aqui você relaxa, sai alinhado e com vontade de voltar{em_city}.', hl: ['Agendamento sem espera', 'Toalha quente e navalha', 'Corte e barba no detalhe'] },
+      services: { title: 'Serviços', sub: 'Do clássico ao moderno.', items: [['scissors', 'Corte', 'Degradê, clássico, tesoura ou máquina.'], ['flame', 'Barba', 'Toalha quente, navalha e balm.'], ['sparkles', 'Tratamentos', 'Hidratação, pigmentação e relaxamento.'], ['user', 'Pai & filho', 'Pacote especial para dois.'], ['crown', 'Dia do noivo', 'Experiência completa para o grande dia.'], ['coffee', 'Ambiente', 'Um lugar para relaxar enquanto espera.']] },
       stats: [[25, 'mil', 'cortes realizados'], [6, '', 'barbeiros'], [4.9, '★', 'no Google'], [10, '', 'anos de navalha']],
       catalog: { title: 'Tabela', sub: 'Preços justos, trabalho caprichado.', items: [['Corte', 'Com lavagem e finalização.', 'R$ 55'], ['Barba', 'Toalha quente e navalha.', 'R$ 40'], ['Corte + barba', 'Corte e barba juntos.', 'R$ 85'], ['Pigmentação', 'Barba ou cabelo.', 'R$ 45'], ['Sobrancelha', 'Na navalha.', 'R$ 20'], ['Pai & filho', 'Dois cortes.', 'R$ 95']] },
       pricing: { title: 'Clube da barba', plans: [['Mensal', 'R$ 119', '/mês', ['Cortes ilimitados', 'Agendamento prioritário'], false], ['Mensal + barba', 'R$ 169', '/mês', ['Corte e barba ilimitados', 'Bebida cortesia', 'Prioridade total'], true], ['Trimestral', 'R$ 429', '/trimestre', ['Tudo do plano completo', 'Economia de 15%'], false]] },
@@ -2878,8 +2912,8 @@ body[data-view="studio"] .toast.in{transform:none}
       label: 'Fitness & Esporte', style: 'vibrante', images: ['fitness'], q: 'modern gym training',
       kw: ['academia', 'crossfit', 'personal', 'treino', 'musculacao', 'funcional', 'luta', 'jiu jitsu', 'muay thai', 'boxe', 'artes marciais', 'natacao', 'corrida', 'esporte', 'beach tennis', 'futebol', 'tenis', 'escalada', 'ciclismo', 'gym', 'box'],
       hero: { titles: ['Mais forte a cada treino.', 'Seu limite é só o começo.', 'Treine com propósito.'], subs: ['Estrutura completa, professores que acompanham de perto e uma comunidade que motiva.', 'Planos flexíveis, aulas para todos os níveis e resultados que aparecem.'], cta1: 'Aula experimental', cta2: 'Ver planos' },
-      about: { title: 'Muito mais que uma academia', text: 'A {name} é um lugar para evoluir. Equipamentos modernos, metodologia comprovada e professores que conhecem você pelo nome{em_city}.', hl: ['Avaliação física inclusa', 'Aulas coletivas todos os dias', 'Aberto das 5h às 23h'] },
-      services: { title: 'Modalidades', sub: 'Escolha como quer evoluir.', items: [['dumbbell', 'Musculação', 'Equipamentos modernos e acompanhamento.'], ['activity', 'Funcional', 'Treinos dinâmicos em grupo.'], ['flame', 'HIIT', 'Alta intensidade, máximo resultado.'], ['user', 'Personal trainer', 'Treino 100% individualizado.'], ['heart', 'Saúde & mobilidade', 'Alongamento, pilates e mobilidade.'], ['target', 'Avaliação', 'Bioimpedância e plano de metas.']] },
+      about: { title: 'Muito mais que uma academia', text: 'A {name} é um lugar para evoluir, com treino acompanhado de perto e professores que conhecem você pelo nome{em_city}.', hl: ['Avaliação física', 'Aulas para todos os níveis', 'Planos para cada rotina'] },
+      services: { title: 'Modalidades', sub: 'Escolha como quer evoluir.', items: [['dumbbell', 'Musculação', 'Treino com acompanhamento.'], ['activity', 'Funcional', 'Treinos dinâmicos em grupo.'], ['flame', 'HIIT', 'Alta intensidade, máximo resultado.'], ['user', 'Personal trainer', 'Treino 100% individualizado.'], ['heart', 'Saúde & mobilidade', 'Alongamento, pilates e mobilidade.'], ['target', 'Avaliação', 'Bioimpedância e plano de metas.']] },
       stats: [[2, 'mil', 'alunos ativos'], [40, '+', 'aulas por semana'], [18, 'h', 'abertos por dia'], [95, '%', 'renovam o plano']],
       story: [['Comece.', 'O primeiro treino é o mais importante.', 'gym workout start'], ['Persista.', 'A constância transforma.', 'athlete training intense'], ['Evolua.', 'E descubra do que você é capaz.', 'fitness achievement']],
       pricing: { title: 'Planos', plans: [['Mensal', 'R$ 129', '/mês', ['Musculação livre', 'Avaliação física', 'App de treino'], false], ['Anual', 'R$ 99', '/mês', ['Tudo do mensal', 'Aulas coletivas ilimitadas', 'Leve um amigo 1x/mês', '1 sessão com personal'], true], ['Premium', 'R$ 249', '/mês', ['Tudo do anual', '4 sessões de personal', 'Nutricionista'], false]] },
@@ -2908,7 +2942,7 @@ body[data-view="studio"] .toast.in{transform:none}
     realestate: {
       label: 'Imobiliário', style: 'minimal', images: ['realestate'], q: 'modern luxury home exterior',
       kw: ['imobiliaria', 'imovel', 'imoveis', 'corretor', 'corretora', 'apartamento', 'condominio', 'incorporadora', 'loteamento', 'casas', 'aluguel', 'lancamento', 'empreendimento', 'residencial', 'torre', 'cobertura', 'real estate'],
-      hero: { titles: ['Viva acima do comum.', 'O endereço que você merece.', 'Seu próximo capítulo começa aqui.'], subs: ['Imóveis selecionados, curadoria especializada e atendimento do primeiro clique às chaves.', 'Localizações privilegiadas, arquitetura assinada e acabamento impecável.'], cta1: 'Ver imóveis', cta2: 'Falar com corretor' },
+      hero: { titles: ['Viva acima do comum.', 'O endereço que você merece.', 'Seu próximo capítulo começa aqui.'], subs: ['Imóveis selecionados, curadoria especializada e atendimento do primeiro clique às chaves.', 'Imóveis selecionados e atendimento do primeiro contato até a entrega das chaves.'], cta1: 'Ver imóveis', cta2: 'Falar com corretor' },
       about: { title: 'Curadoria de imóveis com propósito', text: 'A {name} conecta pessoas aos lugares certos. Avaliamos cada imóvel com rigor e acompanhamos você em todas as etapas da negociação{em_city}.', hl: ['Imóveis verificados', 'Assessoria jurídica', 'Financiamento facilitado'] },
       services: { title: 'Como ajudamos', sub: 'Comprar, vender ou alugar sem dor de cabeça.', items: [['home', 'Compra', 'Encontramos o imóvel ideal para o seu perfil.'], ['key', 'Locação', 'Aluguel com contrato claro e acompanhamento.'], ['trending', 'Venda', 'Avaliação do imóvel e divulgação cuidadosa.'], ['scale', 'Jurídico', 'Contratos e documentação revisados.'], ['dollar', 'Financiamento', 'Simulação com os principais bancos.'], ['building', 'Lançamentos', 'Acesso antecipado a novos empreendimentos.']] },
       stats: [[1200, '+', 'imóveis negociados'], [15, '', 'anos de mercado'], [300, 'mi', 'em VGV'], [97, '%', 'clientes satisfeitos']],
@@ -2935,7 +2969,7 @@ body[data-view="studio"] .toast.in{transform:none}
       gallery: { title: 'Projetos recentes' },
       faq: [['Vocês fazem o projeto também?', 'Sim, temos arquitetos e engenheiros na equipe.'], ['Como acompanho a obra?', 'Relatórios semanais com fotos e acesso ao cronograma online.'], ['Qual a garantia?', 'Garantia estrutural de 10 anos e 2 anos de acabamento.']],
       testimonials: [['Entregaram no prazo e dentro do orçamento. Raro!', 'Cliente'], ['A transparência na obra fez toda a diferença.', 'Cliente'], ['Acabamento impecável. Recomendo de olhos fechados.', 'Cliente']],
-      cta: { title: 'Vamos tirar seu projeto do papel?', text: 'Orçamento sem compromisso em até 48h.', button: 'Solicitar orçamento' },
+      cta: { title: 'Vamos tirar seu projeto do papel?', text: 'Peça seu orçamento sem compromisso.', button: 'Solicitar orçamento' },
       marquee: ['Projeto', 'Estrutura', 'Precisão', 'Entrega'],
       extras: ['story', 'selector', 'process'],
     },
@@ -2943,8 +2977,8 @@ body[data-view="studio"] .toast.in{transform:none}
       label: 'Serviços Profissionais', style: 'corporativo', images: ['office'], q: 'professional office meeting',
       story: [['A conversa.', 'Primeiro, entendemos o seu caso.', '{q} meeting client'], ['O plano.', 'Um caminho claro, explicado por escrito.', '{q} documents planning desk'], ['O acompanhamento.', 'Você sabe em que pé está cada etapa.', '{q} handshake office']],
       kw: ['advocacia', 'advogado', 'advogada', 'escritorio', 'contabilidade', 'contador', 'contabil', 'consultoria', 'consultor', 'seguros', 'seguradora', 'corretora de seguros', 'financas', 'investimentos', 'planejamento financeiro', 'auditoria', 'despachante', 'cartorio', 'rh', 'recrutamento', 'juridico', 'tributario', 'banco', 'credito', 'fintech', 'imposto', 'previdencia'],
-      hero: { titles: ['Segurança para decidir. Clareza para crescer.', 'Estratégia que gera resultado.', 'Seu negócio em boas mãos.'], subs: ['Atendimento consultivo, especialistas experientes e soluções sob medida para pessoas e empresas.', 'Transparência, ética e agilidade para resolver o que importa.'], cta1: 'Agendar conversa', cta2: 'Nossas áreas' },
-      about: { title: 'Experiência que inspira confiança', text: 'A {name} reúne especialistas comprometidos com resultados reais. Atuamos de forma próxima, transparente e estratégica, entendendo cada caso a fundo{em_city}.', hl: ['Atendimento personalizado', 'Equipe especializada', 'Sigilo e ética'] },
+      hero: { titles: ['Segurança para decidir. Clareza para crescer.', 'Estratégia que gera resultado.', 'Seu negócio em boas mãos.'], subs: ['Atendimento consultivo e soluções sob medida para pessoas e empresas.', 'Transparência, ética e agilidade para resolver o que importa.'], cta1: 'Agendar conversa', cta2: 'Nossas áreas' },
+      about: { title: 'Experiência que inspira confiança', text: 'A {name} atua de forma próxima, transparente e estratégica, entendendo cada caso a fundo{em_city}.', hl: ['Atendimento personalizado', 'Equipe especializada', 'Sigilo e ética'] },
       services: { title: 'Áreas de atuação', sub: 'Soluções completas para você e sua empresa.', items: [['briefcase', 'Consultoria estratégica', 'Diagnóstico e plano de ação claros.'], ['scale', 'Assessoria', 'Orientação preventiva para decidir com segurança.'], ['chart', 'Gestão & finanças', 'Indicadores, planejamento e economia.'], ['shield', 'Compliance', 'Conformidade e redução de riscos.'], ['users', 'Pessoas físicas', 'Atendimento individual e humanizado.'], ['globe', 'Atendimento online', 'Reuniões presenciais ou por vídeo.']] },
       stats: [[18, '', 'anos de atuação'], [2500, '+', 'clientes atendidos'], [96, '%', 'de êxito'], [12, '', 'especialistas']],
       process: { title: 'Como funciona', steps: [['Conversa inicial', 'Entendemos seu caso sem compromisso.'], ['Diagnóstico', 'Análise detalhada e proposta clara.'], ['Execução', 'Atuação estratégica com relatórios.'], ['Acompanhamento', 'Suporte contínuo e transparente.']] },
@@ -2976,7 +3010,7 @@ body[data-view="studio"] .toast.in{transform:none}
       story: [['O produto.', 'Escolhido com cuidado.', '{q} product detail'], ['O detalhe.', 'Veja de perto o que importa.', '{q} close up'], ['Na sua mão.', 'Peça pelo WhatsApp ou pelo site.', '{q} lifestyle']],
       kw: ['loja online', 'ecommerce', 'e commerce', 'marca', 'produto', 'refrigerante', 'energetico', 'bebida', 'suco', 'cerveja artesanal', 'cosmeticos', 'perfume', 'skincare', 'eletronicos', 'fone', 'relogio', 'tenis', 'sneaker', 'oculos', 'acessorios', 'gadget', 'suplementos', 'whey', 'cafe em capsula', 'brand', 'lata', 'garrafa', 'vela', 'sabonete'],
       hero: { titles: ['Feito para ser lembrado.', 'Sinta a diferença.', 'Design que você sente.'], subs: ['Um produto criado nos mínimos detalhes para quem não aceita o comum.', 'Design autoral e atendimento de perto. Peça pelo WhatsApp.'], cta1: 'Comprar agora', cta2: 'Conhecer a linha' },
-      about: { title: 'Por trás de cada detalhe', text: '{name} nasceu para entregar mais. Selecionamos os melhores materiais, testamos à exaustão e só lançamos o que nós mesmos usaríamos todos os dias.', hl: ['Pedido pelo WhatsApp', 'Envio combinado', 'Garantia'] },
+      about: { title: 'Por trás de cada detalhe', text: '{name} nasceu para entregar mais. Escolhemos cada material com cuidado e só lançamos o que nós mesmos usaríamos todos os dias.', hl: ['Pedido pelo WhatsApp', 'Envio combinado', 'Garantia'] },
       services: { title: 'Por que escolher', sub: 'O que faz a diferença.', items: [['gem', 'Qualidade', 'Produtos escolhidos com cuidado.'], ['truck', 'Entrega', 'Combine o envio com a gente.'], ['shield', 'Compra segura', 'Pagamento protegido e garantia.'], ['shuffle', 'Troca fácil', 'Não gostou? Fale com a gente para trocar.'], ['bag', 'Pedido pelo WhatsApp', 'Tire dúvidas e compre direto com a gente.'], ['message', 'Atendimento real', 'Gente de verdade te responde.']] },
       stats: [[50, 'mil', 'clientes felizes'], [4.9, '★', 'avaliação média'], [48, 'h', 'para envio'], [30, 'dias', 'para troca']],
       product: { title: 'Cada detalhe importa', sub: 'Engenharia, design e sensação em equilíbrio.', features: [['Design autoral', 'Linhas pensadas para encantar.'], ['Materiais nobres', 'Escolhidos para durar.'], ['Performance', 'Testado em condições reais.'], ['Experiência', 'Do unboxing ao uso diário.']] },
@@ -3000,7 +3034,7 @@ body[data-view="studio"] .toast.in{transform:none}
       catalog: { title: 'Destaques', sub: 'Algumas peças da coleção.', items: [['Vestido Aurora', 'Linho natural.', 'R$ 489'], ['Blazer Essencial', 'Alfaiataria.', 'R$ 629'], ['Colar Lua', 'Banho de ouro 18k.', 'R$ 259'], ['Bolsa Atelier', 'Couro legítimo.', 'R$ 790']] },
       faq: [['Como sei meu tamanho?', 'Cada peça tem tabela de medidas detalhada.'], ['Posso trocar?', 'Sim, em até 30 dias.'], ['Têm loja física?', 'Sim, venha nos visitar no nosso showroom.']],
       testimonials: [['Caimento perfeito e tecido maravilhoso.', 'Cliente'], ['Recebo elogios toda vez que uso.', 'Cliente'], ['Atendimento impecável e embalagem linda.', 'Cliente']],
-      cta: { title: 'Nova coleção disponível.', text: 'Peças limitadas. Garanta a sua.', button: 'Comprar agora' },
+      cta: { title: 'Nova coleção disponível.', text: 'Veja as novidades e garanta a sua.', button: 'Comprar agora' },
       marquee: ['Estilo', 'Atitude', 'Essência', 'Coleção'],
       extras: ['gallery', 'catalog', 'gallery3d'],
     },
@@ -3039,8 +3073,8 @@ body[data-view="studio"] .toast.in{transform:none}
       label: 'Educação', style: 'corporativo', images: ['education'], q: 'students learning classroom',
       story: [['A chegada.', 'Conheça o espaço e a equipe.', '{q} school entrance students'], ['A aula.', 'Aprender com acompanhamento de perto.', '{q} classroom learning'], ['O próximo passo.', 'Cada etapa vencida conta.', '{q} students graduation']],
       kw: ['escola', 'colegio', 'curso', 'cursos', 'idiomas', 'ingles', 'faculdade', 'universidade', 'educacao', 'professor', 'aulas', 'reforco', 'creche', 'bercario', 'educacao infantil', 'autoescola', 'treinamento', 'mentoria', 'preparatorio', 'concurso', 'vestibular', 'ead', 'infoproduto', 'curso online'],
-      hero: { titles: ['Aprender transforma.', 'O futuro começa na sala de aula.', 'Conhecimento que abre portas.'], subs: ['Metodologia moderna, professores apaixonados e acompanhamento próximo de cada aluno.', 'Turmas reduzidas, material próprio e resultados comprovados.'], cta1: 'Agendar visita', cta2: 'Ver cursos' },
-      about: { title: 'Educação com propósito', text: 'Na {name}, cada aluno é acompanhado de perto. Unimos excelência acadêmica, tecnologia e valores para formar pessoas preparadas para o mundo{em_city}.', hl: ['Turmas reduzidas', 'Professores especialistas', 'Plataforma digital'] },
+      hero: { titles: ['Aprender transforma.', 'O futuro começa na sala de aula.', 'Conhecimento que abre portas.'], subs: ['Metodologia moderna, professores apaixonados e acompanhamento próximo de cada aluno.', 'Acompanhamento de perto e aulas para cada fase.'], cta1: 'Agendar visita', cta2: 'Ver cursos' },
+      about: { title: 'Educação com propósito', text: 'Na {name}, cada aluno é acompanhado de perto. Unimos excelência acadêmica, tecnologia e valores para formar pessoas preparadas para o mundo{em_city}.', hl: ['Turmas reduzidas', 'Professores próximos', 'Plataforma digital'] },
       services: { title: 'Cursos & programas', sub: 'Para cada fase da jornada.', items: [['book', 'Ensino regular', 'Base sólida com metodologia ativa.'], ['globe', 'Idiomas', 'Inglês e espanhol com foco em conversação.'], ['graduation', 'Preparatório', 'Vestibulares, ENEM e concursos.'], ['code', 'Tecnologia', 'Programação, robótica e pensamento lógico.'], ['users', 'Mentoria', 'Orientação individual de estudos.'], ['monitor', 'Online', 'Aulas ao vivo e gravadas.']] },
       stats: [[3000, '+', 'alunos formados'], [92, '%', 'de aprovação'], [45, '', 'professores'], [25, '', 'anos de história']],
       process: { title: 'Como ingressar', steps: [['Conheça', 'Agende uma visita ou aula experimental.'], ['Avalie', 'Fazemos um diagnóstico de nível.'], ['Matricule-se', 'Escolha o plano e a turma ideal.'], ['Evolua', 'Acompanhamento contínuo e relatórios.']] },
@@ -3071,12 +3105,12 @@ body[data-view="studio"] .toast.in{transform:none}
       label: 'Turismo & Viagens', style: 'cinematico', images: ['travel', 'nature'], q: 'travel destination landscape',
       kw: ['viagem', 'viagens', 'turismo', 'agencia de viagens', 'passeio', 'passeios', 'excursao', 'transfer', 'intercambio', 'cruzeiro', 'mergulho', 'trilha', 'ecoturismo', 'aventura', 'camping', 'safari', 'esqui', 'ski', 'neve', 'guia turistico', 'rafting', 'balonismo'],
       hero: { titles: ['O mundo está esperando.', 'Viaje para sentir.', 'Destinos que mudam você.'], subs: ['Roteiros sob medida, experiências exclusivas e suporte do embarque ao retorno.', 'Paisagens de tirar o fôlego, planejamento sem estresse.'], cta1: 'Planejar viagem', cta2: 'Ver destinos' },
-      about: { title: 'Viagens desenhadas para você', text: '{name} cria experiências que vão além do turismo. Conhecemos cada destino de perto para oferecer roteiros autênticos, seguros e inesquecíveis.', hl: ['Roteiros personalizados', 'Suporte 24h na viagem', 'Parceiros locais'] },
+      about: { title: 'Viagens desenhadas para você', text: '{name} cria experiências que vão além do turismo. Conhecemos cada destino de perto para oferecer roteiros autênticos, seguros e inesquecíveis.', hl: ['Roteiros personalizados', 'Suporte durante a viagem', 'Parceiros locais'] },
       services: { title: 'Experiências', sub: 'Escolha sua próxima história.', items: [['plane', 'Pacotes completos', 'Aéreo, hotel e passeios em um só lugar.'], ['compass', 'Roteiros sob medida', 'Viagens desenhadas para o seu perfil.'], ['mountain', 'Aventura', 'Trilhas, esqui, mergulho e expedições.'], ['heart', 'Lua de mel', 'Destinos românticos e surpresas.'], ['users', 'Grupos', 'Viagens em família e corporativas.'], ['shield', 'Seguro viagem', 'Tranquilidade em qualquer destino.']] },
       stats: [[80, '+', 'destinos'], [15, 'mil', 'viajantes'], [4.9, '★', 'avaliação'], [24, 'h', 'de suporte']],
       story: [['Parta.', 'A melhor parte começa no embarque.', 'airplane window clouds'], ['Explore.', 'Paisagens que ficam na alma.', 'mountain landscape adventure'], ['Volte diferente.', 'Toda viagem muda alguma coisa.', 'sunset travel beach']],
       selector: { title: 'Escolha seu destino', sub: 'Inspire-se com nossos roteiros.', unit: 'Destino', options: [['Montanhas', 'Alpes & neve', 'Chalés aconchegantes, esqui e paisagens brancas.', 'snowy mountains chalet'], ['Praia', 'Caribe & ilhas', 'Águas cristalinas e resorts pé na areia.', 'tropical beach turquoise'], ['Cultura', 'Europa clássica', 'Museus, gastronomia e cidades históricas.', 'european city old town'], ['Natureza', 'Patagônia', 'Glaciares, trilhas e céu infinito.', 'patagonia landscape']] },
-      process: { title: 'Sua viagem em 4 passos', steps: [['Conte o sonho', 'Destino, datas e quem vai com você.'], ['Roteiro sob medida', 'Montamos aéreo, hotel e passeios e enviamos a proposta.'], ['Reserva tranquila', 'Cuidamos de reservas, documentos e pagamento parcelado.'], ['Boa viagem', 'Suporte 24h durante toda a viagem.']] },
+      process: { title: 'Sua viagem em 4 passos', steps: [['Conte o sonho', 'Destino, datas e quem vai com você.'], ['Roteiro sob medida', 'Montamos aéreo, hotel e passeios e enviamos a proposta.'], ['Reserva tranquila', 'Cuidamos de reservas, documentos e pagamento parcelado.'], ['Boa viagem', 'Suporte durante toda a viagem.']] },
       faq: [['Vocês emitem passagens?', 'Sim, cuidamos de aéreo, hotel e passeios.'], ['Posso parcelar?', 'Sim, em até 12x no cartão.'], ['E se algo der errado na viagem?', 'Nosso suporte 24h resolve para você.']],
       testimonials: [['Viagem perfeita, cada detalhe planejado.', 'Viajante'], ['Lua de mel dos sonhos!', 'Casal'], ['Suporte rápido quando precisamos.', 'Família']],
       cta: { title: 'Para onde vamos?', text: 'Fale com um especialista e receba um roteiro.', button: 'Planejar minha viagem' },
@@ -3119,7 +3153,7 @@ body[data-view="studio"] .toast.in{transform:none}
       story: [['O encontro.', 'Portas abertas para quem chega.', '{q} people gathering'], ['A ação.', 'Gente que faz junto.', '{q} volunteers together'], ['A comunidade.', 'Cada pessoa faz diferença.', '{q} community hands']],
       kw: ['igreja', 'ministerio', 'comunidade', 'ong', 'instituto', 'associacao', 'projeto social', 'voluntariado', 'fundacao', 'causa', 'templo', 'paroquia', 'centro espirita', 'movimento', 'coletivo', 'sindicato', 'politico', 'candidato', 'campanha'],
       hero: { titles: ['Juntos somos mais.', 'Transformando vidas, todos os dias.', 'Um lugar para pertencer.'], subs: ['Uma comunidade de pessoas que acreditam no poder de cuidar umas das outras.', 'Conheça nossos projetos e faça parte dessa história.'], cta1: 'Participar', cta2: 'Conheça os projetos' },
-      about: { title: 'Nossa missão', text: '{name} existe para servir. Atuamos com transparência e amor, conectando pessoas, recursos e esperança{em_city}.', hl: ['Transparência total', 'Voluntários engajados', 'Impacto comprovado'] },
+      about: { title: 'Nossa missão', text: '{name} existe para servir. Atuamos com transparência e amor, conectando pessoas, recursos e esperança{em_city}.', hl: ['Transparência total', 'Voluntários engajados', 'Prestação de contas'] },
       services: { title: 'Como atuamos', sub: 'Frentes de trabalho.', items: [['heart', 'Acolhimento', 'Escuta e apoio a quem precisa.'], ['users', 'Grupos & encontros', 'Momentos de partilha e crescimento.'], ['book', 'Educação', 'Cursos, oficinas e reforço escolar.'], ['gift', 'Doações', 'Alimentos, roupas e itens essenciais.'], ['sun', 'Eventos', 'Celebrações abertas à comunidade.'], ['globe', 'Parcerias', 'Empresas e instituições que somam.']] },
       stats: [[5, 'mil', 'pessoas impactadas'], [200, '+', 'voluntários'], [12, '', 'projetos ativos'], [20, '', 'anos de história']],
       process: { title: 'Como participar', steps: [['Conheça', 'Visite-nos ou participe de um encontro.'], ['Escolha', 'Encontre a frente que combina com você.'], ['Participe', 'Seja voluntário ou doador.'], ['Transforme', 'Acompanhe o impacto da sua ajuda.']] },
@@ -3293,7 +3327,7 @@ body[data-view="studio"] .toast.in{transform:none}
     { label: 'Agência digital', a: 'creative', kw: ['agencia digital', 'agencia de marketing', 'marketing digital', 'social media', 'trafego pago'], style: 'tech' },
     { label: 'Inteligência artificial', a: 'tech', kw: ['inteligencia artificial', 'ia', 'ai', 'machine learning', 'dados'], style: 'artistico', images: ['tech', 'abstract'] },
     { label: 'Cibersegurança', a: 'tech', kw: ['ciberseguranca', 'seguranca da informacao', 'cyber'] },
-    { label: 'Fones & eletrônicos', a: 'product', kw: ['fone', 'fones', 'eletronicos', 'headphone', 'earbuds', 'gadget', 'caixa de som'], style: 'tech', images: ['product', 'tech'], q: 'wireless earbuds product dark', over: { hero: { titles: ['Som que você sente.', 'Silêncio quando quiser. Música quando precisar.', 'Power Core. Pura energia.'] }, product: { title: 'Sub Alphatonic Power Core', sub: 'Engenharia acústica em cada milímetro.', features: [['Controles intuitivos', 'Toque, deslize e pronto.'], ['Cancelamento ativo', 'Silêncio total em um toque.'], ['40h de bateria', 'Do primeiro ao último beat.'], ['Áudio espacial', 'Som em 360°.']] } } },
+    { label: 'Fones & eletrônicos', a: 'product', kw: ['fone', 'fones', 'eletronicos', 'headphone', 'earbuds', 'gadget', 'caixa de som'], style: 'tech', images: ['product', 'tech'], q: 'wireless earbuds product dark', over: { hero: { titles: ['Som que você sente.', 'Silêncio quando quiser. Música quando precisar.', 'Power Core. Pura energia.'] }, product: { title: 'Sub Alphatonic Power Core', sub: 'Engenharia acústica em cada milímetro.', features: [['Controles intuitivos', 'Toque, deslize e pronto.'], ['Cancelamento ativo', 'Silêncio total em um toque.'], ['Bateria de longa duração', 'Do primeiro ao último beat.'], ['Áudio espacial', 'Som em 360°.']] } } },
     { label: 'Marca de bebidas', a: 'product', kw: ['refrigerante', 'energetico', 'bebida', 'bebidas', 'suco', 'kombucha', 'lata', 'soda', 'drink pronto', 'agua'], style: 'vibrante', images: ['drinks', 'product'], q: 'soda can product splash', over: { hero: { titles: ['Sabor que acende.', 'Abra. Sinta. Repita.', 'Energia em cada gole.'] }, selector: { title: 'Escolha seu sabor', sub: 'Cada lata, uma personalidade.', unit: 'Sabor', options: [['Original', 'Clássico', 'O sabor que começou tudo.', 'red soda can studio'], ['Frutas vermelhas', 'Berry Rush', 'Intenso, ácido na medida.', 'berry drink can studio'], ['Cítrico', 'Citrus Wave', 'Refrescante do primeiro ao último gole.', 'citrus drink can studio'], ['Zero', 'Zero Açúcar', 'Todo o sabor, sem açúcar.', 'black soda can studio']] }, marquee: ['Sabor', 'Energia', 'Gelado', 'Agora'] } },
     { label: 'Cosméticos & skincare', a: 'product', kw: ['cosmeticos', 'skincare', 'perfume', 'perfumaria', 'maquiagem marca', 'cremes', 'sabonete'], style: 'minimal', images: ['cosmetics', 'product'] },
     { label: 'Tênis & streetwear', a: 'fashion', kw: ['tenis', 'sneaker', 'sneakers', 'streetwear'], style: 'vibrante', images: ['product', 'fashion'] },
@@ -3324,7 +3358,7 @@ body[data-view="studio"] .toast.in{transform:none}
         process: { title: 'Como fazer a matrícula', steps: [['Venha nos conhecer', 'Agende uma visita com a coordenação e conheça a escola.'], ['Faça a pré-matrícula', 'Preencha o formulário aqui no site. Leva 2 minutos.'], ['Entregue os documentos', 'A secretaria confirma a vaga e diz o que levar.'], ['Bem-vindo!', 'Matrícula confirmada: agora ele faz parte da {name}.']] },
         faq: [['As matrículas estão abertas?', 'Sim! Faça a pré-matrícula pelo site e a secretaria entra em contato para confirmar a vaga.'], ['Quais documentos preciso levar?', 'Certidão de nascimento do aluno, RG e CPF do responsável, comprovante de residência, cartão de vacina e histórico ou declaração escolar.'], ['Posso visitar a escola antes?', 'Claro. Agende uma visita com a coordenação pelo WhatsApp.'], ['Quais são os turnos?', 'Manhã, tarde e integral, conforme a etapa de ensino.'], ['Como a escola acompanha meu filho?', 'Com reuniões de pais, boletins e contato direto com a coordenação.']],
         testimonials: [['Meu filho chega em casa feliz, contando tudo o que aprendeu.', 'Família do 2º ano'], ['A coordenação sempre nos ouve. A escola é perto da família.', 'Família do 6º ano'], ['Estudei aqui do infantil ao médio e saí preparado para a faculdade.', 'Ex-aluno(a)']],
-        cta: { title: 'Matrículas abertas.', text: 'Garanta a vaga do seu filho para o próximo ano letivo. As vagas por turma são limitadas.', button: 'Fazer pré-matrícula' },
+        cta: { title: 'Matrículas abertas.', text: 'Garanta a vaga do seu filho para o próximo ano letivo.', button: 'Fazer pré-matrícula' },
         contact: { title: 'Fale com a secretaria', text: 'Tire dúvidas sobre matrículas, visitas e documentos. Respondemos rápido.', hours: 'Seg a sex, 7h–17h' },
         marquee: ['Aprender', 'Conviver', 'Descobrir', 'Crescer'],
         extras: ['process', 'selector'],
@@ -3404,7 +3438,7 @@ body[data-view="studio"] .toast.in{transform:none}
       seqp: ['an empty kitchen with bare walls, natural light', 'the same kitchen with custom wood cabinets being installed by a carpenter', 'the same kitchen finished with custom cabinets, warm light'],
       over: {
         hero: { titles: ['Móveis feitos para a sua casa.', 'Sob medida, do projeto à montagem.', 'Madeira, técnica e cuidado.'], subs: ['Cozinhas, closets e móveis planejados com projeto, fabricação própria e montagem.', 'Cada ambiente medido, desenhado e montado para durar.'], cta1: 'Pedir orçamento', cta2: 'Ver projetos' },
-        about: { title: 'Feito sob medida', text: 'A {name} projeta, fabrica e monta móveis planejados. Medimos cada ambiente, mostramos o projeto antes e cuidamos da montagem até o fim{em_city}.', hl: ['Projeto antes da produção', 'Fabricação própria', 'Montagem inclusa'] },
+        about: { title: 'Feito sob medida', text: 'A {name} projeta, fabrica e monta móveis planejados. Medimos cada ambiente, mostramos o projeto antes e cuidamos da montagem até o fim{em_city}.', hl: ['Projeto antes da produção', 'Fabricação própria', 'Projeto e montagem'] },
         services: { title: 'O que fazemos', sub: 'Do projeto à montagem.', items: [['utensils', 'Cozinhas planejadas', 'Armários, ilhas e bancadas sob medida.'], ['bed', 'Quartos & closets', 'Guarda-roupas, closets e cabeceiras.'], ['sofa', 'Salas & home office', 'Painéis, estantes e mesas de trabalho.'], ['droplet', 'Banheiros', 'Gabinetes e nichos resistentes à umidade.'], ['building', 'Comercial', 'Lojas, consultórios e escritórios.'], ['hammer', 'Restauração', 'Recuperamos móveis de madeira.']] },
         story: [['A medida.', 'Cada centímetro conta.', 'measuring room interior'], ['A oficina.', 'Corte e montagem sob medida.', 'carpenter workshop wood'], ['O ambiente.', 'Pronto para usar.', 'custom kitchen cabinets wood']],
         selector: { title: 'Do projeto à montagem', sub: 'Veja cada etapa — use + e −.', unit: 'Etapa', options: [['01', 'Medição', 'Visita técnica e medidas do ambiente.', 'measuring tape room'], ['02', 'Projeto 3D', 'Você vê o móvel antes de produzir.', 'interior design 3d plan'], ['03', 'Fabricação', 'Corte e acabamento na nossa oficina.', 'carpenter workshop wood'], ['04', 'Montagem', 'Instalação limpa e ajustes finais.', 'custom kitchen cabinets wood']] },
@@ -3490,7 +3524,7 @@ body[data-view="studio"] .toast.in{transform:none}
         services: { title: 'Como servimos', sub: 'Brasa, sal grosso e tempo.', items: [['flame', 'Rodízio', 'Cortes passando na mesa.'], ['utensils', 'À la carte', 'Cortes nobres para dividir.'], ['leaf', 'Buffet de saladas', 'Saladas e acompanhamentos.'], ['wine', 'Carta de bebidas', 'Vinhos, cervejas e drinks.'], ['users', 'Grupos & confraternizações', 'Espaço reservado para grupos.'], ['package', 'Para levar', 'Kits de churrasco.']] },
         story: [['A brasa.', 'Fogo no tempo certo.', 'charcoal fire grill'], ['O corte.', 'Carnes selecionadas.', 'churrasco grill meat'], ['A mesa.', 'Para comer sem pressa.', 'steakhouse dinner table']],
         catalog: { title: 'Cardápio', sub: 'Uma seleção da casa.', items: [['Rodízio completo', 'Por pessoa, com buffet.', 'R$ 129'], ['Picanha na brasa', 'Para 2 pessoas.', 'R$ 149'], ['Costela fogo de chão', 'Assada por horas.', 'R$ 98'], ['Fraldinha', 'Para 2 pessoas.', 'R$ 119'], ['Linguiça artesanal', 'Porção.', 'R$ 39'], ['Pão de alho', 'Porção.', 'R$ 22']] },
-        selector: { title: 'Escolha sua experiência', sub: 'Do rodízio ao corte para dividir.', unit: 'Opção', options: [['Rodízio', 'Rodízio', 'Cortes passando na mesa, buffet incluso.', 'churrasco skewers'], ['À la carte', 'À la carte', 'Cortes nobres para dividir.', 'steak sliced board'], ['Grupos', 'Grupos & eventos', 'Espaço reservado para confraternizações.', 'steakhouse dinner table']] },
+        selector: { title: 'Escolha sua experiência', sub: 'Do rodízio ao corte para dividir.', unit: 'Opção', options: [['Rodízio', 'Rodízio', 'Cortes passando na mesa e buffet.', 'churrasco skewers'], ['À la carte', 'À la carte', 'Cortes nobres para dividir.', 'steak sliced board'], ['Grupos', 'Grupos & eventos', 'Espaço reservado para confraternizações.', 'steakhouse dinner table']] },
         marquee: ['Brasa', 'Corte', 'Sal grosso', 'Mesa'],
       },
     },
@@ -5943,6 +5977,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .media img.fail{opacity:0}
 .foot-priv{opacity:1}
 .app-tabs{display:none}
+body.sh-all .shr-b{display:none}
 @media (max-width:760px){
 .app-tabs{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--border)}
 .app-tabs a,.app-tabs button{display:grid;justify-items:center;gap:3px;padding:4px 2px;color:var(--muted);font:inherit;font-size:10.5px;font-weight:600;text-decoration:none;letter-spacing:.01em;min-width:0;background:none;border:0;cursor:pointer}
@@ -5952,6 +5987,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .app-tabs a.on svg{color:var(--primary-t,var(--primary))}
 body.has-tabs{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 body.has-tabs .wa,body.has-tabs .shr-b{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+body.tabs-wa .wa,body.sh-tile .shr-b{display:none}
 body.has-tabs .chatw{transform:translateY(-62px)}
 body.has-tabs .app-bar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 }
@@ -6928,9 +6964,11 @@ ${T(c, 'title', d.title, 'h2', 'h2')}${T(c, 'subtitle', d.subtitle, 'p', 'sub')}
     const fbCfg = site.fb && /^[a-z0-9][a-z0-9-]{3,38}[a-z0-9]$/.test(String(site.fb.p || '')) && /^[A-Za-z0-9_-]{20,90}$/.test(String(site.fb.k || '')) ? { p: site.fb.p, k: site.fb.k } : null;
     const demo = opts.demo || null;
     const SO = socialOf(site);
+    // atalho “Compartilhar” na tela inicial do app: o botão flutuante igual some (o atalho usa o mesmo painel)
+    const shTile = visible.find((x) => x.type === 'apphome' && (x.data.tiles || []).some((t) => t.to === 'share'));
     const needRt = hasSys || share || !!demo || !!dbUrl || !!fbCfg || visible.some((s) => s.type === 'apphome') || !!SO;
     const info = F.i18n.info(lang);
-    const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
+    const sysCfg = needRt ? { lang, locale: info.locale, cur: info.cur, str: m.appStyle ? Object.assign({}, F.i18n.pack(lang), { shareTitle: F.i18n.t(lang, 'shareTitleApp'), shareMsg: F.i18n.t(lang, 'shareMsgApp') }) : F.i18n.pack(lang), db: dbUrl, site: site.id, name: m.name, wa: waNum(m.whatsapp), mail: m.email || '', addr: m.address || '', url: pubUrl, share, demo: demo ? { agency: demo.agency || '', wa: waNum(demo.wa) } : null, edit } : null;
     if (sysCfg && base.login) sysCfg.auth = authCfg(site, lang);
     if (sysCfg) {
       sysCfg.fb = fbCfg;
@@ -6982,7 +7020,7 @@ ${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self'
 <script type="application/ld+json">${jsonJs(ld)}<\/script>
 <style>${css(site)}${hasSys || visible.some((s) => s.type === 'apphome') ? F.sys.CSS : ''}${needRt ? F.sysRuntimeCss : ''}${SO ? F.socialRuntimeCss : ''}${edit ? EDIT_CSS : ''}</style>
 </head>
-<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}${m.appStyle ? ' has-tabs' : ''}">
+<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}${m.appStyle ? ' has-tabs' : ''}${m.appStyle && !SO && waLink(m) ? ' tabs-wa' : ''}${shTile ? ' sh-tile' + (shTile.only === 'm' ? '' : ' sh-all') : ''}">
 ${extras}
 ${body}
 ${m.appStyle ? appTabs(site, base) : ''}
@@ -8623,7 +8661,8 @@ body.has-demo .chatw{bottom:150px}
 .au-tabs{display:flex;gap:6px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--text) 7%,transparent)}
 .au-tabs button{flex:1;padding:9px 10px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
 .au-tabs button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 0 var(--border)}
-.au-scroll{overflow-x:auto;scrollbar-width:none}
+.au-scroll{flex-wrap:wrap}
+.au-scroll button{flex:1 1 auto}
 .au-f{display:grid;gap:12px}
 .au-f label{display:grid;gap:6px;font-size:13.5px;font-weight:600}
 .au-f input,.au-f textarea,.au-f select,.au-filt input,.au-filt select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:15px}
@@ -10016,15 +10055,17 @@ body.sx-open{overflow:hidden}
         if (/^https?:\/\//.test(to)) return `<a class="ah-t" href="${esc(to)}" target="_blank" rel="noopener">${lab}</a>`;
         return '';
       };
-      const tiles = (d.tiles || []).map(tile).filter(Boolean).join('');
+      const tl = (d.tiles || []).map(tile).filter(Boolean);
+      const tiles = tl.join('');
       const top = s.variant === 'top';
-      return `<section class="sec ah${top ? ' ah-top' : ''}" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="ah-head">${T(c, 'label', d.label || '', 'div', 'label', ' data-r')}${T(c, 'title', d.title || '', top ? 'h1' : 'h2', top ? 'h1 ah-h' : 'h2', '')}${d.subtitle ? T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r') : ''}</div><div class="ah-g" data-r="scale">${tiles}</div></div></section>`;
+      return `<section class="sec ah${top ? ' ah-top' : ''}" id="${c.id}" data-sid="${s.id}"><div class="wrap"><div class="ah-head">${T(c, 'label', d.label || '', 'div', 'label', ' data-r')}${T(c, 'title', d.title || '', top ? 'h1' : 'h2', top ? 'h1 ah-h' : 'h2', '')}${d.subtitle ? T(c, 'subtitle', d.subtitle, 'p', 'lead', ' data-r') : ''}</div><div class="ah-g" data-n="${tl.length}" data-r="scale">${tiles}</div></div></section>`;
     };
   }
   register();
 
   const CSS = `
 .ah .ah-head{display:grid;gap:12px;margin-bottom:26px}
+.sec.ah{padding-bottom:clamp(36px,6vw,84px)}
 .ah-top{padding-top:calc(var(--nav-h,76px) + clamp(28px,6vw,64px))}
 .ah-top .ah-h{font-size:clamp(40px,8vw,88px);line-height:.98}
 .ah-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
@@ -10035,7 +10076,7 @@ body.sx-open{overflow:hidden}
 .ah-i svg{width:23px;height:23px}
 .ah-l{font-weight:650;font-size:15.5px;line-height:1.25}
 .ah-b{position:absolute;top:14px;right:14px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font:700 12px/22px system-ui,sans-serif;text-align:center;font-style:normal}
-@media (max-width:640px){.ah-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ah-t{min-height:104px;padding:14px 12px;gap:12px;align-items:center;text-align:center}.ah-i{width:44px;height:44px}.ah-l{font-size:13.5px}.ah-top .ah-h{font-size:clamp(36px,11vw,56px)}}
+@media (max-width:640px){.ah-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ah-g[data-n="1"],.ah-g[data-n="2"],.ah-g[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}.ah-g[data-n="1"] .ah-t{grid-column:1/-1}.ah-t{min-height:104px;padding:14px 12px;gap:12px;align-items:center;text-align:center}.ah-i{width:44px;height:44px}.ah-l{font-size:13.5px}.ah-top .ah-h{font-size:clamp(36px,11vw,56px)}}
 @media (max-width:360px){.ah-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;
   if (F.sys && !F.sys.CSS.includes('.ah-g')) F.sys.CSS += CSS;
@@ -19393,6 +19434,12 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const others = F.sys.KINDS.filter((k) => !rec.includes(k.id));
     box.innerHTML = F.sys.KINDS.filter((k) => rec.includes(k.id)).map(chip).join('') + `<details class="sp-more"${others.some((k) => on.has(k.id)) ? ' open' : ''}><summary>Mais sistemas (${others.length})</summary><div class="sys-pick">${others.map(chip).join('')}</div></details>`;
   }
+  // abre os passos manuais (nicho, nível, estilo, dados) quando algo lá precisa aparecer
+  function openManual() {
+    const d = $('#manual');
+    if (d && !d.open) d.open = true;
+  }
+
   function summary() {
     renderSysPick();
     const v = $('#in-niche').value.trim();
@@ -19401,7 +19448,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const ai = ($('#use-ai').checked ? ' · com IA' : '') + (state.uploads.length ? ` · ${state.uploads.length} ${state.uploads.length > 1 ? 'imagens' : 'imagem'}` : '');
     const P = state.parts;
     const what = Object.keys(PART_NAME).filter((k) => P[k]).map((k) => (k === 'app' && state.login ? 'app com login' : PART_NAME[k])).join(' + ');
-    $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · ${esc(what)} · nível ${esc(lv)} · ${esc(st)}${ai}` : 'Escolha um nicho para começar';
+    $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · ${esc(what)} · nível ${esc(lv)} · ${esc(st)}${ai}` : 'Escreva o prompt acima ou monte passo a passo';
   }
 
   function updAIStatus() {
@@ -19496,6 +19543,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     if (F.ref) F.ref.prepInput(input);
     const actions = (preset && preset.actions) || [];
     if (!input.niche) {
+      openManual();
       $('#in-niche').focus();
       return u.toast('Digite o nicho do site.', 'warn');
     }
@@ -20585,12 +20633,19 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     // a barra de baixo também entende os prompts (antes da checagem do campo "nicho")
     $('#btn-generate').addEventListener('click', (e) => {
       const hasPrompt = $('#quick-cmd').value.trim() || ['app', 'sys', 'db'].some((k) => state.parts[k] && ptxt(k));
+      if (!$('#in-niche').value.trim() && !hasPrompt) openManual(); // o campo “nicho” precisa aparecer para o aviso do navegador
       if ($('#in-niche').value.trim() || !hasPrompt) return;
       e.preventDefault();
       const r = quickParse();
       if (r) askFirst(r).then((ok) => ok && generate(null, r));
     });
     $('#wizard').addEventListener('submit', generate);
+    // “Montar passo a passo”: lembra se a pessoa deixou aberto
+    const man = $('#manual');
+    if (man) {
+      if (u.store.get('manualOpen')) man.open = true;
+      man.addEventListener('toggle', () => u.store.set('manualOpen', man.open));
+    }
     $('#chat-photos').addEventListener('click', (e) => {
       if (e.target.closest('#chat-refresh')) return F.chat.refresh().then((l) => u.toast(l.length ? l.length + ' fotos no álbum' : 'Nenhuma foto ainda', 'ok', 2000));
       const b = e.target.closest('[data-chat]');
@@ -20699,7 +20754,10 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       } else u.toast(`${LV_NAME(state.level)} escolhido. Agora toque em Gerador de prompt.`, 'ok', 3000);
     });
     $('#quick-fill').addEventListener('click', () => {
-      if (quickParse()) $('#st-niche').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (quickParse()) {
+        openManual();
+        $('#st-niche').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
     $('#quick-go').addEventListener('click', async () => {
       u.toast.clear();
