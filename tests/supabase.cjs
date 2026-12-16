@@ -9,7 +9,7 @@ const S = 'site1';
 
 // ---- ligação ----
 const png = g.get({ action: 'ping', key: 'CHAVE123' });
-ok(png.ok && png.forja === 1 && png.motor === 'supabase' && png.dono === true && png.versao === 5, 'ping: Forja, motor supabase, dono (chave certa), versão 5');
+ok(png.ok && png.forja === 1 && png.motor === 'supabase' && png.dono === true && png.versao === 6, 'ping: Forja, motor supabase, dono (chave certa), versão 6');
 ok(/supabase\.com\/dashboard\/project\/abcdefgh/.test(png.planilha), 'ping dá o link do painel do projeto');
 const png2 = g.get({ action: 'ping', key: 'errada' });
 ok(png2.forja === 1 && png2.dono === false && !png2.planilha, 'chave errada: não é dono e não mostra o painel');

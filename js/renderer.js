@@ -133,6 +133,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .foot-priv{opacity:1}
 .app-tabs{display:none}
 body.sh-all .shr-b{display:none}
+@media (min-width:761px){body.sh-d .shr-b{display:none}}
 @media (max-width:760px){
 .app-tabs{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--border)}
 .app-tabs a,.app-tabs button{display:grid;justify-items:center;gap:3px;padding:4px 2px;color:var(--muted);font:inherit;font-size:10.5px;font-weight:600;text-decoration:none;letter-spacing:.01em;min-width:0;background:none;border:0;cursor:pointer}
@@ -1175,7 +1176,7 @@ ${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self'
 <script type="application/ld+json">${jsonJs(ld)}</script>
 <style>${css(site)}${hasSys || visible.some((s) => s.type === 'apphome') ? F.sys.CSS : ''}${needRt ? F.sysRuntimeCss : ''}${SO ? F.socialRuntimeCss : ''}${edit ? EDIT_CSS : ''}</style>
 </head>
-<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}${m.appStyle ? ' has-tabs' : ''}${m.appStyle && !SO && waLink(m) ? ' tabs-wa' : ''}${shTile ? ' sh-tile' + (shTile.only === 'm' ? '' : ' sh-all') : ''}">
+<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}${m.appStyle ? ' has-tabs' : ''}${m.appStyle && !SO && waLink(m) ? ' tabs-wa' : ''}${shTile ? (shTile.only === 'm' ? ' sh-tile' : shTile.only === 'd' ? ' sh-d' : ' sh-all') : ''}">
 ${extras}
 ${body}
 ${m.appStyle ? appTabs(site, base) : ''}

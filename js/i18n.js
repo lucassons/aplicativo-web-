@@ -65,6 +65,7 @@
     perPerson: ['por pessoa', 'per person', 'por persona'],
     onRequest: ['Sob consulta', 'On request', 'A consultar'],
     dateSoon: ['A data de saída precisa ser depois da entrada.', 'Check-out must be after check-in.', 'La salida debe ser después de la entrada.'],
+    datePast: ['A data de entrada já passou. Escolha hoje ou um dia depois.', 'The check-in date has passed. Choose today or a later day.', 'La fecha de entrada ya pasó. Elige hoy o un día posterior.'],
     chooseDay: ['Escolha o dia', 'Choose a day', 'Elige el día'],
     chooseTime: ['Escolha o horário', 'Choose a time', 'Elige la hora'],
     pickDayFirst: ['Escolha um dia para ver os horários.', 'Pick a day to see the times.', 'Elige un día para ver los horarios.'],

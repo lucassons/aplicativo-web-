@@ -1859,6 +1859,7 @@ body[data-view="studio"] .toast.in{transform:none}
     perPerson: ['por pessoa', 'per person', 'por persona'],
     onRequest: ['Sob consulta', 'On request', 'A consultar'],
     dateSoon: ['A data de saída precisa ser depois da entrada.', 'Check-out must be after check-in.', 'La salida debe ser después de la entrada.'],
+    datePast: ['A data de entrada já passou. Escolha hoje ou um dia depois.', 'The check-in date has passed. Choose today or a later day.', 'La fecha de entrada ya pasó. Elige hoy o un día posterior.'],
     chooseDay: ['Escolha o dia', 'Choose a day', 'Elige el día'],
     chooseTime: ['Escolha o horário', 'Choose a time', 'Elige la hora'],
     pickDayFirst: ['Escolha um dia para ver os horários.', 'Pick a day to see the times.', 'Elige un día para ver los horarios.'],
@@ -5978,6 +5979,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .foot-priv{opacity:1}
 .app-tabs{display:none}
 body.sh-all .shr-b{display:none}
+@media (min-width:761px){body.sh-d .shr-b{display:none}}
 @media (max-width:760px){
 .app-tabs{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--border)}
 .app-tabs a,.app-tabs button{display:grid;justify-items:center;gap:3px;padding:4px 2px;color:var(--muted);font:inherit;font-size:10.5px;font-weight:600;text-decoration:none;letter-spacing:.01em;min-width:0;background:none;border:0;cursor:pointer}
@@ -7020,7 +7022,7 @@ ${prod ? `<meta http-equiv="Content-Security-Policy" content="default-src 'self'
 <script type="application/ld+json">${jsonJs(ld)}<\/script>
 <style>${css(site)}${hasSys || visible.some((s) => s.type === 'apphome') ? F.sys.CSS : ''}${needRt ? F.sysRuntimeCss : ''}${SO ? F.socialRuntimeCss : ''}${edit ? EDIT_CSS : ''}</style>
 </head>
-<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}${m.appStyle ? ' has-tabs' : ''}${m.appStyle && !SO && waLink(m) ? ' tabs-wa' : ''}${shTile ? ' sh-tile' + (shTile.only === 'm' ? '' : ' sh-all') : ''}">
+<body class="${fx.reveal ? '' : 'no-fx'}${fx.cursor ? ' has-cursor' : ''}${bd ? ' has-bd' : ''}${m.appStyle ? ' has-tabs' : ''}${m.appStyle && !SO && waLink(m) ? ' tabs-wa' : ''}${shTile ? (shTile.only === 'm' ? ' sh-tile' : shTile.only === 'd' ? ' sh-d' : ' sh-all') : ''}">
 ${extras}
 ${body}
 ${m.appStyle ? appTabs(site, base) : ''}
@@ -7978,6 +7980,9 @@ body.has-demo .chatw{bottom:150px}
     /* ---------- agendamento / reserva ---------- */
     $$('[data-book]').forEach(function (f) {
       var c = cfgOf(f), mode = c.mode || 'agenda', st = { date: '', time: '' };
+      // fecha depois da meia-noite (ex.: 18:00–02:00, ou até 00:00): os horários da madrugada contam como continuação do dia
+      var openM = toMin(c.open), night = toMin(c.close) <= openM;
+      var nightM = function (m) { return night && m < openM ? m + 1440 : m; };
       var daysEl = $('[data-days]', f), slotsEl = $('[data-slots]', f), sum = $('[data-sum]', f);
       var svc = function () { var r = $('input[name=svc]:checked', f); return r ? c.services[+r.value] : null; };
       function summary() {
@@ -8004,7 +8009,7 @@ body.has-demo .chatw{bottom:150px}
         for (var i = 0, shown = 0; i < c.advance && shown < 60; i++) {
           var dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
           if (!c.days[dt.getDay()]) continue;
-          if (i === 0 && toMin(hhmm(now.getHours() * 60 + now.getMinutes())) + 20 > toMin(c.close)) continue;
+          if (i === 0 && now.getHours() * 60 + now.getMinutes() + 20 > toMin(c.close) + (night ? 1440 : 0)) continue;
           var k = ymd(dt); if (!first) first = k; shown++;
           var top = i === 0 ? L.today : i === 1 ? L.tomorrow : dayTxt(dt, { weekday: 'short' }).replace('.', '');
           html += '<button type="button" data-day="' + k + '"><span>' + esc(top) + '</span><b>' + dt.getDate() + '</b><span>' + esc(dayTxt(dt, { month: 'short' }).replace('.', '')) + '</span></button>';
@@ -8024,7 +8029,7 @@ body.has-demo .chatw{bottom:150px}
           for (var m = a; m + len <= b; m += c.step) {
             if (isToday && m < nowM) continue;
             var n = 0;
-            list.forEach(function (it) { var x = toMin(it.h), y = x + (+it.dur || c.step); if (m < y && x < m + len) n += +it.n || 1; });
+            list.forEach(function (it) { var x = nightM(toMin(it.h)), y = x + (+it.dur || c.step); if (m < y && x < m + len) n += +it.n || 1; });
             var h = hhmm(m), full = n >= c.cap;
             html += '<button type="button" data-time="' + h + '"' + (full ? ' disabled' : '') + (st.time === h && !full ? ' class="on"' : '') + '>' + h + '</button>';
           }
@@ -8049,7 +8054,15 @@ body.has-demo .chatw{bottom:150px}
       if (mode === 'estadia') {
         var tday = ymd(new Date());
         f.elements['in'].min = tday; f.elements.out.min = tday;
-        f.elements['in'].addEventListener('change', function () { f.elements.out.min = f.elements['in'].value || tday; });
+        // a saída começa no dia seguinte à entrada; se a saída ficou antes, ela vai para o dia seguinte
+        f.elements['in'].addEventListener('change', function () {
+          var v = f.elements['in'].value;
+          if (!v) { f.elements.out.min = tday; return; }
+          var p = parseYmd(v), nx = ymd(new Date(p.getFullYear(), p.getMonth(), p.getDate() + 1));
+          f.elements.out.min = nx;
+          if (f.elements.out.value && f.elements.out.value <= v) f.elements.out.value = nx;
+          summary();
+        });
       }
       f.addEventListener('submit', function (e) {
         e.preventDefault(); err(f, '');
@@ -8057,14 +8070,17 @@ body.has-demo .chatw{bottom:150px}
         if (mode === 'estadia') {
           if (!need(f, [['in', L.checkin], ['out', L.checkout]])) return;
           if (parseYmd(f.elements.out.value) <= parseYmd(f.elements['in'].value)) { err(f, L.dateSoon); return; }
+          if (f.elements['in'].value < ymd(new Date())) { err(f, L.datePast || L.dateSoon); return; }
         } else if (!st.date || !st.time) { err(f, L.missing + [st.date ? '' : L.day, st.time ? '' : L.time].filter(Boolean).join(', ')); return; }
         if (!need(f, [['nome', L.name], ['tel', L.phoneWa]])) return;
         var sm = summary(), rows = sm.rows.slice();
         rows.push([L.name, f.elements.nome.value.trim()], [L.phone, f.elements.tel.value.trim()]);
         if (f.elements.obs.value.trim()) rows.push([L.notes, f.elements.obs.value.trim()]);
         var title = mode === 'mesa' ? L.newTable : mode === 'estadia' ? L.newStay : L.newBooking;
-        var data = { tipo: mode, cap: c.cap, servico: s ? s.name : '', data: mode === 'estadia' ? f.elements['in'].value : st.date, hora: st.time, saida: mode === 'estadia' ? f.elements.out.value : '', dur: mode === 'agenda' && s && s.duration ? s.duration : c.step, pessoas: f.elements.people ? f.elements.people.value : '', nome: f.elements.nome.value.trim(), contato: f.elements.tel.value.trim(), obs: f.elements.obs.value.trim(), total: sm.total, resumo: msgOf(title, rows, sm.total) };
-        var ics = mode !== 'estadia' ? icsOf((s ? s.name + ' — ' : '') + S.name, new Date(parseYmd(st.date).getTime() + toMin(st.time) * 60000), data.dur) : '';
+        var data = { tipo: mode, cap: c.cap, servico: s ? s.name : '', data: mode === 'estadia' ? f.elements['in'].value : st.date, hora: st.time, saida: mode === 'estadia' ? f.elements.out.value : '', dur: mode === 'agenda' && s && s.duration ? s.duration : c.step, ab: night ? openM : 0, pessoas: f.elements.people ? f.elements.people.value : '', nome: f.elements.nome.value.trim(), contato: f.elements.tel.value.trim(), obs: f.elements.obs.value.trim(), total: sm.total, resumo: msgOf(title, rows, sm.total) };
+        var d0 = parseYmd(st.date);
+        // o horário da madrugada cai no dia seguinte do calendário (e a conta respeita o horário de verão de outros países)
+        var ics = mode !== 'estadia' ? icsOf((s ? s.name + ' — ' : '') + S.name, new Date(d0.getFullYear(), d0.getMonth(), d0.getDate(), 0, nightM(toMin(st.time))), data.dur) : '';
         finish(f, mode === 'agenda' ? 'agendamento' : 'reserva', title, rows, sm.total, data, mode === 'agenda' ? L.booked : L.booked, L.bookedTxt, ics);
       });
       renderDays(); summary();
@@ -9572,12 +9588,14 @@ body.sx-open{overflow:hidden}
   function hoursOf(t) {
     const R1 = /(?:das?|de|abre (?:as)?|funciona (?:das?)?)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?\s*(?:h(?:oras)?)?\s*(?:as|ate|a|-)\s*(\d{1,2})(?::|h)(\d{2})?/;
     const R2 = /(\d{1,2})(?::|h)(\d{2})?\s*(?:as|ate|a|-)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?/;
+    t = t.replace(/\bmeia[- ]?noite\b/g, '24h');
     const m = t.match(R1) || t.match(R2);
     if (!m) return null;
     const a = +m[1],
       b = +m[3];
-    if (!(a < 24 && b <= 24 && b > a)) return null;
-    return [pad(a) + ':' + (m[2] || '00'), pad(b === 24 ? 23 : b) + ':' + (b === 24 ? '59' : m[4] || '00')];
+    // fecha depois da meia-noite (ex.: das 18h às 2h) vale; “das 14h às 10h” não faz sentido
+    if (!(a < 24 && b <= 24 && b !== a && (b > a || b <= 6))) return null;
+    return [pad(a) + ':' + (m[2] || '00'), b === 24 || b === 0 ? '00:00' : pad(b) + ':' + (m[4] || '00')];
   }
   const LIST_KEYS = 'servicos|opcoes|procedimentos|especialidades|tratamentos|aulas|modalidades|cursos|turmas|exames|atendimentos|planos|acomodacoes|quartos|suites';
   function sysConfig(text) {
@@ -15300,7 +15318,7 @@ service cloud.firestore {
 // as conversas, os grupos, o mural (curtidas e comentários) e os perfis,
 // e cuida do login dos apps: contas, senhas protegidas e permissões.
 // Cole em Extensões → Apps Script e publique como "App da Web" (Qualquer pessoa).
-const VERSAO = 5;
+const VERSAO = 6;
 const CHAVE = '${key}'; // senha do painel do Forja — não mostre para ninguém
 const ADMIN = '${adm}'; // e-mail do administrador dos apps (vira "admin" ao criar a conta)
 const ABA = 'Registros';
@@ -15402,9 +15420,12 @@ function add_(p, site) {
   if (limite_('rl_' + site + '_' + Math.floor(Date.now() / 60000), 40, 120)) return json_({ ok: false, erro: 'limite' });
   const d = p.data || {};
   if (d.data && d.hora) {
-    const ini = min_(d.hora), fim = ini + (Number(d.dur) || 30);
+    // ab = hora de abrir (em minutos) quando o horário passa da meia-noite: 00:30 vem depois das 23:30
+    const ab = Number(d.ab) || 0;
+    const nm = function (m) { return ab && m < ab ? m + 1440 : m; };
+    const ini = nm(min_(d.hora)), fim = ini + (Number(d.dur) || 30);
     const n = ocupados_(site, String(d.data)).filter(function (r) {
-      const a = min_(r[7]), b = a + (Number(r[8]) || 30);
+      const a = nm(min_(r[7])), b = a + (Number(r[8]) || 30);
       return ini < b && a < fim;
     }).length;
     if (n >= (Number(d.cap) || 1)) return json_({ ok: false, erro: 'ocupado' });
@@ -15794,6 +15815,9 @@ function doGet(e) {
         if (E().site.meta.login && (Number(r.versao) || 1) < 5) return out('Funciona, mas o código da planilha é antigo e tem uma falha de segurança no cadastro do administrador (qualquer pessoa poderia virar administrador). Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
         if (E().site.meta.login && (Number(r.versao) || 1) < 2) return out('Funciona, mas o código da planilha é antigo e não tem login. Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
         const ver = Number(r.versao) || 1;
+        const tm = (h) => { const p = String(h || '').split(/[:h]/); return (+p[0] || 0) * 60 + (+p[1] || 0); };
+        const madrugada = E().site.sections.some((x) => x.type === 'booking' && !x.hidden && x.data && x.data.open && x.data.close && tm(x.data.close) <= tm(x.data.open));
+        if (madrugada && ver < 6) return out('Funciona, mas o código é antigo para agenda que passa da meia-noite (ex.: 00:30 depois das 23:30). Copie o código de novo e publique uma nova versão.');
         if (E().site.meta.social && ver < 4) return out('Funciona, mas o código da planilha é antigo e não tem conversas nem mural. Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
         if ((E().site.meta.tables || []).length && ver < 3) return out('Funciona, mas o código da planilha é antigo e não tem cadastros. Copie o código do passo 2 de novo e publique uma nova versão.');
         if (E().site.meta.login && !r.login) return out('Funciona, mas falta o e-mail do administrador no código. Escreva o e-mail acima, copie o código de novo e publique uma nova versão.');
@@ -17669,7 +17693,8 @@ ${rows ? `<ul class="sale-list">${rows}</ul>` : '<p class="hint">Quando você pu
     delete pub.nfToken;
     const meta = { app: 'forja', v: 1, at: Date.now(), sites, media, dbList: u.store.get('dbList', []) || [], fbDefault: u.store.get('fbDefault', null), pub };
     files.unshift({ name: 'forja-backup.json', data: JSON.stringify(meta) });
-    const name = 'forja-backup-' + new Date().toISOString().slice(0, 10) + '.zip';
+    const hj = new Date(); // data do aparelho (no Brasil, depois das 21h o UTC já é o dia seguinte)
+    const name = 'forja-backup-' + hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0') + '-' + String(hj.getDate()).padStart(2, '0') + '.zip';
     const blob = F.publish.zip(files);
     const r = await u.saveFile(name, blob, 'application/zip');
     if (r === 'saved') u.store.set('lastBackup', Date.now());
@@ -20633,8 +20658,12 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     // a barra de baixo também entende os prompts (antes da checagem do campo "nicho")
     $('#btn-generate').addEventListener('click', (e) => {
       const hasPrompt = $('#quick-cmd').value.trim() || ['app', 'sys', 'db'].some((k) => state.parts[k] && ptxt(k));
-      if (!$('#in-niche').value.trim() && !hasPrompt) openManual(); // o campo “nicho” precisa aparecer para o aviso do navegador
-      if ($('#in-niche').value.trim() || !hasPrompt) return;
+      // o formulário vai ser conferido pelo navegador: se algum campo dos passos guardados estiver errado
+      // (nicho vazio, e-mail incompleto…), abre os passos para o aviso aparecer em cima do campo
+      if ($('#in-niche').value.trim() || !hasPrompt) {
+        if (!$('#wizard').checkValidity()) openManual();
+        return;
+      }
       e.preventDefault();
       const r = quickParse();
       if (r) askFirst(r).then((ok) => ok && generate(null, r));

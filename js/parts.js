@@ -126,12 +126,14 @@
   function hoursOf(t) {
     const R1 = /(?:das?|de|abre (?:as)?|funciona (?:das?)?)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?\s*(?:h(?:oras)?)?\s*(?:as|ate|a|-)\s*(\d{1,2})(?::|h)(\d{2})?/;
     const R2 = /(\d{1,2})(?::|h)(\d{2})?\s*(?:as|ate|a|-)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?/;
+    t = t.replace(/\bmeia[- ]?noite\b/g, '24h');
     const m = t.match(R1) || t.match(R2);
     if (!m) return null;
     const a = +m[1],
       b = +m[3];
-    if (!(a < 24 && b <= 24 && b > a)) return null;
-    return [pad(a) + ':' + (m[2] || '00'), pad(b === 24 ? 23 : b) + ':' + (b === 24 ? '59' : m[4] || '00')];
+    // fecha depois da meia-noite (ex.: das 18h às 2h) vale; “das 14h às 10h” não faz sentido
+    if (!(a < 24 && b <= 24 && b !== a && (b > a || b <= 6))) return null;
+    return [pad(a) + ':' + (m[2] || '00'), b === 24 || b === 0 ? '00:00' : pad(b) + ':' + (m[4] || '00')];
   }
   const LIST_KEYS = 'servicos|opcoes|procedimentos|especialidades|tratamentos|aulas|modalidades|cursos|turmas|exames|atendimentos|planos|acomodacoes|quartos|suites';
   function sysConfig(text) {

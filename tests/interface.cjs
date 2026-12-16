@@ -39,8 +39,15 @@ async function criar(b, errs, parts, main, extra) {
   await p.waitForSelector('#view-studio.on', { timeout: 90000 });
   await p.waitForTimeout(800);
   const html = await p.evaluate(() => F.render(F.editor.site, { mode: 'export', noPreloader: true, pwa: true }));
+  // mesma criação com a tela inicial marcada “só no computador” (no celular ela some)
+  const soPc = await p.evaluate(() => {
+    const s = JSON.parse(JSON.stringify(F.editor.site));
+    const h = s.sections.find((x) => x.type === 'apphome');
+    if (h) h.only = 'd';
+    return F.render(s, { mode: 'export', noPreloader: true, pwa: true });
+  });
   await p.close();
-  return html;
+  return Object.assign(new String(html), { soPc });
 }
 
 (async () => {
@@ -75,6 +82,18 @@ async function criar(b, errs, parts, main, extra) {
   await p.evaluate(() => document.getElementById('quick-fill').click());
   await p.waitForTimeout(500);
   ok(await p.evaluate(() => document.querySelector('#manual').open && /padaria/i.test(document.getElementById('in-niche').value)), '“Só preencher os campos” abre os passos com o nicho preenchido');
+  // nicho preenchido, mas e-mail incompleto num passo guardado: o Gerar abre os passos e mostra o campo
+  await p.evaluate(() => {
+    document.getElementById('quick-cmd').value = '';
+    document.getElementById('in-niche').value = 'barbearia';
+    document.querySelector('#wizard [name=email]').value = 'joao@';
+    document.querySelector('#manual').open = false;
+  });
+  await p.click('#btn-generate');
+  await p.waitForTimeout(500);
+  const inv = await p.evaluate(() => ({ open: document.querySelector('#manual').open, focus: document.activeElement && document.activeElement.name, studio: !!document.querySelector('#view-studio.on') }));
+  ok(inv.open && inv.focus === 'email' && !inv.studio, 'e-mail incompleto num passo guardado: “Gerar” abre os passos e mostra o campo (não fica mudo)');
+  await p.evaluate(() => { document.querySelector('#wizard [name=email]').value = ''; document.getElementById('in-niche').value = ''; });
   // aviso
   await p.evaluate(() => F.u.toast('Aviso de teste bem comprido para o celular', 'warn', 9000));
   await p.waitForTimeout(500);
@@ -87,7 +106,8 @@ async function criar(b, errs, parts, main, extra) {
 
   /* ---------- 2) app gerado: botões flutuantes e abas da conta ---------- */
   const app = await criar(b, errs, ['app'], 'Escola Horizonte em Recife, WhatsApp (81) 98888-7777, endereço Rua das Flores 100', { app: 'App para os pais: receber os avisos da escola, agendar visita e falar no WhatsApp. Com login.' });
-  fs.writeFileSync(OUT + 'interface-app.html', app);
+  fs.writeFileSync(OUT + 'interface-app.html', String(app));
+  fs.writeFileSync(OUT + 'interface-app-pc.html', app.soPc);
   const q = await b.newPage(PHONE);
   q.on('pageerror', (e) => errs.push('app: ' + e.message));
   await q.route(/^https?:\/\//, (r) => r.abort());
@@ -120,10 +140,21 @@ async function criar(b, errs, parts, main, extra) {
   });
   ok(!cut.length, 'abas da conta cabem na tela (nenhuma cortada)' + (cut.length ? ': ' + cut.join(', ') : ''));
   await q.close();
+  // tela inicial “só no computador”: no celular o atalho some, então o botão flutuante de compartilhar volta
+  for (const [w, want, lb] of [[390, true, 'celular'], [1280, false, 'computador']]) {
+    const v = await b.newPage({ viewport: { width: w, height: 844 } });
+    v.on('pageerror', (e) => errs.push('app-pc: ' + e.message));
+    await v.route(/^https?:\/\//, (r) => r.abort());
+    await v.goto('file://' + OUT + 'interface-app-pc.html');
+    await v.waitForTimeout(700);
+    const r = await v.evaluate(() => { const vis = (s) => { const e = document.querySelector(s); return !!e && e.checkVisibility(); }; return { tile: vis('[data-app-share]'), float: vis('.shr-b') }; });
+    ok(r.tile !== r.float && r.float === want, 'tela inicial “só no computador” — ' + lb + ': ' + (r.tile ? 'atalho Compartilhar' : 'botão flutuante de compartilhar') + ' (sempre há um jeito de compartilhar)');
+    await v.close();
+  }
 
   /* ---------- 3) só sistema: atalhos em 2 colunas ---------- */
   const sys = await criar(b, errs, ['sys'], '', { sys: 'Barbearia Navalha de Ouro em Fortaleza. Agendamento de segunda a sábado das 9h às 19h, a cada 30 minutos. Serviços: corte (R$ 40), barba (R$ 30).' });
-  fs.writeFileSync(OUT + 'interface-sys.html', sys);
+  fs.writeFileSync(OUT + 'interface-sys.html', String(sys));
   const s = await b.newPage(PHONE);
   s.on('pageerror', (e) => errs.push('sistema: ' + e.message));
   await s.route(/^https?:\/\//, (r) => r.abort());

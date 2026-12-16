@@ -186,6 +186,9 @@
     /* ---------- agendamento / reserva ---------- */
     $$('[data-book]').forEach(function (f) {
       var c = cfgOf(f), mode = c.mode || 'agenda', st = { date: '', time: '' };
+      // fecha depois da meia-noite (ex.: 18:00–02:00, ou até 00:00): os horários da madrugada contam como continuação do dia
+      var openM = toMin(c.open), night = toMin(c.close) <= openM;
+      var nightM = function (m) { return night && m < openM ? m + 1440 : m; };
       var daysEl = $('[data-days]', f), slotsEl = $('[data-slots]', f), sum = $('[data-sum]', f);
       var svc = function () { var r = $('input[name=svc]:checked', f); return r ? c.services[+r.value] : null; };
       function summary() {
@@ -212,7 +215,7 @@
         for (var i = 0, shown = 0; i < c.advance && shown < 60; i++) {
           var dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
           if (!c.days[dt.getDay()]) continue;
-          if (i === 0 && toMin(hhmm(now.getHours() * 60 + now.getMinutes())) + 20 > toMin(c.close)) continue;
+          if (i === 0 && now.getHours() * 60 + now.getMinutes() + 20 > toMin(c.close) + (night ? 1440 : 0)) continue;
           var k = ymd(dt); if (!first) first = k; shown++;
           var top = i === 0 ? L.today : i === 1 ? L.tomorrow : dayTxt(dt, { weekday: 'short' }).replace('.', '');
           html += '<button type="button" data-day="' + k + '"><span>' + esc(top) + '</span><b>' + dt.getDate() + '</b><span>' + esc(dayTxt(dt, { month: 'short' }).replace('.', '')) + '</span></button>';
@@ -232,7 +235,7 @@
           for (var m = a; m + len <= b; m += c.step) {
             if (isToday && m < nowM) continue;
             var n = 0;
-            list.forEach(function (it) { var x = toMin(it.h), y = x + (+it.dur || c.step); if (m < y && x < m + len) n += +it.n || 1; });
+            list.forEach(function (it) { var x = nightM(toMin(it.h)), y = x + (+it.dur || c.step); if (m < y && x < m + len) n += +it.n || 1; });
             var h = hhmm(m), full = n >= c.cap;
             html += '<button type="button" data-time="' + h + '"' + (full ? ' disabled' : '') + (st.time === h && !full ? ' class="on"' : '') + '>' + h + '</button>';
           }
@@ -257,7 +260,15 @@
       if (mode === 'estadia') {
         var tday = ymd(new Date());
         f.elements['in'].min = tday; f.elements.out.min = tday;
-        f.elements['in'].addEventListener('change', function () { f.elements.out.min = f.elements['in'].value || tday; });
+        // a saída começa no dia seguinte à entrada; se a saída ficou antes, ela vai para o dia seguinte
+        f.elements['in'].addEventListener('change', function () {
+          var v = f.elements['in'].value;
+          if (!v) { f.elements.out.min = tday; return; }
+          var p = parseYmd(v), nx = ymd(new Date(p.getFullYear(), p.getMonth(), p.getDate() + 1));
+          f.elements.out.min = nx;
+          if (f.elements.out.value && f.elements.out.value <= v) f.elements.out.value = nx;
+          summary();
+        });
       }
       f.addEventListener('submit', function (e) {
         e.preventDefault(); err(f, '');
@@ -265,14 +276,17 @@
         if (mode === 'estadia') {
           if (!need(f, [['in', L.checkin], ['out', L.checkout]])) return;
           if (parseYmd(f.elements.out.value) <= parseYmd(f.elements['in'].value)) { err(f, L.dateSoon); return; }
+          if (f.elements['in'].value < ymd(new Date())) { err(f, L.datePast || L.dateSoon); return; }
         } else if (!st.date || !st.time) { err(f, L.missing + [st.date ? '' : L.day, st.time ? '' : L.time].filter(Boolean).join(', ')); return; }
         if (!need(f, [['nome', L.name], ['tel', L.phoneWa]])) return;
         var sm = summary(), rows = sm.rows.slice();
         rows.push([L.name, f.elements.nome.value.trim()], [L.phone, f.elements.tel.value.trim()]);
         if (f.elements.obs.value.trim()) rows.push([L.notes, f.elements.obs.value.trim()]);
         var title = mode === 'mesa' ? L.newTable : mode === 'estadia' ? L.newStay : L.newBooking;
-        var data = { tipo: mode, cap: c.cap, servico: s ? s.name : '', data: mode === 'estadia' ? f.elements['in'].value : st.date, hora: st.time, saida: mode === 'estadia' ? f.elements.out.value : '', dur: mode === 'agenda' && s && s.duration ? s.duration : c.step, pessoas: f.elements.people ? f.elements.people.value : '', nome: f.elements.nome.value.trim(), contato: f.elements.tel.value.trim(), obs: f.elements.obs.value.trim(), total: sm.total, resumo: msgOf(title, rows, sm.total) };
-        var ics = mode !== 'estadia' ? icsOf((s ? s.name + ' — ' : '') + S.name, new Date(parseYmd(st.date).getTime() + toMin(st.time) * 60000), data.dur) : '';
+        var data = { tipo: mode, cap: c.cap, servico: s ? s.name : '', data: mode === 'estadia' ? f.elements['in'].value : st.date, hora: st.time, saida: mode === 'estadia' ? f.elements.out.value : '', dur: mode === 'agenda' && s && s.duration ? s.duration : c.step, ab: night ? openM : 0, pessoas: f.elements.people ? f.elements.people.value : '', nome: f.elements.nome.value.trim(), contato: f.elements.tel.value.trim(), obs: f.elements.obs.value.trim(), total: sm.total, resumo: msgOf(title, rows, sm.total) };
+        var d0 = parseYmd(st.date);
+        // o horário da madrugada cai no dia seguinte do calendário (e a conta respeita o horário de verão de outros países)
+        var ics = mode !== 'estadia' ? icsOf((s ? s.name + ' — ' : '') + S.name, new Date(d0.getFullYear(), d0.getMonth(), d0.getDate(), 0, nightM(toMin(st.time))), data.dur) : '';
         finish(f, mode === 'agenda' ? 'agendamento' : 'reserva', title, rows, sm.total, data, mode === 'agenda' ? L.booked : L.booked, L.bookedTxt, ics);
       });
       renderDays(); summary();

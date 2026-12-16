@@ -80,7 +80,7 @@
 // as conversas, os grupos, o mural (curtidas e comentários) e os perfis,
 // e cuida do login dos apps: contas, senhas protegidas e permissões.
 // Cole em Extensões → Apps Script e publique como "App da Web" (Qualquer pessoa).
-const VERSAO = 5;
+const VERSAO = 6;
 const CHAVE = '${key}'; // senha do painel do Forja — não mostre para ninguém
 const ADMIN = '${adm}'; // e-mail do administrador dos apps (vira "admin" ao criar a conta)
 const ABA = 'Registros';
@@ -182,9 +182,12 @@ function add_(p, site) {
   if (limite_('rl_' + site + '_' + Math.floor(Date.now() / 60000), 40, 120)) return json_({ ok: false, erro: 'limite' });
   const d = p.data || {};
   if (d.data && d.hora) {
-    const ini = min_(d.hora), fim = ini + (Number(d.dur) || 30);
+    // ab = hora de abrir (em minutos) quando o horário passa da meia-noite: 00:30 vem depois das 23:30
+    const ab = Number(d.ab) || 0;
+    const nm = function (m) { return ab && m < ab ? m + 1440 : m; };
+    const ini = nm(min_(d.hora)), fim = ini + (Number(d.dur) || 30);
     const n = ocupados_(site, String(d.data)).filter(function (r) {
-      const a = min_(r[7]), b = a + (Number(r[8]) || 30);
+      const a = nm(min_(r[7])), b = a + (Number(r[8]) || 30);
       return ini < b && a < fim;
     }).length;
     if (n >= (Number(d.cap) || 1)) return json_({ ok: false, erro: 'ocupado' });
@@ -574,6 +577,9 @@ function doGet(e) {
         if (E().site.meta.login && (Number(r.versao) || 1) < 5) return out('Funciona, mas o código da planilha é antigo e tem uma falha de segurança no cadastro do administrador (qualquer pessoa poderia virar administrador). Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
         if (E().site.meta.login && (Number(r.versao) || 1) < 2) return out('Funciona, mas o código da planilha é antigo e não tem login. Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
         const ver = Number(r.versao) || 1;
+        const tm = (h) => { const p = String(h || '').split(/[:h]/); return (+p[0] || 0) * 60 + (+p[1] || 0); };
+        const madrugada = E().site.sections.some((x) => x.type === 'booking' && !x.hidden && x.data && x.data.open && x.data.close && tm(x.data.close) <= tm(x.data.open));
+        if (madrugada && ver < 6) return out('Funciona, mas o código é antigo para agenda que passa da meia-noite (ex.: 00:30 depois das 23:30). Copie o código de novo e publique uma nova versão.');
         if (E().site.meta.social && ver < 4) return out('Funciona, mas o código da planilha é antigo e não tem conversas nem mural. Copie o código do passo 2 de novo, cole no Apps Script e em Implantar → Gerenciar implantações → Editar → Nova versão.');
         if ((E().site.meta.tables || []).length && ver < 3) return out('Funciona, mas o código da planilha é antigo e não tem cadastros. Copie o código do passo 2 de novo e publique uma nova versão.');
         if (E().site.meta.login && !r.login) return out('Funciona, mas falta o e-mail do administrador no código. Escreva o e-mail acima, copie o código de novo e publique uma nova versão.');

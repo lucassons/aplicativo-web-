@@ -24,7 +24,8 @@
     delete pub.nfToken;
     const meta = { app: 'forja', v: 1, at: Date.now(), sites, media, dbList: u.store.get('dbList', []) || [], fbDefault: u.store.get('fbDefault', null), pub };
     files.unshift({ name: 'forja-backup.json', data: JSON.stringify(meta) });
-    const name = 'forja-backup-' + new Date().toISOString().slice(0, 10) + '.zip';
+    const hj = new Date(); // data do aparelho (no Brasil, depois das 21h o UTC já é o dia seguinte)
+    const name = 'forja-backup-' + hj.getFullYear() + '-' + String(hj.getMonth() + 1).padStart(2, '0') + '-' + String(hj.getDate()).padStart(2, '0') + '.zip';
     const blob = F.publish.zip(files);
     const r = await u.saveFile(name, blob, 'application/zip');
     if (r === 'saved') u.store.set('lastBackup', Date.now());

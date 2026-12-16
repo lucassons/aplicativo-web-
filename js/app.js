@@ -1461,8 +1461,12 @@
     // a barra de baixo também entende os prompts (antes da checagem do campo "nicho")
     $('#btn-generate').addEventListener('click', (e) => {
       const hasPrompt = $('#quick-cmd').value.trim() || ['app', 'sys', 'db'].some((k) => state.parts[k] && ptxt(k));
-      if (!$('#in-niche').value.trim() && !hasPrompt) openManual(); // o campo “nicho” precisa aparecer para o aviso do navegador
-      if ($('#in-niche').value.trim() || !hasPrompt) return;
+      // o formulário vai ser conferido pelo navegador: se algum campo dos passos guardados estiver errado
+      // (nicho vazio, e-mail incompleto…), abre os passos para o aviso aparecer em cima do campo
+      if ($('#in-niche').value.trim() || !hasPrompt) {
+        if (!$('#wizard').checkValidity()) openManual();
+        return;
+      }
       e.preventDefault();
       const r = quickParse();
       if (r) askFirst(r).then((ok) => ok && generate(null, r));
