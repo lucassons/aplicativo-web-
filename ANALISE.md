@@ -167,7 +167,7 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 | Testes do repositório (`tests/`) | **34 de 34 execuções passaram** (33 testes; a planilha social roda 2 vezes, uma com cada motor), incluindo o novo `horarios` (40 verificações). Depois das últimas correções do prompt, os 14 testes que leem o prompt foram refeitos e passaram, junto com o novo `nomes` (18 verificações) |
 | Mesma bateria com o **relógio em Brasília às 23h40 de sexta** | **32 de 33**: a falha foi o login do app social, que era um defeito de verdade (nº 46, o cursor que pulava de campo). Corrigido: o teste passou **5 vezes seguidas** (antes falhava ≈ 1 vez em 3, com qualquer relógio) |
 | Varredura visual: 94 tipos de negócio × 4 níveis × (celular e computador) = 752 telas | **0 achados** (rolagem lateral, texto fora do lugar, imagem quebrada, texto minúsculo, número pequeno, texto cortado) |
-| Prova de que os testes novos pegam o defeito | `horarios` e `interface` rodados contra o código antigo falham nas partes corrigidas e passam no código novo; os casos de `nomes` e do backup recompactado foram vistos falhando antes da correção |
+| Prova de que os testes novos pegam o defeito | `horarios` e `interface` rodados contra o código antigo falham nas partes corrigidas e passam no código novo; os casos de `nomes` foram vistos falhando antes da correção; o backup recompactado era recusado de propósito pelo código antigo (estava na lista de limites) |
 
 ## 7. Como rodar os testes
 
