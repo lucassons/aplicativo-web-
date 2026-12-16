@@ -11241,11 +11241,10 @@ body.sx-open{overflow:hidden}
     const CITY = /\s(?:[Ee]m|na cidade de|cidade\s*:?)\s+((?:[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ'’-]*)(?:\s+(?:de|do|da|dos|das)?\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ'’-]*)*(?:\s*[-,/]\s*[A-Z]{2}\b)?)/g;
     let city = CITY.exec(rest);
     if (city) {
-      // “Academia Corpo em Forma em Natal”: na mesma frase vale o último “em …” (o primeiro faz parte do nome)
-      const end = rest.slice(city.index + city[0].length).search(/[,;.\n]/);
-      const lim = end < 0 ? rest.length : city.index + city[0].length + end;
+      // “Academia Corpo em Forma em Natal”: um “em …” logo depois do outro → vale o último (o primeiro faz parte do nome)
+      // (“clínica em Natal especialista em Ortodontia” continua Natal)
       let nx;
-      while ((nx = CITY.exec(rest)) && nx.index < lim) city = nx;
+      while ((nx = CITY.exec(rest)) && !rest.slice(city.index + city[0].length, nx.index).trim()) city = nx;
     }
     if (city) {
       input.city = clean(city[1]);
@@ -11316,7 +11315,8 @@ body.sx-open{overflow:hidden}
     if (!input.name) {
       const words = niche.split(' ');
       const k = words.findIndex((w, i) => i > 0 && /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9]/.test(w) && !/^(de|do|da|dos|das|e)$/i.test(w));
-      if (k > 0 && /^[a-zà-ÿ]/.test(words[0])) {
+      // “clínica especialista em Ortodontia”: depois de “em/para/com” é especialidade, não nome
+      if (k > 0 && /^[a-zà-ÿ]/.test(words[0]) && !/^(?:em|para|pra|com|no|na|nos|nas|ao|à)$/i.test(words[k - 1])) {
         input.name = words.slice(k).join(' ');
         niche = words.slice(0, k).join(' ');
       }

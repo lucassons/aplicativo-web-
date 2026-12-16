@@ -18,6 +18,8 @@ const CASOS = [
   ['Site para o Hotel Mar Azul em Porto de Galinhas', 'Hotel Mar Azul', 'hotel', 'Porto de Galinhas'],
   ['Site intermediário para clínica odontológica Sorriso Feliz em Natal estilo luxo cor azul', 'Sorriso Feliz', 'clínica odontológica', 'Natal'],
   ['Site para escola em Natal, aulas em Inglês', '', 'escola', 'Natal'],
+  ['Site para clínica odontológica em Natal especialista em Ortodontia', '', 'clínica odontológica especialista em Ortodontia', 'Natal'],
+  ['Site para escola de idiomas em Recife com aulas em Inglês e Espanhol', '', 'escola de idiomas', 'Recife'],
   ['Site para Hamburgueria Estilo Burger em Natal, estilo cinematico', 'Hamburgueria Estilo Burger', 'hamburgueria', 'Natal'],
 ];
 (async () => {
