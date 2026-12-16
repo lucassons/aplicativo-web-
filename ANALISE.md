@@ -162,13 +162,12 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 |---|---|
 | ESLint (35 arquivos de código) | **0 erros, 0 avisos** |
 | Teste rápido geral (`smoke.mjs`) | **40 de 40 verificações** |
-| Clicar em tudo no computador | **387 cliques, sem erros**, exportação ok (o número varia 1 ou 2 cliques conforme os sites gerados) |
-| Clicar em tudo no celular (versão do link do Claude) | **386 cliques, sem erros**, exportação ok |
-| Testes do repositório (`tests/`) | **33 de 33 execuções passaram** (32 testes; o da planilha social roda duas vezes, uma com cada motor). Inclui o novo `interface` (18 verificações no celular) e `textos-nichos` com as frases novas proibidas. Na 1ª rodada o `firebase` falhou **por causa da hora** (o teste marcava horário "hoje" às 19h44, quando quase não sobram horários livres): passou com o relógio de manhã, e o teste agora usa o dia seguinte; `firebase` e `banco-reserva` foram refeitos às 19h48 e passaram |
-| Varredura visual: 94 tipos de negócio × 4 níveis × (celular e computador) = 752 telas (refeita depois desta rodada) | **0 achados** (rolagem lateral, texto fora do lugar, imagem quebrada, texto minúsculo, número pequeno, texto cortado). Foi testada antes com defeitos plantados de propósito, e os detectou |
-| Testes antigos (31 + 32 de fluxo) | **63 de 63 passaram** na revisão anterior (não foram refeitos nesta rodada: os testes do repositório cobrem as mesmas partes) |
-
-Dois testes antigos tiveram de ser ajustados (não eram defeitos do app): `perguntas` esperava os textos ainda nas caixas depois de criar (hoje elas são limpas de propósito, para nada vazar) e passou a conferir que uma criação nova pergunta de novo e que um prompt longo não pergunta.
+| Clicar em tudo no computador | **387 cliques, sem erros**, exportação ok |
+| Clicar em tudo no celular (versão do link do Claude) | **383 cliques, sem erros**, exportação ok (o número varia alguns cliques conforme os sites gerados) |
+| Testes do repositório (`tests/`) | **34 de 34 execuções passaram** (33 testes; a planilha social roda 2 vezes, uma com cada motor), incluindo o novo `horarios` (40 verificações). Depois das últimas correções do prompt, os 14 testes que leem o prompt foram refeitos e passaram, junto com o novo `nomes` (18 verificações) |
+| Mesma bateria com o **relógio em Brasília às 23h40 de sexta** | **32 de 33**: a falha foi o login do app social, que era um defeito de verdade (nº 46, o cursor que pulava de campo). Corrigido: o teste passou **5 vezes seguidas** (antes falhava ≈ 1 vez em 3, com qualquer relógio) |
+| Varredura visual: 94 tipos de negócio × 4 níveis × (celular e computador) = 752 telas | **0 achados** (rolagem lateral, texto fora do lugar, imagem quebrada, texto minúsculo, número pequeno, texto cortado) |
+| Prova de que os testes novos pegam o defeito | `horarios` e `interface` rodados contra o código antigo falham nas partes corrigidas e passam no código novo; os casos de `nomes` e do backup recompactado foram vistos falhando antes da correção |
 
 ## 7. Como rodar os testes
 
