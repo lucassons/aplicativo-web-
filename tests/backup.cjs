@@ -95,6 +95,29 @@ const ok = (c, m) => { if (!c) falhas++; console.log((c ? '✓ ' : '✗ ') + m);
   await p2.setInputFiles('#bk-import', zipPath);
   await p2.waitForFunction(() => /já estavam iguais/.test([...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' ')), null, { timeout: 20000 });
   ok((await p2.$$eval('.site-card', (a) => a.length)) === 2, 'restaurar o mesmo backup de novo não duplica nada');
+  // backup recompactado por outro programa (celular/computador zipou de novo, com pasta por fora): também abre
+  const rezip = OUT + 'backup-recompactado.zip';
+  require('child_process').execFileSync('python3', ['-I', '-c', [
+    'import zipfile,sys',
+    'src=zipfile.ZipFile(sys.argv[1])',
+    'dst=zipfile.ZipFile(sys.argv[2],"w",zipfile.ZIP_DEFLATED)',
+    'dst.writestr("__MACOSX/._x","lixo")',
+    '[dst.writestr("Meu backup/"+i.filename,src.read(i.filename)) for i in src.infolist()]',
+    'dst.close()',
+  ].join('\n'), zipPath, rezip]);
+  ok(fs.readFileSync(rezip).readUInt16LE(8) === 8, 'o .zip de teste foi recompactado de verdade (deflate) e com uma pasta por fora');
+  await p2.evaluate(async (id) => {
+    for (const s of await F.db.all()) await F.db.del(s.id);
+    await new Promise((r) => { const q = indexedDB.open('forja'); q.onsuccess = () => { const t = q.result.transaction('media', 'readwrite'); t.objectStore('media').delete(id); t.oncomplete = () => { q.result.close(); r(); }; }; });
+  }, vid.id);
+  await p2.evaluate(() => { document.querySelector('.top-nav [data-go=create]').click(); document.querySelector('.top-nav [data-go=sites]').click(); });
+  await p2.waitForTimeout(400);
+  ok((await p2.$$eval('.site-card', (a) => a.length)) === 0, 'apagou as criações e o vídeo de novo');
+  await p2.evaluate(() => document.querySelectorAll('.toast').forEach((t) => t.remove()));
+  await p2.setInputFiles('#bk-import', rezip);
+  await p2.waitForFunction(() => /Backup restaurado|Não consegui/.test([...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' ')), null, { timeout: 20000 });
+  const rz = await p2.evaluate(async (id) => { const b = await F.media.get(id); return { aviso: [...document.querySelectorAll('.toast')].map((t) => t.textContent).join(' | '), n: (await F.db.all()).length, tam: b ? b.size : -1 }; }, vid.id);
+  ok(/Backup restaurado/.test(rz.aviso) && rz.n === 2 && rz.tam === vid.bytes, `backup recompactado abriu: ${rz.n} criações e o vídeo inteiro (${rz.tam} bytes)`);
   // arquivo errado: mensagem clara
   fs.writeFileSync(OUT + 'nao-e-backup.zip', 'isto não é um zip');
   await p2.setInputFiles('#bk-import', OUT + 'nao-e-backup.zip');

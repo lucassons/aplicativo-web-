@@ -108,6 +108,8 @@
     for (const [w, v] of list) if (has(t, w)) return v;
     return null;
   };
+  // frases que pedem um sistema mesmo sem “com” na frente
+  const STRONG_SYS = ['sistema de agendamento', 'agendamento online', 'agendamentos', 'agendamento', 'agenda online', 'marcar horario', 'reserva de mesa', 'reservas de mesa', 'reservar mesa', 'reserva de quarto', 'reserva de estadia', 'reserva de hospedagem', 'reservas de hotel', 'sistema de reservas', 'pedidos online', 'pedido online', 'sistema de pedidos', 'pedido de orcamento', 'lista vip', 'pesquisa de satisfacao', 'trabalhe conosco', 'formulario personalizado'];
   const findAll = (t, list) => {
     const out = [];
     for (const [w, v] of list) if (has(t, w) && !out.includes(v)) out.push(v);
@@ -970,7 +972,15 @@
       input.name = clean(named[1]);
       cut(named[0]);
     }
-    const city = rest.match(/\s(?:em|na cidade de|cidade\s*:?)\s+((?:[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ'’-]*)(?:\s+(?:de|do|da|dos|das)?\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ'’-]*)*(?:\s*[-,/]\s*[A-Z]{2}\b)?)/);
+    const CITY = /\s(?:[Ee]m|na cidade de|cidade\s*:?)\s+((?:[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ'’-]*)(?:\s+(?:de|do|da|dos|das)?\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ'’-]*)*(?:\s*[-,/]\s*[A-Z]{2}\b)?)/g;
+    let city = CITY.exec(rest);
+    if (city) {
+      // “Academia Corpo em Forma em Natal”: na mesma frase vale o último “em …” (o primeiro faz parte do nome)
+      const end = rest.slice(city.index + city[0].length).search(/[,;.\n]/);
+      const lim = end < 0 ? rest.length : city.index + city[0].length + end;
+      let nx;
+      while ((nx = CITY.exec(rest)) && nx.index < lim) city = nx;
+    }
     if (city) {
       input.city = clean(city[1]);
       cut(city[0]);
@@ -1001,6 +1011,16 @@
       findAll(chunk, SECTION_WORDS).forEach((s) => !['nav', 'footer', 'hero', 'contact'].includes(s) && actions.push({ a: 'delSec', type: s, desc: `Sem “${SEC_PT[s]}”` }));
       findAll(chunk, EFFECT_WORDS).forEach((f) => fxOff.push(f));
     });
+    // sistema pedido no meio da frase, sem “com” (ex.: “restaurante Sabor, reservas de mesa das 18h às 23h”)
+    const tPos = withoutM.reduce((s, c) => s.replace(c, ' '), t);
+    SECTION_WORDS.forEach(([w, v]) => {
+      if (!STRONG_SYS.includes(w) || actions.some((a) => a.type === v)) return;
+      const i = tPos.search(new RegExp('(?:^|[^a-z0-9])' + w.replace(/-/g, '\\-') + '(?![a-z0-9])'));
+      if (i < 0) return;
+      // “não precisa de agendamento” / “não fazemos reserva de mesa”: tira (o tipo de negócio podia colocar sozinho)
+      if (/\bnao\b[^,.;]*$/.test(tPos.slice(Math.max(0, i - 30), i + 1))) actions.push({ a: 'delSec', type: v, desc: `Sem “${SEC_PT[v]}”` });
+      else if (!/\bsem\b[^,.;]*$/.test(tPos.slice(Math.max(0, i - 30), i + 1))) actions.push({ a: 'addSec', type: v, desc: `Com “${SEC_PT[v]}”` });
+    });
     if (actions.some((a) => a.type === 'sys-mesa' || a.type === 'sys-estadia')) for (let k = actions.length - 1; k >= 0; k--) if (actions[k].type === 'sys-reserva') actions.splice(k, 1);
     // "sem preços / sem valores / sem mensalidade": tira a tabela de preços E os planos
     if (actions.some((a) => a.a === 'delSec' && (a.type === 'catalog' || a.type === 'pricing'))) ['catalog', 'pricing'].forEach((ty) => actions.some((a) => a.a === 'delSec' && a.type === ty) || actions.push({ a: 'delSec', type: ty, desc: `Sem “${SEC_PT[ty]}”` }));
@@ -1016,8 +1036,13 @@
     const m = restClean.match(/(?:site|p[aá]gina|landing(?:\s*page)?|loja virtual|portf[oó]lio)\s+(?:[\wÀ-ÿ]+\s+){0,2}?(?:de|do|da|para|pra|p\/)\s+(?:(?:um|uma|o|a|meu|minha|nosso|nossa)\s+)?([^,;.\n]+)/i);
     niche = m ? m[1] : restClean.replace(/^\s*(?:(?:crie|cria|criar|faça|faca|faz|fazer|gere|gera|monte|quero|preciso de|eu quero)\s+)?(?:(?:um|uma|o|a|meu|minha)\s+)?(?:site|p[aá]gina|landing page)?\s*/i, '').split(/[,;.\n]/)[0];
     // corta palavras de configuração
+    const CUT = /\s+(com|sem|estilo|n[ií]vel|cor|cores|tons?|paleta|whats\w*|tel\w*|insta\w*|e-?mail|endere[cç]o)\b/gi;
+    for (let mm; (mm = CUT.exec(niche)); ) {
+      if (/^(?:Estilo|Cor|Cores|Tons?|Paleta)$/.test(mm[1]) && /^\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(niche.slice(mm.index + mm[0].length))) continue;
+      niche = niche.slice(0, mm.index);
+      break;
+    }
     niche = niche
-      .replace(/\s+(?:com|sem|estilo|n[ií]vel|cor|cores|tons?|paleta|whats\w*|tel\w*|insta\w*|e-?mail|endere[cç]o)\b[\s\S]*$/i, '')
       .replace(/\b(?:b[aá]sico|simples|intermedi[aá]rio|avan[cç]ado|personalizado|completo|moderno|bonito|profissional|premium|lindo|top|incr[ií]vel)\b/gi, ' ')
       .replace(/\s+/g, ' ')
       .trim();
@@ -1030,12 +1055,22 @@
         niche = words.slice(0, k).join(' ');
       }
     }
+    // só a parte “tipo de negócio” de um nome (“Restaurante Sabor” → restaurante, “Condomínio Vila Verde” → condomínio)
+    const baseNiche = (n) => {
+      const low = n.toLowerCase();
+      const det = F.niches.detect(low);
+      const kw = det.niche && det.niche._kw.filter((k) => u.norm(low).startsWith(k)).sort((a, b) => b.length - a.length)[0];
+      if (kw) return low.split(/\s+/).slice(0, kw.split(' ').length).join(' ');
+      if (det.niche) return det.niche.label.toLowerCase();
+      const w0 = low.split(/\s+/)[0];
+      return F.niches.detect(w0).known ? w0 : '';
+    };
     // "Barbearia do Zé" -> nome do negócio inteiro, nicho "Barbearia"
     if (!input.name) {
       const dm = niche.match(/^(.+?)\s+(?:do|da|dos|das)\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ].*)$/);
       if (dm && F.niches.detect(dm[1]).known) {
         input.name = niche;
-        niche = dm[1];
+        niche = baseNiche(dm[1]) || dm[1];
       }
     }
     // "Escola Municipal Horizonte", "Colégio Santa Clara": nome próprio inteiro vira o nome; o nicho é a parte comum
@@ -1049,6 +1084,12 @@
           input.name = niche;
           niche = low.split(/\s+/).slice(0, kw.split(' ').length).join(' ');
         }
+      }
+      // tipo conhecido só pela família (“Condomínio Vila Verde”) ou desconhecido com nome próprio (“Studio Bella”)
+      const ws = niche.split(/\s+/);
+      if (!input.name && caps >= 2 && ws.every((w) => /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9&]/.test(w) || /^(?:de|do|da|dos|das|e|em)$/i.test(w))) {
+        input.name = niche;
+        niche = baseNiche(niche) || ws[0].toLowerCase();
       }
     }
     niche = niche.replace(/\s+(?:de|do|da|para|pra|em|e)$/i, '').trim();

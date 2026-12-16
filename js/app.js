@@ -122,6 +122,14 @@
     const P = state.parts;
     const A = F.parts.parseApp(P.app ? partText('app') : '');
     const S = F.parts.parseSys(P.sys ? partText('sys') : '');
+    // horário e dias escritos no prompt do site (“das 10h às 20h de terça a sábado”) também valem para a agenda
+    if (P.site) {
+      const mt = state.maps ? state.maps.prompt || '' : $('#quick-cmd').value;
+      const mc = F.parts.parseSys(mt).cfg;
+      if (mc.open && !S.cfg.open) Object.assign(S.cfg, { open: mc.open, close: mc.close, pause: mc.pause });
+      if (mc.days && !S.cfg.days) S.cfg.days = mc.days;
+      if (mc.step && !S.cfg.step && /a cada \d{2,3} ?min/.test(u.norm(mt))) S.cfg.step = mc.step;
+    }
     const D = F.parts.parseDb(P.db ? partText('db') : '');
     const dbt = u.norm(P.db ? ptxt('db') : '');
     const named = dbt && F.sysui.dbs().find((x) => x.name && dbt.includes(u.norm(x.name)));
@@ -1157,7 +1165,7 @@
       if (I0.wantDb) P.db = true;
       if (I0.noDb) P.db = false;
       if (I0.login) Object.assign(state, { login: true }, { parts: Object.assign(P, { app: true, db: true }) });
-      if (r.actions.some((a) => /^sys-/.test(a.type || '')) || (I0.systems || []).length) P.sys = true;
+      if (r.actions.some((a) => a.a !== 'delSec' && /^sys-/.test(a.type || '')) || (I0.systems || []).length) P.sys = true;
     }
     const AP = F.parts.parseApp(P.app ? partText('app') : '');
     if (P.app && AP.login != null) state.login = AP.login;
@@ -1185,7 +1193,7 @@
     if (P.sys && plan.sys.kinds.length) {
       const c = plan.sys.cfg;
       const days = c.days ? c.days.join(', ') : '';
-      chips.push(`<span class="k"><b>Sistema:</b>${esc(plan.sys.kinds.map(SN).join(', ') + (c.open ? ` · ${c.open}–${c.close}` : '') + (days ? ` · ${days}` : '') + (c.fields ? ` · ${c.fields.length} perguntas` : '') + (c.services ? ` · ${c.services.length} serviços` : ''))}</span>`);
+      chips.push(`<span class="k"><b>Sistema:</b>${esc(plan.sys.kinds.map(SN).join(', ') + (c.open ? (c.open === c.close ? ' · 24 horas' : ` · ${c.open}–${c.close}`) + (c.pause ? ` (pausa ${c.pause.replace('-', '–')})` : '') : '') + (days ? ` · ${days}` : '') + (c.fields ? ` · ${c.fields.length} perguntas` : '') + (c.services ? ` · ${c.services.length} serviços` : ''))}</span>`);
     }
     if (P.db || I0.wantDb) {
       const t = plan.db.tables;

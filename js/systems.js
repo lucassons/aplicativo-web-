@@ -103,6 +103,7 @@
         d.days = days;
         d.open = hrs[0];
         d.close = hrs[1];
+        d.pause = '';
         d.step = K.mode === 'mesa' ? 30 : Math.min(60, DUR[arch] || 60);
         d.capacity = K.mode === 'mesa' ? 4 : 1;
         d.advance = 21;
@@ -160,7 +161,7 @@
   const LBL = {
     services: 'Serviços / acomodações', duration: 'Duração (minutos)', price: 'Preço', days: 'Dias de atendimento',
     seg: 'Segunda', ter: 'Terça', qua: 'Quarta', qui: 'Quinta', sex: 'Sexta', sab: 'Sábado', dom: 'Domingo',
-    open: 'Abre às (ex.: 09:00)', close: 'Fecha às (ex.: 18:00)', step: 'Intervalo entre horários (minutos)', capacity: 'Atendimentos no mesmo horário',
+    open: 'Abre às (ex.: 09:00)', close: 'Fecha às (ex.: 18:00)', pause: 'Pausa sem horários (ex.: 12:00-14:00; vazio = sem pausa)', step: 'Intervalo entre horários (minutos)', capacity: 'Atendimentos no mesmo horário',
     advance: 'Quantos dias para frente na agenda', maxPeople: 'Máximo de pessoas', currency: 'Moeda', category: 'Categoria (opcional)',
     delivery: 'Faz entrega', pickup: 'Cliente pode retirar', fee: 'Taxa de entrega', minimum: 'Pedido mínimo', payment: 'Formas de pagamento (separe por vírgula)',
     options: 'Opções que o cliente pode marcar', urgency: 'Perguntar o prazo', nav: 'Nome no menu',
@@ -177,6 +178,13 @@
     const st = (n, txt) => `<div class="sys-st"><i>${n}</i>${esc(txt)}</div>`;
     const people = (max, name) => `<select name="people">${Array.from({ length: Math.max(1, +max || 6) }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}</select>`;
     const cfg = (o) => ` data-cfg="${esc(JSON.stringify(o))}"`;
+    // “12:00-14:00” / “12h às 14h” → ['12:00', '14:00'] (pausa do almoço: a agenda pula esses horários)
+    const pauseOf = (v) => {
+      const m = String(v || '').match(/(\d{1,2})(?:[:h](\d{2}))?\s*h?\s*(?:-|–|—|a|as|às|ate|até)\s*(\d{1,2})(?:[:h](\d{2}))?/i);
+      if (!m || +m[1] > 23 || +m[3] > 24) return undefined;
+      const p2 = (n) => String(n).padStart(2, '0');
+      return [p2(+m[1]) + ':' + (m[2] || '00'), p2(+m[3] % 24) + ':' + (m[4] || '00')];
+    };
     const done = '<div class="sys-done" data-done hidden></div>';
     const who = (c, n) => `<div class="sys-step">${st(n, L(c, 'yourData'))}<div class="sys-row2"><label>${esc(L(c, 'name'))}<input name="nome" autocomplete="name" required></label><label>${esc(L(c, 'phoneWa'))}<input name="tel" type="tel" autocomplete="tel" required></label></div><label style="margin-top:12px">${esc(L(c, 'notes'))}<textarea name="obs" rows="2" placeholder="${esc(L(c, 'notesPh'))}"></textarea></label></div>`;
     const tail = (c, btn) => `<div class="sys-sum" data-sum></div><p class="sys-err" data-err></p><button class="btn btn-primary sys-go" type="submit">${T(c, 'button', btn)}${I('arrow-right')}</button><p class="sys-priv">${esc(F.i18n.t(c.lang, 'privacy'))}</p>`;
@@ -204,7 +212,7 @@
         if (mode === 'mesa') body += `<div class="sys-step">${st(n++, L(c, 'howMany'))}<label>${esc(L(c, 'people'))}${people(d.maxPeople)}</label></div>`;
       }
       body += who(c, n++);
-      const conf = { mode, services: svcs.map((x) => ({ name: x.name, duration: +x.duration || 0, price: x.price || '', p: price(x.price) })), days: DAYS.map((k) => !d.days || d.days[k] !== false), open: d.open || '09:00', close: d.close || '18:00', step: Math.max(5, +d.step || 30), cap: Math.max(1, +d.capacity || 1), advance: Math.max(1, Math.min(120, +d.advance || 21)), title: d.title };
+      const conf = { mode, services: svcs.map((x) => ({ name: x.name, duration: +x.duration || 0, price: x.price || '', p: price(x.price) })), days: DAYS.map((k) => !d.days || d.days[k] !== false), open: d.open || '09:00', close: d.close || '18:00', step: Math.max(5, +d.step || 30), pause: pauseOf(d.pause), cap: Math.max(1, +d.capacity || 1), advance: Math.max(1, Math.min(120, +d.advance || 21)), title: d.title };
       return `<section class="sec sys" id="${c.id}" data-sid="${s.id}"><div class="wrap sys-wrap">${head(s, c)}<form class="sys-card" data-book novalidate${cfg(conf)} data-r="scale">${body}${tail(c, d.button)}${done}</form></div></section>`;
     };
 

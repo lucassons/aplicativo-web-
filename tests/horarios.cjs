@@ -33,6 +33,14 @@ const TZ = 'America/Sao_Paulo';
   ok(hs[3] === '08:00–00:00', '“às 24h” vira 08:00–00:00, sem perder o horário das 23h30 (' + hs[3] + ')');
   ok(hs[4] === '-–-', '“das 14h às 10h” (não faz sentido) é ignorado (' + hs[4] + ')');
 
+  // outros jeitos de escrever o horário
+  const mais = await f.evaluate(() => [
+    ['Atendimento 24 horas.', '00:00–00:00'], ['Plantão 24h.', '00:00–00:00'], ['Abre meio-dia e fecha 22h.', '12:00–22:00'], ['Agendamento das 9 às 17.', '09:00–17:00'],
+    ['Das 8h às 12h e das 14h às 18h.', '08:00–18:00 pausa 12:00-14:00'], ['Manhã das 7h às 11h, tarde das 13h às 17h.', '07:00–17:00 pausa 11:00-13:00'],
+    ['Grupos de 2 a 5 pessoas.', '-–-'], ['Turmas das 9 às 17 alunos.', '-–-'], ['Aberto até 24h.', '-–-'],
+  ].map(([t, want]) => { const c = F.parts.parseSys(t).cfg || {}; const got = (c.open || '-') + '–' + (c.close || '-') + (c.pause ? ' pausa ' + c.pause : ''); return [t, want, got]; }));
+  mais.forEach(([t, want, got]) => ok(got === want, `“${t}” → ${want} (${got})`));
+
   /* ---------- 2) monta dois sites: madrugada (18h–2h) e normal (9h–18h, seg a sáb) ---------- */
   await f.evaluate((DB) => { localStorage.clear(); localStorage.setItem('forja:dbDefault', JSON.stringify({ url: DB, key: 'K', admin: 'a@x.com' })); }, DB);
   const make = async (cmd, sys) => {
@@ -60,6 +68,31 @@ const TZ = 'America/Sao_Paulo';
   const hotel = await make('Site básico para pousada Mar Azul em Porto de Galinhas, WhatsApp (81) 98888-5555', 'Reservas de hospedagem: o hóspede escolhe a data de entrada e de saída e quantas pessoas.');
   ok(hotel.bk !== 'sem agenda', 'site da pousada criado com reserva de hospedagem');
   fs.writeFileSync(OUT + 'horarios-hotel.html', hotel.html);
+
+  // só o prompt do site (sem o prompt do sistema): o horário e os dias escritos nele valem para a agenda
+  const makeMain = async (cmd) => {
+    await f.reload();
+    await f.waitForTimeout(400);
+    await f.evaluate(() => { ['app', 'sys', 'db'].forEach((k) => { const x = document.querySelector(`[data-part=${k}]`); if (x.classList.contains('on')) x.click(); }); });
+    await f.fill('#quick-cmd', cmd);
+    await f.evaluate(() => document.getElementById('quick-go').click());
+    await f.waitForSelector('#view-studio.on', { timeout: 90000 });
+    await f.waitForTimeout(800);
+    const bk = await f.evaluate(() => { const s = F.editor.site.sections.find((x) => x.type === 'booking'); return s ? s.data.open + '–' + s.data.close + (s.data.pause ? ' pausa ' + s.data.pause : '') + ' ' + ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'].filter((k) => s.data.days[k]).join(',') : 'sem agenda'; });
+    const html = await f.evaluate(() => F.render(F.editor.site, { mode: 'export', noPreloader: true }));
+    await f.evaluate(() => document.querySelector('.top-nav [data-go=create]').click());
+    return { bk, html };
+  };
+  const rest = await makeMain('Site básico para restaurante Sabor da Terra em Olinda, WhatsApp (81) 98888-2222, reservas de mesa de terça a domingo das 11h30 às 15h e das 18h às 23h');
+  ok(rest.bk === '11:30–23:00 pausa 15:00-18:00 ter,qua,qui,sex,sab,dom', 'restaurante (só prompt do site, sem “com”): tem reserva de mesa 11:30–23:00 com pausa 15h–18h, terça a domingo (' + rest.bk + ')');
+  fs.writeFileSync(OUT + 'horarios-restaurante.html', rest.html);
+  const barb = await makeMain('Site básico para barbearia Corte Fino em Recife, WhatsApp (81) 98888-6666, agendamento online das 10h às 20h de terça a sábado');
+  ok(/^10:00–20:00 ter,qua,qui,sex,sab$/.test(barb.bk), 'barbearia (só prompt do site): agenda 10:00–20:00 de terça a sábado (' + barb.bk + ')');
+  const vet = await makeMain('Site básico para clínica veterinária Patas em Natal, WhatsApp (84) 98888-1111, atendimento 24 horas com agendamento de consultas');
+  ok(/^00:00–00:00 /.test(vet.bk), 'veterinária “24 horas”: agenda o dia inteiro (' + vet.bk + ')');
+  fs.writeFileSync(OUT + 'horarios-vet.html', vet.html);
+  const sem = await makeMain('Site básico para barbearia Navalha Fina em Recife, WhatsApp (81) 98888-6767, atendimento por ordem de chegada, não precisa de agendamento');
+  ok(sem.bk === 'sem agenda', '“não precisa de agendamento” não liga agenda à toa (' + sem.bk + ')');
 
   // planilha simulada (o mesmo código que a pessoa cola no Google)
   const g = makeGas(gasSrc('K', 'a@x.com'));
@@ -166,6 +199,19 @@ const TZ = 'America/Sao_Paulo';
     const msg = await q.evaluate(() => (document.querySelector('form.sys-card [data-err], form.sys-card .sys-err') || {}).textContent || document.querySelector('form.sys-card').innerText);
     ok(posts.length === antes && /já passou/.test(msg), 'entrada no passado (10/12) não é enviada e aparece o aviso');
   }
+  await q.context().close();
+
+  /* ---------- 6) restaurante com pausa e veterinária 24 horas ---------- */
+  q = await abrir('horarios-restaurante.html', '2026-12-18T09:00:00-03:00');
+  await abreDia(q, 0);
+  l = await livres(q);
+  ok(l[0] === '11:30' && l.includes('14:30') && l.includes('18:00') && !l.some((h) => h >= '15:00' && h < '18:00') && l[l.length - 1] === '22:30', 'restaurante: horários 11:30–14:30 e 18:00–22:30, nada entre 15h e 18h (' + l.join(' ') + ')');
+  await q.context().close();
+  q = await abrir('horarios-vet.html', '2026-12-18T09:00:00-03:00');
+  d = await dias(q);
+  await abreDia(q, 1);
+  l = await livres(q);
+  ok(l[0] === '00:00' && l.includes('12:00') && l.includes('23:00'), 'veterinária 24 horas: amanhã tem horários da 00:00 até a noite (' + l[0] + ' … ' + l[l.length - 1] + ', ' + l.length + ')');
   await q.context().close();
 
   ok(!errs.length, 'sem erros no console' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

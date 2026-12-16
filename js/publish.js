@@ -144,7 +144,7 @@
     if (o.demo) files.push({ name: 'robots.txt', data: 'User-agent: *\nDisallow: /\n' });
     else {
       files.push({ name: 'robots.txt', data: `User-agent: *\nAllow: /\n${o.url ? `Sitemap: ${o.url}sitemap.xml\n` : ''}` });
-      if (o.url) files.push({ name: 'sitemap.xml', data: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${esc(o.url)}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url></urlset>\n` });
+      if (o.url) files.push({ name: 'sitemap.xml', data: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${esc(o.url)}</loc><lastmod>${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}</lastmod></url></urlset>\n` });
     }
     if (app) (await appFiles(site)).forEach((f) => files.push(f));
     if (o.domain && o.host === 'github') files.push({ name: 'CNAME', data: o.domain + '\n' });

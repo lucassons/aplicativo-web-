@@ -231,9 +231,11 @@
           var s = svc(), len = mode === 'agenda' && s && s.duration ? s.duration : c.step;
           var now = new Date(), isToday = date === ymd(now), nowM = now.getHours() * 60 + now.getMinutes() + 20;
           var a = toMin(c.open), b = toMin(c.close), html = '';
+          var pa = c.pause ? nightM(toMin(c.pause[0])) : 0, pb = c.pause ? nightM(toMin(c.pause[1])) : 0;
           if (b <= a) b += 24 * 60;
           for (var m = a; m + len <= b; m += c.step) {
             if (isToday && m < nowM) continue;
+            if (pb > pa && m < pb && pa < m + len) continue; // pausa (almoço): sem horários
             var n = 0;
             list.forEach(function (it) { var x = nightM(toMin(it.h)), y = x + (+it.dur || c.step); if (m < y && x < m + len) n += +it.n || 1; });
             var h = hhmm(m), full = n >= c.cap;
@@ -667,7 +669,7 @@
               tab = ''; draw(); syncBtns();
             });
           };
-          setTimeout(function () { var i = $('input', box); if (i) i.focus(); }, 60);
+          setTimeout(function () { var i = $('input', box); if (i && !box.contains(d.activeElement)) i.focus(); }, 60); // não rouba o cursor de quem já está digitando (ou do preenchimento automático)
           return;
         }
         var adm = sess.papel === 'admin', team = adm || sess.papel === 'equipe';
@@ -717,7 +719,7 @@
               var go = $('.au-go', tf); go.disabled = true;
               api('tsave', { tabela: tb.name, campos: labs, id: row ? row.id : '', v: v }).then(function (q) { go.disabled = false; if (!q || !q.ok) { $('[data-au-err]', tf).textContent = ERR(q && q.erro); return; } draw(); });
             };
-            setTimeout(function () { var i = $('input,select,textarea', tf); if (i && !row) i.focus(); }, 60);
+            setTimeout(function () { var i = $('input,select,textarea', tf); if (i && !row && !tf.contains(d.activeElement)) i.focus(); }, 60);
           };
           bd.innerHTML = '<div class="au-filt">' + (TB.length > 1 ? '<select data-au-tb aria-label="' + esc(T.cad || 'Cadastros') + '">' + TB.map(function (t, i) { return '<option value="' + i + '"' + (t === tb ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select>' : '<b class="au-tbn">' + esc(tb.name) + '</b>') + '<input data-au-tq placeholder="' + esc(T.search2 || 'Buscar…') + '"></div><button type="button" class="btn btn-primary au-go" data-au-new>+ ' + esc(T.newRec || 'Novo cadastro') + '</button><p class="au-hint" data-au-tn></p><div data-au-list><p class="au-hint">' + esc(T.loading || 'Carregando…') + '</p></div>';
           var sel = $('[data-au-tb]', bd);

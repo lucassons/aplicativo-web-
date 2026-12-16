@@ -1,5 +1,5 @@
 /* Forja — backup e restauração de todas as criações (sites, apps, sistemas, bancos), com as fotos e os vídeos enviados.
-   O arquivo é um .zip comum (sem compressão): forja-backup.json + media/. As chaves de IA e os tokens do GitHub/Netlify NÃO entram. */
+   O arquivo é um .zip comum (sem compressão): forja-backup.json + media/. Também lê o .zip recompactado por outro programa. As chaves de IA e os tokens do GitHub/Netlify NÃO entram. */
 (function () {
   'use strict';
   const F = (window.F = window.F || {});
@@ -32,7 +32,9 @@
     return { saved: r === 'saved', sites: sites.length, media: Object.keys(media).length, bytes: blob.size, name };
   }
 
-  // lê o .zip (só entradas sem compressão, que é o que o Forja grava)
+  // lê o .zip: o que o Forja grava (sem compressão) e também o .zip recompactado por outro programa
+  // (compressão “deflate”, a de todo celular/computador) e com uma pasta por fora
+  const inflate = async (data) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   async function readZip(file) {
     const buf = new Uint8Array(await file.arrayBuffer());
     const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
@@ -45,15 +47,28 @@
     for (let i = 0; i < n; i++) {
       if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('O backup está corrompido.');
       const method = dv.getUint16(p + 10, true);
+      const csize = dv.getUint32(p + 20, true);
       const size = dv.getUint32(p + 24, true);
       const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
       const off = dv.getUint32(p + 42, true);
       const name = td.decode(buf.subarray(p + 46, p + 46 + nl));
-      if (method !== 0) throw new Error('Este .zip foi recompactado por outro programa. Use o arquivo original do backup do Forja.');
+      const comp = method === 8 && typeof DecompressionStream === 'function';
+      if (method !== 0 && !comp) throw new Error('Este .zip foi recompactado de um jeito que este navegador não lê. Use o arquivo original do backup do Forja.');
       const lnl = dv.getUint16(off + 26, true), lxl = dv.getUint16(off + 28, true);
       const start = off + 30 + lnl + lxl;
-      out[name] = buf.subarray(start, start + size);
       p += 46 + nl + xl + cl;
+      if (name.endsWith('/') || name.startsWith('__MACOSX/')) continue; // pastas e lixo do Mac
+      out[name] = method === 0 ? buf.subarray(start, start + size) : await inflate(buf.subarray(start, start + csize));
+    }
+    // backup dentro de uma pasta (descompactou e compactou de novo): tira a pasta da frente dos nomes
+    if (!out['forja-backup.json']) {
+      const k = Object.keys(out).find((x) => /(^|\/)forja-backup\.json$/.test(x));
+      if (k) {
+        const pre = k.slice(0, k.length - 'forja-backup.json'.length);
+        const fixed = {};
+        Object.keys(out).forEach((x) => { if (x.startsWith(pre)) fixed[x.slice(pre.length)] = out[x]; });
+        return fixed;
+      }
     }
     return out;
   }

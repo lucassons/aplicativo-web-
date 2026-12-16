@@ -382,7 +382,7 @@
     retail: {
       label: 'Comércio', style: 'organico', images: ['retail'], q: 'boutique store interior',
       story: [['A seleção.', 'Produtos escolhidos com cuidado.', '{q} store shelves'], ['O atendimento.', 'Tire dúvidas com quem entende.', '{q} shop assistant customer'], ['Na sua casa.', 'Peça pelo WhatsApp.', '{q} delivery bag']],
-      kw: ['loja', 'mercado', 'supermercado', 'mercearia', 'emporio', 'hortifruti', 'floricultura', 'flores', 'papelaria', 'otica', 'moveis', 'decoracao', 'livraria', 'brinquedos', 'presentes', 'utilidades', 'material de construcao', 'farmacia de manipulacao', 'acougue', 'conveniencia', 'atacado', 'distribuidora'],
+      kw: ['loja', 'mercado', 'supermercado', 'mercearia', 'mercadinho', 'minimercado', 'emporio', 'hortifruti', 'floricultura', 'flores', 'papelaria', 'otica', 'moveis', 'decoracao', 'livraria', 'brinquedos', 'presentes', 'utilidades', 'material de construcao', 'farmacia de manipulacao', 'acougue', 'conveniencia', 'atacado', 'distribuidora'],
       hero: { titles: ['Tudo o que você procura, num só lugar.', 'Qualidade que você leva para casa.', 'Feito para o seu dia a dia.'], subs: ['Variedade, preço justo e atendimento de quem conhece você pelo nome.', 'Produtos selecionados e atendimento de perto.'], cta1: 'Ver produtos', cta2: 'Pedir pelo WhatsApp' },
       about: { title: 'Perto de você', text: 'O {name} nasceu para facilitar a sua rotina. Selecionamos produtos de qualidade com preços justos e um atendimento que faz diferença{em_city}.', hl: ['Entrega na região', 'Ofertas semanais', 'Pague como preferir'] },
       services: { title: 'Por que comprar aqui', sub: 'Vantagens para você.', items: [['bag', 'Variedade', 'Centenas de produtos selecionados.'], ['truck', 'Entrega', 'Combine a entrega pelo WhatsApp.'], ['dollar', 'Preço justo', 'Ofertas toda semana.'], ['message', 'Pedido no WhatsApp', 'Peça sem sair de casa.'], ['gift', 'Presentes', 'Embalagem para presente.'], ['star', 'Clube fidelidade', 'Avisamos das novidades.']] },
@@ -595,7 +595,7 @@
     { label: 'Igreja', a: 'community', kw: ['igreja', 'ministerio', 'paroquia', 'templo', 'comunidade crista'], style: 'cinematico' },
     { label: 'ONG / projeto social', a: 'community', kw: ['ong', 'projeto social', 'instituto', 'fundacao', 'voluntariado'] },
     { label: 'Floricultura', a: 'retail', kw: ['floricultura', 'flores', 'buque', 'florista'], images: ['flowers'], style: 'luxo' },
-    { label: 'Mercado & empório', a: 'retail', kw: ['mercado', 'supermercado', 'emporio', 'mercearia', 'hortifruti'] },
+    { label: 'Mercado & empório', a: 'retail', kw: ['mercado', 'supermercado', 'emporio', 'mercearia', 'hortifruti', 'mercadinho', 'minimercado', 'minibox'] },
     { label: 'Ótica', a: 'retail', kw: ['otica', 'oculos'], images: ['product', 'retail'], style: 'minimal' },
     { label: 'Limpeza profissional', a: 'homeservices', kw: ['limpeza', 'faxina', 'diarista', 'higienizacao'] },
     { label: 'Eletricista', a: 'homeservices', kw: ['eletricista', 'eletrica', 'instalacoes eletricas'] },

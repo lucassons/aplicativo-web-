@@ -157,7 +157,7 @@
     }
     if (a.hours) {
       const c = F.parts.parseSys(a.hours).cfg;
-      ['open', 'close', 'days', 'step', 'capacity', 'advance'].forEach((k) => c[k] != null && (cfg[k] = c[k]));
+      ['open', 'close', 'pause', 'days', 'step', 'capacity', 'advance'].forEach((k) => c[k] != null && (cfg[k] = c[k]));
     }
     if (a.services) {
       const c = F.parts.parseSys('serviços: ' + a.services).cfg;

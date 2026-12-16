@@ -3167,7 +3167,7 @@ body[data-view="studio"] .toast.in{transform:none}
     retail: {
       label: 'Comércio', style: 'organico', images: ['retail'], q: 'boutique store interior',
       story: [['A seleção.', 'Produtos escolhidos com cuidado.', '{q} store shelves'], ['O atendimento.', 'Tire dúvidas com quem entende.', '{q} shop assistant customer'], ['Na sua casa.', 'Peça pelo WhatsApp.', '{q} delivery bag']],
-      kw: ['loja', 'mercado', 'supermercado', 'mercearia', 'emporio', 'hortifruti', 'floricultura', 'flores', 'papelaria', 'otica', 'moveis', 'decoracao', 'livraria', 'brinquedos', 'presentes', 'utilidades', 'material de construcao', 'farmacia de manipulacao', 'acougue', 'conveniencia', 'atacado', 'distribuidora'],
+      kw: ['loja', 'mercado', 'supermercado', 'mercearia', 'mercadinho', 'minimercado', 'emporio', 'hortifruti', 'floricultura', 'flores', 'papelaria', 'otica', 'moveis', 'decoracao', 'livraria', 'brinquedos', 'presentes', 'utilidades', 'material de construcao', 'farmacia de manipulacao', 'acougue', 'conveniencia', 'atacado', 'distribuidora'],
       hero: { titles: ['Tudo o que você procura, num só lugar.', 'Qualidade que você leva para casa.', 'Feito para o seu dia a dia.'], subs: ['Variedade, preço justo e atendimento de quem conhece você pelo nome.', 'Produtos selecionados e atendimento de perto.'], cta1: 'Ver produtos', cta2: 'Pedir pelo WhatsApp' },
       about: { title: 'Perto de você', text: 'O {name} nasceu para facilitar a sua rotina. Selecionamos produtos de qualidade com preços justos e um atendimento que faz diferença{em_city}.', hl: ['Entrega na região', 'Ofertas semanais', 'Pague como preferir'] },
       services: { title: 'Por que comprar aqui', sub: 'Vantagens para você.', items: [['bag', 'Variedade', 'Centenas de produtos selecionados.'], ['truck', 'Entrega', 'Combine a entrega pelo WhatsApp.'], ['dollar', 'Preço justo', 'Ofertas toda semana.'], ['message', 'Pedido no WhatsApp', 'Peça sem sair de casa.'], ['gift', 'Presentes', 'Embalagem para presente.'], ['star', 'Clube fidelidade', 'Avisamos das novidades.']] },
@@ -3380,7 +3380,7 @@ body[data-view="studio"] .toast.in{transform:none}
     { label: 'Igreja', a: 'community', kw: ['igreja', 'ministerio', 'paroquia', 'templo', 'comunidade crista'], style: 'cinematico' },
     { label: 'ONG / projeto social', a: 'community', kw: ['ong', 'projeto social', 'instituto', 'fundacao', 'voluntariado'] },
     { label: 'Floricultura', a: 'retail', kw: ['floricultura', 'flores', 'buque', 'florista'], images: ['flowers'], style: 'luxo' },
-    { label: 'Mercado & empório', a: 'retail', kw: ['mercado', 'supermercado', 'emporio', 'mercearia', 'hortifruti'] },
+    { label: 'Mercado & empório', a: 'retail', kw: ['mercado', 'supermercado', 'emporio', 'mercearia', 'hortifruti', 'mercadinho', 'minimercado', 'minibox'] },
     { label: 'Ótica', a: 'retail', kw: ['otica', 'oculos'], images: ['product', 'retail'], style: 'minimal' },
     { label: 'Limpeza profissional', a: 'homeservices', kw: ['limpeza', 'faxina', 'diarista', 'higienizacao'] },
     { label: 'Eletricista', a: 'homeservices', kw: ['eletricista', 'eletrica', 'instalacoes eletricas'] },
@@ -7265,6 +7265,7 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
         d.days = days;
         d.open = hrs[0];
         d.close = hrs[1];
+        d.pause = '';
         d.step = K.mode === 'mesa' ? 30 : Math.min(60, DUR[arch] || 60);
         d.capacity = K.mode === 'mesa' ? 4 : 1;
         d.advance = 21;
@@ -7322,7 +7323,7 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
   const LBL = {
     services: 'Serviços / acomodações', duration: 'Duração (minutos)', price: 'Preço', days: 'Dias de atendimento',
     seg: 'Segunda', ter: 'Terça', qua: 'Quarta', qui: 'Quinta', sex: 'Sexta', sab: 'Sábado', dom: 'Domingo',
-    open: 'Abre às (ex.: 09:00)', close: 'Fecha às (ex.: 18:00)', step: 'Intervalo entre horários (minutos)', capacity: 'Atendimentos no mesmo horário',
+    open: 'Abre às (ex.: 09:00)', close: 'Fecha às (ex.: 18:00)', pause: 'Pausa sem horários (ex.: 12:00-14:00; vazio = sem pausa)', step: 'Intervalo entre horários (minutos)', capacity: 'Atendimentos no mesmo horário',
     advance: 'Quantos dias para frente na agenda', maxPeople: 'Máximo de pessoas', currency: 'Moeda', category: 'Categoria (opcional)',
     delivery: 'Faz entrega', pickup: 'Cliente pode retirar', fee: 'Taxa de entrega', minimum: 'Pedido mínimo', payment: 'Formas de pagamento (separe por vírgula)',
     options: 'Opções que o cliente pode marcar', urgency: 'Perguntar o prazo', nav: 'Nome no menu',
@@ -7339,6 +7340,13 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
     const st = (n, txt) => `<div class="sys-st"><i>${n}</i>${esc(txt)}</div>`;
     const people = (max, name) => `<select name="people">${Array.from({ length: Math.max(1, +max || 6) }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}</select>`;
     const cfg = (o) => ` data-cfg="${esc(JSON.stringify(o))}"`;
+    // “12:00-14:00” / “12h às 14h” → ['12:00', '14:00'] (pausa do almoço: a agenda pula esses horários)
+    const pauseOf = (v) => {
+      const m = String(v || '').match(/(\d{1,2})(?:[:h](\d{2}))?\s*h?\s*(?:-|–|—|a|as|às|ate|até)\s*(\d{1,2})(?:[:h](\d{2}))?/i);
+      if (!m || +m[1] > 23 || +m[3] > 24) return undefined;
+      const p2 = (n) => String(n).padStart(2, '0');
+      return [p2(+m[1]) + ':' + (m[2] || '00'), p2(+m[3] % 24) + ':' + (m[4] || '00')];
+    };
     const done = '<div class="sys-done" data-done hidden></div>';
     const who = (c, n) => `<div class="sys-step">${st(n, L(c, 'yourData'))}<div class="sys-row2"><label>${esc(L(c, 'name'))}<input name="nome" autocomplete="name" required></label><label>${esc(L(c, 'phoneWa'))}<input name="tel" type="tel" autocomplete="tel" required></label></div><label style="margin-top:12px">${esc(L(c, 'notes'))}<textarea name="obs" rows="2" placeholder="${esc(L(c, 'notesPh'))}"></textarea></label></div>`;
     const tail = (c, btn) => `<div class="sys-sum" data-sum></div><p class="sys-err" data-err></p><button class="btn btn-primary sys-go" type="submit">${T(c, 'button', btn)}${I('arrow-right')}</button><p class="sys-priv">${esc(F.i18n.t(c.lang, 'privacy'))}</p>`;
@@ -7366,7 +7374,7 @@ ${prod && protect.images ? `<script>document.addEventListener('contextmenu',func
         if (mode === 'mesa') body += `<div class="sys-step">${st(n++, L(c, 'howMany'))}<label>${esc(L(c, 'people'))}${people(d.maxPeople)}</label></div>`;
       }
       body += who(c, n++);
-      const conf = { mode, services: svcs.map((x) => ({ name: x.name, duration: +x.duration || 0, price: x.price || '', p: price(x.price) })), days: DAYS.map((k) => !d.days || d.days[k] !== false), open: d.open || '09:00', close: d.close || '18:00', step: Math.max(5, +d.step || 30), cap: Math.max(1, +d.capacity || 1), advance: Math.max(1, Math.min(120, +d.advance || 21)), title: d.title };
+      const conf = { mode, services: svcs.map((x) => ({ name: x.name, duration: +x.duration || 0, price: x.price || '', p: price(x.price) })), days: DAYS.map((k) => !d.days || d.days[k] !== false), open: d.open || '09:00', close: d.close || '18:00', step: Math.max(5, +d.step || 30), pause: pauseOf(d.pause), cap: Math.max(1, +d.capacity || 1), advance: Math.max(1, Math.min(120, +d.advance || 21)), title: d.title };
       return `<section class="sec sys" id="${c.id}" data-sid="${s.id}"><div class="wrap sys-wrap">${head(s, c)}<form class="sys-card" data-book novalidate${cfg(conf)} data-r="scale">${body}${tail(c, d.button)}${done}</form></div></section>`;
     };
 
@@ -8025,9 +8033,11 @@ body.has-demo .chatw{bottom:150px}
           var s = svc(), len = mode === 'agenda' && s && s.duration ? s.duration : c.step;
           var now = new Date(), isToday = date === ymd(now), nowM = now.getHours() * 60 + now.getMinutes() + 20;
           var a = toMin(c.open), b = toMin(c.close), html = '';
+          var pa = c.pause ? nightM(toMin(c.pause[0])) : 0, pb = c.pause ? nightM(toMin(c.pause[1])) : 0;
           if (b <= a) b += 24 * 60;
           for (var m = a; m + len <= b; m += c.step) {
             if (isToday && m < nowM) continue;
+            if (pb > pa && m < pb && pa < m + len) continue; // pausa (almoço): sem horários
             var n = 0;
             list.forEach(function (it) { var x = nightM(toMin(it.h)), y = x + (+it.dur || c.step); if (m < y && x < m + len) n += +it.n || 1; });
             var h = hhmm(m), full = n >= c.cap;
@@ -8461,7 +8471,7 @@ body.has-demo .chatw{bottom:150px}
               tab = ''; draw(); syncBtns();
             });
           };
-          setTimeout(function () { var i = $('input', box); if (i) i.focus(); }, 60);
+          setTimeout(function () { var i = $('input', box); if (i && !box.contains(d.activeElement)) i.focus(); }, 60); // não rouba o cursor de quem já está digitando (ou do preenchimento automático)
           return;
         }
         var adm = sess.papel === 'admin', team = adm || sess.papel === 'equipe';
@@ -8511,7 +8521,7 @@ body.has-demo .chatw{bottom:150px}
               var go = $('.au-go', tf); go.disabled = true;
               api('tsave', { tabela: tb.name, campos: labs, id: row ? row.id : '', v: v }).then(function (q) { go.disabled = false; if (!q || !q.ok) { $('[data-au-err]', tf).textContent = ERR(q && q.erro); return; } draw(); });
             };
-            setTimeout(function () { var i = $('input,select,textarea', tf); if (i && !row) i.focus(); }, 60);
+            setTimeout(function () { var i = $('input,select,textarea', tf); if (i && !row && !tf.contains(d.activeElement)) i.focus(); }, 60);
           };
           bd.innerHTML = '<div class="au-filt">' + (TB.length > 1 ? '<select data-au-tb aria-label="' + esc(T.cad || 'Cadastros') + '">' + TB.map(function (t, i) { return '<option value="' + i + '"' + (t === tb ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select>' : '<b class="au-tbn">' + esc(tb.name) + '</b>') + '<input data-au-tq placeholder="' + esc(T.search2 || 'Buscar…') + '"></div><button type="button" class="btn btn-primary au-go" data-au-new>+ ' + esc(T.newRec || 'Novo cadastro') + '</button><p class="au-hint" data-au-tn></p><div data-au-list><p class="au-hint">' + esc(T.loading || 'Carregando…') + '</p></div>';
           var sel = $('[data-au-tb]', bd);
@@ -9586,23 +9596,39 @@ body.sx-open{overflow:hidden}
     return set;
   }
   function hoursOf(t) {
-    const R1 = /(?:das?|de|abre (?:as)?|funciona (?:das?)?)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?\s*(?:h(?:oras)?)?\s*(?:as|ate|a|-)\s*(\d{1,2})(?::|h)(\d{2})?/;
-    const R2 = /(\d{1,2})(?::|h)(\d{2})?\s*(?:as|ate|a|-)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?/;
-    t = t.replace(/\bmeia[- ]?noite\b/g, '24h');
-    const m = t.match(R1) || t.match(R2);
-    if (!m) return null;
-    const a = +m[1],
-      b = +m[3];
+    const R1 = /(?:das?|de|abre (?:as)?|funciona (?:das?)?)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?\s*(?:h(?:oras)?)?\s*(?:e fecha(?: as)?|fecha(?: as)?|as|ate|a|-)\s*(\d{1,2})(?::|h)(\d{2})?/;
+    const R2 = /(\d{1,2})(?::|h)(\d{2})?\s*(?:e fecha(?: as)?|fecha(?: as)?|as|ate|a|-)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?/;
+    // “das 9 às 17” (sem o h): só com “das … às …” e sem ser quantidade (pessoas, anos…)
+    const R3 = /\bdas (\d{1,2})()\s*(?:as|ate) (\d{1,2})()\b(?!\s*(?:pessoas|anos|dias|meses|min|reais|vagas|alunos|%))/;
+    t = t.replace(/\bmeia[- ]?noite\b/g, '24h').replace(/\bmeio[- ]?dia\b/g, '12h');
+    const m = t.match(R1) || t.match(R2) || t.match(R3);
+    if (!m) {
+      // aberto 24 horas: o dia inteiro (abre 00:00 e “fecha” 00:00 do dia seguinte)
+      if (/(?:^|[^\d:])24 ?(?:h\b|horas)/.test(t) && !/(?:\b(?:as|ate|a)|-) ?24 ?(?:h\b|horas)/.test(t)) return ['00:00', '00:00'];
+      return null;
+    }
+    const a = +m[1];
+    let b = +m[3],
+      bm = m[4] || '00';
     // fecha depois da meia-noite (ex.: das 18h às 2h) vale; “das 14h às 10h” não faz sentido
     if (!(a < 24 && b <= 24 && b !== a && (b > a || b <= 6))) return null;
-    return [pad(a) + ':' + (m[2] || '00'), b === 24 || b === 0 ? '00:00' : pad(b) + ':' + (m[4] || '00')];
+    // dois turnos (“das 8h às 12h e das 14h às 18h”): vai do começo do 1º ao fim do 2º
+    const t2 = t.slice(m.index + m[0].length).match(/^\s*(?:,|;|e)?\s*(?:(?:a|pela|de) )?(?:tarde|noite)?\s*(?:das?|de)?\s*(\d{1,2})(?::|h)?(\d{2})?\s*(?:as|ate|a|-)\s*(\d{1,2})(?::|h)?(\d{2})?(?!\d|\s*(?:pessoas|anos|dias|meses|min|reais|vagas|alunos|%))/);
+    // e o intervalo entre os dois turnos fica sem horário (pausa)
+    let pause = '';
+    if (t2 && b > a && +t2[1] >= b && +t2[3] > +t2[1] && +t2[3] <= 24) {
+      if (+t2[1] * 60 + +(t2[2] || 0) > b * 60 + +bm) pause = pad(b) + ':' + bm + '-' + pad(+t2[1]) + ':' + (t2[2] || '00');
+      b = +t2[3];
+      bm = t2[4] || '00';
+    }
+    return [pad(a) + ':' + (m[2] || '00'), b === 24 || b === 0 ? '00:00' : pad(b) + ':' + bm, pause];
   }
   const LIST_KEYS = 'servicos|opcoes|procedimentos|especialidades|tratamentos|aulas|modalidades|cursos|turmas|exames|atendimentos|planos|acomodacoes|quartos|suites';
   function sysConfig(text) {
     const t = nrm(text);
     const c = {};
     const h = hoursOf(t);
-    if (h) [c.open, c.close] = h;
+    if (h) [c.open, c.close, c.pause] = h;
     const ds = daysOf(t);
     if (ds) c.days = ds;
     let m = t.match(/(?:a cada|intervalo de|de) (\d{2,3}) ?min/);
@@ -9669,7 +9695,7 @@ body.sx-open{overflow:hidden}
       const d = s.data;
       if (s.type === 'booking') {
         if (s.variant !== 'estadia') {
-          if (cfg.open && cfg.close) Object.assign(d, { open: cfg.open, close: cfg.close });
+          if (cfg.open && cfg.close) Object.assign(d, { open: cfg.open, close: cfg.close, pause: cfg.pause || '' });
           if (cfg.days) WEEK.forEach((k) => (d.days[k] = cfg.days.includes(k)));
           if (cfg.step) d.step = cfg.step;
           if (cfg.capacity) d.capacity = cfg.capacity;
@@ -10348,6 +10374,8 @@ body.sx-open{overflow:hidden}
     for (const [w, v] of list) if (has(t, w)) return v;
     return null;
   };
+  // frases que pedem um sistema mesmo sem “com” na frente
+  const STRONG_SYS = ['sistema de agendamento', 'agendamento online', 'agendamentos', 'agendamento', 'agenda online', 'marcar horario', 'reserva de mesa', 'reservas de mesa', 'reservar mesa', 'reserva de quarto', 'reserva de estadia', 'reserva de hospedagem', 'reservas de hotel', 'sistema de reservas', 'pedidos online', 'pedido online', 'sistema de pedidos', 'pedido de orcamento', 'lista vip', 'pesquisa de satisfacao', 'trabalhe conosco', 'formulario personalizado'];
   const findAll = (t, list) => {
     const out = [];
     for (const [w, v] of list) if (has(t, w) && !out.includes(v)) out.push(v);
@@ -11210,7 +11238,15 @@ body.sx-open{overflow:hidden}
       input.name = clean(named[1]);
       cut(named[0]);
     }
-    const city = rest.match(/\s(?:em|na cidade de|cidade\s*:?)\s+((?:[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ'’-]*)(?:\s+(?:de|do|da|dos|das)?\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ'’-]*)*(?:\s*[-,/]\s*[A-Z]{2}\b)?)/);
+    const CITY = /\s(?:[Ee]m|na cidade de|cidade\s*:?)\s+((?:[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ'’-]*)(?:\s+(?:de|do|da|dos|das)?\s*[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÀ-ÿ'’-]*)*(?:\s*[-,/]\s*[A-Z]{2}\b)?)/g;
+    let city = CITY.exec(rest);
+    if (city) {
+      // “Academia Corpo em Forma em Natal”: na mesma frase vale o último “em …” (o primeiro faz parte do nome)
+      const end = rest.slice(city.index + city[0].length).search(/[,;.\n]/);
+      const lim = end < 0 ? rest.length : city.index + city[0].length + end;
+      let nx;
+      while ((nx = CITY.exec(rest)) && nx.index < lim) city = nx;
+    }
     if (city) {
       input.city = clean(city[1]);
       cut(city[0]);
@@ -11241,6 +11277,16 @@ body.sx-open{overflow:hidden}
       findAll(chunk, SECTION_WORDS).forEach((s) => !['nav', 'footer', 'hero', 'contact'].includes(s) && actions.push({ a: 'delSec', type: s, desc: `Sem “${SEC_PT[s]}”` }));
       findAll(chunk, EFFECT_WORDS).forEach((f) => fxOff.push(f));
     });
+    // sistema pedido no meio da frase, sem “com” (ex.: “restaurante Sabor, reservas de mesa das 18h às 23h”)
+    const tPos = withoutM.reduce((s, c) => s.replace(c, ' '), t);
+    SECTION_WORDS.forEach(([w, v]) => {
+      if (!STRONG_SYS.includes(w) || actions.some((a) => a.type === v)) return;
+      const i = tPos.search(new RegExp('(?:^|[^a-z0-9])' + w.replace(/-/g, '\\-') + '(?![a-z0-9])'));
+      if (i < 0) return;
+      // “não precisa de agendamento” / “não fazemos reserva de mesa”: tira (o tipo de negócio podia colocar sozinho)
+      if (/\bnao\b[^,.;]*$/.test(tPos.slice(Math.max(0, i - 30), i + 1))) actions.push({ a: 'delSec', type: v, desc: `Sem “${SEC_PT[v]}”` });
+      else if (!/\bsem\b[^,.;]*$/.test(tPos.slice(Math.max(0, i - 30), i + 1))) actions.push({ a: 'addSec', type: v, desc: `Com “${SEC_PT[v]}”` });
+    });
     if (actions.some((a) => a.type === 'sys-mesa' || a.type === 'sys-estadia')) for (let k = actions.length - 1; k >= 0; k--) if (actions[k].type === 'sys-reserva') actions.splice(k, 1);
     // "sem preços / sem valores / sem mensalidade": tira a tabela de preços E os planos
     if (actions.some((a) => a.a === 'delSec' && (a.type === 'catalog' || a.type === 'pricing'))) ['catalog', 'pricing'].forEach((ty) => actions.some((a) => a.a === 'delSec' && a.type === ty) || actions.push({ a: 'delSec', type: ty, desc: `Sem “${SEC_PT[ty]}”` }));
@@ -11256,8 +11302,13 @@ body.sx-open{overflow:hidden}
     const m = restClean.match(/(?:site|p[aá]gina|landing(?:\s*page)?|loja virtual|portf[oó]lio)\s+(?:[\wÀ-ÿ]+\s+){0,2}?(?:de|do|da|para|pra|p\/)\s+(?:(?:um|uma|o|a|meu|minha|nosso|nossa)\s+)?([^,;.\n]+)/i);
     niche = m ? m[1] : restClean.replace(/^\s*(?:(?:crie|cria|criar|faça|faca|faz|fazer|gere|gera|monte|quero|preciso de|eu quero)\s+)?(?:(?:um|uma|o|a|meu|minha)\s+)?(?:site|p[aá]gina|landing page)?\s*/i, '').split(/[,;.\n]/)[0];
     // corta palavras de configuração
+    const CUT = /\s+(com|sem|estilo|n[ií]vel|cor|cores|tons?|paleta|whats\w*|tel\w*|insta\w*|e-?mail|endere[cç]o)\b/gi;
+    for (let mm; (mm = CUT.exec(niche)); ) {
+      if (/^(?:Estilo|Cor|Cores|Tons?|Paleta)$/.test(mm[1]) && /^\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(niche.slice(mm.index + mm[0].length))) continue;
+      niche = niche.slice(0, mm.index);
+      break;
+    }
     niche = niche
-      .replace(/\s+(?:com|sem|estilo|n[ií]vel|cor|cores|tons?|paleta|whats\w*|tel\w*|insta\w*|e-?mail|endere[cç]o)\b[\s\S]*$/i, '')
       .replace(/\b(?:b[aá]sico|simples|intermedi[aá]rio|avan[cç]ado|personalizado|completo|moderno|bonito|profissional|premium|lindo|top|incr[ií]vel)\b/gi, ' ')
       .replace(/\s+/g, ' ')
       .trim();
@@ -11270,12 +11321,22 @@ body.sx-open{overflow:hidden}
         niche = words.slice(0, k).join(' ');
       }
     }
+    // só a parte “tipo de negócio” de um nome (“Restaurante Sabor” → restaurante, “Condomínio Vila Verde” → condomínio)
+    const baseNiche = (n) => {
+      const low = n.toLowerCase();
+      const det = F.niches.detect(low);
+      const kw = det.niche && det.niche._kw.filter((k) => u.norm(low).startsWith(k)).sort((a, b) => b.length - a.length)[0];
+      if (kw) return low.split(/\s+/).slice(0, kw.split(' ').length).join(' ');
+      if (det.niche) return det.niche.label.toLowerCase();
+      const w0 = low.split(/\s+/)[0];
+      return F.niches.detect(w0).known ? w0 : '';
+    };
     // "Barbearia do Zé" -> nome do negócio inteiro, nicho "Barbearia"
     if (!input.name) {
       const dm = niche.match(/^(.+?)\s+(?:do|da|dos|das)\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ].*)$/);
       if (dm && F.niches.detect(dm[1]).known) {
         input.name = niche;
-        niche = dm[1];
+        niche = baseNiche(dm[1]) || dm[1];
       }
     }
     // "Escola Municipal Horizonte", "Colégio Santa Clara": nome próprio inteiro vira o nome; o nicho é a parte comum
@@ -11289,6 +11350,12 @@ body.sx-open{overflow:hidden}
           input.name = niche;
           niche = low.split(/\s+/).slice(0, kw.split(' ').length).join(' ');
         }
+      }
+      // tipo conhecido só pela família (“Condomínio Vila Verde”) ou desconhecido com nome próprio (“Studio Bella”)
+      const ws = niche.split(/\s+/);
+      if (!input.name && caps >= 2 && ws.every((w) => /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9&]/.test(w) || /^(?:de|do|da|dos|das|e|em)$/i.test(w))) {
+        input.name = niche;
+        niche = baseNiche(niche) || ws[0].toLowerCase();
       }
     }
     niche = niche.replace(/\s+(?:de|do|da|para|pra|em|e)$/i, '').trim();
@@ -16553,7 +16620,7 @@ ${o.agency ? `<p class="to">Atendimento: <b>${esc(o.agency)}</b></p>` : ''}
     if (o.demo) files.push({ name: 'robots.txt', data: 'User-agent: *\nDisallow: /\n' });
     else {
       files.push({ name: 'robots.txt', data: `User-agent: *\nAllow: /\n${o.url ? `Sitemap: ${o.url}sitemap.xml\n` : ''}` });
-      if (o.url) files.push({ name: 'sitemap.xml', data: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${esc(o.url)}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url></urlset>\n` });
+      if (o.url) files.push({ name: 'sitemap.xml', data: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${esc(o.url)}</loc><lastmod>${new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)}</lastmod></url></urlset>\n` });
     }
     if (app) (await appFiles(site)).forEach((f) => files.push(f));
     if (o.domain && o.host === 'github') files.push({ name: 'CNAME', data: o.domain + '\n' });
@@ -17668,7 +17735,7 @@ ${rows ? `<ul class="sale-list">${rows}</ul>` : '<p class="hint">Quando você pu
 <script>
 /* js/backup.js */
 /* Forja — backup e restauração de todas as criações (sites, apps, sistemas, bancos), com as fotos e os vídeos enviados.
-   O arquivo é um .zip comum (sem compressão): forja-backup.json + media/. As chaves de IA e os tokens do GitHub/Netlify NÃO entram. */
+   O arquivo é um .zip comum (sem compressão): forja-backup.json + media/. Também lê o .zip recompactado por outro programa. As chaves de IA e os tokens do GitHub/Netlify NÃO entram. */
 (function () {
   'use strict';
   const F = (window.F = window.F || {});
@@ -17701,7 +17768,9 @@ ${rows ? `<ul class="sale-list">${rows}</ul>` : '<p class="hint">Quando você pu
     return { saved: r === 'saved', sites: sites.length, media: Object.keys(media).length, bytes: blob.size, name };
   }
 
-  // lê o .zip (só entradas sem compressão, que é o que o Forja grava)
+  // lê o .zip: o que o Forja grava (sem compressão) e também o .zip recompactado por outro programa
+  // (compressão “deflate”, a de todo celular/computador) e com uma pasta por fora
+  const inflate = async (data) => new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   async function readZip(file) {
     const buf = new Uint8Array(await file.arrayBuffer());
     const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
@@ -17714,15 +17783,28 @@ ${rows ? `<ul class="sale-list">${rows}</ul>` : '<p class="hint">Quando você pu
     for (let i = 0; i < n; i++) {
       if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('O backup está corrompido.');
       const method = dv.getUint16(p + 10, true);
+      const csize = dv.getUint32(p + 20, true);
       const size = dv.getUint32(p + 24, true);
       const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
       const off = dv.getUint32(p + 42, true);
       const name = td.decode(buf.subarray(p + 46, p + 46 + nl));
-      if (method !== 0) throw new Error('Este .zip foi recompactado por outro programa. Use o arquivo original do backup do Forja.');
+      const comp = method === 8 && typeof DecompressionStream === 'function';
+      if (method !== 0 && !comp) throw new Error('Este .zip foi recompactado de um jeito que este navegador não lê. Use o arquivo original do backup do Forja.');
       const lnl = dv.getUint16(off + 26, true), lxl = dv.getUint16(off + 28, true);
       const start = off + 30 + lnl + lxl;
-      out[name] = buf.subarray(start, start + size);
       p += 46 + nl + xl + cl;
+      if (name.endsWith('/') || name.startsWith('__MACOSX/')) continue; // pastas e lixo do Mac
+      out[name] = method === 0 ? buf.subarray(start, start + size) : await inflate(buf.subarray(start, start + csize));
+    }
+    // backup dentro de uma pasta (descompactou e compactou de novo): tira a pasta da frente dos nomes
+    if (!out['forja-backup.json']) {
+      const k = Object.keys(out).find((x) => /(^|\/)forja-backup\.json$/.test(x));
+      if (k) {
+        const pre = k.slice(0, k.length - 'forja-backup.json'.length);
+        const fixed = {};
+        Object.keys(out).forEach((x) => { if (x.startsWith(pre)) fixed[x.slice(pre.length)] = out[x]; });
+        return fixed;
+      }
     }
     return out;
   }
@@ -19131,7 +19213,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     }
     if (a.hours) {
       const c = F.parts.parseSys(a.hours).cfg;
-      ['open', 'close', 'days', 'step', 'capacity', 'advance'].forEach((k) => c[k] != null && (cfg[k] = c[k]));
+      ['open', 'close', 'pause', 'days', 'step', 'capacity', 'advance'].forEach((k) => c[k] != null && (cfg[k] = c[k]));
     }
     if (a.services) {
       const c = F.parts.parseSys('serviços: ' + a.services).cfg;
@@ -19319,6 +19401,14 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const P = state.parts;
     const A = F.parts.parseApp(P.app ? partText('app') : '');
     const S = F.parts.parseSys(P.sys ? partText('sys') : '');
+    // horário e dias escritos no prompt do site (“das 10h às 20h de terça a sábado”) também valem para a agenda
+    if (P.site) {
+      const mt = state.maps ? state.maps.prompt || '' : $('#quick-cmd').value;
+      const mc = F.parts.parseSys(mt).cfg;
+      if (mc.open && !S.cfg.open) Object.assign(S.cfg, { open: mc.open, close: mc.close, pause: mc.pause });
+      if (mc.days && !S.cfg.days) S.cfg.days = mc.days;
+      if (mc.step && !S.cfg.step && /a cada \d{2,3} ?min/.test(u.norm(mt))) S.cfg.step = mc.step;
+    }
     const D = F.parts.parseDb(P.db ? partText('db') : '');
     const dbt = u.norm(P.db ? ptxt('db') : '');
     const named = dbt && F.sysui.dbs().find((x) => x.name && dbt.includes(u.norm(x.name)));
@@ -20354,7 +20444,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
       if (I0.wantDb) P.db = true;
       if (I0.noDb) P.db = false;
       if (I0.login) Object.assign(state, { login: true }, { parts: Object.assign(P, { app: true, db: true }) });
-      if (r.actions.some((a) => /^sys-/.test(a.type || '')) || (I0.systems || []).length) P.sys = true;
+      if (r.actions.some((a) => a.a !== 'delSec' && /^sys-/.test(a.type || '')) || (I0.systems || []).length) P.sys = true;
     }
     const AP = F.parts.parseApp(P.app ? partText('app') : '');
     if (P.app && AP.login != null) state.login = AP.login;
@@ -20382,7 +20472,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     if (P.sys && plan.sys.kinds.length) {
       const c = plan.sys.cfg;
       const days = c.days ? c.days.join(', ') : '';
-      chips.push(`<span class="k"><b>Sistema:</b>${esc(plan.sys.kinds.map(SN).join(', ') + (c.open ? ` · ${c.open}–${c.close}` : '') + (days ? ` · ${days}` : '') + (c.fields ? ` · ${c.fields.length} perguntas` : '') + (c.services ? ` · ${c.services.length} serviços` : ''))}</span>`);
+      chips.push(`<span class="k"><b>Sistema:</b>${esc(plan.sys.kinds.map(SN).join(', ') + (c.open ? (c.open === c.close ? ' · 24 horas' : ` · ${c.open}–${c.close}`) + (c.pause ? ` (pausa ${c.pause.replace('-', '–')})` : '') : '') + (days ? ` · ${days}` : '') + (c.fields ? ` · ${c.fields.length} perguntas` : '') + (c.services ? ` · ${c.services.length} serviços` : ''))}</span>`);
     }
     if (P.db || I0.wantDb) {
       const t = plan.db.tables;

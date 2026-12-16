@@ -124,23 +124,39 @@
     return set;
   }
   function hoursOf(t) {
-    const R1 = /(?:das?|de|abre (?:as)?|funciona (?:das?)?)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?\s*(?:h(?:oras)?)?\s*(?:as|ate|a|-)\s*(\d{1,2})(?::|h)(\d{2})?/;
-    const R2 = /(\d{1,2})(?::|h)(\d{2})?\s*(?:as|ate|a|-)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?/;
-    t = t.replace(/\bmeia[- ]?noite\b/g, '24h');
-    const m = t.match(R1) || t.match(R2);
-    if (!m) return null;
-    const a = +m[1],
-      b = +m[3];
+    const R1 = /(?:das?|de|abre (?:as)?|funciona (?:das?)?)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?\s*(?:h(?:oras)?)?\s*(?:e fecha(?: as)?|fecha(?: as)?|as|ate|a|-)\s*(\d{1,2})(?::|h)(\d{2})?/;
+    const R2 = /(\d{1,2})(?::|h)(\d{2})?\s*(?:e fecha(?: as)?|fecha(?: as)?|as|ate|a|-)\s*(\d{1,2})(?:(?::|h)(\d{2})?)?/;
+    // “das 9 às 17” (sem o h): só com “das … às …” e sem ser quantidade (pessoas, anos…)
+    const R3 = /\bdas (\d{1,2})()\s*(?:as|ate) (\d{1,2})()\b(?!\s*(?:pessoas|anos|dias|meses|min|reais|vagas|alunos|%))/;
+    t = t.replace(/\bmeia[- ]?noite\b/g, '24h').replace(/\bmeio[- ]?dia\b/g, '12h');
+    const m = t.match(R1) || t.match(R2) || t.match(R3);
+    if (!m) {
+      // aberto 24 horas: o dia inteiro (abre 00:00 e “fecha” 00:00 do dia seguinte)
+      if (/(?:^|[^\d:])24 ?(?:h\b|horas)/.test(t) && !/(?:\b(?:as|ate|a)|-) ?24 ?(?:h\b|horas)/.test(t)) return ['00:00', '00:00'];
+      return null;
+    }
+    const a = +m[1];
+    let b = +m[3],
+      bm = m[4] || '00';
     // fecha depois da meia-noite (ex.: das 18h às 2h) vale; “das 14h às 10h” não faz sentido
     if (!(a < 24 && b <= 24 && b !== a && (b > a || b <= 6))) return null;
-    return [pad(a) + ':' + (m[2] || '00'), b === 24 || b === 0 ? '00:00' : pad(b) + ':' + (m[4] || '00')];
+    // dois turnos (“das 8h às 12h e das 14h às 18h”): vai do começo do 1º ao fim do 2º
+    const t2 = t.slice(m.index + m[0].length).match(/^\s*(?:,|;|e)?\s*(?:(?:a|pela|de) )?(?:tarde|noite)?\s*(?:das?|de)?\s*(\d{1,2})(?::|h)?(\d{2})?\s*(?:as|ate|a|-)\s*(\d{1,2})(?::|h)?(\d{2})?(?!\d|\s*(?:pessoas|anos|dias|meses|min|reais|vagas|alunos|%))/);
+    // e o intervalo entre os dois turnos fica sem horário (pausa)
+    let pause = '';
+    if (t2 && b > a && +t2[1] >= b && +t2[3] > +t2[1] && +t2[3] <= 24) {
+      if (+t2[1] * 60 + +(t2[2] || 0) > b * 60 + +bm) pause = pad(b) + ':' + bm + '-' + pad(+t2[1]) + ':' + (t2[2] || '00');
+      b = +t2[3];
+      bm = t2[4] || '00';
+    }
+    return [pad(a) + ':' + (m[2] || '00'), b === 24 || b === 0 ? '00:00' : pad(b) + ':' + bm, pause];
   }
   const LIST_KEYS = 'servicos|opcoes|procedimentos|especialidades|tratamentos|aulas|modalidades|cursos|turmas|exames|atendimentos|planos|acomodacoes|quartos|suites';
   function sysConfig(text) {
     const t = nrm(text);
     const c = {};
     const h = hoursOf(t);
-    if (h) [c.open, c.close] = h;
+    if (h) [c.open, c.close, c.pause] = h;
     const ds = daysOf(t);
     if (ds) c.days = ds;
     let m = t.match(/(?:a cada|intervalo de|de) (\d{2,3}) ?min/);
@@ -207,7 +223,7 @@
       const d = s.data;
       if (s.type === 'booking') {
         if (s.variant !== 'estadia') {
-          if (cfg.open && cfg.close) Object.assign(d, { open: cfg.open, close: cfg.close });
+          if (cfg.open && cfg.close) Object.assign(d, { open: cfg.open, close: cfg.close, pause: cfg.pause || '' });
           if (cfg.days) WEEK.forEach((k) => (d.days[k] = cfg.days.includes(k)));
           if (cfg.step) d.step = cfg.step;
           if (cfg.capacity) d.capacity = cfg.capacity;

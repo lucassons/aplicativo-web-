@@ -6,7 +6,7 @@ Revisão completa feita por leitura do código, análise automática (ESLint), a
 
 ## Resumo em 5 linhas
 
-1. Achei e **corrigi 34 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
+1. Achei e **corrigi 46 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
 2. Nada que eu encontrei ficou sem teste: cada correção tem um teste que falha se o defeito voltar.
 3. **Novidades nesta rodada:** Firebase como 3º banco de reserva, painel de vendas, proposta pronta para o WhatsApp, backup/restaurar de tudo, salvamento honesto.
 4. Análise estática: **0 erros e 0 avisos** (o ESLint começou com 4 avisos de variáveis sem uso; limpei).
@@ -65,6 +65,22 @@ Estes só aparecem olhando a tela (o site abria sem erro, então os testes autom
 | 33 | **Média** | Ainda havia **fatos inventados** nos textos de exemplo: barbearia com "cerveja e café por conta" e "videogame", academia "aberta das 5h às 23h" com "metodologia comprovada", hotel com "concierge 24 horas", agência "suporte 24h", construtora "orçamento em até 48h", escola com "vagas limitadas", e "resultados comprovados", "testamos à exaustão", "especialistas experientes", "horários disputados", "montagem inclusa", "40h de bateria" | Frases neutras (ex.: "Corte, barba e aquele papo bom, no seu horário", "Planos para cada rotina", "Peça seu orçamento sem compromisso"). Horários, brindes, prazos e garantias ficam para o dono escrever | `textos-nichos.cjs` procura essas frases nos 282 sites |
 | 34 | **Baixa** | No Forja, os **avisos não fechavam com um toque**: o de 9 segundos ("fotos de exemplo") tapava a prévia no celular, e na tela de criar os avisos ficavam **por cima do botão Criar** | Um toque fecha qualquer aviso (os longos mostram um ×) e, fora do editor, eles aparecem acima da barra de criar | `interface.cjs` |
 
+### Achados na caça de erros (horários, nomes e backup)
+| # | Gravidade | O que estava errado | O que foi feito | Teste que garante |
+|---|---|---|---|---|
+| 35 | **Alta** | Prompt do sistema com horário que passa da meia-noite (“das 18h às 2h”, “até meia-noite”) virava **9h às 18h** | O Forja entende o horário da madrugada | `horarios.cjs` |
+| 36 | **Média** | Negócio que fecha depois da meia-noite: às 19h o “Hoje” não aparecia; um horário marcado depois da meia-noite **não ficava ocupado** para a próxima pessoa; o lembrete (.ics) caía no dia errado; a planilha deixava marcar dois horários que se cruzam na virada da meia-noite | Tudo conta a madrugada como parte do dia que começou à noite. Código da planilha **v6** (o Forja avisa no Testar se a planilha tiver o código antigo e a agenda passar da meia-noite) | `horarios.cjs` (sexta 19h, 23h50, 21h30, domingo, 31/12 às 22h) |
+| 37 | **Média** | Hospedagem: aceitava **data de entrada que já passou**, e a saída podia ficar antes da entrada | Entrada no passado é recusada com aviso; ao escolher a entrada, a saída vai sozinha para o dia seguinte | `horarios.cjs` |
+| 38 | **Média** | (revisão) App com o atalho “Compartilhar” marcado **só no computador** escondia também o botão de compartilhar no **celular** | O botão só some na tela em que o atalho aparece | `interface.cjs` |
+| 39 | **Baixa** | (revisão) Campo errado (ex.: e-mail) dentro de “Montar passo a passo” fechado: o botão Gerar não fazia nada e não dizia por quê | Abre o bloco e leva até o campo | `interface.cjs` |
+| 40 | **Baixa** | Depois das 21h, o nome do arquivo de backup e a data do mapa do site (sitemap) saíam com a **data de amanhã** (usavam a hora de Londres) | Usam a data do aparelho | revisão do código |
+| 41 | **Média** | **Backup recompactado** por outro programa (o celular/computador zipou de novo, ou com uma pasta por fora) não abria | Agora abre os dois jeitos | `backup.cjs` |
+| 42 | **Alta** | Horário e dias escritos no **prompt do site** eram ignorados: “barbearia… agendamento das 10h às 20h de terça a sábado” saía 9h–20h de segunda a sábado; veterinária “24 horas” saía 9h–18h; bar “de quinta a sábado das 20h às 3h” saía 18h–23h30 de terça a sábado | O horário, os dias e o intervalo do prompt do site vão para a agenda (o prompt do sistema, se tiver, continua mandando) | `horarios.cjs` |
+| 43 | **Média** | “Restaurante…, **reservas de mesa** das 18h às 23h” (sem a palavra “com”) saía **sem reserva**; “não precisa de agendamento” não tirava a agenda que o tipo de negócio coloca | Frases claras de sistema valem em qualquer parte do prompt; “não precisa de / não fazemos” tira | `horarios.cjs` |
+| 44 | **Média** | Leitura de horário falhava em “24 horas”, “meio-dia”, “das 9 às 17” (sem o h) e **dois turnos** (“das 8h às 12h e das 14h às 18h” perdia a tarde) | Entende todos; nos dois turnos a agenda vai das 8h às 18h e **pula a pausa do almoço** (campo novo “Pausa sem horários” no editor). Quantidades como “de 2 a 5 pessoas” não viram horário | `horarios.cjs` |
+| 45 | **Alta** | **Nome do negócio perdido** quando escrito com maiúscula: “Site para o Condomínio Vila Verde” saía com nome inventado (“Lume Condomínio”, “Solare”…); “Academia Corpo em Forma em Natal” ficava com a cidade “Forma”; “Loja de Roupas Estilo Fino” perdia o nome por causa da palavra “Estilo”; “Mercadinho do Zé” e “Studio Bella” ficavam sem nome | Nome inteiro, tipo e cidade certos nesses e em outros 9 jeitos de escrever | `nomes.cjs` (16 casos) |
+| 46 | **Baixa** | Login do app gerado: 0,06 s depois de abrir, o cursor pulava para o 1º campo; quem já estava digitando (ou o preenchimento automático do celular) tinha o texto jogado no campo errado. Era a causa do teste do app social que falhava às vezes | O cursor só vai para o 1º campo se ninguém estiver digitando | `app-social.cjs` (5 de 5 seguidas; antes falhava ≈ 1 em 3) |
+
 ### Pequenas limpezas
 - 4 variáveis sem uso removidas (backup, gerador de prompts, deslizar da galeria, app social).
 - Atualização do service worker (`forja-v7`) para o app instalado pegar a versão nova.
@@ -83,13 +99,14 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 | **Chaves de IA ficam no aparelho** | Quem usar o seu celular desbloqueado vê as chaves em Configurações | Bloqueie o aparelho; as chaves **não** entram no backup |
 | **Liberação do Pix é manual** | O Forja não vê o banco; você toca em "Cliente pagou — liberar" | Confira o app do banco antes (comprovante pode ser falso) |
 | **Demonstração tem o site inteiro** | Enquanto a demo está no ar, o cliente poderia copiar | Encerre a demo quando ele fechar (botão pronto) |
-| **Planilhas antigas** | Quem já instalou o código antigo precisa colar o v5 (senão o aviso "código antigo" aparece) | O Forja avisa no teste e diz o que fazer |
+| **Planilhas antigas** | Quem já instalou o código antigo precisa colar o v6 (senão o aviso "código antigo" aparece; a diferença do v6 é a agenda que passa da meia-noite) | O Forja avisa no teste e diz o que fazer |
 | **Firebase só guarda pedidos e horários** | Login, conversas e mural ficam só no banco principal | Normal: contas não podem ficar divididas |
 | **Firebase é aberto para criar** | Sem a trava por e-mail/IP da planilha; as regras só aceitam o formato certo e tamanho limitado | Se alguém spammar, é só trocar a chave no console |
 | **Aviso por e-mail** | Só existe na planilha do Google | Supabase/Firebase: veja no painel |
-| **Textos de apresentação, serviços e preços de exemplo** | O "Sobre", os serviços (ex.: "Concierge 24 horas") e as tarifas são **modelos do nicho**, iguais entre sites do mesmo nicho. O Forja avisa; o cliente precisa revisar | Troque pelos do cliente, use o Google Maps (traz dados reais) ou a IA para reescrever |
+| **Textos de apresentação, serviços e preços de exemplo** | O "Sobre", os serviços (ex.: "Suíte com varanda") e as tarifas são **modelos do nicho**, iguais entre sites do mesmo nicho. O Forja avisa; o cliente precisa revisar | Troque pelos do cliente, use o Google Maps (traz dados reais) ou a IA para reescrever |
 | **Fotos de banco são de exemplo** | Sem as fotos do cliente, o site usa fotos gratuitas de banco (agora variadas, mas ainda de banco) | Envie as fotos do cliente: o site usa só elas |
-| **Backup é .zip sem compressão** | Se outro programa recompactar, o Forja não lê | O Forja avisa para usar o arquivo original |
+| **Agenda com um horário só** | A agenda usa o mesmo horário em todos os dias abertos (com uma pausa opcional). “Segunda a sexta 8h às 18h, sábado 8h às 12h” fica de segunda a sexta | Ligue o sábado no editor se quiser e combine o horário menor pelo WhatsApp, ou faça uma 2ª agenda só para o sábado |
+| **Firebase confere só o mesmo horário** | No Firebase de reserva, dois horários que se cruzam (ex.: 14h de 1 hora e 14h30) só são barrados pela planilha/Supabase | O site já esconde os horários ocupados; o Firebase é só a reserva |
 | **GitHub do projeto** | O código está no seu GitHub (`lucassons/aplicativo-web-`, branch `claude/site-generator-app-r9ds2q`); o envio voltou a funcionar em dezembro | Para levar ao ramo principal, abra um pull request no GitHub quando quiser |
 
 ---
@@ -123,6 +140,8 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 7. **Sites mais leves no celular**: as fotos de banco saem em 4 tamanhos e o celular baixa a menor que serve (medido num celular comum: o navegador pede a foto de 1.200 px em vez da de 1.600 px, cerca de 40% menos dados por foto; no computador continua a de 1.600 px).
 8. **Link compartilhado com foto grande** (WhatsApp, Facebook, X) quando o site tem foto de capa.
 9. **Tela de criar mais curta no celular**: nicho, nível, estilo, dados do negócio e sistemas ficam guardados em **"Montar passo a passo"** (um toque abre; o Forja lembra se você deixou aberto e abre sozinho quando precisa, por exemplo em "Só preencher os campos"). A tela inicial caiu de ≈ 8.400 para ≈ 3.800 pixels de altura; o prompt e a IA continuam à vista.
+10. **Pausa do almoço na agenda**: “das 8h às 12h e das 14h às 18h” vira uma agenda das 8h às 18h sem horários entre 12h e 14h (e dá para mudar no editor, campo “Pausa sem horários”).
+11. **Backup recompactado abre**: se o celular ou o computador zipar o backup de novo, o Forja lê assim mesmo.
 
 ---
 
