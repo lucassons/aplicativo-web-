@@ -594,6 +594,13 @@
       e.preventDefault();
       open(b.getAttribute('data-sx'));
     });
+    // Esc fecha o app social (no computador); escrevendo uma mensagem, o Esc não apaga nada
+    d.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !box || box.hidden) return;
+      var t = e.target;
+      if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && t.value) return;
+      close();
+    });
     if (location.hash === '#conversas' && FE.chat) setTimeout(function () { open('chats'); }, 300);
     if (location.hash === '#mural' && FE.feed) setTimeout(function () { open('feed'); }, 300);
     badges();

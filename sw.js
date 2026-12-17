@@ -1,5 +1,5 @@
 /* Forja — service worker: deixa o app instalável e funcionando offline */
-const VERSION = 'forja-v7';
+const VERSION = 'forja-v8';
 const SHELL = [
   './',
   'index.html',
