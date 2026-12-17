@@ -71,11 +71,11 @@ Na aba **Comandos** do editor, escreva o que quer mudar. Dá para juntar vários
 
 ### Adicionar imagens
 
-- **Na tela de criar:** a área **"Adicionar imagens"** recebe uma ou várias fotos. Embaixo de cada uma, escolha onde ela vai: **Plano de fundo (vídeo)**, **Capa do site** ou **Página 1 a 10**.
+- **Na tela de criar:** em **Extras → Suas imagens**, a área **"Adicionar imagens"** recebe uma ou várias fotos. Embaixo de cada uma, escolha onde ela vai: **Plano de fundo (vídeo)**, **Capa do site** ou **Página 1 a 10**.
 - **No estúdio:** o botão **"Adicionar imagens"** da barra de atalhos abre a galeria do celular ou do computador e coloca as fotos no plano de fundo.
-- **Plano de fundo em vídeo:** as imagens do fundo se movem sozinhas (zoom e deslize lento, como uma câmera) e passam de uma para outra em loop, com partículas por cima, atrás do site inteiro. Na aba Páginas dá para trocar para "Conforme rola".
+- **Plano de fundo em vídeo:** as imagens do fundo se movem sozinhas (zoom e deslize lento, como uma câmera) e passam de uma para outra em loop, com partículas por cima, atrás do site inteiro. Em **Mídia → Capa e fundo** dá para trocar para "Conforme rola".
 
-### Páginas e plano de fundo (aba Páginas)
+### Páginas e plano de fundo (Mídia → Capa e fundo)
 
 - **Páginas do scroll-telling:** o Personalizado começa com 5 páginas; cada uma ocupa a tela inteira enquanto a pessoa rola. O botão **+ Adicionar página** cria quantas você quiser (ex.: 10 páginas para mostrar os pratos de um restaurante). No comando de texto: "com 10 páginas" ou "adicione 3 páginas".
 - **Suas imagens em cada página:** envie quantas imagens quiser direto na página escolhida. Com 2 ou mais imagens na mesma página, o Forja cria um "vídeo" entre elas enquanto a pessoa rola, com fusão, zoom e desfoque (ex.: terreno → obra → casa pronta). Cada imagem pode ir para outra página ou para o fundo pelo seletor "Mover para…".
@@ -86,7 +86,7 @@ Na aba **Comandos** do editor, escreva o que quer mudar. Dá para juntar vários
 
 No editor, a aba **Mídias** lista cada lugar de imagem e vídeo do site com um **prompt pronto** para você gerar na sua IA (Veo, Sora, Kling, Runway, Midjourney…). O prompt combina o nicho com o estilo: numa academia, por exemplo, sai um atleta levantando peso em câmera lenta. Copie os prompts (um por um ou todos de uma vez), gere as mídias e envie cada uma no seu lugar. Os vídeos (MP4, de 5 a 10 segundos) ficam guardados no navegador e vão embutidos no site baixado.
 
-**Não vai enviar?** O app busca para você: com uma chave grátis do **Pixabay** (pixabay.com/api/docs, sai na hora) em Configurações → Imagens, o nível Personalizado já vem com **vídeos reais** de fundo (capa, cenas, vídeo controlado pelo scroll e chamada final), e na aba Mídias há os botões "Vídeos reais da internet" e "Imagens criadas por IA" (Pollinations, grátis). Dentro do link do claude.ai essas buscas ficam bloqueadas pela segurança do Claude; use o app baixado (`dist/forja.html`) ou o `index.html`.
+**Não vai enviar?** O app busca para você: com uma chave grátis do **Pixabay** (pixabay.com/api/docs, sai na hora) em **Configurações → Fotos e vídeos**, o nível Personalizado já vem com **vídeos reais** de fundo (capa, cenas, vídeo controlado pelo scroll e chamada final), e na aba Mídias há os botões "Vídeos reais da internet" e "Imagens criadas por IA" (Pollinations, grátis). Dentro do link do claude.ai essas buscas ficam bloqueadas pela segurança do Claude; use o app baixado (`dist/forja.html`) ou o `index.html`.
 
 ## Estilos visuais (inspirados nas referências)
 
@@ -115,15 +115,12 @@ O modo **Automático** escolhe o estilo ideal para o nicho.
 O editor funciona como os editores profissionais de sites: **ferramentas à esquerda** (no celular, na barra de baixo), **painel** ao lado com o título do que você está mexendo e a **prévia em tempo real** no centro, com moldura de computador, tablet ou celular.
 
 - **Barra de cima**: voltar, nome do site, **Salvo** (salvamento automático), aparelho da prévia (computador, tablet, celular, tela cheia) com o tamanho e o zoom, desfazer/refazer (Ctrl+Z / Ctrl+Shift+Z), **Variar**, **Visualizar/Editar** (abre e fecha o painel), **Exportar** e **Publicar**.
-- **Ferramentas**:
+- **Ferramentas** (6 abas; as que têm partes mostram **sub-abas** no alto do painel — no celular as 6 cabem na barra de baixo, sem rolar para o lado):
   - **Seções**: reordenar (arrastando ou com as setas), ocultar, duplicar, excluir, layout, cada campo e **Aparece em: Todos / Só computador / Só celular**.
-  - **Páginas**: scroll-telling, capa em vídeo e fundo animado.
-  - **Design**: estilo, paleta, cores uma a uma, fontes, botões, arredondamento, fotos, nível e CSS.
-  - **Animações**: predefinições (**Sem animação, Sutil, Equilibrado, Cinematográfico**) e cada efeito em grupos (entrada e rolagem, aberturas e transições, microinterações, atmosfera).
-  - **Mídia**: imagens e vídeos de cada lugar do site, com prompts.
+  - **Visual** → **Cores e fontes** (estilo, paleta, cores uma a uma, fontes, botões, arredondamento, fotos, nível e CSS) · **Animações** (predefinições **Sem animação, Sutil, Equilibrado, Cinematográfico** e cada efeito em grupos) · **Referência** (copiar o clima de um vídeo, print ou link).
+  - **Mídia** → **Fotos e vídeos** (cada lugar do site, com prompts) · **Capa e fundo** (scroll-telling, capa em vídeo e fundo animado).
   - **Sistemas**: o que o site já tem (agenda, pedidos, loja, pré-matrícula…), **Adicionar sistema** e **Banco de dados**.
-  - **Dados**: nome, WhatsApp, telefone, e-mail, Instagram, endereço, idioma e link.
-  - **Referência**: copiar o clima de um vídeo, print ou link.
+  - **Negócio**: nome, WhatsApp, telefone, e-mail, Instagram, endereço, idioma e link.
   - **Comandos**: pedidos em texto, sem IA (e pedidos livres com a chave da Claude).
   - **+ Adicionar**: seção, página do scroll, imagens, sistema, banco de dados e prompts para fotos e vídeos.
 - **Barra de comando** embaixo da prévia: escreva "fundo preto", "adicione uma galeria", "estilo luxo"… e aplica na hora.
@@ -248,7 +245,7 @@ Além do site, o comando de texto entende o app: "adicione chat", "ative grupos"
 ### Banco de dados: cadastros e aviso por e-mail
 
 - **Cadastros**: cada cadastro do prompt (Alunos, Clientes, Produtos, Pacientes, Pets…) vira **uma aba na planilha** e aparece na área da equipe do app (**Cadastros**: novo, buscar, editar; apagar só a administração). Escreva os campos entre parênteses ou depois de dois-pontos; "turno (manhã, tarde)" vira lista de opções; sem campos ("cadastro de clientes"), o Forja usa campos prontos. Editar depois: **Dados → Cadastros do banco de dados** (um por linha).
-- **Aviso no e-mail**: "avisar no meu e-mail…" manda um e-mail para o **e-mail do administrador** a cada pedido, agendamento ou formulário (no máximo 60 por dia). Liga e desliga em **Dados**.
+- **Aviso no e-mail**: "avisar no meu e-mail…" manda um e-mail para o **e-mail do administrador** a cada pedido, agendamento ou formulário (no máximo 60 por dia). Liga e desliga em **Negócio**.
 - **Só a equipe**: no app, "Quem cria conta: Só a equipe" — quem não é da equipe toca em **Pedir acesso** e espera a administração liberar (Usuários → mudar para Equipe). A administração também pode **Adicionar pessoa da equipe** (a senha é gerada na hora).
 - Precisa do **código da planilha versão 3 ou mais nova** (hoje é a 4) (Sistemas → Banco de dados → copiar o código → Apps Script → Implantar → Gerenciar implantações → Editar → Nova versão). Na primeira vez o Google pede autorização também para **enviar e-mail** (é o aviso). O código novo continua funcionando com os sites antigos.
 
@@ -277,7 +274,7 @@ O que o Forja **não** cria: gráficos, painel administrativo avançado ou códi
 
 ## IA: qualquer uma, grátis ou paga (opcional)
 
-O Forja **não é preso a nenhuma IA**. Cole a chave de qualquer uma em **Configurações → Inteligência artificial** e ele reconhece pelo começo da chave:
+O Forja **não é preso a nenhuma IA**. Cole a chave de qualquer uma em **Configurações → Inteligência artificial** (as grátis aparecem logo; as pagas e “Outra IA” ficam em **Mais IAs**) e ele reconhece pelo começo da chave:
 
 | Começa com | IA | Grátis? |
 |---|---|---|
@@ -304,7 +301,7 @@ Como funciona por dentro (`js/ai.js`): a Claude usa o SDK oficial `@anthropic-ai
 
 ## Imagens
 
-Em **Configurações → Imagens**:
+Em **Configurações → Fotos e vídeos** (a chave do Pixabay fica em cima; a escolha abaixo fica em **De onde vêm as fotos**):
 
 - **Banco curado** (padrão): cerca de 200 fotos profissionais gratuitas do Unsplash, separadas por categoria.
 - **Pixabay, Unsplash ou Pexels por palavra-chave**: busca a foto exata do nicho. Precisa de uma chave gratuita do serviço. A chave do Pixabay também busca **vídeos reais**; o Forja baixa cada foto e vídeo do Pixabay e guarda no projeto (o Pixabay não permite usar o link direto deles).
@@ -537,6 +534,7 @@ Testes específicos (em `tests/`, rode com `node tests/NOME.cjs` depois de `npm 
 - `interface.cjs`: no celular, a tela de criar começa curta (passos manuais guardados em "Montar passo a passo", que abre sozinho quando precisa), um toque fecha os avisos e eles não tapam o botão Criar; no app gerado não há botão flutuante repetido (WhatsApp e Compartilhar), as abas da conta não ficam cortadas e o app só de sistema usa a largura toda.
 - `horarios.cjs`: agenda com o fuso de Brasília em horários difíceis: negócio que fecha depois da meia-noite (“das 18h às 2h”, “Hoje” às 19h, horário da madrugada ocupado, lembrete .ics no dia certo, planilha recusa horário que cruza a meia-noite), 23h50 e 21h30 (já é outro dia em UTC), domingo fechado, virada do ano, hospedagem (saída automática, entrada no passado recusada), “24 horas”, “meio-dia”, dois turnos com pausa do almoço e o horário escrito só no prompt do site.
 - `nomes.cjs`: nome, tipo de negócio e cidade escritos de vários jeitos no prompt (“Condomínio Vila Verde”, “Academia Corpo em Forma em Natal”, “Loja de Roupas Estilo Fino”, “Mercadinho do Zé”, tudo com maiúscula).
+- `fluidez.cjs`: sites lisos e livres: a tela de abertura libera a rolagem em menos de 1,5 s (um toque pula; não volta na mesma visita), parado o motor de efeitos não gasta nada, os trechos parados na tela são mais curtos no celular, a roda do mouse para rápido, o touchpad rola nativo e a cortina do menu não demora.
 - `nicho-conteudo.cjs`: o que o cliente vê — número grande nas estatísticas, nada genérico fora do lugar (varredura de 94 nichos × 3 níveis), hotel reserva estadia (app e sistema) e preços com "a noite" lidos certo.
 - `vendas.cjs`: painel de vendas (aguardando, pagos, mês, demonstrações), "Liberar", proposta pronta (valor, entrada, manutenção, WhatsApp) e valor indo para a trava.
 - `ia-varias.cjs`: Gemini, Groq, OpenRouter, ChatGPT e chave errada, tudo simulado: reconhece a chave, descobre o modelo, passa para a próxima IA quando uma falha.

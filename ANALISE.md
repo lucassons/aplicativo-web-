@@ -6,7 +6,7 @@ Revisão completa feita por leitura do código, análise automática (ESLint), a
 
 ## Resumo em 5 linhas
 
-1. Achei e **corrigi 46 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
+1. Achei e **corrigi 55 defeitos**, 4 deles sérios de segurança (qualquer pessoa podia virar administrador do app de um cliente; um código malicioso digitado num formulário podia rodar dentro do site gerado).
 2. Nada que eu encontrei ficou sem teste: cada correção tem um teste que falha se o defeito voltar.
 3. **Novidades nesta rodada:** Firebase como 3º banco de reserva, painel de vendas, proposta pronta para o WhatsApp, backup/restaurar de tudo, salvamento honesto.
 4. Análise estática: **0 erros e 0 avisos** (o ESLint começou com 4 avisos de variáveis sem uso; limpei).
@@ -81,9 +81,24 @@ Estes só aparecem olhando a tela (o site abria sem erro, então os testes autom
 | 45 | **Alta** | **Nome do negócio perdido** quando escrito com maiúscula: “Site para o Condomínio Vila Verde” saía com nome inventado (“Lume Condomínio”, “Solare”…); “Academia Corpo em Forma em Natal” ficava com a cidade “Forma”; “Loja de Roupas Estilo Fino” perdia o nome por causa da palavra “Estilo”; “Mercadinho do Zé” e “Studio Bella” ficavam sem nome; em “clínica… especialista em Ortodontia”, “Ortodontia” virava o nome | Nome inteiro, tipo e cidade certos nesses e em outros jeitos de escrever (“em Natal… aulas em Inglês” continua Natal) | `nomes.cjs` (17 casos) |
 | 46 | **Baixa** | Login do app gerado: 0,06 s depois de abrir, o cursor pulava para o 1º campo; quem já estava digitando (ou o preenchimento automático do celular) tinha o texto jogado no campo errado. Era a causa do teste do app social que falhava às vezes | O cursor só vai para o 1º campo se ninguém estiver digitando | `app-social.cjs` (5 de 5 seguidas; antes falhava ≈ 1 em 3) |
 
+### Achados ao organizar as opções e medir a fluidez dos sites (dezembro)
+Medido com um celular simulado (processador 4× mais lento, tela de 390 px) e um computador (1366 px), em sites de 6 tipos nos 4 níveis.
+
+| # | Gravidade | O que estava errado | O que foi feito | Teste que garante |
+|---|---|---|---|---|
+| 47 | **Média** | **Tela de abertura** dos sites Personalizado prendia a rolagem por **≈ 1,9 s** em toda visita (e voltava a cada página recarregada) | Abertura de 0,85 s; um toque, a roda do mouse ou uma tecla pulam; na mesma visita ela não aparece de novo. A rolagem fica livre em ≈ 1,1 s (na 2ª vez, na hora) | `fluidez.cjs` |
+| 48 | **Média** | O **motor de efeitos rodava sem parar** com a página parada: 50 a 80 ms de processamento por segundo no celular (bateria e aquecimento), em todos os níveis | O que depende da rolagem só roda enquanto rola; parado, o motor dorme e acorda ao rolar. Agora **0 ms por segundo** parado (sites e apps) | `fluidez.cjs` |
+| 49 | **Média** | Personalizado no celular com **22 a 27 telas de altura**, ≈ 15 delas "presas" (vídeo no scroll 6,9 telas, páginas 5,4, manifesto 2,4): muitos deslizes para passar de uma parte | Esses trechos ficam com ≈ 62% da altura no celular e ≈ 82% no computador (vídeo no scroll 4,3 telas no celular; o site caiu para 17–21 telas) | `fluidez.cjs` |
+| 50 | **Média** | Rolagem do Personalizado no celular a **≈ 30 quadros por segundo** (metade dos quadros atrasava) | Com o motor fazendo só o necessário: **≈ 60 quadros por segundo** no celular simulado | medição (`fluid-probe`) |
+| 51 | **Baixa** | Rolagem suave do computador: a inércia mudava com a tela (60 Hz × 120 Hz), demorava ≈ 0,8 s para parar, ficava por cima do **touchpad** (pesada) e não parava com teclado/barra; a cada giro da roda o navegador recalculava estilos de vários elementos | Inércia por tempo (igual em qualquer tela), para em ≈ 0,4 s; touchpad, teclado e barra ficam nativos; a checagem de "caixa com rolagem própria" é guardada por um instante | `fluidez.cjs` |
+| 52 | **Baixa** | Cortina entre seções (links do menu) levava ≈ 1,45 s; a faixa de texto que passa sozinha andava mesmo fora da tela; o tracinho "role para explorar" refazia o layout 60 vezes por segundo para sempre | Cortina em ≈ 1 s; a faixa só anda na tela; o tracinho anima sem refazer o layout | `fluidez.cjs` + medição |
+| 53 | **Baixa** | Menu do celular aberto só fechava pelo X; o app social não fechava com Esc no computador | Esc ou um toque no espaço vazio fecham o menu; Esc fecha o app social (sem apagar o que a pessoa está escrevendo) | `fluidez.cjs` (sem erros) + `app-social.cjs` |
+| 54 | **Baixa** | **Editor**: 9 abas não cabiam na barra do celular (tinha que arrastar para o lado); "Páginas", "Design", "Animações" e "Referência" separadas confundiam; no computador a dica "clique em qualquer texto" ficava **por cima** do aviso "Site criado!" | 6 abas (Seções, Visual, Mídia, Sistemas, Negócio, Comandos) com **sub-abas** (Visual: Cores e fontes · Animações · Referência; Mídia: Fotos e vídeos · Capa e fundo); a dica desceu para perto da barra de comando | `interface.cjs`, `clicar-tudo.cjs` |
+| 55 | **Baixa** | **Tela de criar**: Referência, Suas imagens e IA ficavam **depois** do botão Criar (quem cria direto nem via); 10 botões de referência sempre abertos. **Configurações**: o Pixabay aparecia em dois lugares e as 11 IAs ficavam todas abertas | **Extras (opcional)** antes do botão Criar, cada um fechado com um resumo (“nenhuma”, “2 arquivos”, “ligada”); tela de 3.715 → 2.512 px no celular. Configurações: **Fotos e vídeos** num bloco só e as IAs pagas em **Mais IAs** (2.952 → 1.768 px) | `interface.cjs` |
+
 ### Pequenas limpezas
 - 4 variáveis sem uso removidas (backup, gerador de prompts, deslizar da galeria, app social).
-- Atualização do service worker (`forja-v7`) para o app instalado pegar a versão nova.
+- Atualização do service worker (`forja-v8`) para o app instalado pegar a versão nova.
 
 ---
 
@@ -107,6 +122,8 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 | **Fotos de banco são de exemplo** | Sem as fotos do cliente, o site usa fotos gratuitas de banco (agora variadas, mas ainda de banco) | Envie as fotos do cliente: o site usa só elas |
 | **Agenda com um horário só** | A agenda usa o mesmo horário em todos os dias abertos (com uma pausa opcional). “Segunda a sexta 8h às 18h, sábado 8h às 12h” fica de segunda a sexta | Ligue o sábado no editor se quiser e combine o horário menor pelo WhatsApp, ou faça uma 2ª agenda só para o sábado |
 | **Firebase confere só o mesmo horário** | No Firebase de reserva, dois horários que se cruzam (ex.: 14h de 1 hora e 14h30) só são barrados pela planilha/Supabase | O site já esconde os horários ocupados; o Firebase é só a reserva |
+| **Fluidez medida em simulação** | Os números de fluidez (abertura, quadros por segundo, processamento parado) vêm de um celular simulado com processador 4× mais lento e de um navegador de teste **sem placa de vídeo**, não de um celular de verdade | Abra um site Personalizado no seu Android e role de cima a baixo: deve correr sem prender |
+| **Efeitos pesados no computador** | No Personalizado, com granulado de filme, desfoque e vídeo no scroll juntos, o navegador de teste ainda perde alguns quadros na rolagem (o JavaScript já não pesa; o que custa é desenhar os efeitos). Com placa de vídeo costuma ser bem mais leve | Se achar pesado, aba **Visual → Animações → Sutil** deixa o site mais leve |
 | **GitHub do projeto** | O código está no seu GitHub (`lucassons/aplicativo-web-`, branch `claude/site-generator-app-r9ds2q`); o envio voltou a funcionar em dezembro | Para levar ao ramo principal, abra um pull request no GitHub quando quiser |
 
 ---
@@ -142,6 +159,8 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 9. **Tela de criar mais curta no celular**: nicho, nível, estilo, dados do negócio e sistemas ficam guardados em **"Montar passo a passo"** (um toque abre; o Forja lembra se você deixou aberto e abre sozinho quando precisa, por exemplo em "Só preencher os campos"). A tela inicial caiu de ≈ 8.400 para ≈ 3.800 pixels de altura; o prompt e a IA continuam à vista.
 10. **Pausa do almoço na agenda**: “das 8h às 12h e das 14h às 18h” vira uma agenda das 8h às 18h sem horários entre 12h e 14h (e dá para mudar no editor, campo “Pausa sem horários”).
 11. **Backup recompactado abre**: se o celular ou o computador zipar o backup de novo, o Forja lê assim mesmo.
+12. **Opções organizadas**: editor com 6 abas e sub-abas (tudo cabe na barra do celular); na tela de criar, **Extras** (Referência, Suas imagens, Escrever com IA, Perguntar antes) juntos antes do botão Criar, com o resumo do que está escolhido; Configurações em 2 blocos (Fotos e vídeos · Inteligência artificial).
+13. **Sites mais lisos e livres**: abertura curta e que se pula, motor de efeitos que dorme parado, trechos de "vídeo no scroll" e "páginas" mais curtos no celular, rolagem suave que para rápido e deixa o touchpad nativo, menu que fecha com Esc ou tocando fora.
 
 ---
 
@@ -149,7 +168,7 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 
 1. Abra o `forja.html` no **Chrome** (não no link do Claude).
 2. **Configurações → IA**: cole a chave da sua IA (qualquer uma). Toque em **Testar**.
-3. **Configurações → Pixabay**: cole a chave para fotos e vídeos reais.
+3. **Configurações → Fotos e vídeos**: cole a chave do Pixabay para fotos e vídeos reais.
 4. Crie um site de teste (ex.: barbearia) e abra **Banco de dados**: cole o código na planilha, publique, cole o link, **Testar** (tem que aparecer "Funcionando ✓").
 5. (Opcional) **Firebase**: siga os 4 passos, cole as regras, **Testar**. No console do Firebase deve aparecer um registro de teste.
 6. **Publicar → Site oficial** com **trava** e valor **R$ 1**: pague com o Pix do seu celular para outra conta sua, confira que o dinheiro caiu e toque em **Cliente pagou — liberar**. O site de verdade aparece no mesmo link.
