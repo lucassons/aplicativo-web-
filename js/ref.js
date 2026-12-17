@@ -316,10 +316,20 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
   function renderWizard() {
     const el = $('#ref-box');
     if (el) el.innerHTML = box('wiz', F.ref.cur);
+    const st = $('#x-ref-st');
+    if (st) {
+      st.textContent = F.ref.cur ? String(F.ref.cur.name || 'escolhida').split(':')[0] : 'nenhuma';
+      st.classList.toggle('on', !!F.ref.cur);
+    }
     const sum = $('#gen-summary');
     if (sum && F.ref.cur && !/Referência/.test(sum.textContent)) sum.insertAdjacentHTML('beforeend', ' · <b>com referência</b>');
   }
   function mount() {
+    const slot = $('#x-ref-in');
+    if (slot) {
+      if (!$('#ref-box')) slot.innerHTML = `<p class="hint">A Forja copia o clima: <b>cores, luz, estilo e o tipo de capa</b> (vídeo no scroll ou cinema). Ideal para o nível Personalizado; vale para o prompt e para o passo a passo.</p><div id="ref-box"></div>`;
+      return renderWizard();
+    }
     const quick = $('#st-quick');
     if (!quick || $('#st-ref')) return;
     const sec = document.createElement('section');

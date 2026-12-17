@@ -805,7 +805,7 @@ textarea.code{width:100%;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consola
 #view-studio .canvas{order:2;align-items:flex-start;background-color:#0b0b0c;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px);background-size:22px 22px}
 #view-studio .frame{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 80px -20px rgba(0,0,0,.85)}
 #view-studio .frame.dev{box-shadow:0 0 0 9px #1a1a1c,0 0 0 10px #2e2e32,0 40px 90px -20px rgba(0,0,0,.9)}
-#view-studio .edit-tip{top:12px;bottom:auto;transform:translateX(-50%) translateY(-12px)}
+#view-studio .edit-tip{top:auto;bottom:84px;transform:translateX(-50%) translateY(12px)}
 #view-studio.editing .edit-tip{transform:translateX(-50%)}
 .cmdbar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:12;width:min(640px,calc(100% - 40px));display:flex;align-items:center;gap:10px;padding:7px 7px 7px 16px;border-radius:16px;background:rgba(22,22,24,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line2);box-shadow:0 20px 50px -18px rgba(0,0,0,.8)}
 .cmdbar>svg{width:17px;height:17px;color:var(--muted);flex:none}
@@ -1082,6 +1082,61 @@ body[data-view="studio"] .toast.in{transform:none}
 .pb-conf{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid color-mix(in srgb,var(--warn) 55%,transparent);border-radius:12px;background:color-mix(in srgb,var(--warn) 8%,var(--card))}
 .pb-conf svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--warn)}
 
+/* sub-abas do painel (Visual: cores e fontes · animações · referência; Mídia: fotos e vídeos · capa e fundo) */
+.psub{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;flex:none}
+.psub::-webkit-scrollbar{display:none}
+.psub[hidden]{display:none}
+.psub button{flex:1 0 auto;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:550;color:var(--muted);border:1px solid var(--line2);background:var(--bg);white-space:nowrap}
+.psub button:hover{color:var(--text)}
+.psub button.on{background:#f2f1ee;border-color:#f2f1ee;color:#0b0b0c}
+@media (max-width:760px){
+  .rail{overflow-x:hidden}
+  .rail .tabs{flex:1;min-width:0}
+  .rail .tabs button{flex:1 1 0;min-width:0;padding:7px 1px 6px}
+  .rail .tabs button i{font-size:10.5px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .rail-plus{min-width:54px}
+  #view-studio .panel{display:flex;flex-direction:column}
+}
+.panel-b .row2{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.panel-b .row2 .btn-s{min-width:0;white-space:normal;height:auto;min-height:38px;padding:7px 12px;line-height:1.25}
+@media (max-width:760px){.rail .tabs button i{font-size:10px;letter-spacing:-.01em}}
+
+/* tela de criar: extras opcionais (referência, imagens, IA) num bloco só, fechados, com resumo */
+.xtras{display:grid;gap:8px;margin:6px 0 10px;min-width:0}
+.xtras-h{font-size:13px;font-weight:600;color:var(--text);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.xtras-h small{font-weight:400;color:var(--dim);font-size:12px}
+.xopt{border:1px solid var(--line2);border-radius:16px;background:var(--card);min-width:0}
+.xopt>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:11px 12px 11px 12px;cursor:pointer;user-select:none;border-radius:15px;transition:background .2s}
+.xopt>summary::-webkit-details-marker{display:none}
+.xopt>summary:hover{background:var(--card2)}
+.xopt>summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.xi{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line2);color:var(--brand)}
+.xi svg{width:16px;height:16px}
+.xt{flex:1;min-width:0;display:grid;gap:2px}
+.xt b{font-size:14.5px;font-weight:600}
+.xt small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.xs{flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-size:12px;color:var(--dim);padding:3px 9px;border-radius:999px;border:1px solid var(--line2);white-space:nowrap}
+.xs.on{color:#0b0b0c;background:#f2f1ee;border-color:#f2f1ee;font-weight:600}
+.xc{flex:none;color:var(--muted);display:grid;transition:transform .25s}
+.xc svg{width:18px;height:18px}
+.xopt[open]>summary .xc{transform:rotate(180deg)}
+.xopt[open]>summary{border-bottom:1px solid var(--line);border-radius:15px 15px 0 0}
+.xin{padding:14px 12px;display:grid;gap:12px;min-width:0}
+.xin>.hint{margin:0}
+.xtras .tog-ask{margin:4px 0 0}
+
+/* Configurações: o que é raro fica guardado num "abrir mais" */
+.set-more{border:1px solid var(--line2);border-radius:14px;background:var(--bg2);min-width:0}
+.set-more>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;font-weight:600;font-size:14px;user-select:none}
+.set-more>summary::-webkit-details-marker{display:none}
+.set-more>summary svg{width:16px;height:16px;color:var(--brand);flex:none}
+.set-more>summary em{margin-left:auto;font-style:normal;font-weight:400;font-size:12.5px;color:var(--muted);text-align:right}
+.set-more[open]>summary{border-bottom:1px solid var(--line)}
+.set-more>.radios,.set-more>.row2{padding:12px 14px 0}
+.set-more>.row2{padding-bottom:14px}
+.ai-more{margin-top:2px}
+.ai-more-in{display:grid;gap:8px;padding:10px}
+
 </style>
 <script>window.FORJA_ICONS={i192:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAIfklEQVR4nO3dy3LbZBjG8ccMq3bRC2Di5Io6PdECSUMpKZ0yXdDcAaRLWHfTaeIcCtMVNwKUS3CHmVyGWCiyFUs+fe/heyU//xlCEsfyp+TXT7IjKYMbN2+BsdQ+yz0A1u0IiIkiICaKgJgoAmKiCIiJIiAmioCYKAJiogiIiSIgJoqAmCgCYqIIiIkiICaKgJgoAmKiCIiJIiAmioCYKAJiogiIifo89wBW6uefLgEUwOQtivKdovZfdRNQVO8VbR9W961uqd238QVLF17MX/jcpdU+LBYs/O3xFsI3CHte2C+vKjRzf8B91jPz4buToJjCATp6dTnv57exeupfcDyKJSkQoKPDywU/P+qpP/rJaIgYhQB0dHgJLPr5UU/90SdLG53mZ5QZ0OvDy6U/P+qpP3pz4adnORllA/T6cPrEinqS9Uw+PMvEKM/rQNSzfOTr6CmAvb1PyFEGQNSzfORr6ik/2M1hyHUTVtIB9Rjoqd/3/YXf5sxvBqKelUYu1gPgm12/qcgJEPWsNHINPeVnvvYy5AGIelYauZ6esq92x7DPHBD1rDRybT0FCgzwaM/ckNMmjHoWjdxGTwFgAOtsAfEZ+/KRG+t5uG87CRkCop7lIzfWU5SGvjU0ZAWIepaP3EUPBigG+PKJlSHDGYh6Fo3cUQ9guDNkAoi/Y4+mpwAePDWZhEwAUc+ikefQ06UZiEeHLRp5Pj3FAPcP9Cchm30g6mkdeVY9RpOQMiAe1zx35AH0FAPce6Y8CWnPQNTTOvIYegD9eUgTEM/Iia+nAO4+15yENAFRT8vIg+mB9s6Q/qnNufT89uYLzdVwaf/xJ389k6WppAYo45nIv3aQTlkePQPceTH+8822yipob8KoZ/2c9Uxv0kgNEPWk1Wk90JyBcuz3dL1seqLNQFmu39PFvebZMukpBrj9UufJvOomjHPP+mXRA6hNQjqA/PX0YfrJqkfrH6HyDMS5J6E8egLOQG56+sSo03qg+yzMT09fBGXUo/VkXgkQ9QjKoycUIGc9fSLUaT3Q24RRT0oZ9QTbhFGPoO7qgeYmzFFP0SNH2fQoGVI6nCO8nh8P/pss7dqGY62Rz34mxNFh6XfXSPuFxJB66kujnsAvJHrpSVBEPeFfSHTVsz4h6mnepJHeJsxRT8KGjHqMXgpS2oTF1jMdJ/Wo6oHFaT3U07pwBNMTbxNWvnXRk6CIelpu0kj1gLKoeqZLaV/4RuoJNwN56klCRD2zN2lkshNtrSdpE9Y+1M3VE20GQmA90xFST23JKhkdEw3qCa4n2Cas+p+PnpRNGPW0LVme+jHRCKinNsbmY7U8OvWsnu4x0XDSk4SIelqWLE73t/FOelI2YS2P1fLo1LNuis/C4uppe6yWR98sPaFmIOrpnJ54mzBHPemM5jw69SSnthNdvXHRkySIemaWrJLp5V2qz2jrSfBDPS1L1sju8i7VZwLomY6Teq7fXZ7aVVqD63l3spV61/TKv7AUU4/sX+I0o19l2OrRWnmH4uqJtg/kqqcjfkLriQWIeloLrCfiTjS89HSIUFw9sWYgANTTqPd64Hh5l43Tc1VUPaF/lQFjPZKzw1zrux5Y/CoD1FMVWk+oGQjU01pgPfE2YeU7Lno6o6jvemB5eZeN14PYekLNQPDV05kNWWA9Wt9CizNTqWdaXD3RZiBQT6Pe64H2szDvv6jdgaLq0dqP1jkeKL6evb1PCxZ+NQDhk6bgz7lCv5AYW8/MfakH1fvyrC/vYqInYU+IetpvEmd6eZcoeqYjpB5o6oHl5V2oJ7aeUDOQs54ERdTTcpNGZsdENz+jqSdx9aln5iZ5NsdENz+jqyfJD/XM3KSSwTHRMNeTsgmrD4B6JjeJs38WFkBPbYTUc20M8oyfhVGP3pID6oH1malGepI2YdTTNgZxhmemGupJEEQ9Bnpgd2aqqZ6kGYh6Zr9GJZMzU6PpAainbQwa6Z+ZGlFPuQTqadwkT/nMVB89KZsw6mmMQSXNM1P99KRNRNQzMwaNLHaiqacLesLNQFfveOgRbcJAPWp6oL0THVTPVdTTvLs4xZ1o6tk4PdDbhLnqSTwmmnqu36SSw+Vd8usBqGfO3cVZX94lhp7yvtSjrQfGl3ex0pOgiHqad1fJ7vIugfQA1NN2d42MLu8STE95X+pp3F2eyZmp1noSfqlKPRZ6YHFMtIeetPWnnuZN4pT/Wo+PngJ49HgM6+9vv/XE2oSVb730uH1/qWdpOoDeHm9RT7f0/PXDDjTS3AcC9XREj9YOEExOLKSejdEDhyvVU09EPQFnoPKPklJP/WvC6vn7YAdKGV6pnnpi6pl8h1VS3okG9SC8Hr3tF3QBHY+2qCe+nn++34Fe6jMQ9YTWo54yoJPRkHoi69GdfmCxD1RGPcvHkGXttNMHNDodUs/yMeRYu49Pd6CdzQxEPfH0wGD6gRGg07Nh+Q71tDxQprX7+N0ODLLaBwL1RNJjlxWgs7Mh9cRZO6PpB6Yz0Pn5kHoirJ2dHpgCAnBxPgT19FcPrAGBeiKsnWXmgN5fDEE9mdbu3yc7LT8S1cwBoTIE6vFdOwc98AEE4PeLIfX0Tw/cAAH442I7zvd33SVTz7wGN27ecnuwsof7Y4B6TNbO+jlXM78ZaNKH023q6YceZAEE4MNoG6CezutBlk1YvQdPx6Ae2drlolOWGVDZ/YOKEahnjbWzOL5n3UIAKrv3bEw9K66d+pGpyQUCVHb3+Vj+/e2xnjh0ysIBmnTnxZh6JjcpnkuqW1xA9W6/bExLG6BH6wospnUDEAtbnteBWG8iICaKgJgoAmKiCIiJIiAmioCYKAJiogiIiSIgJoqAmCgCYqIIiIkiICaKgJgoAmKiCIiJIiAmioCYKAJiogiIiSIgJup/+AB7LK+kQV0AAAAASUVORK5CYII=',i512:'data:image/png;base64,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'}</script>
 </head>
@@ -1149,17 +1204,35 @@ body[data-view="studio"] .toast.in{transform:none}
       </div>
       <p class="hint qopt-hint" id="q-hint"></p>
       <div class="quick-out" id="quick-out"></div>
-      <label class="tog tog-ask"><input type="checkbox" id="ask-first"><span></span>Perguntar antes de criar <small>(desligado: o Forja cria direto e mostra)</small></label>
+      <!-- extras: tudo opcional, fechado, com um resumo do que está escolhido (a tela fica curta e o botão Criar fica perto) -->
+      <div class="xtras" id="q-extras">
+        <div class="xtras-h">Extras <small>opcional — toque para abrir</small></div>
+        <details class="xopt" id="x-ref">
+          <summary><span class="xi" data-icon="eye"></span><span class="xt"><b>Referência</b><small>Copie o clima de um site que você gostou</small></span><em class="xs" id="x-ref-st">nenhuma</em><span class="xc" data-icon="chevron-down"></span></summary>
+          <div class="xin" id="x-ref-in"></div>
+        </details>
+        <details class="xopt" id="x-imgs">
+          <summary><span class="xi" data-icon="image"></span><span class="xt"><b>Suas imagens</b><small>Fotos e vídeos do próprio negócio</small></span><em class="xs" id="x-imgs-st">nenhuma</em><span class="xc" data-icon="chevron-down"></span></summary>
+          <div class="xin" id="st-imgs">
+            <p class="hint">Adicione 1 ou mais imagens. No <b>plano de fundo</b>, o Forja transforma as imagens num <b>vídeo animado</b> que fica atrás do site inteiro. Também dá para mandar cada imagem para a capa ou para uma página.</p>
+            <label class="drop"><input type="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm,.m4v" multiple id="wiz-imgs" class="vh-file"><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
+            <div class="chat-photos" id="chat-photos"></div>
+            <div class="wiz-thumbs" id="wiz-thumbs"></div>
+          </div>
+        </details>
+        <details class="xopt" id="x-ai">
+          <summary><span class="xi" data-icon="wand"></span><span class="xt"><b>Escrever com IA</b><small>Não é necessária: sem IA já sai pronto</small></span><em class="xs" id="x-ai-st">desligada</em><span class="xc" data-icon="chevron-down"></span></summary>
+          <div class="xin" id="st-ai">
+            <p class="hint" id="ai-status">O site é criado mesmo sem IA, com os textos prontos do nicho. Se quiser, com a chave de qualquer IA (Gemini, Groq, ChatGPT, Claude… tem grátis) cada texto é escrito sob medida — em qualquer idioma.</p>
+            <div class="ai-row">
+              <label class="tog"><input type="checkbox" id="use-ai" name="useAi"><span></span>Escrever com IA</label>
+              <button type="button" class="btn-sm" data-open="settings" id="ai-step-key"><span data-icon="key"></span>Configurar chave</button>
+            </div>
+          </div>
+        </details>
+        <label class="tog tog-ask"><input type="checkbox" id="ask-first"><span></span>Perguntar antes de criar <small>(desligado: o Forja cria direto e mostra)</small></label>
+      </div>
       <div class="row-btns quick-btns"><button type="button" class="btn-s" id="quick-fill"><span data-icon="edit"></span>Só preencher os campos</button><button type="button" class="btn-gen" id="quick-go"><span data-icon="sparkles"></span><span id="quick-go-lb">Criar site</span></button></div>
-    </section>
-
-    <!-- 1. nicho -->
-    <!-- imagens -->
-    <section class="step imgs-step" id="st-imgs">
-      <header><span class="n"><span data-icon="image"></span></span><div><h2>Suas imagens <small>(opcional)</small></h2><p>Adicione 1 ou mais imagens. No <b>plano de fundo</b>, o Forja transforma as imagens num <b>vídeo animado</b> que fica atrás do site inteiro, do começo ao fim. Também dá para mandar cada imagem para a capa ou para uma página.</p></div></header>
-      <label class="drop"><input type="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm,.m4v" multiple id="wiz-imgs" class="vh-file"><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
-      <div class="chat-photos" id="chat-photos"></div>
-      <div class="wiz-thumbs" id="wiz-thumbs"></div>
     </section>
 
     <!-- passos manuais: ficam guardados até a pessoa abrir (a tela inicial fica curta no celular) -->
@@ -1243,15 +1316,6 @@ body[data-view="studio"] .toast.in{transform:none}
       </div>
     </details>
 
-    <!-- 6. IA -->
-    <section class="step ai-step" id="st-ai">
-      <header><span class="n"><span data-icon="wand"></span></span><div><h2>Inteligência artificial <small>(opcional — não é necessária)</small></h2><p id="ai-status">O site é criado mesmo sem IA, com os textos prontos do nicho. Se quiser, com a chave de qualquer IA (Gemini, Groq, ChatGPT, Claude… tem grátis) cada texto é escrito sob medida — em qualquer idioma.</p></div></header>
-      <div class="ai-row">
-        <label class="tog"><input type="checkbox" id="use-ai" name="useAi"><span></span>Escrever com IA</label>
-        <button type="button" class="btn-sm" data-open="settings" id="ai-step-key"><span data-icon="key"></span>Configurar chave</button>
-      </div>
-    </section>
-
     <div class="gen-bar">
       <div class="gen-sum" id="gen-summary">Escreva o prompt acima ou monte passo a passo</div>
       <button class="btn-gen" type="submit" id="btn-generate"><span data-icon="sparkles"></span><span id="btn-generate-lb">Gerar site</span></button>
@@ -1305,15 +1369,12 @@ body[data-view="studio"] .toast.in{transform:none}
     <!-- trilho de ferramentas (no celular vira a barra de baixo) -->
     <nav class="rail" aria-label="Ferramentas do editor">
       <div class="tabs" role="tablist">
-        <button class="on" data-tab="sections" title="Seções do site"><span data-icon="layers"></span><i>Seções</i></button>
-        <button data-tab="pages" data-quick-act="images" title="Páginas do scroll e fundo animado"><span data-icon="film"></span><i>Páginas</i></button>
-        <button data-tab="design" title="Estilo, cores e tipografia"><span data-icon="palette"></span><i>Design</i></button>
-        <button data-tab="effects" title="Animações e transições"><span data-icon="sparkles"></span><i>Animações</i></button>
-        <button data-tab="media" title="Imagens e vídeos"><span data-icon="image"></span><i>Mídia</i></button>
-        <button data-tab="sys" title="Sistemas e banco de dados"><span data-icon="calendar"></span><i>Sistemas</i></button>
-        <button data-tab="biz" title="Dados do negócio"><span data-icon="briefcase"></span><i>Dados</i></button>
-        <button data-tab="ref" title="Referência"><span data-icon="eye"></span><i>Referência</i></button>
-        <button data-tab="ai" data-quick-act="cmd" title="Pedir mudanças por texto"><span data-icon="message"></span><i>Comandos</i></button>
+        <button class="on" data-tab="sections" role="tab" title="Seções do site"><span data-icon="layers"></span><i>Seções</i></button>
+        <button data-tab="design" role="tab" title="Cores e fontes, animações e referência"><span data-icon="palette"></span><i>Visual</i></button>
+        <button data-tab="media" role="tab" title="Fotos e vídeos, capa e fundo"><span data-icon="image"></span><i>Mídia</i></button>
+        <button data-tab="sys" role="tab" title="Sistemas e banco de dados"><span data-icon="calendar"></span><i>Sistemas</i></button>
+        <button data-tab="biz" role="tab" title="Dados do negócio: nome, WhatsApp, endereço, idioma"><span data-icon="briefcase"></span><i>Negócio</i></button>
+        <button data-tab="ai" role="tab" data-quick-act="cmd" title="Pedir mudanças por texto"><span data-icon="message"></span><i>Comandos</i></button>
       </div>
       <div class="rail-add menu-w quickbar" role="toolbar" aria-label="Adicionar">
         <button type="button" class="rail-plus" id="rail-add" title="Adicionar" aria-haspopup="true"><span data-icon="plus"></span><i>Adicionar</i></button>
@@ -1332,6 +1393,7 @@ body[data-view="studio"] .toast.in{transform:none}
         <div class="panel-t"><b id="panel-title">Seções</b><small id="panel-sub"></small></div>
         <button class="ib panel-x" id="panel-close" title="Fechar painel"><span data-icon="x"></span></button>
       </div>
+      <div class="psub" id="panel-subtabs" role="tablist" aria-label="Partes desta aba" hidden></div>
       <div class="panel-b" id="panel-body"></div>
     </aside>
     <div class="canvas" id="canvas">
@@ -1367,12 +1429,26 @@ body[data-view="studio"] .toast.in{transform:none}
   <form method="dialog" class="dlg-in" id="settings-form">
     <header><h2>Configurações</h2><button class="ib" value="cancel" title="Fechar"><span data-icon="x"></span></button></header>
     <section class="px-box" id="px-box">
-      <h3><span data-icon="film"></span>Chave do Pixabay (fotos e vídeos reais)</h3>
-      <p class="hint">Cole aqui a API key que aparece em <b>pixabay.com/api/docs</b> (com a sua conta aberta). Depois toque em <b>Salvar</b>, lá embaixo.</p>
+      <h3><span data-icon="film"></span>Fotos e vídeos</h3>
+      <p class="hint">Sem chave, o Forja já usa um banco de fotos profissionais. Com a chave grátis do <b>Pixabay</b> (pegue em <b>pixabay.com/api/docs</b>, com a sua conta aberta), ele busca a foto exata do nicho e <b>vídeos reais</b> de fundo para o nível Personalizado.</p>
       <label class="fld">Chave Pixabay<input type="text" name="pixabayKey" id="pixabay-key" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Cole a chave aqui (ex.: 12345678-abcdef…)"></label>
       <p class="hint warn" id="px-link-note" hidden><span data-icon="lock"></span>Dentro do link do Claude a busca de fotos e vídeos é bloqueada por segurança. A chave funciona no app baixado (forja.html), no computador ou no Chrome do Android.</p>
       <div class="row2"><button type="button" class="btn-s" id="px-test"><span data-icon="zap"></span>Testar chave</button><button type="button" class="btn-s primary" id="px-save"><span data-icon="check"></span>Salvar chave</button></div>
       <p class="test-out" id="px-out"></p>
+      <details class="set-more" id="img-more"><summary><span data-icon="image"></span>De onde vêm as fotos <em id="img-prov-st"></em></summary>
+      <div class="radios" id="img-providers">
+        <label><input type="radio" name="imageProvider" value="curated" checked><span><b>Banco curado</b><small>Fotos profissionais gratuitas (Unsplash) por categoria. Sem chave.</small></span></label>
+        <label><input type="radio" name="imageProvider" value="unsplash"><span><b>Unsplash por palavra-chave</b><small>Busca a foto exata do nicho. Requer chave gratuita (unsplash.com/developers).</small></span></label>
+        <label><input type="radio" name="imageProvider" value="pixabay"><span><b>Pixabay por palavra-chave</b><small>Grátis, a chave sai na hora (pixabay.com/api/docs). A mesma chave também busca vídeos reais de fundo. O Forja baixa e guarda cada foto e vídeo no seu site.</small></span></label>
+        <label><input type="radio" name="imageProvider" value="pexels"><span><b>Pexels por palavra-chave</b><small>Para quem já tem chave do Pexels (novos pedidos de chave podem estar pausados).</small></span></label>
+        <label><input type="radio" name="imageProvider" value="ai"><span><b>Imagens geradas por IA</b><small>Cria imagens sob medida via Pollinations (grátis, experimental, pode demorar).</small></span></label>
+        <label><input type="radio" name="imageProvider" value="none"><span><b>Sem fotos</b><small>Usa arte em degradê com as cores do site.</small></span></label>
+      </div>
+      <div class="row2">
+        <label class="fld">Chave Unsplash (Access Key)<input type="password" name="unsplashKey" autocomplete="off"></label>
+        <label class="fld">Chave Pexels <small>(se já tiver)</small><input type="password" name="pexelsKey" autocomplete="off"></label>
+      </div>
+      </details>
     </section>
     <section id="ai-sec">
       <h3><span data-icon="wand"></span>Inteligência artificial — qualquer IA, grátis ou paga</h3>
@@ -1398,22 +1474,6 @@ body[data-view="studio"] .toast.in{transform:none}
         <p class="hint">Pagas também funcionam: ChatGPT (OpenAI), Claude (Anthropic), DeepSeek, Grok (xAI), Together. E qualquer outra que siga o padrão OpenAI, inclusive no seu computador (Ollama, LM Studio): use “Outra IA”.</p>
       </details>
       <p class="hint warn"><span data-icon="lock"></span>As chaves ficam salvas só neste aparelho e vão direto para a IA escolhida. Não use em aparelho dos outros.</p>
-    </section>
-    <section>
-      <h3><span data-icon="image"></span>Imagens</h3>
-      <div class="radios" id="img-providers">
-        <label><input type="radio" name="imageProvider" value="curated" checked><span><b>Banco curado</b><small>Fotos profissionais gratuitas (Unsplash) por categoria. Sem chave.</small></span></label>
-        <label><input type="radio" name="imageProvider" value="unsplash"><span><b>Unsplash por palavra-chave</b><small>Busca a foto exata do nicho. Requer chave gratuita (unsplash.com/developers).</small></span></label>
-        <label><input type="radio" name="imageProvider" value="pixabay"><span><b>Pixabay por palavra-chave</b><small>Grátis, a chave sai na hora (pixabay.com/api/docs). A mesma chave também busca <b>vídeos reais</b> de fundo. O Forja baixa e guarda cada foto e vídeo no seu site.</small></span></label>
-        <label><input type="radio" name="imageProvider" value="pexels"><span><b>Pexels por palavra-chave</b><small>Para quem já tem chave do Pexels (novos pedidos de chave podem estar pausados).</small></span></label>
-        <label><input type="radio" name="imageProvider" value="ai"><span><b>Imagens geradas por IA</b><small>Cria imagens sob medida via Pollinations (grátis, experimental, pode demorar).</small></span></label>
-        <label><input type="radio" name="imageProvider" value="none"><span><b>Sem fotos</b><small>Usa arte em degradê com as cores do site.</small></span></label>
-      </div>
-      <p class="hint"><b>Vídeos reais automáticos:</b> com uma chave grátis do <b>Pixabay</b> (crie em pixabay.com/api/docs, sai na hora), o nível Personalizado já vem com vídeos de fundo de verdade quando você não enviar os seus.</p>
-      <div class="row2">
-        <label class="fld">Chave Unsplash (Access Key)<input type="password" name="unsplashKey" autocomplete="off"></label>
-        <label class="fld">Chave Pexels <small>(se já tiver)</small><input type="password" name="pexelsKey" autocomplete="off"></label>
-      </div>
     </section>
     <footer><button class="btn-s" value="cancel">Cancelar</button><button class="btn-s primary" value="save" id="settings-save">Salvar</button></footer>
   </form>
@@ -13004,18 +13064,36 @@ Style ids: ${'${STYLES}'}`;
   // ---------------- painel ----------------
   const PANELS = {
     sections: ['Seções', 'Ordem, layout e conteúdo de cada parte do site'],
-    pages: ['Páginas e fundo', 'Scroll-telling, capa em vídeo e fundo animado'],
-    design: ['Design', 'Estilo, paleta, cores e tipografia'],
-    effects: ['Animações', 'Forja Motion: movimento, transições e microinterações'],
-    media: ['Mídia', 'Imagens e vídeos de cada parte do site'],
+    pages: ['Mídia', 'Capa e fundo: páginas do scroll, capa em vídeo e fundo animado'],
+    design: ['Visual', 'Estilo, paleta, cores e tipografia'],
+    effects: ['Visual', 'Animações: movimento, transições e microinterações'],
+    media: ['Mídia', 'Fotos e vídeos de cada parte do site'],
     sys: ['Sistemas', 'Agenda, pedidos, formulários e banco de dados'],
-    biz: ['Dados do negócio', 'WhatsApp, endereço, idioma e link'],
-    ref: ['Referência', 'Copie o clima de um vídeo, print ou link'],
+    biz: ['Negócio', 'Nome, WhatsApp, endereço, idioma e link'],
+    ref: ['Visual', 'Referência: copie o clima de um vídeo, print ou link'],
     ai: ['Comandos', 'Peça mudanças escrevendo, sem IA'],
   };
+  // as abas ficam em 6 grupos (cabem na barra do celular); dentro do grupo, sub-abas no alto do painel
+  const GROUPS = { sections: ['sections'], design: ['design', 'effects', 'ref'], media: ['media', 'pages'], sys: ['sys'], biz: ['biz'], ai: ['ai'] };
+  const SUB = { design: 'Cores e fontes', effects: 'Animações', ref: 'Referência', media: 'Fotos e vídeos', pages: 'Capa e fundo' };
+  const groupOf = (t) => Object.keys(GROUPS).find((g) => GROUPS[g].includes(t)) || 'sections';
+  function syncTabs() {
+    const g = groupOf(E.tab);
+    $$('.tabs button').forEach((b) => {
+      const on = b.dataset.tab === g;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on);
+    });
+    const st = $('#panel-subtabs');
+    if (!st) return;
+    const L = GROUPS[g];
+    st.hidden = L.length < 2;
+    const html = L.length < 2 ? '' : L.map((t) => `<button type="button" role="tab" data-subtab="${t}" class="${t === E.tab ? 'on' : ''}" aria-selected="${t === E.tab}"${t === 'pages' ? ' data-quick-act="images"' : ''}>${SUB[t]}</button>`).join('');
+    if (st.innerHTML !== html) st.innerHTML = html;
+  }
   function setTab(t) {
     E.tab = PANELS[t] ? t : 'sections';
-    $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === E.tab));
+    syncTabs();
     if (!E.edit) toggleEdit(true);
     else renderPanel();
   }
@@ -13024,6 +13102,7 @@ Style ids: ${'${STYLES}'}`;
     if (!b || !E.site) return;
     const st = b.scrollTop;
     const P = PANELS[E.tab] || PANELS.sections;
+    syncTabs();
     if ($('#panel-title')) {
       $('#panel-title').textContent = P[0];
       $('#panel-sub').textContent = P[1];
@@ -13071,7 +13150,7 @@ Style ids: ${'${STYLES}'}`;
         const variant = vs ? `<div class="fld">Layout<div class="seg">${vs.map(([v, n]) => `<button type="button" data-act="variant" data-v="${v}" class="${(s.variant || vs[0][0]) === v ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '';
         // responsividade: onde a seção aparece
         const only = s.type === 'nav' ? '' : `<div class="fld">Aparece em<div class="seg seg-dev">${[['', 'monitor', 'Todos'], ['d', 'monitor', 'Só computador'], ['m', 'smartphone', 'Só celular']].map(([v, ic, n]) => `<button type="button" data-act="only" data-v="${v}" class="${(s.only || '') === v ? 'on' : ''}">${v ? I(ic) : ''}${n}</button>`).join('')}</div></div>`;
-        const fields = open ? `<div class="sec-f" data-sid="${s.id}">${variant}${only}${s.type === 'shop' && F.sysui ? F.sysui.shopPanel(s) : s.type === 'pages' ? `<p class="hint">As páginas, os textos e as imagens desta seção ficam na aba Páginas.</p><button type="button" class="btn-s primary" data-tabgo="pages">${I('film')}Abrir aba Páginas</button>` : Object.keys(s.data).map((k) => fieldHTML(k, s.data[k], k, s.data)).join('')}${fixed ? '' : `<div class="row2"><button type="button" class="btn-s" data-act="dup">${I('copy')}Duplicar</button><button type="button" class="btn-s danger" data-act="del">${I('trash')}Excluir</button></div>`}</div>` : '';
+        const fields = open ? `<div class="sec-f" data-sid="${s.id}">${variant}${only}${s.type === 'shop' && F.sysui ? F.sysui.shopPanel(s) : s.type === 'pages' ? `<p class="hint">As páginas, os textos e as imagens desta seção ficam em Mídia → Capa e fundo.</p><button type="button" class="btn-s primary" data-tabgo="pages">${I('film')}Abrir Capa e fundo</button>` : Object.keys(s.data).map((k) => fieldHTML(k, s.data[k], k, s.data)).join('')}${fixed ? '' : `<div class="row2"><button type="button" class="btn-s" data-act="dup">${I('copy')}Duplicar</button><button type="button" class="btn-s danger" data-act="del">${I('trash')}Excluir</button></div>`}</div>` : '';
         return `<div class="sec-i${open ? ' open' : ''}${s.hidden ? ' off' : ''}" data-sid="${s.id}"${fixed ? '' : ' draggable="true"'}><div class="sec-row"><span class="grip">${fixed ? '' : I('grip')}</span><button type="button" class="nm" data-act="open">${I(secIcon(s))}<span>${esc(secName(s))}</span>${s.only ? `<em class="only-b" title="${s.only === 'm' ? 'Só no celular' : 'Só no computador'}">${I(s.only === 'm' ? 'smartphone' : 'monitor')}</em>` : ''}</button>${fixed ? '' : `<button type="button" class="ib" data-act="up" title="Subir">${I('chevron-up')}</button><button type="button" class="ib" data-act="down" title="Descer">${I('chevron-down')}</button>`}<button type="button" class="ib" data-act="hide" title="${s.hidden ? 'Mostrar' : 'Ocultar'}">${I(s.hidden ? 'eye-off' : 'eye')}</button></div>${fields}</div>`;
       })
       .join('');
@@ -13246,7 +13325,7 @@ ${strip(pg.images || [], i)}
 
   function panelMedia() {
     const slots = F.gen.mediaSlots(E.site);
-    const addV = `<div class="med-add"><label class="btn-s primary">${I('play')}Adicionar vídeo MP4 (seção com play)<input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm,.m4v" data-upvideo hidden></label></div><p class="hint">Para o vídeo tocar no fundo da capa, use “Capa · fundo” abaixo.</p>`;
+    const addV = `<div class="med-add"><label class="btn-s primary">${I('play')}Adicionar vídeo MP4 (seção com play)<input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm,.m4v" data-upvideo hidden></label></div><p class="hint">Para o vídeo tocar no fundo da capa, use o cartão “Capa · fundo” abaixo.</p>`;
     if (!slots.length) return addV + '<p class="hint">Este site não tem lugares para imagens ou vídeos.</p>';
     return addV + panelMediaList(slots);
   }
@@ -13264,7 +13343,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     const auto = web
       ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, pegue a chave grátis em pixabay.com/api/docs.</p><button type="button" class="btn-s primary btn-wide" data-open="settings">${I('key')}Colar minha chave do Pixabay</button>`}`
       : `<p class="hint warn">${I('lock')}Dentro do link do Claude, fotos e vídeos de outros sites são bloqueados por segurança. Aqui aparecem as mídias que você enviar. Para buscar vídeos reais e criar imagens por IA automaticamente, use o app baixado (botão “Baixar app”).</p>`;
-    return `<p class="hint"><b>Imagens das páginas e do plano de fundo fixo:</b> ficam na aba Páginas.</p><p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
+    return `<p class="hint"><b>Imagens das páginas e do plano de fundo fixo:</b> ficam na sub-aba Capa e fundo, aqui em cima.</p><p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
   }
 
   function panelDesign() {
@@ -14352,14 +14431,14 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     E.tab = 'sections';
     E._preShown = false;
     E.device = window.innerWidth < 700 ? 'mobile' : E.device;
-    // cada tipo abre do seu jeito: app no celular; sistema na aba Sistemas; banco de dados na aba Dados
+    // cada tipo abre do seu jeito: app no celular; sistema na aba Sistemas; banco de dados na aba Negócio
     const kd = F.parts ? F.parts.kindOfSite(site) : 'site';
     if (kd === 'app') E.device = 'mobile';
     if (kd === 'sys') E.tab = 'sys';
     if (kd === 'db') E.tab = 'biz';
     $$('[data-device]').forEach((x) => x.classList.toggle('on', x.dataset.device === E.device));
     if (opts.tab) E.tab = opts.tab;
-    $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === E.tab));
+    syncTabs();
     updUndo();
     updTitle();
     toggleEdit(opts.edit != null ? !!opts.edit : window.innerWidth >= 1024);
@@ -14400,7 +14479,12 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
         fit();
       })
     );
-    $$('.tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    // botão do grupo: continua na sub-aba aberta (se já está no grupo) ou abre a primeira
+    $$('.tabs button').forEach((b) => b.addEventListener('click', () => setTab(groupOf(E.tab) === b.dataset.tab ? E.tab : b.dataset.tab)));
+    $('#panel-subtabs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-subtab]');
+      if (b) setTab(b.dataset.subtab);
+    });
     window.addEventListener('resize', u.debounce(fit, 120));
     document.addEventListener('keydown', (e) => {
       if (!$('#view-studio').classList.contains('on')) return;
@@ -16142,7 +16226,7 @@ ${recs.length ? `<div class="sys-cat" data-cat data-rec><div class="sys-cat-h">$
 ${cats.join('')}
 <div class="sys-more">${I('message')}<div><b>Precisa de outro sistema?</b><small>Peça aqui no chat do Claude (ex.: “quero um sistema de rifa”, “controle de estoque”, “área de membros”) que eu crio e coloco nesta lista. Enquanto isso, o <b>Formulário personalizado</b> resolve quase tudo.</small></div></div>
 ${has.length ? `<p class="hint">Já no site: <b>${esc(has.join(', '))}</b>.</p>` : ''}
-${!site.meta.whatsapp ? `<p class="hint warn">${I('whatsapp')}Coloque o WhatsApp do negócio na aba <b>Dados</b> para os pedidos chegarem nele.</p>` : ''}
+${!site.meta.whatsapp ? `<p class="hint warn">${I('whatsapp')}Coloque o WhatsApp do negócio na aba <b>Negócio</b> para os pedidos chegarem nele.</p>` : ''}
 </div>`;
     d.showModal();
   }
@@ -18673,10 +18757,20 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
   function renderWizard() {
     const el = $('#ref-box');
     if (el) el.innerHTML = box('wiz', F.ref.cur);
+    const st = $('#x-ref-st');
+    if (st) {
+      st.textContent = F.ref.cur ? String(F.ref.cur.name || 'escolhida').split(':')[0] : 'nenhuma';
+      st.classList.toggle('on', !!F.ref.cur);
+    }
     const sum = $('#gen-summary');
     if (sum && F.ref.cur && !/Referência/.test(sum.textContent)) sum.insertAdjacentHTML('beforeend', ' · <b>com referência</b>');
   }
   function mount() {
+    const slot = $('#x-ref-in');
+    if (slot) {
+      if (!$('#ref-box')) slot.innerHTML = `<p class="hint">A Forja copia o clima: <b>cores, luz, estilo e o tipo de capa</b> (vídeo no scroll ou cinema). Ideal para o nível Personalizado; vale para o prompt e para o passo a passo.</p><div id="ref-box"></div>`;
+      return renderWizard();
+    }
     const quick = $('#st-quick');
     if (!quick || $('#st-ref')) return;
     const sec = document.createElement('section');
@@ -19564,6 +19658,21 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     const P = state.parts;
     const what = Object.keys(PART_NAME).filter((k) => P[k]).map((k) => (k === 'app' && state.login ? 'app com login' : PART_NAME[k])).join(' + ');
     $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · ${esc(what)} · nível ${esc(lv)} · ${esc(st)}${ai}` : 'Escreva o prompt acima ou monte passo a passo';
+    xtras();
+  }
+  // resumo de cada extra na tela de criar (fechado, mostra o que está escolhido)
+  function xtras() {
+    const set = (id, tx, on) => {
+      const e = $(id);
+      if (!e) return;
+      e.textContent = tx;
+      e.classList.toggle('on', !!on);
+    };
+    const n = state.uploads.length;
+    const nv = state.uploads.filter((x) => x.video).length;
+    set('#x-imgs-st', !n ? 'nenhuma' : nv === n ? `${n} vídeo${n > 1 ? 's' : ''}` : `${n} arquivo${n > 1 ? 's' : ''}`, n);
+    const cb = $('#use-ai');
+    set('#x-ai-st', cb && cb.checked ? 'ligada' : F.ai.hasKey() ? 'desligada' : 'sem chave', cb && cb.checked);
   }
 
   function updAIStatus() {
@@ -20018,8 +20127,14 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     f.pexelsKey.value = s.pexelsKey || '';
     f.pixabayKey.value = s.pixabayKey || '';
     $$('input[name=imageProvider]', f).forEach((r) => (r.checked = r.value === (s.imageProvider || 'curated')));
+    imgProvSt();
     $('#test-out').textContent = '';
     $('#dlg-settings').showModal();
+  }
+  function imgProvSt() {
+    const r = $('#settings-form input[name=imageProvider]:checked');
+    const st = $('#img-prov-st');
+    if (st) st.textContent = r ? r.closest('label').querySelector('b').textContent : '';
   }
   // ---- qualquer IA: um cartão por IA (as colocadas ficam em cima, abertas) ----
   function aiCard(p, c) {
@@ -20036,7 +20151,12 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
   function renderAIList(c) {
     const has = (p) => (p.id === 'custom' ? !!c.customBase : !!c.keys[p.id]);
     const P = F.ai.PROV.filter(has).concat(F.ai.PROV.filter((p) => !has(p)));
-    $('#ai-list').innerHTML = (P.some(has) ? '' : '<p class="hint ai-none">Nenhuma IA colocada ainda. Cole uma chave acima ou abra uma IA abaixo.</p>') + P.map((p) => aiCard(p, c)).join('');
+    const more = P.filter((p) => !has(p) && p.free !== true);
+    const wasOpen = !!($('#ai-more') && $('#ai-more').open);
+    $('#ai-list').innerHTML =
+      (P.some(has) ? '' : '<p class="hint ai-none">Nenhuma IA colocada ainda. Cole uma chave acima ou abra uma IA abaixo.</p>') +
+      P.filter((p) => !more.includes(p)).map((p) => aiCard(p, c)).join('') +
+      (more.length ? `<details class="set-more ai-more" id="ai-more"${wasOpen ? ' open' : ''}><summary>${I('plus')}Mais IAs <em>pagas ou outra (${more.length})</em></summary><div class="ai-more-in">${more.map((p) => aiCard(p, c)).join('')}</div></details>` : '');
     renderAIPrimary(c);
   }
   function renderAIPrimary(c) {
@@ -20102,6 +20222,7 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     $('#ai-list').addEventListener('change', (e) => {
       if (e.target.matches('[data-aikey],[data-aibase]')) renderAIPrimary(readAI());
     });
+    $('#img-providers').addEventListener('change', imgProvSt);
   }
   function readSettings() {
     const f = $('#settings-form');
@@ -20162,8 +20283,14 @@ ${F.chat && F.chat.ns ? `<div class="fld">Fotos e vídeos que você mandou no ch
     for (let i = 0; i < 10; i++) opts.push([String(i), 'Página ' + (i + 1) + (video ? ' (vídeo de fundo)' : '')]);
     return opts.map(([v, n]) => `<option value="${v}"${String(sel) === v ? ' selected' : ''}>${n}</option>`).join('');
   }
+  let lastUp = 0;
   function renderWizThumbs() {
     const box = $('#wiz-thumbs');
+    // chegou foto nova: abre o “Suas imagens” para a pessoa ver e escolher onde cada uma vai
+    const xi = $('#x-imgs');
+    if (xi && state.uploads.length > lastUp) xi.open = true;
+    lastUp = state.uploads.length;
+    xtras();
     if (!state.uploads.length) return (box.innerHTML = '');
     const nBd = state.uploads.filter((x) => x.dest === 'bd').length;
     box.innerHTML =

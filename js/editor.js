@@ -242,18 +242,36 @@
   // ---------------- painel ----------------
   const PANELS = {
     sections: ['Seções', 'Ordem, layout e conteúdo de cada parte do site'],
-    pages: ['Páginas e fundo', 'Scroll-telling, capa em vídeo e fundo animado'],
-    design: ['Design', 'Estilo, paleta, cores e tipografia'],
-    effects: ['Animações', 'Forja Motion: movimento, transições e microinterações'],
-    media: ['Mídia', 'Imagens e vídeos de cada parte do site'],
+    pages: ['Mídia', 'Capa e fundo: páginas do scroll, capa em vídeo e fundo animado'],
+    design: ['Visual', 'Estilo, paleta, cores e tipografia'],
+    effects: ['Visual', 'Animações: movimento, transições e microinterações'],
+    media: ['Mídia', 'Fotos e vídeos de cada parte do site'],
     sys: ['Sistemas', 'Agenda, pedidos, formulários e banco de dados'],
-    biz: ['Dados do negócio', 'WhatsApp, endereço, idioma e link'],
-    ref: ['Referência', 'Copie o clima de um vídeo, print ou link'],
+    biz: ['Negócio', 'Nome, WhatsApp, endereço, idioma e link'],
+    ref: ['Visual', 'Referência: copie o clima de um vídeo, print ou link'],
     ai: ['Comandos', 'Peça mudanças escrevendo, sem IA'],
   };
+  // as abas ficam em 6 grupos (cabem na barra do celular); dentro do grupo, sub-abas no alto do painel
+  const GROUPS = { sections: ['sections'], design: ['design', 'effects', 'ref'], media: ['media', 'pages'], sys: ['sys'], biz: ['biz'], ai: ['ai'] };
+  const SUB = { design: 'Cores e fontes', effects: 'Animações', ref: 'Referência', media: 'Fotos e vídeos', pages: 'Capa e fundo' };
+  const groupOf = (t) => Object.keys(GROUPS).find((g) => GROUPS[g].includes(t)) || 'sections';
+  function syncTabs() {
+    const g = groupOf(E.tab);
+    $$('.tabs button').forEach((b) => {
+      const on = b.dataset.tab === g;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on);
+    });
+    const st = $('#panel-subtabs');
+    if (!st) return;
+    const L = GROUPS[g];
+    st.hidden = L.length < 2;
+    const html = L.length < 2 ? '' : L.map((t) => `<button type="button" role="tab" data-subtab="${t}" class="${t === E.tab ? 'on' : ''}" aria-selected="${t === E.tab}"${t === 'pages' ? ' data-quick-act="images"' : ''}>${SUB[t]}</button>`).join('');
+    if (st.innerHTML !== html) st.innerHTML = html;
+  }
   function setTab(t) {
     E.tab = PANELS[t] ? t : 'sections';
-    $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === E.tab));
+    syncTabs();
     if (!E.edit) toggleEdit(true);
     else renderPanel();
   }
@@ -262,6 +280,7 @@
     if (!b || !E.site) return;
     const st = b.scrollTop;
     const P = PANELS[E.tab] || PANELS.sections;
+    syncTabs();
     if ($('#panel-title')) {
       $('#panel-title').textContent = P[0];
       $('#panel-sub').textContent = P[1];
@@ -309,7 +328,7 @@
         const variant = vs ? `<div class="fld">Layout<div class="seg">${vs.map(([v, n]) => `<button type="button" data-act="variant" data-v="${v}" class="${(s.variant || vs[0][0]) === v ? 'on' : ''}">${n}</button>`).join('')}</div></div>` : '';
         // responsividade: onde a seção aparece
         const only = s.type === 'nav' ? '' : `<div class="fld">Aparece em<div class="seg seg-dev">${[['', 'monitor', 'Todos'], ['d', 'monitor', 'Só computador'], ['m', 'smartphone', 'Só celular']].map(([v, ic, n]) => `<button type="button" data-act="only" data-v="${v}" class="${(s.only || '') === v ? 'on' : ''}">${v ? I(ic) : ''}${n}</button>`).join('')}</div></div>`;
-        const fields = open ? `<div class="sec-f" data-sid="${s.id}">${variant}${only}${s.type === 'shop' && F.sysui ? F.sysui.shopPanel(s) : s.type === 'pages' ? `<p class="hint">As páginas, os textos e as imagens desta seção ficam na aba Páginas.</p><button type="button" class="btn-s primary" data-tabgo="pages">${I('film')}Abrir aba Páginas</button>` : Object.keys(s.data).map((k) => fieldHTML(k, s.data[k], k, s.data)).join('')}${fixed ? '' : `<div class="row2"><button type="button" class="btn-s" data-act="dup">${I('copy')}Duplicar</button><button type="button" class="btn-s danger" data-act="del">${I('trash')}Excluir</button></div>`}</div>` : '';
+        const fields = open ? `<div class="sec-f" data-sid="${s.id}">${variant}${only}${s.type === 'shop' && F.sysui ? F.sysui.shopPanel(s) : s.type === 'pages' ? `<p class="hint">As páginas, os textos e as imagens desta seção ficam em Mídia → Capa e fundo.</p><button type="button" class="btn-s primary" data-tabgo="pages">${I('film')}Abrir Capa e fundo</button>` : Object.keys(s.data).map((k) => fieldHTML(k, s.data[k], k, s.data)).join('')}${fixed ? '' : `<div class="row2"><button type="button" class="btn-s" data-act="dup">${I('copy')}Duplicar</button><button type="button" class="btn-s danger" data-act="del">${I('trash')}Excluir</button></div>`}</div>` : '';
         return `<div class="sec-i${open ? ' open' : ''}${s.hidden ? ' off' : ''}" data-sid="${s.id}"${fixed ? '' : ' draggable="true"'}><div class="sec-row"><span class="grip">${fixed ? '' : I('grip')}</span><button type="button" class="nm" data-act="open">${I(secIcon(s))}<span>${esc(secName(s))}</span>${s.only ? `<em class="only-b" title="${s.only === 'm' ? 'Só no celular' : 'Só no computador'}">${I(s.only === 'm' ? 'smartphone' : 'monitor')}</em>` : ''}</button>${fixed ? '' : `<button type="button" class="ib" data-act="up" title="Subir">${I('chevron-up')}</button><button type="button" class="ib" data-act="down" title="Descer">${I('chevron-down')}</button>`}<button type="button" class="ib" data-act="hide" title="${s.hidden ? 'Mostrar' : 'Ocultar'}">${I(s.hidden ? 'eye-off' : 'eye')}</button></div>${fields}</div>`;
       })
       .join('');
@@ -484,7 +503,7 @@ ${strip(pg.images || [], i)}
 
   function panelMedia() {
     const slots = F.gen.mediaSlots(E.site);
-    const addV = `<div class="med-add"><label class="btn-s primary">${I('play')}Adicionar vídeo MP4 (seção com play)<input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm,.m4v" data-upvideo hidden></label></div><p class="hint">Para o vídeo tocar no fundo da capa, use “Capa · fundo” abaixo.</p>`;
+    const addV = `<div class="med-add"><label class="btn-s primary">${I('play')}Adicionar vídeo MP4 (seção com play)<input type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm,.m4v" data-upvideo hidden></label></div><p class="hint">Para o vídeo tocar no fundo da capa, use o cartão “Capa · fundo” abaixo.</p>`;
     if (!slots.length) return addV + '<p class="hint">Este site não tem lugares para imagens ou vídeos.</p>';
     return addV + panelMediaList(slots);
   }
@@ -502,7 +521,7 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     const auto = web
       ? `<div class="ph">Não vai enviar? O app busca para você</div><div class="row2"><button type="button" class="btn-s" data-autovid>${I('film')}Vídeos reais da internet</button><button type="button" class="btn-s" data-aiimg>${I('wand')}Imagens criadas por IA</button></div>${F.images.hasVideoSource() ? '' : `<p class="hint">Para os vídeos reais, pegue a chave grátis em pixabay.com/api/docs.</p><button type="button" class="btn-s primary btn-wide" data-open="settings">${I('key')}Colar minha chave do Pixabay</button>`}`
       : `<p class="hint warn">${I('lock')}Dentro do link do Claude, fotos e vídeos de outros sites são bloqueados por segurança. Aqui aparecem as mídias que você enviar. Para buscar vídeos reais e criar imagens por IA automaticamente, use o app baixado (botão “Baixar app”).</p>`;
-    return `<p class="hint"><b>Imagens das páginas e do plano de fundo fixo:</b> ficam na aba Páginas.</p><p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
+    return `<p class="hint"><b>Imagens das páginas e do plano de fundo fixo:</b> ficam na sub-aba Capa e fundo, aqui em cima.</p><p class="hint">Gere as imagens e os vídeos na sua IA (Veo, Sora, Kling, Runway, Midjourney…) usando os prompts e envie aqui. Vídeos: MP4, de 5 a 10 segundos. No modo Personalizado, eles viram o fundo cinematográfico das cenas.</p><button type="button" class="btn-s btn-wide" data-copyall>${I('copy')}Copiar todos os prompts</button>${auto}<div class="mslots">${slots.map(card).join('')}</div>`;
   }
 
   function panelDesign() {
@@ -1590,14 +1609,14 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
     E.tab = 'sections';
     E._preShown = false;
     E.device = window.innerWidth < 700 ? 'mobile' : E.device;
-    // cada tipo abre do seu jeito: app no celular; sistema na aba Sistemas; banco de dados na aba Dados
+    // cada tipo abre do seu jeito: app no celular; sistema na aba Sistemas; banco de dados na aba Negócio
     const kd = F.parts ? F.parts.kindOfSite(site) : 'site';
     if (kd === 'app') E.device = 'mobile';
     if (kd === 'sys') E.tab = 'sys';
     if (kd === 'db') E.tab = 'biz';
     $$('[data-device]').forEach((x) => x.classList.toggle('on', x.dataset.device === E.device));
     if (opts.tab) E.tab = opts.tab;
-    $$('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === E.tab));
+    syncTabs();
     updUndo();
     updTitle();
     toggleEdit(opts.edit != null ? !!opts.edit : window.innerWidth >= 1024);
@@ -1638,7 +1657,12 @@ ${sl.vprompt ? `<div class="mp"><span>Prompt de vídeo</span><p>${esc(F.prompts.
         fit();
       })
     );
-    $$('.tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    // botão do grupo: continua na sub-aba aberta (se já está no grupo) ou abre a primeira
+    $$('.tabs button').forEach((b) => b.addEventListener('click', () => setTab(groupOf(E.tab) === b.dataset.tab ? E.tab : b.dataset.tab)));
+    $('#panel-subtabs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-subtab]');
+      if (b) setTab(b.dataset.subtab);
+    });
     window.addEventListener('resize', u.debounce(fit, 120));
     document.addEventListener('keydown', (e) => {
       if (!$('#view-studio').classList.contains('on')) return;

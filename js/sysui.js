@@ -837,7 +837,7 @@ ${recs.length ? `<div class="sys-cat" data-cat data-rec><div class="sys-cat-h">$
 ${cats.join('')}
 <div class="sys-more">${I('message')}<div><b>Precisa de outro sistema?</b><small>Peça aqui no chat do Claude (ex.: “quero um sistema de rifa”, “controle de estoque”, “área de membros”) que eu crio e coloco nesta lista. Enquanto isso, o <b>Formulário personalizado</b> resolve quase tudo.</small></div></div>
 ${has.length ? `<p class="hint">Já no site: <b>${esc(has.join(', '))}</b>.</p>` : ''}
-${!site.meta.whatsapp ? `<p class="hint warn">${I('whatsapp')}Coloque o WhatsApp do negócio na aba <b>Dados</b> para os pedidos chegarem nele.</p>` : ''}
+${!site.meta.whatsapp ? `<p class="hint warn">${I('whatsapp')}Coloque o WhatsApp do negócio na aba <b>Negócio</b> para os pedidos chegarem nele.</p>` : ''}
 </div>`;
     d.showModal();
   }

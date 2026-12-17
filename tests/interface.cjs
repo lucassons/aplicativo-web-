@@ -56,10 +56,11 @@ async function criar(b, errs, parts, main, extra) {
 
   /* ---------- 1) Forja: tela inicial ---------- */
   const p = await forja(b, errs);
-  const st = await p.evaluate(() => ({ open: document.querySelector('#manual').open, h: document.documentElement.scrollHeight, niche: document.querySelector('#in-niche').checkVisibility(), quick: document.querySelector('#quick-cmd').checkVisibility(), ai: document.querySelector('#st-ai').checkVisibility() }));
+  const st = await p.evaluate(() => ({ open: document.querySelector('#manual').open, h: document.documentElement.scrollHeight, niche: document.querySelector('#in-niche').checkVisibility(), quick: document.querySelector('#quick-cmd').checkVisibility(), ai: document.querySelector('#x-ai > summary').checkVisibility(), xt: [...document.querySelectorAll('#st-quick .xopt > summary')].filter((x) => x.checkVisibility()).length, xBefore: !!(document.querySelector('#q-extras').compareDocumentPosition(document.querySelector('#quick-go')) & 4) }));
   ok(!st.open && !st.niche, 'passos manuais começam guardados');
   ok(st.quick, 'caixa do prompt aparece logo de cara');
-  ok(st.ai, 'Inteligência artificial continua fora do “passo a passo”');
+  ok(st.ai, 'Escrever com IA continua fora do “passo a passo” (nos Extras)');
+  ok(st.xt === 3 && st.xBefore, 'Extras (referência, imagens, IA) juntos e antes do botão Criar');
   ok(st.h < 5200, 'tela inicial curta no celular (' + st.h + 'px de altura)');
   await p.evaluate(() => { document.getElementById('quick-cmd').value = ''; });
   await p.click('#btn-generate');

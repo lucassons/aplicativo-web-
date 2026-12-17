@@ -79,17 +79,35 @@
       </div>
       <p class="hint qopt-hint" id="q-hint"></p>
       <div class="quick-out" id="quick-out"></div>
-      <label class="tog tog-ask"><input type="checkbox" id="ask-first"><span></span>Perguntar antes de criar <small>(desligado: o Forja cria direto e mostra)</small></label>
+      <!-- extras: tudo opcional, fechado, com um resumo do que está escolhido (a tela fica curta e o botão Criar fica perto) -->
+      <div class="xtras" id="q-extras">
+        <div class="xtras-h">Extras <small>opcional — toque para abrir</small></div>
+        <details class="xopt" id="x-ref">
+          <summary><span class="xi" data-icon="eye"></span><span class="xt"><b>Referência</b><small>Copie o clima de um site que você gostou</small></span><em class="xs" id="x-ref-st">nenhuma</em><span class="xc" data-icon="chevron-down"></span></summary>
+          <div class="xin" id="x-ref-in"></div>
+        </details>
+        <details class="xopt" id="x-imgs">
+          <summary><span class="xi" data-icon="image"></span><span class="xt"><b>Suas imagens</b><small>Fotos e vídeos do próprio negócio</small></span><em class="xs" id="x-imgs-st">nenhuma</em><span class="xc" data-icon="chevron-down"></span></summary>
+          <div class="xin" id="st-imgs">
+            <p class="hint">Adicione 1 ou mais imagens. No <b>plano de fundo</b>, o Forja transforma as imagens num <b>vídeo animado</b> que fica atrás do site inteiro. Também dá para mandar cada imagem para a capa ou para uma página.</p>
+            <label class="drop"><input type="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm,.m4v" multiple id="wiz-imgs" class="vh-file"><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
+            <div class="chat-photos" id="chat-photos"></div>
+            <div class="wiz-thumbs" id="wiz-thumbs"></div>
+          </div>
+        </details>
+        <details class="xopt" id="x-ai">
+          <summary><span class="xi" data-icon="wand"></span><span class="xt"><b>Escrever com IA</b><small>Não é necessária: sem IA já sai pronto</small></span><em class="xs" id="x-ai-st">desligada</em><span class="xc" data-icon="chevron-down"></span></summary>
+          <div class="xin" id="st-ai">
+            <p class="hint" id="ai-status">O site é criado mesmo sem IA, com os textos prontos do nicho. Se quiser, com a chave de qualquer IA (Gemini, Groq, ChatGPT, Claude… tem grátis) cada texto é escrito sob medida — em qualquer idioma.</p>
+            <div class="ai-row">
+              <label class="tog"><input type="checkbox" id="use-ai" name="useAi"><span></span>Escrever com IA</label>
+              <button type="button" class="btn-sm" data-open="settings" id="ai-step-key"><span data-icon="key"></span>Configurar chave</button>
+            </div>
+          </div>
+        </details>
+        <label class="tog tog-ask"><input type="checkbox" id="ask-first"><span></span>Perguntar antes de criar <small>(desligado: o Forja cria direto e mostra)</small></label>
+      </div>
       <div class="row-btns quick-btns"><button type="button" class="btn-s" id="quick-fill"><span data-icon="edit"></span>Só preencher os campos</button><button type="button" class="btn-gen" id="quick-go"><span data-icon="sparkles"></span><span id="quick-go-lb">Criar site</span></button></div>
-    </section>
-
-    <!-- 1. nicho -->
-    <!-- imagens -->
-    <section class="step imgs-step" id="st-imgs">
-      <header><span class="n"><span data-icon="image"></span></span><div><h2>Suas imagens <small>(opcional)</small></h2><p>Adicione 1 ou mais imagens. No <b>plano de fundo</b>, o Forja transforma as imagens num <b>vídeo animado</b> que fica atrás do site inteiro, do começo ao fim. Também dá para mandar cada imagem para a capa ou para uma página.</p></div></header>
-      <label class="drop"><input type="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm,.m4v" multiple id="wiz-imgs" class="vh-file"><span data-icon="upload"></span><b>Adicionar imagens</b><small>Toque para escolher do celular ou do computador</small></label>
-      <div class="chat-photos" id="chat-photos"></div>
-      <div class="wiz-thumbs" id="wiz-thumbs"></div>
     </section>
 
     <!-- passos manuais: ficam guardados até a pessoa abrir (a tela inicial fica curta no celular) -->
@@ -173,15 +191,6 @@
       </div>
     </details>
 
-    <!-- 6. IA -->
-    <section class="step ai-step" id="st-ai">
-      <header><span class="n"><span data-icon="wand"></span></span><div><h2>Inteligência artificial <small>(opcional — não é necessária)</small></h2><p id="ai-status">O site é criado mesmo sem IA, com os textos prontos do nicho. Se quiser, com a chave de qualquer IA (Gemini, Groq, ChatGPT, Claude… tem grátis) cada texto é escrito sob medida — em qualquer idioma.</p></div></header>
-      <div class="ai-row">
-        <label class="tog"><input type="checkbox" id="use-ai" name="useAi"><span></span>Escrever com IA</label>
-        <button type="button" class="btn-sm" data-open="settings" id="ai-step-key"><span data-icon="key"></span>Configurar chave</button>
-      </div>
-    </section>
-
     <div class="gen-bar">
       <div class="gen-sum" id="gen-summary">Escreva o prompt acima ou monte passo a passo</div>
       <button class="btn-gen" type="submit" id="btn-generate"><span data-icon="sparkles"></span><span id="btn-generate-lb">Gerar site</span></button>
@@ -235,15 +244,12 @@
     <!-- trilho de ferramentas (no celular vira a barra de baixo) -->
     <nav class="rail" aria-label="Ferramentas do editor">
       <div class="tabs" role="tablist">
-        <button class="on" data-tab="sections" title="Seções do site"><span data-icon="layers"></span><i>Seções</i></button>
-        <button data-tab="pages" data-quick-act="images" title="Páginas do scroll e fundo animado"><span data-icon="film"></span><i>Páginas</i></button>
-        <button data-tab="design" title="Estilo, cores e tipografia"><span data-icon="palette"></span><i>Design</i></button>
-        <button data-tab="effects" title="Animações e transições"><span data-icon="sparkles"></span><i>Animações</i></button>
-        <button data-tab="media" title="Imagens e vídeos"><span data-icon="image"></span><i>Mídia</i></button>
-        <button data-tab="sys" title="Sistemas e banco de dados"><span data-icon="calendar"></span><i>Sistemas</i></button>
-        <button data-tab="biz" title="Dados do negócio"><span data-icon="briefcase"></span><i>Dados</i></button>
-        <button data-tab="ref" title="Referência"><span data-icon="eye"></span><i>Referência</i></button>
-        <button data-tab="ai" data-quick-act="cmd" title="Pedir mudanças por texto"><span data-icon="message"></span><i>Comandos</i></button>
+        <button class="on" data-tab="sections" role="tab" title="Seções do site"><span data-icon="layers"></span><i>Seções</i></button>
+        <button data-tab="design" role="tab" title="Cores e fontes, animações e referência"><span data-icon="palette"></span><i>Visual</i></button>
+        <button data-tab="media" role="tab" title="Fotos e vídeos, capa e fundo"><span data-icon="image"></span><i>Mídia</i></button>
+        <button data-tab="sys" role="tab" title="Sistemas e banco de dados"><span data-icon="calendar"></span><i>Sistemas</i></button>
+        <button data-tab="biz" role="tab" title="Dados do negócio: nome, WhatsApp, endereço, idioma"><span data-icon="briefcase"></span><i>Negócio</i></button>
+        <button data-tab="ai" role="tab" data-quick-act="cmd" title="Pedir mudanças por texto"><span data-icon="message"></span><i>Comandos</i></button>
       </div>
       <div class="rail-add menu-w quickbar" role="toolbar" aria-label="Adicionar">
         <button type="button" class="rail-plus" id="rail-add" title="Adicionar" aria-haspopup="true"><span data-icon="plus"></span><i>Adicionar</i></button>
@@ -262,6 +268,7 @@
         <div class="panel-t"><b id="panel-title">Seções</b><small id="panel-sub"></small></div>
         <button class="ib panel-x" id="panel-close" title="Fechar painel"><span data-icon="x"></span></button>
       </div>
+      <div class="psub" id="panel-subtabs" role="tablist" aria-label="Partes desta aba" hidden></div>
       <div class="panel-b" id="panel-body"></div>
     </aside>
     <div class="canvas" id="canvas">
@@ -297,12 +304,26 @@
   <form method="dialog" class="dlg-in" id="settings-form">
     <header><h2>Configurações</h2><button class="ib" value="cancel" title="Fechar"><span data-icon="x"></span></button></header>
     <section class="px-box" id="px-box">
-      <h3><span data-icon="film"></span>Chave do Pixabay (fotos e vídeos reais)</h3>
-      <p class="hint">Cole aqui a API key que aparece em <b>pixabay.com/api/docs</b> (com a sua conta aberta). Depois toque em <b>Salvar</b>, lá embaixo.</p>
+      <h3><span data-icon="film"></span>Fotos e vídeos</h3>
+      <p class="hint">Sem chave, o Forja já usa um banco de fotos profissionais. Com a chave grátis do <b>Pixabay</b> (pegue em <b>pixabay.com/api/docs</b>, com a sua conta aberta), ele busca a foto exata do nicho e <b>vídeos reais</b> de fundo para o nível Personalizado.</p>
       <label class="fld">Chave Pixabay<input type="text" name="pixabayKey" id="pixabay-key" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Cole a chave aqui (ex.: 12345678-abcdef…)"></label>
       <p class="hint warn" id="px-link-note" hidden><span data-icon="lock"></span>Dentro do link do Claude a busca de fotos e vídeos é bloqueada por segurança. A chave funciona no app baixado (forja.html), no computador ou no Chrome do Android.</p>
       <div class="row2"><button type="button" class="btn-s" id="px-test"><span data-icon="zap"></span>Testar chave</button><button type="button" class="btn-s primary" id="px-save"><span data-icon="check"></span>Salvar chave</button></div>
       <p class="test-out" id="px-out"></p>
+      <details class="set-more" id="img-more"><summary><span data-icon="image"></span>De onde vêm as fotos <em id="img-prov-st"></em></summary>
+      <div class="radios" id="img-providers">
+        <label><input type="radio" name="imageProvider" value="curated" checked><span><b>Banco curado</b><small>Fotos profissionais gratuitas (Unsplash) por categoria. Sem chave.</small></span></label>
+        <label><input type="radio" name="imageProvider" value="unsplash"><span><b>Unsplash por palavra-chave</b><small>Busca a foto exata do nicho. Requer chave gratuita (unsplash.com/developers).</small></span></label>
+        <label><input type="radio" name="imageProvider" value="pixabay"><span><b>Pixabay por palavra-chave</b><small>Grátis, a chave sai na hora (pixabay.com/api/docs). A mesma chave também busca vídeos reais de fundo. O Forja baixa e guarda cada foto e vídeo no seu site.</small></span></label>
+        <label><input type="radio" name="imageProvider" value="pexels"><span><b>Pexels por palavra-chave</b><small>Para quem já tem chave do Pexels (novos pedidos de chave podem estar pausados).</small></span></label>
+        <label><input type="radio" name="imageProvider" value="ai"><span><b>Imagens geradas por IA</b><small>Cria imagens sob medida via Pollinations (grátis, experimental, pode demorar).</small></span></label>
+        <label><input type="radio" name="imageProvider" value="none"><span><b>Sem fotos</b><small>Usa arte em degradê com as cores do site.</small></span></label>
+      </div>
+      <div class="row2">
+        <label class="fld">Chave Unsplash (Access Key)<input type="password" name="unsplashKey" autocomplete="off"></label>
+        <label class="fld">Chave Pexels <small>(se já tiver)</small><input type="password" name="pexelsKey" autocomplete="off"></label>
+      </div>
+      </details>
     </section>
     <section id="ai-sec">
       <h3><span data-icon="wand"></span>Inteligência artificial — qualquer IA, grátis ou paga</h3>
@@ -328,22 +349,6 @@
         <p class="hint">Pagas também funcionam: ChatGPT (OpenAI), Claude (Anthropic), DeepSeek, Grok (xAI), Together. E qualquer outra que siga o padrão OpenAI, inclusive no seu computador (Ollama, LM Studio): use “Outra IA”.</p>
       </details>
       <p class="hint warn"><span data-icon="lock"></span>As chaves ficam salvas só neste aparelho e vão direto para a IA escolhida. Não use em aparelho dos outros.</p>
-    </section>
-    <section>
-      <h3><span data-icon="image"></span>Imagens</h3>
-      <div class="radios" id="img-providers">
-        <label><input type="radio" name="imageProvider" value="curated" checked><span><b>Banco curado</b><small>Fotos profissionais gratuitas (Unsplash) por categoria. Sem chave.</small></span></label>
-        <label><input type="radio" name="imageProvider" value="unsplash"><span><b>Unsplash por palavra-chave</b><small>Busca a foto exata do nicho. Requer chave gratuita (unsplash.com/developers).</small></span></label>
-        <label><input type="radio" name="imageProvider" value="pixabay"><span><b>Pixabay por palavra-chave</b><small>Grátis, a chave sai na hora (pixabay.com/api/docs). A mesma chave também busca <b>vídeos reais</b> de fundo. O Forja baixa e guarda cada foto e vídeo no seu site.</small></span></label>
-        <label><input type="radio" name="imageProvider" value="pexels"><span><b>Pexels por palavra-chave</b><small>Para quem já tem chave do Pexels (novos pedidos de chave podem estar pausados).</small></span></label>
-        <label><input type="radio" name="imageProvider" value="ai"><span><b>Imagens geradas por IA</b><small>Cria imagens sob medida via Pollinations (grátis, experimental, pode demorar).</small></span></label>
-        <label><input type="radio" name="imageProvider" value="none"><span><b>Sem fotos</b><small>Usa arte em degradê com as cores do site.</small></span></label>
-      </div>
-      <p class="hint"><b>Vídeos reais automáticos:</b> com uma chave grátis do <b>Pixabay</b> (crie em pixabay.com/api/docs, sai na hora), o nível Personalizado já vem com vídeos de fundo de verdade quando você não enviar os seus.</p>
-      <div class="row2">
-        <label class="fld">Chave Unsplash (Access Key)<input type="password" name="unsplashKey" autocomplete="off"></label>
-        <label class="fld">Chave Pexels <small>(se já tiver)</small><input type="password" name="pexelsKey" autocomplete="off"></label>
-      </div>
     </section>
     <footer><button class="btn-s" value="cancel">Cancelar</button><button class="btn-s primary" value="save" id="settings-save">Salvar</button></footer>
   </form>

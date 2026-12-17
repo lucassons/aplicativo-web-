@@ -285,6 +285,21 @@
     const P = state.parts;
     const what = Object.keys(PART_NAME).filter((k) => P[k]).map((k) => (k === 'app' && state.login ? 'app com login' : PART_NAME[k])).join(' + ');
     $('#gen-summary').innerHTML = v ? `<b>${esc(v)}</b> · ${esc(what)} · nível ${esc(lv)} · ${esc(st)}${ai}` : 'Escreva o prompt acima ou monte passo a passo';
+    xtras();
+  }
+  // resumo de cada extra na tela de criar (fechado, mostra o que está escolhido)
+  function xtras() {
+    const set = (id, tx, on) => {
+      const e = $(id);
+      if (!e) return;
+      e.textContent = tx;
+      e.classList.toggle('on', !!on);
+    };
+    const n = state.uploads.length;
+    const nv = state.uploads.filter((x) => x.video).length;
+    set('#x-imgs-st', !n ? 'nenhuma' : nv === n ? `${n} vídeo${n > 1 ? 's' : ''}` : `${n} arquivo${n > 1 ? 's' : ''}`, n);
+    const cb = $('#use-ai');
+    set('#x-ai-st', cb && cb.checked ? 'ligada' : F.ai.hasKey() ? 'desligada' : 'sem chave', cb && cb.checked);
   }
 
   function updAIStatus() {
@@ -739,8 +754,14 @@
     f.pexelsKey.value = s.pexelsKey || '';
     f.pixabayKey.value = s.pixabayKey || '';
     $$('input[name=imageProvider]', f).forEach((r) => (r.checked = r.value === (s.imageProvider || 'curated')));
+    imgProvSt();
     $('#test-out').textContent = '';
     $('#dlg-settings').showModal();
+  }
+  function imgProvSt() {
+    const r = $('#settings-form input[name=imageProvider]:checked');
+    const st = $('#img-prov-st');
+    if (st) st.textContent = r ? r.closest('label').querySelector('b').textContent : '';
   }
   // ---- qualquer IA: um cartão por IA (as colocadas ficam em cima, abertas) ----
   function aiCard(p, c) {
@@ -757,7 +778,12 @@
   function renderAIList(c) {
     const has = (p) => (p.id === 'custom' ? !!c.customBase : !!c.keys[p.id]);
     const P = F.ai.PROV.filter(has).concat(F.ai.PROV.filter((p) => !has(p)));
-    $('#ai-list').innerHTML = (P.some(has) ? '' : '<p class="hint ai-none">Nenhuma IA colocada ainda. Cole uma chave acima ou abra uma IA abaixo.</p>') + P.map((p) => aiCard(p, c)).join('');
+    const more = P.filter((p) => !has(p) && p.free !== true);
+    const wasOpen = !!($('#ai-more') && $('#ai-more').open);
+    $('#ai-list').innerHTML =
+      (P.some(has) ? '' : '<p class="hint ai-none">Nenhuma IA colocada ainda. Cole uma chave acima ou abra uma IA abaixo.</p>') +
+      P.filter((p) => !more.includes(p)).map((p) => aiCard(p, c)).join('') +
+      (more.length ? `<details class="set-more ai-more" id="ai-more"${wasOpen ? ' open' : ''}><summary>${I('plus')}Mais IAs <em>pagas ou outra (${more.length})</em></summary><div class="ai-more-in">${more.map((p) => aiCard(p, c)).join('')}</div></details>` : '');
     renderAIPrimary(c);
   }
   function renderAIPrimary(c) {
@@ -823,6 +849,7 @@
     $('#ai-list').addEventListener('change', (e) => {
       if (e.target.matches('[data-aikey],[data-aibase]')) renderAIPrimary(readAI());
     });
+    $('#img-providers').addEventListener('change', imgProvSt);
   }
   function readSettings() {
     const f = $('#settings-form');
@@ -883,8 +910,14 @@
     for (let i = 0; i < 10; i++) opts.push([String(i), 'Página ' + (i + 1) + (video ? ' (vídeo de fundo)' : '')]);
     return opts.map(([v, n]) => `<option value="${v}"${String(sel) === v ? ' selected' : ''}>${n}</option>`).join('');
   }
+  let lastUp = 0;
   function renderWizThumbs() {
     const box = $('#wiz-thumbs');
+    // chegou foto nova: abre o “Suas imagens” para a pessoa ver e escolher onde cada uma vai
+    const xi = $('#x-imgs');
+    if (xi && state.uploads.length > lastUp) xi.open = true;
+    lastUp = state.uploads.length;
+    xtras();
     if (!state.uploads.length) return (box.innerHTML = '');
     const nBd = state.uploads.filter((x) => x.dest === 'bd').length;
     box.innerHTML =
