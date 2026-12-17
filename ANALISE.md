@@ -2,7 +2,7 @@
 
 Revisão completa feita por leitura do código, análise automática (ESLint), ataques de segurança simulados, checagem de acessibilidade (axe + contraste), testes de falha (internet caindo, banco fora do ar, navegador sem espaço) e clique em tudo (computador e celular).
 
-**Tamanho:** 35 arquivos de código (≈ 18.500 linhas de JavaScript), 1,8 MB em um arquivo só (`forja.html`), mais de 30 testes automáticos.
+**Tamanho:** 35 arquivos de código (≈ 18.500 linhas de JavaScript), 1,8 MB em um arquivo só (`forja.html`), mais de 35 testes automáticos.
 
 ## Resumo em 5 linhas
 
@@ -181,12 +181,13 @@ Nada abaixo é erro escondido: são limites do jeito que o Forja foi feito ou co
 |---|---|
 | ESLint (35 arquivos de código) | **0 erros, 0 avisos** |
 | Teste rápido geral (`smoke.mjs`) | **40 de 40 verificações** |
-| Clicar em tudo no computador | **387 cliques, sem erros**, exportação ok |
-| Clicar em tudo no celular (versão do link do Claude) | **383 cliques, sem erros**, exportação ok (o número varia alguns cliques conforme os sites gerados) |
-| Testes do repositório (`tests/`) | **34 de 34 execuções passaram** (33 testes; a planilha social roda 2 vezes, uma com cada motor), incluindo o novo `horarios` (40 verificações). Depois das últimas correções do prompt, os 14 testes que leem o prompt foram refeitos e passaram, junto com o novo `nomes` (18 verificações) |
-| Mesma bateria com o **relógio em Brasília às 23h40 de sexta** | **32 de 33**: a falha foi o login do app social, que era um defeito de verdade (nº 46, o cursor que pulava de campo). Corrigido: o teste passou **5 vezes seguidas** (antes falhava ≈ 1 vez em 3, com qualquer relógio) |
-| Varredura visual: 94 tipos de negócio × 4 níveis × (celular e computador) = 752 telas | **0 achados** (rolagem lateral, texto fora do lugar, imagem quebrada, texto minúsculo, número pequeno, texto cortado) |
-| Prova de que os testes novos pegam o defeito | `horarios` e `interface` rodados contra o código antigo falham nas partes corrigidas e passam no código novo; os casos de `nomes` foram vistos falhando antes da correção; o backup recompactado era recusado de propósito pelo código antigo (estava na lista de limites) |
+| Testes do repositório (`tests/`) | **36 de 36 execuções passaram** (35 testes; a planilha social roda 2 vezes, uma com cada motor), incluindo o novo `fluidez` (14 verificações), `horarios`, `nomes` e `interface` (que agora confere os Extras antes do botão Criar) |
+| Clicar em tudo no computador | **372 cliques, sem erros**, exportação ok |
+| Clicar em tudo no celular (versão do link do Claude) | **415 cliques, sem erros**, exportação ok (o número muda conforme os sites gerados e as abas novas) |
+| Varredura visual (94 tipos de negócio nos 4 níveis, celular e computador) | **376 páginas, 0 achados** (rolagem lateral, texto fora do lugar, imagem quebrada, texto minúsculo ou cortado) |
+| Trechos encurtados (vídeo no scroll e páginas) | Em 3 sites Personalizado no celular, **todas as legendas continuam aparecendo** ao rolar (4 de 4 e 5 de 5), só que em menos telas |
+| Fluidez, antes → depois (celular simulado, processador 4× mais lento) | Abertura do Personalizado: rolagem presa **1,9 s → 1,1 s** (e 0 s na 2ª visita ou com um toque). Processamento parado: **50–80 → 0 ms por segundo**. Rolagem do Personalizado: **≈ 30 → ≈ 60 quadros por segundo**. Altura do Personalizado: **22–27 → 17–21 telas** |
+| Telas do Forja, antes → depois (celular) | Tela de criar **3.715 → 2.512 px**; Configurações **2.952 → 1.768 px**; editor com as 6 abas cabendo na barra de baixo |
 
 ## 7. Como rodar os testes
 
